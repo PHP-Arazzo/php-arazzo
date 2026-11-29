@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-11-28T15:28:23+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-11-29T15:29:42+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -29,15 +29,13 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 3 collapsed
+## Watch — 1 collapsed
 
 <details>
-<summary>3 topic-matched items — click to expand</summary>
+<summary>1 topic-matched items — click to expand</summary>
 
-- `2026-11-27` [1.2 proposal: actor on Step and Workflow (who makes a step's call)](https://github.com/OAI/Arazzo-Specification/issues/651) — `OAI/Arazzo-Specification` · `entity.created` · state → `open` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-11-28` [fix(release): let cut-tag.sh run with uncommitted planning documents](https://github.com/strefethen/arazzo-cli/commit/878d9e50ea5e9179c472605e0a27315ac1a017bb) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-11-28` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-11-29` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 2 bot PRs
+suppressed: none
