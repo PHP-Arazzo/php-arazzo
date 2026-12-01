@@ -144,20 +144,26 @@ final class Tokenizer
     private function matchNumber(string $expression, int &$i, int $length, array &$tokens): ?int
     {
         $ch = $expression[$i];
-        if ($ch !== '-' && !($ch >= '0' && $ch <= '9')) {
+        $isNegative = $ch === '-';
+        $digitPos = $isNegative ? $i + 1 : $i;
+
+        if ($digitPos >= $length || !$this->isDigit($expression[$digitPos])) {
             return null;
         }
 
         $start = $i;
-        if ($ch === '-') {
-            $i++;
-        }
-        while ($i < $length && $expression[$i] >= '0' && $expression[$i] <= '9') {
+        $i = $digitPos;
+        while ($i < $length && $this->isDigit($expression[$i])) {
             $i++;
         }
         $tokens[] = ['NUMBER', (float) substr($expression, $start, $i - $start)];
 
         return $i;
+    }
+
+    private function isDigit(string $ch): bool
+    {
+        return $ch >= '0' && $ch <= '9';
     }
 
     private function matchWord(string $expression, int &$i, int $length, array &$tokens): ?int
