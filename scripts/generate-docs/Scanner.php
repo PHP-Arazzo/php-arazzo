@@ -273,6 +273,14 @@ final class Scanner
         }
 
         ksort($modules);
+        foreach ($modules as &$files) {
+            usort(
+                $files,
+                static fn (ScannedFile $a, ScannedFile $b): int => strcmp($a->namespace.'\\'.$a->className, $b->namespace.'\\'.$b->className)
+                    ?: strcmp($a->relativeDir, $b->relativeDir),
+            );
+        }
+        unset($files);
 
         return $modules;
     }
