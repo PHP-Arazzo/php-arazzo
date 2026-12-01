@@ -42,6 +42,30 @@ final class SelectorSteps
     }
 
     /**
+     * RFC 9535 §2.3.3.2 index selector (JSON arrays only).
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    public function index(mixed $node, int $index): array
+    {
+        if (!is_array($node) || !array_is_list($node)) {
+            return [];
+        }
+
+        $count = count($node);
+        $resolved = $index < 0 ? $count + $index : $index;
+
+        if ($resolved < 0 || $resolved >= $count) {
+            return [];
+        }
+
+        /** @var list<array<array-key, mixed>> $matched */
+        $matched = [$node[$resolved]];
+
+        return $matched;
+    }
+
+    /**
      * @return list<array<array-key, mixed>>
      */
     public function wildcard(mixed $node, int &$visited): array
@@ -65,31 +89,28 @@ final class SelectorSteps
     }
 
     /**
+     * RFC 9535 §2.3.4.2.2 array slice selector (JSON arrays only).
+     *
      * @param  array{start?: int|float|null, end?: int|float|null, step?: int|float|null}  $step
      * @return list<array<array-key, mixed>>
      */
     public function slice(mixed $node, array $step, int &$visited): array
     {
-        if (!is_array($node)) {
+        if (!is_array($node) || !array_is_list($node)) {
             return [];
         }
 
-        $count = count($node);
-        $startIndex = $this->resolveIndex((int) ($step['start'] ?? 0), $count);
-        $endIndex = $this->resolveIndex((int) ($step['end'] ?? 0), $count);
-        $stepInterval = (int) ($step['step'] ?? 1);
-
-        $out = [];
-        for ($i = $startIndex; $i < $endIndex; $i += $stepInterval) {
-            if (!array_key_exists($i, $node)) {
-                continue;
-            }
-            $this->budget->touchNode($visited);
-            $out[] = $node[$i];
+        $stepInterval = $this->optionalInt($step, 'step') ?? 1;
+        if ($stepInterval === 0) {
+            return [];
         }
 
-        /** @var list<array<array-key, mixed>>  $out */
-        return $out;
+        $start = $this->optionalInt($step, 'start');
+        $end = $this->optionalInt($step, 'end');
+
+        return $stepInterval > 0
+            ? $this->sliceForward($node, $start, $end, $stepInterval, $visited)
+            : $this->sliceBackward($node, $start, $end, $stepInterval, $visited);
     }
 
     /**
@@ -100,16 +121,18 @@ final class SelectorSteps
     {
         $out = [];
         // FIFO queue so descendants are visited in document order.
+        /** @var list<mixed> $queue */
         $queue = [$node];
 
         while ($queue !== []) {
-            /** @var array<array-key, mixed>  $current */
             $current = array_shift($queue);
             $this->budget->touchNode($visited);
 
+            /** @var list<array<array-key, mixed>> $currentNodes */
+            $currentNodes = [$current];
             $matches = $this->select->select(
                 ['kind' => 'root', 'steps' => [$child]],
-                [$current],
+                $currentNodes,
                 $path,
                 $visited,
                 $depth,
@@ -118,7 +141,8 @@ final class SelectorSteps
                 $out[] = $match;
             }
 
-            foreach ($current as $value) {
+            $children = is_array($current) ? $current : (is_object($current) ? (array) $current : []);
+            foreach ($children as $value) {
                 if (is_array($value) || is_object($value)) {
                     $queue[] = $value;
                 }
@@ -129,13 +153,64 @@ final class SelectorSteps
         return $out;
     }
 
-    private function resolveIndex(int $value, int $count): int
+    /**
+     * @param  list<mixed>  $node
+     * @return list<array<array-key, mixed>>
+     */
+    private function sliceForward(array $node, ?int $start, ?int $end, int $stepInterval, int &$visited): array
     {
-        $index = $value;
-        if ($index < 0) {
-            $index = max(0, $count + $index);
+        $count = count($node);
+        $lower = min(max($this->normalizeSliceIndex($start ?? 0, $count), 0), $count);
+        $upper = min(max($this->normalizeSliceIndex($end ?? $count, $count), 0), $count);
+
+        $out = [];
+        for ($index = $lower; $index < $upper; $index += $stepInterval) {
+            $this->budget->touchNode($visited);
+            $out[] = $node[$index];
+
+            if ($stepInterval >= $upper - $index) {
+                break;
+            }
         }
 
-        return min(max(0, $index), $count);
+        /** @var list<array<array-key, mixed>>  $out */
+        return $out;
+    }
+
+    /**
+     * @param  list<mixed>  $node
+     * @return list<array<array-key, mixed>>
+     */
+    private function sliceBackward(array $node, ?int $start, ?int $end, int $stepInterval, int &$visited): array
+    {
+        $count = count($node);
+        $upper = min(max($this->normalizeSliceIndex($start ?? $count - 1, $count), -1), $count - 1);
+        $lower = min(max($this->normalizeSliceIndex($end ?? -$count - 1, $count), -1), $count - 1);
+
+        $out = [];
+        for ($index = $upper; $index > $lower; $index += $stepInterval) {
+            $this->budget->touchNode($visited);
+            $out[] = $node[$index];
+
+            if ($stepInterval <= $lower - $index) {
+                break;
+            }
+        }
+
+        /** @var list<array<array-key, mixed>>  $out */
+        return $out;
+    }
+
+    /**
+     * @param  array{start?: int|float|null, end?: int|float|null, step?: int|float|null}  $step
+     */
+    private function optionalInt(array $step, string $key): ?int
+    {
+        return isset($step[$key]) ? (int) $step[$key] : null;
+    }
+
+    private function normalizeSliceIndex(int $value, int $count): int
+    {
+        return $value >= 0 ? $value : $count + $value;
     }
 }

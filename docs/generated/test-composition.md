@@ -29,15 +29,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Expression — 52 test files
-    "Module-scoped": 46
+    title Expression — 53 test files
+    "Module-scoped": 47
     "Conformance": 4
     "Root": 2
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 46 | 88% |
+| Module-scoped | 47 | 89% |
 | Conformance | 4 | 8% |
 | Root | 2 | 4% |
 

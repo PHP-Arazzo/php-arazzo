@@ -885,7 +885,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function unexpectedEnd(): self`
 - `public static function unexpectedFilterToken(mixed $value): self`
 - `public static function unexpectedTrailingTokens(): self`
-- `public static function unsupportedBracketSelector(): self`
+- `public static function unsupportedBracketSelector(?string $reason = null): self`
 
 #### `SelectorEvaluationException` class
 - `public static function atLocation(self $previous, string $location): self`

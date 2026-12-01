@@ -127,10 +127,11 @@ final class Rfc9535Engine implements SelectorContext
     private function applyStep(array $step, mixed $node, string $path, int &$visited, int $depth): array
     {
         $kind = $step['kind'];
-        /** @var array{name?: string, child?: array<array-key, mixed>, predicate?: array<array-key, mixed>, parts?: list<array<array-key, mixed>>}  $step */
+        /** @var array{name?: string, index?: int, start?: int|null, end?: int|null, step?: int|null, child?: array<array-key, mixed>, predicate?: array<array-key, mixed>, parts?: list<array<array-key, mixed>>}  $step */
 
         return match ($kind) {
             'child' => $this->steps->child($node, $step['name'] ?? ''),
+            'index' => $this->steps->index($node, (int) ($step['index'] ?? 0)),
             'recursive-descent' => $this->steps->recursiveDescent(
                 $node,
                 /** @var array<array-key, mixed> */ ($step['child'] ?? []),
