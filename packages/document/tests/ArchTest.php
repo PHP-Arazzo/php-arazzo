@@ -22,7 +22,7 @@ arch('document does not leak runner internals')
 
 arch('document does not depend on evaluation package')
     ->expect('Alama\Arazzo\Document')
-    ->not->toUse('Alama\Arazzo\Evaluation');
+    ->not->toUse('Alama\Arazzo\Expression\Criteria');
 
 arch('document does not depend on expression package')
     ->expect('Alama\Arazzo\Document')

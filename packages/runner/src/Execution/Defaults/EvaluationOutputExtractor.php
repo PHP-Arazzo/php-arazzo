@@ -10,11 +10,11 @@ use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 
 /**
- * Protocol-agnostic output extractor backed solely by {@see EvaluationEngineInterface}.
+ * Protocol-agnostic output extractor backed solely by {@see ExpressionInterface}.
  *
  * Evaluates step `outputs` declarations (selectors, runtime expressions,
  * JSONPath against response body, and literals) without protocol/OpenAPI
@@ -25,7 +25,7 @@ use Alama\Arazzo\Expression\Data\EvaluationContext;
 final readonly class EvaluationOutputExtractor implements OutputExtractorInterface
 {
     public function __construct(
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
     ) {}
 
     /**
@@ -38,7 +38,7 @@ final readonly class EvaluationOutputExtractor implements OutputExtractorInterfa
         $outputs = [];
         foreach ($step->io->outputs as $outputName => $expression) {
             if ($expression instanceof Selector) {
-                $outputs[$outputName] = $this->evaluationEngine->evaluateSelector($expression, $context, $step->stepId);
+                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $context, $step->stepId);
 
                 continue;
             }
@@ -46,12 +46,12 @@ final readonly class EvaluationOutputExtractor implements OutputExtractorInterfa
             if ($expression instanceof Expression) {
                 $raw = trim($expression->raw);
                 if (str_starts_with($raw, '$.')) {
-                    $outputs[$outputName] = $this->evaluationEngine->jsonPath($raw, is_array($responseBody) ? $responseBody : []);
+                    $outputs[$outputName] = $this->expression->jsonPath($raw, is_array($responseBody) ? $responseBody : []);
 
                     continue;
                 }
 
-                $outputs[$outputName] = $this->evaluationEngine->evaluate(
+                $outputs[$outputName] = $this->expression->evaluate(
                     $expression,
                     new EvaluationContext($context, $step->stepId, $document),
                 );

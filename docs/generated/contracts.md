@@ -8,25 +8,24 @@ from both packages. Core defines contracts; Laravel implements them.
 
 ```mermaid
 flowchart LR
-    I_Accessor["Accessor<br/><small>evaluation:Condition</small>"]:::contract
+    I_Accessor["Accessor<br/><small>expression:Criteria</small>"]:::contract
     I_AiClientInterface["AiClientInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ArazzoExecutionExceptionInterface["ArazzoExecutionExceptionInterface<br/><small>contracts:Exceptions</small>"]:::contract
     I_AsyncApiNormalizerInterface["AsyncApiNormalizerInterface<br/><small>sources:Normalizer</small>"]:::contract
     I_AsyncRunnerInterface["AsyncRunnerInterface<br/><small>(runner root)</small>"]:::contract
     I_BackoffCalculatorInterface["BackoffCalculatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_ConditionNode["ConditionNode<br/><small>evaluation:Interfaces</small>"]:::contract
-    I_CriteriaEvaluatorInterface["CriteriaEvaluatorInterface<br/><small>evaluation:Interfaces</small>"]:::contract
+    I_ConditionNode["ConditionNode<br/><small>expression:Criteria</small>"]:::contract
+    I_CriteriaEvaluatorInterface["CriteriaEvaluatorInterface<br/><small>expression:Criteria</small>"]:::contract
     I_CriterionEvaluatorPluginInterface["CriterionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_DecoderInterface["DecoderInterface<br/><small>document:Parser</small>"]:::contract
     I_DefinitionRegistryInterface["DefinitionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_DefinitionStoreInterface["DefinitionStoreInterface<br/><small>(runner root)</small>"]:::contract
     I_DocumentInterface["DocumentInterface<br/><small>(document root)</small>"]:::contract
-    I_EvaluationEngineInterface["EvaluationEngineInterface<br/><small>(evaluation root)</small>"]:::contract
     I_EvaluationInputInterface["EvaluationInputInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_ExecutionRegistryInterface["ExecutionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_ExecutionStoreInterface["ExecutionStoreInterface<br/><small>(runner root)</small>"]:::contract
-    I_ExpressionEngineInterface["ExpressionEngineInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_ExpressionEvaluatorPluginInterface["ExpressionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_ExpressionInterface["ExpressionInterface<br/><small>(expression root)</small>"]:::contract
     I_HttpClientInterface["HttpClientInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockManagerInterface["LockManagerInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockStrategyInterface["LockStrategyInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -35,7 +34,7 @@ flowchart LR
     I_OperationExecutorPluginInterface["OperationExecutorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_OperationResolverInterface["OperationResolverInterface<br/><small>(document root)</small>"]:::contract
     I_OutputExtractorInterface["OutputExtractorInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_ParserInterface["ParserInterface<br/><small>evaluation:Condition</small>"]:::contract
+    I_ParserInterface["ParserInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_PendingCorrelationRegistryInterface["PendingCorrelationRegistryInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_PluginInterface["PluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_QueueDriverInterface["QueueDriverInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -85,18 +84,38 @@ flowchart LR
     C_protocol_soap_protocol_soap_Transfer_SoapResponseTransfer -.->|implements| I_ResponseTransferInterface
     C_contracts_contracts_State_WorkflowContext["WorkflowContext<br/><small>contracts:State</small>"]:::implCore
     C_contracts_contracts_State_WorkflowContext -.->|implements| I_WorkflowContextInterface
-    C_expression_expression_Data_EvaluationContext["EvaluationContext<br/><small>expression:Data</small>"]:::implCore
-    C_expression_expression_Data_EvaluationContext -.->|implements| I_EvaluationInputInterface
-    C_expression_expression___ExpressionEngine["ExpressionEngine<br/><small>(expression root)</small>"]:::implCore
-    C_expression_expression___ExpressionEngine -.->|implements| I_ExpressionEngineInterface
-    C_expression_expression_JsonPath_Rfc9535Engine["Rfc9535Engine<br/><small>expression:JsonPath</small>"]:::implCore
-    C_expression_expression_JsonPath_Rfc9535Engine -.->|implements| I_SelectorContext
+    C_expression_expression_Criteria_Comparison["Comparison<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_Comparison -.->|implements| I_ConditionNode
+    C_expression_expression_Criteria_Literal["Literal<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_Literal -.->|implements| I_ConditionNode
+    C_expression_expression_Criteria_LogicalOp["LogicalOp<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_LogicalOp -.->|implements| I_ConditionNode
+    C_expression_expression_Criteria_RuntimeExpr["RuntimeExpr<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_RuntimeExpr -.->|implements| I_ConditionNode
+    C_expression_expression_Criteria_UnaryNot["UnaryNot<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_UnaryNot -.->|implements| I_ConditionNode
+    C_expression_expression_Criteria_Index["Index<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_Index -.->|implements| I_Accessor
+    C_expression_expression_Criteria_Member["Member<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_Member -.->|implements| I_Accessor
+    C_expression_expression_Criteria_CachedParser["CachedParser<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_CachedParser -.->|implements| I_ParserInterface
+    C_expression_expression_Criteria_Parser["Parser<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_Parser -.->|implements| I_ParserInterface
     C_expression_expression___Parser["Parser<br/><small>(expression root)</small>"]:::implCore
     C_expression_expression___Parser -.->|implements| I_ParserInterface
-    C_evaluation_evaluation_Condition_CachedParser["CachedParser<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_CachedParser -.->|implements| I_ParserInterface
-    C_evaluation_evaluation_Condition_Parser["Parser<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_Parser -.->|implements| I_ParserInterface
+    C_expression_expression_Criteria_CriteriaEvaluator["CriteriaEvaluator<br/><small>expression:Criteria</small>"]:::implCore
+    C_expression_expression_Criteria_CriteriaEvaluator -.->|implements| I_CriteriaEvaluatorInterface
+    C_expression_expression_Data_EvaluationContext["EvaluationContext<br/><small>expression:Data</small>"]:::implCore
+    C_expression_expression_Data_EvaluationContext -.->|implements| I_EvaluationInputInterface
+    C_expression_expression___Expression["Expression<br/><small>(expression root)</small>"]:::implCore
+    C_expression_expression___Expression -.->|implements| I_ExpressionInterface
+    C_expression_expression_JsonPath_Rfc9535Engine["Rfc9535Engine<br/><small>expression:JsonPath</small>"]:::implCore
+    C_expression_expression_JsonPath_Rfc9535Engine -.->|implements| I_SelectorContext
+    C_expression_expression_Plugins_JsonPathCriterionPlugin["JsonPathCriterionPlugin<br/><small>expression:Plugins</small>"]:::implCore
+    C_expression_expression_Plugins_JsonPathCriterionPlugin -.->|implements| I_CriterionEvaluatorPluginInterface
+    C_expression_expression_Plugins_JsonPathExpressionPlugin["JsonPathExpressionPlugin<br/><small>expression:Plugins</small>"]:::implCore
+    C_expression_expression_Plugins_JsonPathExpressionPlugin -.->|implements| I_ExpressionEvaluatorPluginInterface
     C_expression_expression_Plugins_JsonPathSelectorPlugin["JsonPathSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore
     C_expression_expression_Plugins_JsonPathSelectorPlugin -.->|implements| I_SelectorPluginInterface
     C_expression_expression_Plugins_JsonPointerSelectorPlugin["JsonPointerSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore
@@ -253,28 +272,6 @@ flowchart LR
     C_expression_expression_Xpath_DomXpathEvaluator -.->|implements| I_XpathEvaluator
     C_expression_expression_Xpath_Xpath31Evaluator["Xpath31Evaluator<br/><small>expression:Xpath</small>"]:::implCore
     C_expression_expression_Xpath_Xpath31Evaluator -.->|implements| I_XpathEvaluator
-    C_evaluation_evaluation_Condition_Comparison["Comparison<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_Comparison -.->|implements| I_ConditionNode
-    C_evaluation_evaluation_Condition_Literal["Literal<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_Literal -.->|implements| I_ConditionNode
-    C_evaluation_evaluation_Condition_LogicalOp["LogicalOp<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_LogicalOp -.->|implements| I_ConditionNode
-    C_evaluation_evaluation_Condition_RuntimeExpr["RuntimeExpr<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_RuntimeExpr -.->|implements| I_ConditionNode
-    C_evaluation_evaluation_Condition_UnaryNot["UnaryNot<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_UnaryNot -.->|implements| I_ConditionNode
-    C_evaluation_evaluation_Condition_Index["Index<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_Index -.->|implements| I_Accessor
-    C_evaluation_evaluation_Condition_Member["Member<br/><small>evaluation:Condition</small>"]:::implCore
-    C_evaluation_evaluation_Condition_Member -.->|implements| I_Accessor
-    C_evaluation_evaluation___CriteriaEvaluator["CriteriaEvaluator<br/><small>(evaluation root)</small>"]:::implCore
-    C_evaluation_evaluation___CriteriaEvaluator -.->|implements| I_CriteriaEvaluatorInterface
-    C_evaluation_evaluation___EvaluationEngine["EvaluationEngine<br/><small>(evaluation root)</small>"]:::implCore
-    C_evaluation_evaluation___EvaluationEngine -.->|implements| I_EvaluationEngineInterface
-    C_evaluation_evaluation_Plugins_JsonPathCriterionPlugin["JsonPathCriterionPlugin<br/><small>evaluation:Plugins</small>"]:::implCore
-    C_evaluation_evaluation_Plugins_JsonPathCriterionPlugin -.->|implements| I_CriterionEvaluatorPluginInterface
-    C_evaluation_evaluation_Plugins_JsonPathExpressionPlugin["JsonPathExpressionPlugin<br/><small>evaluation:Plugins</small>"]:::implCore
-    C_evaluation_evaluation_Plugins_JsonPathExpressionPlugin -.->|implements| I_ExpressionEvaluatorPluginInterface
     C_sources_sources_Normalizer_AsyncApi20Normalizer["AsyncApi20Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_AsyncApi20Normalizer -.->|implements| I_AsyncApiNormalizerInterface
     C_sources_sources_Normalizer_AsyncApi30Normalizer["AsyncApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore

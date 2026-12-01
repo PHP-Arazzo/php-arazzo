@@ -30,7 +30,6 @@ flowchart LR
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1242 LOC</small>"]:::genericDomain
         S_contracts_Support["contracts:Support<br/><small>185 LOC</small>"]:::genericDomain
-        S_evaluation_Events["evaluation:Events<br/><small>27 LOC</small>"]:::genericDomain
         S_expression_Support["expression:Support<br/><small>339 LOC</small>"]:::genericDomain
         S_runner_Events["runner:Events<br/><small>187 LOC</small>"]:::genericDomain
         S_runner_Queue["runner:Queue<br/><small>25 LOC</small>"]:::genericDomain
@@ -54,27 +53,21 @@ flowchart LR
         S_engine_Exceptions["engine:Exceptions<br/><small>222 LOC</small>"]:::unknownDomain
         S_engine_Execution["engine:Execution<br/><small>1358 LOC</small>"]:::unknownDomain
         S_engine_Runtime["engine:Runtime<br/><small>1870 LOC</small>"]:::unknownDomain
-        S_evaluation_Condition["evaluation:Condition<br/><small>1149 LOC</small>"]:::unknownDomain
-        S_evaluation_Data["evaluation:Data<br/><small>96 LOC</small>"]:::unknownDomain
-        S_evaluation_Enum["evaluation:Enum<br/><small>123 LOC</small>"]:::unknownDomain
-        S_evaluation_Exceptions["evaluation:Exceptions<br/><small>42 LOC</small>"]:::unknownDomain
-        S_evaluation_Interfaces["evaluation:Interfaces<br/><small>44 LOC</small>"]:::unknownDomain
-        S_evaluation_Plugins["evaluation:Plugins<br/><small>125 LOC</small>"]:::unknownDomain
-        S_evaluation_Registries["evaluation:Registries<br/><small>190 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>355 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>2291 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>390 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>79 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>209 LOC</small>"]:::unknownDomain
-        S_expression_Interfaces["expression:Interfaces<br/><small>252 LOC</small>"]:::unknownDomain
+        S_expression_Interfaces["expression:Interfaces<br/><small>119 LOC</small>"]:::unknownDomain
         S_expression_Internal["expression:Internal<br/><small>885 LOC</small>"]:::unknownDomain
         S_expression_JsonPath["expression:JsonPath<br/><small>1470 LOC</small>"]:::unknownDomain
-        S_expression_Plugins["expression:Plugins<br/><small>1486 LOC</small>"]:::unknownDomain
+        S_expression_Plugins["expression:Plugins<br/><small>1611 LOC</small>"]:::unknownDomain
         S_expression_Policy["expression:Policy<br/><small>37 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>113 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>173 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
         S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>313 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2265 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>2255 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>391 LOC</small>"]:::unknownDomain
         S_protocol_http_Policy["protocol-http:Policy<br/><small>679 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
@@ -115,8 +108,8 @@ flowchart LR
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 2,996 | 0 | 7% |
 | Supporting | 8 | 6,760 | 0 | 15% |
-| Generic subdomain | 6 | 2,005 | 0 | 5% |
-| Unclassified | 68 | 32,169 | 0 | 73% |
+| Generic subdomain | 5 | 1,978 | 0 | 4% |
+| Unclassified | 62 | 32,673 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`
@@ -137,14 +130,8 @@ flowchart LR
 - `engine:Exceptions`
 - `engine:Execution`
 - `engine:Runtime`
-- `evaluation:Condition`
-- `evaluation:Data`
-- `evaluation:Enum`
-- `evaluation:Exceptions`
-- `evaluation:Interfaces`
-- `evaluation:Plugins`
-- `evaluation:Registries`
 - `expression:Ast`
+- `expression:Criteria`
 - `expression:Data`
 - `expression:Enum`
 - `expression:Exceptions`

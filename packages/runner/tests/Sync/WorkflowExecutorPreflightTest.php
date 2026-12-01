@@ -15,8 +15,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -64,7 +63,7 @@ it('guards the synchronous adapter before any side effect or event fires', funct
     $resolver->shouldReceive('supportsStep')->andReturn(false);
 
     $preflight = new Preflight(new OperationResolvers([$resolver]));
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
 
     $executor = new WorkflowExecutor(
         new StepExecutor($engine),

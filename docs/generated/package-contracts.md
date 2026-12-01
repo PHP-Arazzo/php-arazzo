@@ -82,26 +82,33 @@ public contract between packages.
 
 ## expression
 
-> **Provides:** Parses Arazzo expressions and provides the AST nodes and symbol tables for downstream evaluation.
+> **Provides:** Parses and evaluates Arazzo runtime expressions, selectors (JSONPath, JSON Pointer, XPath), and Arazzo success criteria, interpolation, and payload replacement.
 
 ### Capabilities
 
 - Parse expression strings with typed syntax errors surfaced through the face
 - Expose expression reference projections (kind + target fields) without leaking the AST
 - Build symbol tables over the parsed document (value data for downstream consumers)
+- Evaluate runtime expressions and selectors (JSONPath, JSON Pointer, XPath) against workflow context
+- Evaluate success-criteria / condition expressions via ExpressionInterface
+- String interpolation and payload replacement for request/response bodies
 
 ### Public entry surface
 
-- `ExpressionEngineInterface` (`interface`)
+- `ExpressionInterface` (`interface`)
   - `public function parseExpression(string $raw): ?ExpressionSyntaxException;`
   - `public function expressionReferences(string $raw): ?ExpressionReference;`
   - `public function extract(string $template): array;`
   - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
-  - `public function interpolate(string $template, callable $resolver, array $options = []): string;`
-  - `public function interpolateWithPolicy(string $template, callable $resolver, ?InterpolationPolicy $policy = null): string;`
+  - `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string;`
   - `public function test(string $raw): bool;`
-  - `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed;`
+  - `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed;`
+  - `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
+  - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
+  - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
   - `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
+  - `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
+  - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
   - `public function jsonPath(string $expression, array|object $data): mixed;`
   - `public function jsonPointer(array $data, ?string $pointer): mixed;`
   - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
@@ -116,6 +123,7 @@ public contract between packages.
 - `ExpressionSyntaxException` — present
 - `ExpressionReference` — present
 - `ReferenceKind` — present
+- `SelectorEvaluationException` — present
 
 ### Deliberately internal
 
@@ -123,50 +131,13 @@ public contract between packages.
 - `Parser` — `@internal`: yes
 - `Token` — `@internal`: yes
 - `Ast\*` — whole namespace (declared target)
-
-## evaluation
-
-> **Provides:** Evaluates Arazzo expressions, selectors and payload substitutions against the workflow context.
-
-### Capabilities
-
-- Evaluate expressions against an evaluation context
-- Evaluate success-criteria / condition expressions
-- Evaluate selectors (JSONPath, JSON-pointer, XPath)
-- String interpolation and payload replacement for request/response bodies
-
-### Public entry surface
-
-- `EvaluationEngineInterface` (`interface`)
-  - `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed;`
-  - `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
-  - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
-  - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
-  - `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
-  - `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
-  - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
-  - `public function jsonPath(string $expression, array|object $data): mixed;`
-
-### Cross-boundary value types
-
-- `WorkflowSymbols` — not found
-- `StepSymbols` — not found
-- `EvaluationInputInterface` — not found
-- `EvaluationInput` — not found
-- `SelectorEvaluationException` — not found
-- `ExpressionReference` — not found
-- `ReferenceKind` — not found
-
-### Deliberately internal
-
-- `ExpressionEvaluator` — _not found in scan_
-- `SelectorEvaluator` — _not found in scan_
-- `StringInterpolator` — `@internal`: yes
-- `JsonPathEvaluator` — _not found in scan_
-- `JsonPointer` — _not found in scan_
-- `DomXpathEvaluator` — _not found in scan_
-- `XpathEvaluator` — _not found in scan_
-- `Evaluation\*` — whole namespace (declared target)
+- `ExpressionEvaluator` — `@internal`: yes
+- `SelectorEvaluator` — `@internal`: yes
+- `JsonPathEvaluator` — `@internal`: no (target for the sweep)
+- `JsonPointer` — `@internal`: no (target for the sweep)
+- `DomXpathEvaluator` — `@internal`: yes
+- `XpathEvaluator` — `@internal`: no (target for the sweep)
+- `Criteria\*` — whole namespace (declared target)
 
 ## sources
 

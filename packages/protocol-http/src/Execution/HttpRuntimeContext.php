@@ -6,8 +6,7 @@ namespace Alama\Arazzo\Protocol\Http\Execution;
 
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -26,8 +25,7 @@ final readonly class HttpRuntimeContext
     public TracerInterface $tracer;
 
     public function __construct(
-        public EvaluationEngineInterface $evaluationEngine,
-        public ExpressionEngineInterface $expressionEngine,
+        public ExpressionInterface $expression,
         ?HttpPolicy $policy = null,
         ?LoggerInterface $logger = null,
         ?TracerInterface $tracer = null,
@@ -40,8 +38,7 @@ final readonly class HttpRuntimeContext
     public function withPolicy(HttpPolicy $policy): self
     {
         return new self(
-            evaluationEngine: $this->evaluationEngine,
-            expressionEngine: $this->expressionEngine,
+            expression: $this->expression,
             policy: $policy,
             logger: $this->logger,
             tracer: $this->tracer,
@@ -51,8 +48,7 @@ final readonly class HttpRuntimeContext
     public function withLogger(LoggerInterface $logger): self
     {
         return new self(
-            evaluationEngine: $this->evaluationEngine,
-            expressionEngine: $this->expressionEngine,
+            expression: $this->expression,
             policy: $this->policy,
             logger: $logger,
             tracer: $this->tracer,
@@ -62,8 +58,7 @@ final readonly class HttpRuntimeContext
     public function withTracer(TracerInterface $tracer): self
     {
         return new self(
-            evaluationEngine: $this->evaluationEngine,
-            expressionEngine: $this->expressionEngine,
+            expression: $this->expression,
             policy: $this->policy,
             logger: $this->logger,
             tracer: $tracer,

@@ -37,17 +37,15 @@ mindmap
       InMemoryDefinitionStore
     DocumentInterface
       Document
-    EvaluationEngineInterface
-      EvaluationEngine
     EvaluationInputInterface
       EvaluationContext
     ExecutionStoreInterface
       InMemoryExecutionStore
       CliExecutionStore
-    ExpressionEngineInterface
-      ExpressionEngine
     ExpressionEvaluatorPluginInterface
       JsonPathExpressionPlugin
+    ExpressionInterface
+      Expression
     LockManagerInterface
       InMemoryLockManager
     LockStrategyInterface
@@ -73,8 +71,8 @@ mindmap
       StepOutputExtractor
       EvaluationOutputExtractor
     ParserInterface
-      Parser
       CachedParser
+      Parser
       Parser
     PendingCorrelationRegistryInterface
       ExecutionStoreCorrelationBridge
@@ -204,11 +202,10 @@ mindmap
 | `DecoderInterface` | no | `NativeJsonDecoder` <small>core</small>, `SymfonyYamlDecoder` <small>core</small> |
 | `DefinitionStoreInterface` | no | `InMemoryDefinitionStore` <small>core</small> |
 | `DocumentInterface` | no | `Document` <small>core</small> |
-| `EvaluationEngineInterface` | no | `EvaluationEngine` <small>core</small> |
 | `EvaluationInputInterface` | no | `EvaluationContext` <small>core</small> |
 | `ExecutionStoreInterface` | no | `InMemoryExecutionStore` <small>core</small>, `CliExecutionStore` <small>core</small> |
-| `ExpressionEngineInterface` | no | `ExpressionEngine` <small>core</small> |
 | `ExpressionEvaluatorPluginInterface` | no | `JsonPathExpressionPlugin` <small>core</small> |
+| `ExpressionInterface` | no | `Expression` <small>core</small> |
 | `LockManagerInterface` | no | `InMemoryLockManager` <small>core</small> |
 | `LockStrategyInterface` | no | `FileLockStrategy` <small>core</small>, `NullLockStrategy` <small>core</small>, `PessimisticLockStrategy` <small>core</small> |
 | `OpenApiExecutorInterface` | no | `DefaultOpenApiExecutor` <small>core</small> |
@@ -216,7 +213,7 @@ mindmap
 | `OperationExecutorPluginInterface` | no | `AsyncApiStepExecutor` <small>core</small>, `HttpStepExecutor` <small>core</small>, `RpcOperationExecutor` <small>core</small>, `SoapOperationExecutor` <small>core</small>, `SubWorkflowStepExecutor` <small>core</small> |
 | `OperationResolverInterface` | no | `AsyncApiOperationResolver` <small>core</small>, `OpenApiOperationResolver` <small>core</small>, `ProtobufOperationResolver` <small>core</small>, `WsdlOperationResolver` <small>core</small> |
 | `OutputExtractorInterface` | no | `StepOutputExtractor` <small>core</small>, `EvaluationOutputExtractor` <small>core</small> |
-| `ParserInterface` | no | `Parser` <small>core</small>, `CachedParser` <small>core</small>, `Parser` <small>core</small> |
+| `ParserInterface` | no | `CachedParser` <small>core</small>, `Parser` <small>core</small>, `Parser` <small>core</small> |
 | `PendingCorrelationRegistryInterface` | no | `ExecutionStoreCorrelationBridge` <small>core</small> |
 | `QueueDriverInterface` | no | `SyncQueueDriver` <small>core</small> |
 | `ReplacementTargetResolverInterface` | no | `XPathReplacementTargetResolver` <small>core</small> |

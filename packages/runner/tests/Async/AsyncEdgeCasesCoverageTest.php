@@ -23,8 +23,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
@@ -64,7 +63,7 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         }
     };
 
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $queue = new SyncQueueDriver();
@@ -163,7 +162,7 @@ it('handles missing step and thrown exceptions inside CorrelationResumer', funct
         }
     };
 
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $step = new Step('real-step', null, StepTarget::async('receive', 'chan/a'), new StepFlow(), new StepIo());
@@ -187,7 +186,7 @@ it('handles missing step and thrown exceptions inside CorrelationResumer', funct
 });
 
 it('covers SubWorkflowInvoker missing definition and selector parameter binding', function (): void {
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $definitions = new InMemoryDefinitionStore();
 
     $executor = Mockery::mock(WorkflowExecutor::class);

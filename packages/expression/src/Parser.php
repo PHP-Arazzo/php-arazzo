@@ -21,7 +21,7 @@ use Alama\Arazzo\Expression\Internal\StepPartParser;
 /**
  * Recursive-descent parser for the runtime-expression grammar.
  *
- * @internal stays out of the advertised contract; consumed by the ExpressionEngine facade.
+ * @internal stays out of the advertised contract; consumed by the Expression facade.
  */
 final class Parser implements ParserInterface
 {

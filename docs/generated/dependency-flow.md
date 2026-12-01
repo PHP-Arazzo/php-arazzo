@@ -26,7 +26,7 @@ cli-Console,contracts-Validation,6
 cli-Console,document-Parser,2
 cli-Console,document-root,9
 cli-Console,engine-Runtime,2
-cli-Console,evaluation-root,1
+cli-Console,expression-root,1
 cli-Console,protocol-http-Policy,3
 cli-Console,protocol-http-root,1
 cli-Console,runner-Data,3
@@ -91,7 +91,7 @@ engine-Execution,contracts-Spec,14
 engine-Execution,contracts-State,2
 engine-Execution,document-Parser,1
 engine-Execution,engine-Exceptions,2
-engine-Execution,evaluation-root,1
+engine-Execution,expression-root,1
 engine-Runtime,contracts-Clock,1
 engine-Runtime,contracts-Interfaces,7
 engine-Runtime,contracts-Observability,3
@@ -101,57 +101,25 @@ engine-Runtime,engine-Exceptions,4
 engine-root,contracts-Spec,6
 engine-root,contracts-State,2
 engine-root,engine-Data,2
-evaluation-Condition,contracts-Spec,4
-evaluation-Condition,contracts-Support,1
-evaluation-Condition,evaluation-Enum,9
-evaluation-Condition,evaluation-Interfaces,10
-evaluation-Condition,expression-Data,1
-evaluation-Condition,expression-Exceptions,1
-evaluation-Condition,expression-Interfaces,1
-evaluation-Condition,expression-root,1
-evaluation-Data,contracts-Spec,1
-evaluation-Data,evaluation-Enum,2
-evaluation-Events,evaluation-Data,1
-evaluation-Exceptions,contracts-Support,1
-evaluation-Interfaces,contracts-Spec,4
-evaluation-Interfaces,evaluation-Data,1
-evaluation-Interfaces,evaluation-Events,1
-evaluation-Plugins,contracts-Attributes,2
-evaluation-Plugins,contracts-Interfaces,2
-evaluation-Plugins,contracts-Spec,6
-evaluation-Plugins,expression-Interfaces,2
-evaluation-Registries,contracts-Attributes,2
-evaluation-Registries,contracts-Discovery,2
-evaluation-Registries,contracts-Interfaces,2
-evaluation-Registries,contracts-Spec,4
-evaluation-Registries,evaluation-Exceptions,2
-evaluation-Registries,expression-Interfaces,2
-evaluation-root,contracts-Interfaces,1
-evaluation-root,contracts-Spec,26
-evaluation-root,contracts-State,3
-evaluation-root,contracts-Support,2
-evaluation-root,evaluation-Condition,3
-evaluation-root,evaluation-Data,4
-evaluation-root,evaluation-Enum,2
-evaluation-root,evaluation-Events,2
-evaluation-root,evaluation-Exceptions,2
-evaluation-root,evaluation-Interfaces,1
-evaluation-root,evaluation-Registries,3
-evaluation-root,expression-Data,4
-evaluation-root,expression-Exceptions,1
-evaluation-root,expression-Interfaces,7
 expression-Ast,expression-Data,9
 expression-Ast,expression-Enum,9
+expression-Criteria,contracts-Attributes,2
+expression-Criteria,contracts-Discovery,2
+expression-Criteria,contracts-Interfaces,3
+expression-Criteria,contracts-Spec,26
+expression-Criteria,contracts-State,1
+expression-Criteria,contracts-Support,3
+expression-Criteria,expression-Data,4
+expression-Criteria,expression-Exceptions,2
+expression-Criteria,expression-root,8
 expression-Data,contracts-Spec,3
 expression-Data,contracts-Validation,1
 expression-Data,expression-Enum,3
 expression-Data,expression-Exceptions,1
+expression-Data,expression-Interfaces,1
 expression-Exceptions,contracts-Support,3
-expression-Interfaces,contracts-Spec,8
-expression-Interfaces,expression-Ast,1
-expression-Interfaces,expression-Data,3
-expression-Interfaces,expression-Exceptions,3
-expression-Interfaces,expression-Policy,1
+expression-Interfaces,contracts-Spec,3
+expression-Interfaces,expression-Exceptions,1
 expression-Interfaces,expression-Registries,1
 expression-Internal,contracts-Spec,1
 expression-Internal,expression-Ast,23
@@ -161,9 +129,9 @@ expression-Internal,expression-Exceptions,2
 expression-Internal,expression-Interfaces,2
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,4
-expression-Plugins,contracts-Attributes,18
-expression-Plugins,contracts-Interfaces,15
-expression-Plugins,contracts-Spec,30
+expression-Plugins,contracts-Attributes,20
+expression-Plugins,contracts-Interfaces,17
+expression-Plugins,contracts-Spec,36
 expression-Plugins,contracts-Validation,34
 expression-Plugins,expression-Data,3
 expression-Plugins,expression-Enum,8
@@ -173,7 +141,7 @@ expression-Plugins,expression-Internal,2
 expression-Plugins,expression-Registries,2
 expression-Plugins,expression-Support,9
 expression-Plugins,expression-Xpath,3
-expression-Plugins,expression-root,15
+expression-Plugins,expression-root,17
 expression-Registries,contracts-Attributes,1
 expression-Registries,contracts-Discovery,1
 expression-Registries,contracts-Spec,1
@@ -185,15 +153,17 @@ expression-Support,expression-Data,2
 expression-Support,expression-Enum,2
 expression-Xpath,contracts-Spec,1
 expression-Xpath,expression-Exceptions,2
-expression-root,contracts-Spec,9
+expression-root,contracts-Spec,20
+expression-root,contracts-State,2
+expression-root,contracts-Support,1
 expression-root,expression-Ast,12
-expression-root,expression-Data,6
+expression-root,expression-Data,9
 expression-root,expression-Enum,2
-expression-root,expression-Exceptions,6
-expression-root,expression-Interfaces,6
+expression-root,expression-Exceptions,8
+expression-root,expression-Interfaces,5
 expression-root,expression-Internal,6
 expression-root,expression-JsonPath,1
-expression-root,expression-Policy,2
+expression-root,expression-Policy,3
 expression-root,expression-Registries,3
 expression-root,expression-Support,2
 expression-root,expression-Xpath,2
@@ -206,10 +176,9 @@ protocol-http-Execution,contracts-Policy,5
 protocol-http-Execution,contracts-Spec,21
 protocol-http-Execution,contracts-State,1
 protocol-http-Execution,engine-Execution,11
-protocol-http-Execution,evaluation-root,3
 protocol-http-Execution,expression-Data,1
 protocol-http-Execution,expression-Enum,1
-protocol-http-Execution,expression-Interfaces,2
+protocol-http-Execution,expression-root,3
 protocol-http-Execution,protocol-http-Enum,1
 protocol-http-Execution,protocol-http-Exceptions,4
 protocol-http-Execution,protocol-http-Policy,11
@@ -220,8 +189,8 @@ protocol-http-Plugins,contracts-Spec,11
 protocol-http-Plugins,contracts-State,2
 protocol-http-Plugins,engine-Exceptions,1
 protocol-http-Plugins,engine-Execution,2
-protocol-http-Plugins,evaluation-root,2
 protocol-http-Plugins,expression-Data,1
+protocol-http-Plugins,expression-root,2
 protocol-http-Plugins,protocol-http-Exceptions,2
 protocol-http-Plugins,protocol-http-Execution,2
 protocol-http-Plugins,protocol-http-Resolver,2
@@ -232,9 +201,8 @@ protocol-http-Resolver,contracts-Spec,18
 protocol-http-Resolver,contracts-State,2
 protocol-http-Resolver,document-root,2
 protocol-http-Resolver,engine-Execution,1
-protocol-http-Resolver,evaluation-root,1
 protocol-http-Resolver,expression-Data,1
-protocol-http-Resolver,expression-root,1
+protocol-http-Resolver,expression-root,2
 protocol-http-Resolver,protocol-http-Exceptions,3
 protocol-http-Resolver,sources-Normalizer,4
 protocol-http-Resolver,sources-Plugins,1
@@ -244,9 +212,7 @@ protocol-http-root,contracts-Interfaces,2
 protocol-http-root,contracts-Observability,1
 protocol-http-root,document-root,1
 protocol-http-root,engine-Execution,1
-protocol-http-root,evaluation-root,2
-protocol-http-root,expression-Interfaces,1
-protocol-http-root,expression-root,1
+protocol-http-root,expression-root,2
 protocol-http-root,protocol-http-Execution,7
 protocol-http-root,protocol-http-Plugins,1
 protocol-http-root,protocol-http-Policy,1
@@ -256,7 +222,7 @@ protocol-rpc-Exceptions,engine-Exceptions,3
 protocol-rpc-Execution,contracts-Spec,5
 protocol-rpc-Execution,contracts-State,1
 protocol-rpc-Execution,engine-Execution,2
-protocol-rpc-Execution,evaluation-root,1
+protocol-rpc-Execution,expression-root,1
 protocol-rpc-Execution,protocol-rpc-Exceptions,1
 protocol-rpc-Execution,protocol-rpc-Protocol,3
 protocol-rpc-Execution,protocol-rpc-Transfer,1
@@ -287,7 +253,7 @@ protocol-soap-Execution,contracts-Spec,8
 protocol-soap-Execution,contracts-State,1
 protocol-soap-Execution,document-root,1
 protocol-soap-Execution,engine-Execution,1
-protocol-soap-Execution,evaluation-root,1
+protocol-soap-Execution,expression-root,1
 protocol-soap-Execution,protocol-soap-Exceptions,3
 protocol-soap-Execution,protocol-soap-Transfer,1
 protocol-soap-Plugins,contracts-Attributes,3
@@ -299,7 +265,7 @@ protocol-soap-Plugins,contracts-State,1
 protocol-soap-Plugins,contracts-Validation,2
 protocol-soap-Plugins,document-root,1
 protocol-soap-Plugins,expression-Exceptions,1
-protocol-soap-Plugins,expression-Interfaces,1
+protocol-soap-Plugins,expression-root,1
 protocol-soap-Plugins,protocol-soap-Exceptions,4
 protocol-soap-Plugins,protocol-soap-Execution,2
 protocol-soap-Plugins,protocol-soap-Transfer,2
@@ -319,8 +285,8 @@ runner-Async,contracts-Validation,1
 runner-Async,document-root,1
 runner-Async,engine-Exceptions,2
 runner-Async,engine-Execution,1
-runner-Async,evaluation-root,5
 runner-Async,expression-Data,3
+runner-Async,expression-root,5
 runner-Async,runner-Data,3
 runner-Async,runner-Events,11
 runner-Async,runner-Exceptions,7
@@ -345,8 +311,8 @@ runner-Execution,contracts-State,1
 runner-Execution,contracts-Support,1
 runner-Execution,document-root,1
 runner-Execution,engine-Runtime,1
-runner-Execution,evaluation-root,1
 runner-Execution,expression-Data,1
+runner-Execution,expression-root,1
 runner-Execution,runner-Exceptions,1
 runner-Execution,runner-Policy,3
 runner-Execution,runner-Preflight,1
@@ -359,8 +325,8 @@ runner-Plugins,contracts-Spec,5
 runner-Plugins,contracts-State,1
 runner-Plugins,engine-Exceptions,1
 runner-Plugins,engine-Execution,1
-runner-Plugins,evaluation-root,1
 runner-Plugins,expression-Data,1
+runner-Plugins,expression-root,1
 runner-Plugins,runner-Sync,1
 runner-Policy,contracts-Policy,1
 runner-Policy,engine-Runtime,1
@@ -387,8 +353,8 @@ runner-Sync,document-root,3
 runner-Sync,engine-Exceptions,1
 runner-Sync,engine-Execution,2
 runner-Sync,engine-Runtime,2
-runner-Sync,evaluation-root,3
 runner-Sync,expression-Data,1
+runner-Sync,expression-root,3
 runner-Sync,runner-Data,3
 runner-Sync,runner-Events,7
 runner-Sync,runner-Exceptions,13
@@ -402,8 +368,7 @@ runner-root,contracts-Observability,4
 runner-root,contracts-Spec,8
 runner-root,contracts-Validation,4
 runner-root,document-root,8
-runner-root,evaluation-root,4
-runner-root,expression-root,2
+runner-root,expression-root,4
 runner-root,runner-Data,4
 runner-root,runner-Exceptions,11
 runner-root,runner-Policy,4
@@ -455,9 +420,11 @@ These references exist in the code but are not drawn: drawing them would close a
 |---|---|---:|
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
 | `document-Plugins` | `document-Validator` | 3 |
-| `expression-Data` | `expression-Interfaces` | 1 |
+| `expression-Interfaces` | `expression-Ast` | 1 |
+| `expression-Interfaces` | `expression-Data` | 1 |
 | `expression-Internal` | `expression-root` | 2 |
 | `expression-Registries` | `expression-Interfaces` | 1 |
+| `expression-root` | `expression-Criteria` | 8 |
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |
 | `protocol-http-Execution` | `protocol-http-Plugins` | 1 |
 | `protocol-http-Policy` | `protocol-http-Execution` | 1 |

@@ -1,12 +1,13 @@
 {
     "name": "php-arazzo/arazzo-expression",
-    "description": "Arazzo expression engine and criteria evaluation.",
+    "description": "Arazzo runtime expressions (JSON Pointer, JSONPath, XPath selectors) and Criteria evaluation: conditions, interpolation, payload replacement.",
     "type": "library",
     "version": "1.0.0-alpha.1",
     "license": "MIT",
     "require": {
         "php": "^8.4",
         "php-arazzo/arazzo-contracts": "@dev",
+        "psr/event-dispatcher": "^1.0",
         "softcreatr/jsonpath": "^0.10.0"
     },
     "require-dev": {
@@ -42,7 +43,9 @@
         "arazzo": {
             "plugins": [
                 "src/Plugins/Selector",
-                "src/Plugins/ValidationRule"
+                "src/Plugins/ValidationRule",
+                "src/Plugins/Expression",
+                "src/Plugins/Criterion"
             ]
         }
     }

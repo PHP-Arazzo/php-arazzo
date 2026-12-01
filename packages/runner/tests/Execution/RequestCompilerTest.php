@@ -18,7 +18,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Closure;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -35,14 +35,14 @@ function requestCompilerDocument(): ArazzoDocument
     );
 }
 
-function requestCompilerFor(EvaluationEngineInterface $evaluationEngine): RequestCompiler
+function requestCompilerFor(ExpressionInterface $criteriaEngine): RequestCompiler
 {
-    return new RequestCompiler($evaluationEngine);
+    return new RequestCompiler($criteriaEngine);
 }
 
 function requestCompilerStub(): RequestCompiler
 {
-    return requestCompilerFor(\Mockery::mock(EvaluationEngineInterface::class));
+    return requestCompilerFor(\Mockery::mock(ExpressionInterface::class));
 }
 
 function requestCompilerStep(array $parameters, ?RequestBody $requestBody = null): Step
@@ -57,7 +57,7 @@ function requestCompilerStep(array $parameters, ?RequestBody $requestBody = null
 }
 
 it('routes each parameter into the payload bucket its location names', function (): void {
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('resolveValue')->andReturnUsing(
         static fn (string $value): string => match ($value) {
             '{$inputs.p}' => 'path-value',
@@ -85,7 +85,7 @@ it('routes each parameter into the payload bucket its location names', function 
 });
 
 it('records every resolved value under its parameter name', function (): void {
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('resolveValue')->andReturnUsing(
         static fn (string $value): string => str_replace(['{$inputs.', '}'], '', $value),
     );
@@ -101,7 +101,7 @@ it('records every resolved value under its parameter name', function (): void {
 });
 
 it('resolves payload replacements into the body through the callback it hands the engine', function (): void {
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('resolveValue')
         ->once()
         ->with('{$inputs.amount}', \Mockery::type(WorkflowContext::class), 'step-a')
@@ -130,7 +130,7 @@ it('resolves payload replacements into the body through the callback it hands th
 });
 
 it('resolves runtime expressions in payload body values before replacements', function (): void {
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('resolveValue')->andReturnUsing(
         static fn (string $value): mixed => match ($value) {
             '$inputs.name' => 'Rex',
@@ -184,7 +184,7 @@ it('resolves runtime expressions in payload body values before replacements', fu
 // to a null body. A document with `requestBody.payload: {}` and no replacements
 // reaches it for real: the engine is handed [] and hands [] straight back.
 it('keeps the body null when the engine returns an empty replacement result', function (): void {
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('replacePayload')->once()->andReturn([]);
 
     $step = requestCompilerStep([], new RequestBody(

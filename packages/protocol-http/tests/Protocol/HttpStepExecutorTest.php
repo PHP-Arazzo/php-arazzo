@@ -12,7 +12,7 @@ use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
@@ -27,18 +27,17 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\RateLimitExceededException;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use cebe\openapi\spec\OpenApi;
 use cebe\openapi\spec\Operation;
 use GuzzleHttp\Psr7\Request;
@@ -46,9 +45,9 @@ use GuzzleHttp\Psr7\Response;
 use Mockery;
 use Psr\Http\Message\ResponseInterface;
 
-class HttpStepExecutorMockEngine implements EvaluationEngineInterface
+class HttpStepExecutorMockEngine extends TestExpression
 {
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed
     {
         return $expression->raw;
     }
@@ -90,7 +89,7 @@ class HttpStepExecutorMockEngine implements EvaluationEngineInterface
             return $this->interpolate($value, $context, $stepId ?? '');
         }
 
-        if ($value instanceof Expression) {
+        if ($value instanceof SpecExpression) {
             return $this->evaluate($value, new EvaluationContext($context, $stepId));
         }
 
@@ -280,7 +279,7 @@ it('validates response schema and fails fast on failure', function (): void {
     $executor = new HttpStepExecutor(
         $openApiExecutor,
         createMockDocumentResolver(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $outputExtractor,
         $validator,
         true, // strict default
@@ -323,7 +322,7 @@ it('validates response schema by default when the step does not opt out', functi
     $executor = new HttpStepExecutor(
         $openApiExecutor,
         createMockDocumentResolver(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $outputExtractor,
         $validator,
     );

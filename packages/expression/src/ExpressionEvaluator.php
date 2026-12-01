@@ -25,7 +25,7 @@ use Alama\Arazzo\Expression\Support\AstCache;
  * this class keeps the workflow-level references. Both stayed under PHPMD's
  * class thresholds after the split (#260).
  *
- * @internal stays out of the advertised contract; consumed by the ExpressionEngine facade.
+ * @internal stays out of the advertised contract; consumed by the Expression facade.
  */
 final class ExpressionEvaluator
 {

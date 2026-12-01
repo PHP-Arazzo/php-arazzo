@@ -34,7 +34,7 @@ same pull request.
 | **dependsOn** | Declares that a step or workflow must wait for another to complete. Workflow-level `dependsOn` (issue #341) runs dependency workflows before the target. Cross-workflow step `dependsOn` (`$workflows.<id>.steps.<stepId>`, issue #388) references steps in sibling workflows. |
 | **Retry** | `onFailure.retry.retryLimit: N` means N+1 total requests (issue #382 R2). |
 | **Goto** | Step-level (`onSuccess`/`onFailure`) or workflow-level (`successActions`/`failureActions`) action transferring execution to a target step (`stepId` within current workflow) or workflow (`workflowId` within document), skipping intermediates (issue #382 R3/R4, #343). |
-| **Success criteria** | `successCriteria` evaluated via `EvaluationEngine`: regex match, body comparison, simple comparison (issue #382 R5). |
+| **Success criteria** | `successCriteria` evaluated via `Expression`: regex match, body comparison, simple comparison (issue #382 R5). |
 | **Sub-workflow (workflowId step)** | A step that references another workflow by `workflowId`; the child runs and its outputs are exposed as `$steps.<childStepId>.outputs` (issue #382 R6). |
 | **ExecutionState** | Mutable in-flight working state of an active run (`packages/contracts/src/State/ExecutionState.php` — inputs, step results, outputs, attempts, budget, call stack). Stored in hot state between queued jobs; evictable, not the source of truth for audit or replay. |
 | **ExecutionHistory** | Append-only, monotonically sequenced log of execution facts — the canonical source of truth for audit trails, deterministic replay, and lease fencing (`persist-68`). _Avoid_: `EventLedger`. |
@@ -112,8 +112,7 @@ same pull request.
 |---------|------|
 | `packages/contracts` | State model: `ExecutionState`, `WorkflowContext`, `WorkflowDataMap` (workflow-output map owner — issue #341). |
 | `packages/document` | Document parsing & validation rules (issues #388, document-level bugfixes). |
-| `packages/evaluation` | `EvaluationEngine` — success criteria evaluation (issue #382 R5). |
-| `packages/expression` | Runtime expression parsing & JSONPath (ABNF strictness, issue #386). |
+| `packages/expression` | Unified `Expression` (`ExpressionInterface`) facade: runtime expression parsing, JSONPath/XPath selectors (ABNF strictness, issue #386), and `Criteria\*` success criteria evaluation (issue #382 R5, ADR-019). |
 | `packages/engine` | Transport-agnostic request pipeline helpers (`RequestCompiler`, `StepParameterMerger`, `IdempotencyKeyInjector`) and runtime state/policy/telemetry utilities. |
 | `packages/runner` | Protocol-agnostic execution engine: `Runner` (sync), `AsyncRunner` (durable/queue), `WorkflowExecutionResult`, `StepExecutionResult`, `Preflight`, and workflow lifecycle events. |
 | `packages/protocol-http` | PSR-18 HTTP/OpenAPI + AsyncAPI protocol slice (`HttpProtocol`, `HttpStepExecutor`, request and response schema validation). |
@@ -142,6 +141,7 @@ same pull request.
 | ADR-016 | AsyncAPI channelPath resolution and source normalization | #169 |
 | ADR-017 | Runner single-step execution mode and execution result domain types (`WorkflowExecutionResult`, `StepExecutionResult`) | #370 |
 | ADR-018 | Transport failure typed exceptions, synthetic 500 elimination & unified HttpPolicy | #24 |
+| ADR-019 | Merge `evaluation` into `expression` and unify entry point as `Expression` (`ExpressionInterface`) | #569 |
 
 ## 8. How to update this file
 

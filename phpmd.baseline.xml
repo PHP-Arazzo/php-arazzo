@@ -18,12 +18,11 @@
   <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="packages/engine/src/Runtime/State/Data/StepResult.php" method="__construct"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/engine/src/Runtime/Telemetry/OtelSetup.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="packages/engine/src/StepStateMachineEngine.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/evaluation/src/Condition/ConditionEvaluator.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/evaluation/src/CriteriaEvaluator.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/evaluation/src/EvaluationEngine.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/Criteria/Condition/ConditionEvaluator.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/Criteria/CriteriaEvaluator.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="packages/expression/src/Expression.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/Expression.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="packages/expression/src/ExpressionDependencyProvider.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="packages/expression/src/ExpressionEngine.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/ExpressionEngine.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/ExpressionEvaluator.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="packages/expression/src/JsonPath/JsonPathFunctions.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="packages/expression/src/JsonPath/Tokenizer.php"/>

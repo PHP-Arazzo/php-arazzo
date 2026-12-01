@@ -28,12 +28,12 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\Enum\CriterionOutcome;
-use Alama\Arazzo\Evaluation\Enum\CriterionReason;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
+use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
+use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
@@ -44,6 +44,7 @@ use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Psr\Log\AbstractLogger;
 
 class StepOutcomeMockStore implements ExecutionStoreInterface
@@ -108,7 +109,7 @@ class StepOutcomeSpyLogger extends AbstractLogger
     }
 }
 
-class StepOutcomeMockExpressionResolver implements EvaluationEngineInterface
+class StepOutcomeMockExpressionResolver extends TestExpression
 {
     public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
     {
@@ -241,7 +242,7 @@ function makeStepOutcomeHandler(int $maxRetryAttempts = 10, bool $pendingCorrela
         $store,
         new RunControlFlow($workflowEngine, $queue, new ObservabilityContext(logger: $logger)),
         invoker: \Mockery::mock(SubWorkflowInvoker::class),
-        evaluationEngine: \Mockery::mock(EvaluationEngineInterface::class),
+        expression: \Mockery::mock(ExpressionInterface::class),
     );
 
     return [$handler, $queue, $store, $logger];

@@ -23,17 +23,17 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Http\Message\RequestInterface;
 
-class RpcBuilderMockEngine implements EvaluationEngineInterface
+class RpcBuilderMockEngine extends TestExpression
 {
     public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
     {
@@ -134,7 +134,7 @@ function rpcBuilder(): RpcRequestBuilder
     return new RpcRequestBuilder(
         requestFactory: $psr17,
         streamFactory: $psr17,
-        evaluationEngine: new RpcBuilderMockEngine(),
+        expression: new RpcBuilderMockEngine(),
         codec: new RpcMessageCodec(),
     );
 }

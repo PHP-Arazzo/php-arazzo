@@ -31,7 +31,7 @@ use Alama\Arazzo\Expression\Parser;
  *   expression, so it stays literal text. No 1.2 ABNF is vendored yet, so
  *   1.2.x follows the 1.1.x rule set.
  *
- * @internal stays out of the advertised contract; used by the ExpressionEngine facade.
+ * @internal stays out of the advertised contract; used by the Expression facade.
  */
 final class EmbeddedExpressionSplitter
 {

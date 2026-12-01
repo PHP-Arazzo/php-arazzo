@@ -17,8 +17,7 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
@@ -26,7 +25,7 @@ use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceResolver;
 use Alama\Arazzo\Sources\Sources;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Alama\Arazzo\Tests\Support\FakePsr18Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -62,7 +61,7 @@ function parityFixtures(): array
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 99])));
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 100])));
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $sources = new Sources(new class() implements SourceResolver
     {
         public function resolve(SourceDescription $description, string $basePath): SourceDocument
@@ -76,7 +75,7 @@ function parityFixtures(): array
         }
     });
 
-    $http = HttpProtocol::create($httpClient, new HttpFactory(), $sources, $engine, new ExpressionEngine());
+    $http = HttpProtocol::create($httpClient, new HttpFactory(), $sources, $engine, Expression::create());
 
     return [$document, $http->executor(strictValidation: false)];
 }
@@ -93,7 +92,7 @@ it('sync and queue-driven adapters agree on terminal status and step spend', fun
     $definitions = new InMemoryDefinitionStore();
     $definitions->save($document);
     $cli = new CliRunner(
-        evaluationEngine: new TestEvaluationEngine(),
+        expression: new TestExpression(),
         store: new CliExecutionStore(new FileStateStore(sys_get_temp_dir().'/arazzo-parity-'.bin2hex(random_bytes(4)))),
         definitions: $definitions,
         protocolExecutors: [$httpExecutor],

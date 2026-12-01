@@ -11,13 +11,13 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\CriteriaEvaluator;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
+use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
+use Alama\Arazzo\Expression\Expression;
 
 beforeEach(function () {
-    $this->evaluator = new CriteriaEvaluator(expression: new ExpressionEngine());
+    $this->evaluator = new CriteriaEvaluator(expression: Expression::create());
 });
 
 it('evaluates success criteria simple regex jsonpath', function () {

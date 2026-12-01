@@ -24,7 +24,7 @@ Fresh git worktrees on Windows need their own local `vendor/` directory rather t
 
 1. **Never junction `vendor/` itself.** Pest computes `$rootPath = dirname(realpath($autoloadPath), 2)`. When `vendor/` points to another worktree, Pest fails to strip the prefix and throws `InvalidTestClassName` on numeric-prefixed worktree directories (e.g. `371-...`).
 2. **Never delete a junction with `Remove-Item -Recurse`.** Windows PowerShell 5.1 follows directory junctions and deletes the target folder's files. Always remove junctions with `cmd /c rmdir <path>`.
-3. **`vendor/php-arazzo/arazzo-*` path junctions are required.** `PluginDiscovery` (`Composer\InstalledVersions`) and `Alama\Arazzo\Evaluation\` rely on `vendor/php-arazzo/arazzo-*` pointing to this worktree's `packages/*`.
+3. **`vendor/php-arazzo/arazzo-*` path junctions are required.** `PluginDiscovery` (`Composer\InstalledVersions`) and `Alama\Arazzo\Expression\Criteria\` rely on `vendor/php-arazzo/arazzo-*` pointing to this worktree's `packages/*`.
 4. **`phpdocumentor/shim` GPG key errors.** If `composer install` fails in `phar-io/composer-distributor` (`Could not import required GPG key!`), bootstrap `vendor/` from a healthy worktree using `scripts/bootstrap-worktree.ps1`.
 
 ### Bootstrap Script

@@ -29,8 +29,7 @@ MD;
  * @var array<string, list<string>> package slug => class short names
  */
 const FACADE_FIRST = [
-    'expression' => ['ExpressionInspector', 'Lexer', 'Parser', 'SymbolTable'],
-    'evaluation' => ['ExpressionEngineInterface', 'ExpressionEngine'],
+    'expression' => ['ExpressionInterface', 'Expression'],
     'document' => ['DocumentInterface'],
     'sources' => ['SourceGraph', 'Document'],
     'runner' => ['RunnerFacadeInterface', 'RunnerFacade'],

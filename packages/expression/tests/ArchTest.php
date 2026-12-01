@@ -13,9 +13,14 @@ arch('expression does not leak document/runner internals')
     ->not->toUse('Alama\Arazzo\Cli\Console')
     ->not->toUse('Alama\Arazzo\Document\Validator');
 
-arch('expression does not use evaluation classes')
+arch('expression core does not use criteria classes')
     ->expect('Alama\Arazzo\Expression')
-    ->not->toUse('Alama\Arazzo\Evaluation');
+    ->not->toUse('Alama\Arazzo\Expression\Criteria')
+    ->ignoring([
+        'Alama\Arazzo\Expression\Criteria',
+        'Alama\Arazzo\Expression\Expression',
+        'Alama\Arazzo\Expression\ExpressionInterface',
+    ]);
 
 arch('expression facade seams are entry-point only')
     ->expect('Alama\Arazzo\Expression')
@@ -27,7 +32,7 @@ arch('ExpressionDependencyProvider and internal SelectorPluginRegistry stay insi
     ->expect('Alama\Arazzo\Document')
     ->not->toUse('Alama\Arazzo\Expression\ExpressionDependencyProvider')
     ->not->toUse('Alama\Arazzo\Expression\Registries\SelectorPluginRegistry')
-    ->and('Alama\Arazzo\Evaluation')
+    ->and('Alama\Arazzo\Expression\Criteria')
     ->not->toUse('Alama\Arazzo\Expression\ExpressionDependencyProvider')
     ->not->toUse('Alama\Arazzo\Expression\Registries\SelectorPluginRegistry')
     ->and('Alama\Arazzo\Runner')
@@ -41,7 +46,7 @@ arch('ExpressionDependencyProvider and internal SelectorPluginRegistry stay insi
     ->not->toUse('Alama\Arazzo\Expression\Registries\SelectorPluginRegistry');
 
 arch('expression public API contracts')
-    ->expect('Alama\Arazzo\Expression\ExpressionEngine')
+    ->expect('Alama\Arazzo\Expression\Expression')
     ->toBeFinal()
     ->toBeReadonly()
     ->and('Alama\Arazzo\Expression\Policy\InterpolationPolicy')
@@ -50,24 +55,34 @@ arch('expression public API contracts')
     ->and('Alama\Arazzo\Expression\Registries\SelectorPluginRegistry')
     ->toBeFinal();
 
-arch('expression stays Tier-1 pure CPU with zero observability dependencies (ADR-010)')
+arch('expression core stays Tier-1 pure CPU with zero observability dependencies (ADR-010)')
     ->expect('Alama\Arazzo\Expression')
     ->not->toUse([
         'Psr\Log',
         'Psr\EventDispatcher',
         'OpenTelemetry',
+    ])
+    ->ignoring([
+        'Alama\Arazzo\Expression\Criteria',
+        'Alama\Arazzo\Expression\Expression',
     ]);
 
-arch('expression has zero dependencies on document/runner/sources/evaluation')
+arch('expression has no logger or telemetry dependencies (ADR-019)')
+    ->expect('Alama\Arazzo\Expression')
+    ->not->toUse([
+        'Psr\Log',
+        'OpenTelemetry',
+    ]);
+
+arch('expression has zero dependencies on document/runner/sources')
     ->expect('Alama\Arazzo\Expression')
     ->not->toUse('Alama\Arazzo\Document')
     ->not->toUse('Alama\Arazzo\Runner')
-    ->not->toUse('Alama\Arazzo\Sources')
-    ->not->toUse('Alama\Arazzo\Evaluation');
+    ->not->toUse('Alama\Arazzo\Sources');
 
-arch('in-house expression validation rules use internal collaborators rather than ExpressionEngine facade')
+arch('in-house expression validation rules use internal collaborators rather than Expression facade')
     ->expect('Alama\Arazzo\Expression\Plugins\ValidationRule')
     ->not->toUse([
-        'Alama\Arazzo\Expression\ExpressionEngine',
-        'Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface',
+        'Alama\Arazzo\Expression\Expression',
+        'Alama\Arazzo\Expression\ExpressionInterface',
     ]);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Data;
 
 /**
- * One segment of a template string produced by {@see ExpressionEngineInterface::parseEmbedded()}.
+ * One segment of a template string produced by {@see ExpressionInterface::parseEmbedded()}.
  *
  * `isExpression` is true when the segment is an embedded expression (e.g. `{$inputs.foo}`);
  * `text` is the bare expression without braces (e.g. `$inputs.foo`) when `isExpression`,

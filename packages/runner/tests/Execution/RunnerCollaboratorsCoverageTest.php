@@ -27,8 +27,7 @@ use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Async\WorkerStateSynchronizer;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -108,7 +107,7 @@ it('falls through when WorkflowEngine encounters an unrecognized custom SuccessA
     $workflow = new Workflow('wf1', null, null, null, [], [$step], [], [], [], []);
     $document = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$workflow], new Components([], [], [], []), []);
 
-    $engine = new WorkflowEngine(new EvaluationEngine(expression: new ExpressionEngine()));
+    $engine = new WorkflowEngine(Expression::create());
     $state = ExecutionState::start('exec-1', 'def-1', 'wf1');
 
     $transition = $engine->transition($document, $workflow, $step, $state, criteriaMet: true);
@@ -147,7 +146,7 @@ it('switches active workflow on cross-workflow goto and throws UnknownWorkflowEx
     $wf2 = new Workflow('wf2', null, null, null, [], [$step2], [], [], [], []);
     $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$wf1, $wf2], new Components([], [], [], []), []);
 
-    $eval = new EvaluationEngine(expression: new ExpressionEngine());
+    $eval = Expression::create();
     $executor = new WorkflowExecutor(
         new StepExecutor($eval, localExecutors: [makeStaticPlugin(200)]),
         new WorkflowEngine($eval),
@@ -187,7 +186,7 @@ it('replays prior step attempt counts when hydrating state in WorkerStateSynchro
 });
 
 it('handles terminal failure, workflow-only goto, and unknown follow-up workflow in StepExecutionWorker', function (): void {
-    $eval = new EvaluationEngine(expression: new ExpressionEngine());
+    $eval = Expression::create();
     $queue = new class() implements QueueDriverInterface
     {
         /** @var list<ExecuteStepJob> */

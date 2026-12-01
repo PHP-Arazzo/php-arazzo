@@ -11,7 +11,7 @@ use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
@@ -27,8 +27,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
@@ -82,7 +81,7 @@ function asyncApiExecutorDocument(): ArazzoDocument
 it('supports steps with action send or receive, not steps without an action', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -100,7 +99,7 @@ it('publishes and resolves immediately for action send', function (): void {
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -130,7 +129,7 @@ it('compiles parameters and requestBody replacements into the message', function
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -144,13 +143,13 @@ it('compiles parameters and requestBody replacements into the message', function
         new StepFlow(),
         new StepIo(
             parameters: [
-                new Parameter('source', ParameterIn::Query, new Expression('{$inputs.origin}')),
+                new Parameter('source', ParameterIn::Query, new SpecExpression('{$inputs.origin}')),
                 new Parameter('X-Trace', ParameterIn::Header, 'trace-123'),
             ],
             requestBody: new RequestBody(
                 'application/json',
                 ['orderId' => 'old'],
-                [new PayloadReplacement('/orderId', new Expression('{$inputs.orderId}'))],
+                [new PayloadReplacement('/orderId', new SpecExpression('{$inputs.orderId}'))],
             ),
         ),
     );
@@ -175,14 +174,14 @@ it('writes a PendingCorrelation and suspends for action receive', function (): v
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
     );
 
     $step = new Step(
         'wait-for-ride',
         null,
-        StepTarget::async('receive', 'channels/rides/created', new Expression('{$inputs.correlationId}')),
+        StepTarget::async('receive', 'channels/rides/created', new SpecExpression('{$inputs.correlationId}')),
         new StepFlow(),
         new StepIo(),
     );
@@ -201,7 +200,7 @@ it('writes a PendingCorrelation and suspends for action receive', function (): v
 it('throws when a receive step has no correlationId expression', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -244,7 +243,7 @@ it('dereferences channelPath against AsyncAPI source document on send', function
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -299,7 +298,7 @@ it('dereferences channelPath against AsyncAPI source document on receive and sto
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
         null,
         null,
@@ -310,7 +309,7 @@ it('dereferences channelPath against AsyncAPI source document on receive and sto
     $step = new Step(
         'wait-for-confirmation',
         null,
-        StepTarget::async('receive', '{$sourceDescriptions.eventsBroker.url}#/channels/rideConfirmations', new Expression('{$inputs.correlationId}')),
+        StepTarget::async('receive', '{$sourceDescriptions.eventsBroker.url}#/channels/rideConfirmations', new SpecExpression('{$inputs.correlationId}')),
         new StepFlow(),
         new StepIo(),
     );
@@ -346,7 +345,7 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
         $httpFactory,
         $httpFactory,
@@ -370,7 +369,7 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
 it('rejects Arazzo 1.0 documents with unsupportedSpecVersion', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -407,7 +406,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -469,7 +468,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $relativeExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -483,7 +482,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     $receiveStep = new Step(
         'recv-step',
         null,
-        StepTarget::async('receive', 'rawChannelAddress', new Expression('$inputs.id')),
+        StepTarget::async('receive', 'rawChannelAddress', new SpecExpression('$inputs.id')),
         new StepFlow(),
         new StepIo(),
     );
@@ -511,7 +510,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $throwingResolutionExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,

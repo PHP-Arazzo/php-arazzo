@@ -8,7 +8,7 @@ use Alama\Arazzo\Expression\Data\JsonPathBudget;
 use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 
 /**
- * Standalone JSONPath evaluation; consumed by the ExpressionEngine facade and exposed
+ * Standalone JSONPath evaluation; consumed by the Expression facade and exposed
  * through its public jsonPath() method.
  *
  * Backed by a self-contained RFC 9535-conformant engine with query admission

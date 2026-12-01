@@ -10,7 +10,7 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -36,7 +36,7 @@ final class AsyncExecutionGraphAssembler
 {
     public function __construct(
         private readonly DocumentInterface $document,
-        private readonly EvaluationEngineInterface $evaluationEngine,
+        private readonly ExpressionInterface $expression,
         private readonly AsyncConfig $config,
     ) {}
 
@@ -111,7 +111,7 @@ final class AsyncExecutionGraphAssembler
 
         return new StepExecutionWorker(
             $this->config->ports,
-            $this->evaluationEngine,
+            $this->expression,
             $registry,
             $controlFlow,
         );
@@ -134,19 +134,19 @@ final class AsyncExecutionGraphAssembler
         $invoker = new SubWorkflowInvoker(
             $this->config->ports->definitions,
             $workflowExecutor,
-            $this->evaluationEngine,
+            $this->expression,
         );
 
         $outcomeHandler = new StepOutcomeHandler(
             $this->config->ports->store,
             $controlFlow,
             $invoker,
-            $this->evaluationEngine,
+            $this->expression,
         );
 
         return new CorrelationResumer(
             $this->config->ports,
-            $this->evaluationEngine,
+            $this->expression,
             $outcomeHandler,
             $this->config->options->observability,
         );
@@ -202,7 +202,7 @@ final class AsyncExecutionGraphAssembler
     private function workflowEngine(): WorkflowEngine
     {
         return new WorkflowEngine(
-            $this->evaluationEngine,
+            $this->expression,
             maxRetryAttempts: $this->config->options->policy->retryPolicy,
         );
     }
@@ -222,7 +222,7 @@ final class AsyncExecutionGraphAssembler
 
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
 
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->evaluationEngine));
+        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
         foreach ($this->config->options->executors as $override) {
             $graphRegistry->register($override);
         }
@@ -235,7 +235,7 @@ final class AsyncExecutionGraphAssembler
         $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
 
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->evaluationEngine));
+        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
         foreach ($this->config->options->executors as $override) {
             $graphRegistry->register($override);
         }
@@ -249,7 +249,7 @@ final class AsyncExecutionGraphAssembler
         ?Preflight $preflight,
     ): WorkflowExecutor {
         $stepExecutor = new StepExecutor(
-            evaluationEngine: $this->evaluationEngine,
+            expression: $this->expression,
             executors: $graphRegistry,
             outputExtractor: $this->config->ports->outputExtractor,
             policy: $this->config->options->policy,

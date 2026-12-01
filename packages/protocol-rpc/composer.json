@@ -29,10 +29,6 @@
         },
         {
             "type": "path",
-            "url": "../evaluation"
-        },
-        {
-            "type": "path",
             "url": "../engine"
         },
         {
@@ -45,7 +41,6 @@
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",
         "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-evaluation": "@dev",
         "php-arazzo/arazzo-expression": "@dev",
         "php-arazzo/arazzo-sources": "@dev",
         "psr/http-client": "^1.0",

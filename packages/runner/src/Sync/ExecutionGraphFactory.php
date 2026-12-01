@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Sync;
 
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
 use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Preflight\OperationResolvers;
@@ -21,7 +21,7 @@ final class ExecutionGraphFactory
 {
     public function __construct(
         private readonly DocumentInterface $document,
-        private readonly EvaluationEngineInterface $evaluationEngine,
+        private readonly ExpressionInterface $expression,
         private readonly RunnerOptions $options = new RunnerOptions(),
     ) {}
 
@@ -33,7 +33,7 @@ final class ExecutionGraphFactory
         $graphRegistry = $base->snapshot($this->options->executors);
 
         $stepExecutor = new StepExecutor(
-            evaluationEngine: $this->evaluationEngine,
+            expression: $this->expression,
             executors: $graphRegistry,
             policy: $this->options->policy,
         );
@@ -43,7 +43,7 @@ final class ExecutionGraphFactory
             : null;
 
         $workflowEngine = new WorkflowEngine(
-            $this->evaluationEngine,
+            $this->expression,
             maxRetryAttempts: $this->options->policy->retryPolicy,
         );
 
@@ -57,7 +57,7 @@ final class ExecutionGraphFactory
 
         // Register SubWorkflowStepExecutor unless the caller explicitly overrode
         // the SubWorkflow protocol on this Runner instance.
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->evaluationEngine));
+        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
         foreach ($this->options->executors as $override) {
             $graphRegistry->register($override);
         }

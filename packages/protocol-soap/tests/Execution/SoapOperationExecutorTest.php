@@ -27,9 +27,8 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
@@ -40,6 +39,7 @@ use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -48,7 +48,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-class SoapExecutorMockEngine implements EvaluationEngineInterface
+class SoapExecutorMockEngine extends TestExpression
 {
     public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
     {
@@ -198,7 +198,7 @@ function soapExecutor(SoapExecutorFakeClient $client, OperationResolverInterface
         requestBuilder: new SoapRequestBuilder(
             requestFactory: $psr17,
             streamFactory: $psr17,
-            evaluationEngine: new SoapExecutorMockEngine(),
+            expression: new SoapExecutorMockEngine(),
         ),
         httpClient: $client,
         responseMapper: new SoapResponseTransferMapper(),
@@ -222,7 +222,7 @@ it('supports WSDL steps and rejects non-SOAP steps', function (): void {
         requestBuilder: new SoapRequestBuilder(
             requestFactory: new HttpFactory(),
             streamFactory: new HttpFactory(),
-            evaluationEngine: new SoapExecutorMockEngine(),
+            expression: new SoapExecutorMockEngine(),
         ),
         httpClient: new SoapExecutorFakeClient(new Response(200)),
         responseMapper: new SoapResponseTransferMapper(),

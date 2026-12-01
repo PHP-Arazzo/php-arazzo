@@ -12,7 +12,7 @@ use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
@@ -153,7 +153,7 @@ function makeResumer(
     ResumerMockStore $store,
     DefinitionStoreInterface $definitions,
     OutputExtractorInterface $extractor,
-    EvaluationEngineInterface $engine,
+    ExpressionInterface $engine,
     RecordingStepOutcomeHandler $outcomeHandler,
     ResumerSpyLogger $logger,
 ): CorrelationResumer {
@@ -174,7 +174,7 @@ it('does nothing when the correlation is not found', function (): void {
         $store,
         new RecordingDefinitionStore(),
         \Mockery::mock(OutputExtractorInterface::class),
-        \Mockery::mock(EvaluationEngineInterface::class),
+        \Mockery::mock(ExpressionInterface::class),
         $outcomeHandler,
         $logger,
     );
@@ -197,7 +197,7 @@ it('logs and does nothing when persisted state is missing', function (): void {
         $store,
         new RecordingDefinitionStore(),
         \Mockery::mock(OutputExtractorInterface::class),
-        \Mockery::mock(EvaluationEngineInterface::class),
+        \Mockery::mock(ExpressionInterface::class),
         $outcomeHandler,
         $logger,
     );
@@ -221,7 +221,7 @@ it('reports a missing definition when the persisted definitionId is not scalar',
         $store,
         new RecordingDefinitionStore(),
         \Mockery::mock(OutputExtractorInterface::class),
-        \Mockery::mock(EvaluationEngineInterface::class),
+        \Mockery::mock(ExpressionInterface::class),
         $outcomeHandler,
         $logger,
     );
@@ -248,7 +248,7 @@ it('reports a missing workflow when the persisted workflowId is not scalar', fun
         $store,
         new RecordingDefinitionStore($document),
         \Mockery::mock(OutputExtractorInterface::class),
-        \Mockery::mock(EvaluationEngineInterface::class),
+        \Mockery::mock(ExpressionInterface::class),
         $outcomeHandler,
         $logger,
     );
@@ -274,7 +274,7 @@ it('falls back to a 200 status when the resumption payload carries a non-int sta
         $store,
         new RecordingDefinitionStore($document),
         \Mockery::mock(OutputExtractorInterface::class)->shouldReceive('extractOutputs')->andReturn([])->getMock(),
-        \Mockery::mock(EvaluationEngineInterface::class)->shouldReceive('evaluateSuccessCriteria')->andReturn(true)->getMock(),
+        \Mockery::mock(ExpressionInterface::class)->shouldReceive('evaluateSuccessCriteria')->andReturn(true)->getMock(),
         $outcomeHandler,
         new ResumerSpyLogger(),
     );
@@ -299,7 +299,7 @@ it('marks a resumed receive step as having received a message', function (): voi
         $store,
         new RecordingDefinitionStore($document),
         \Mockery::mock(OutputExtractorInterface::class)->shouldReceive('extractOutputs')->andReturn([])->getMock(),
-        \Mockery::mock(EvaluationEngineInterface::class)->shouldReceive('evaluateSuccessCriteria')->andReturn(true)->getMock(),
+        \Mockery::mock(ExpressionInterface::class)->shouldReceive('evaluateSuccessCriteria')->andReturn(true)->getMock(),
         new RecordingStepOutcomeHandler(),
         new ResumerSpyLogger(),
     );

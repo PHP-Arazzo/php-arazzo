@@ -15,7 +15,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepPipeline;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
@@ -38,14 +38,14 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
     public function __construct(
         private OpenApiExecutorInterface $openApiExecutor,
         private OpenApiOperationResolver $operationResolver,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         private OutputExtractorInterface $outputExtractor,
         private ResponseValidatorInterface $schemaValidator,
         private bool $strictDefault = true,
         private ?IdempotencyKeyInjector $injector = null,
         private ?RequestValidatorInterface $requestValidator = null,
     ) {
-        $this->pipeline = new HttpStepPipeline($this->evaluationEngine);
+        $this->pipeline = new HttpStepPipeline($this->expression);
     }
 
     public function withPipeline(HttpStepPipeline $pipeline): self

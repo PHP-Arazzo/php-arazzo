@@ -12,7 +12,7 @@ use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 /**
- * @internal stays out of the advertised contract; consumed by the ExpressionEngine facade.
+ * @internal stays out of the advertised contract; consumed by the Expression facade.
  */
 final class SelectorEvaluator
 {

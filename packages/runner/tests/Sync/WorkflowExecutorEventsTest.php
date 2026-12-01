@@ -21,7 +21,7 @@ use Alama\Arazzo\Runner\Events\StepStartedEvent;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 
 function createRecordingStepExec(bool $succeed = true, ?Throwable $throw = null): StepExecutor
 {
@@ -68,7 +68,7 @@ it('dispatches happy-path sequence RunStartedEvent -> StepStartedEvent -> StepEx
     $log = [];
     captureEvents($d, $log);
 
-    (new WorkflowExecutor(createRecordingStepExec(), new WorkflowEngine(new TestEvaluationEngine()), events: $d))->execute($wf, docWithWorkflow($wf), []);
+    (new WorkflowExecutor(createRecordingStepExec(), new WorkflowEngine(new TestExpression()), events: $d))->execute($wf, docWithWorkflow($wf), []);
 
     expect($log)->toBe(['RunStartedEvent', 'StepStartedEvent', 'StepExecutedEvent', 'RunCompletedEvent']);
 });
@@ -81,7 +81,7 @@ it('dispatches StepFailedEvent + RunFailedEvent on step failure', function () {
     $log = [];
     captureEvents($d, $log);
 
-    (new WorkflowExecutor(createRecordingStepExec(succeed: false), new WorkflowEngine(new TestEvaluationEngine()), events: $d))->execute($wf, docWithWorkflow($wf), []);
+    (new WorkflowExecutor(createRecordingStepExec(succeed: false), new WorkflowEngine(new TestExpression()), events: $d))->execute($wf, docWithWorkflow($wf), []);
 
     expect($log)->toBe(['RunStartedEvent', 'StepStartedEvent', 'StepFailedEvent', 'RunFailedEvent']);
 });
@@ -94,7 +94,7 @@ it('dispatches RunFailedEvent and rethrows on caught exception', function () {
     $log = [];
     captureEvents($d, $log);
 
-    $executor = new WorkflowExecutor(createRecordingStepExec(throw: new RuntimeException('crash')), new WorkflowEngine(new TestEvaluationEngine()), events: $d);
+    $executor = new WorkflowExecutor(createRecordingStepExec(throw: new RuntimeException('crash')), new WorkflowEngine(new TestExpression()), events: $d);
 
     expect(fn () => $executor->execute($wf, docWithWorkflow($wf), []))
         ->toThrow(RuntimeException::class, 'crash');

@@ -13,7 +13,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
@@ -21,7 +21,7 @@ use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 
 it('resolves a Selector output through SelectorEvaluator', function () {
-    $exprEngine = Mockery::mock(EvaluationEngineInterface::class);
+    $exprEngine = Mockery::mock(ExpressionInterface::class);
     $exprEngine->shouldReceive('evaluateSelector')->once()->andReturn('bar');
 
     $store = Mockery::mock(ExecutionStoreInterface::class);
@@ -31,9 +31,9 @@ it('resolves a Selector output through SelectorEvaluator', function () {
 
     $handler = new StepOutcomeHandler(
         $store,
-        new RunControlFlow(new WorkflowEngine(Mockery::mock(EvaluationEngineInterface::class)), Mockery::mock(QueueDriverInterface::class)),
+        new RunControlFlow(new WorkflowEngine(Mockery::mock(ExpressionInterface::class)), Mockery::mock(QueueDriverInterface::class)),
         invoker: Mockery::mock(SubWorkflowInvoker::class),
-        evaluationEngine: $exprEngine,
+        expression: $exprEngine,
     );
 
     $step = StepFactory::http(

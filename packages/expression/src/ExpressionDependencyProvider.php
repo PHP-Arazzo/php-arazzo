@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
-use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
 use Alama\Arazzo\Expression\Internal\EmbeddedExpressionSplitter;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Alama\Arazzo\Expression\Support\ExpressionWalker;
@@ -13,7 +12,7 @@ use Alama\Arazzo\Expression\Xpath\XpathEvaluator;
 
 /**
  * @internal Package-internal dependency factory. Not for external use.
- * Used by ExpressionEngine to construct and cache internal collaborators.
+ * Used by Expression to construct and cache internal collaborators.
  */
 final class ExpressionDependencyProvider
 {
@@ -26,11 +25,6 @@ final class ExpressionDependencyProvider
     private ?SelectorEvaluator $selectorEvaluator = null;
 
     public function __construct() {}
-
-    public function getExpressionEngine(): ExpressionEngineInterface
-    {
-        return new ExpressionEngine();
-    }
 
     public function getExpressionEvaluator(): ExpressionEvaluator
     {

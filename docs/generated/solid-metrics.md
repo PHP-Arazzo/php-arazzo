@@ -27,17 +27,17 @@ quadrantChart
     cli/Exceptions: [0.333, 0.333]
     cli/Generator: [1, 0]
     cli/Renderer: [0.5, 0]
-    contracts/Attributes: [0.133, 0]
+    contracts/Attributes: [0.143, 0]
     contracts/Clock: [0, 0]
     contracts/Data: [0.143, 0]
     contracts/Dependency: [0.286, 0]
     contracts/Discovery: [0.2, 0]
     contracts/Exceptions: [0.091, 0.1]
-    contracts/Interfaces: [0.103, 1]
+    contracts/Interfaces: [0.108, 1]
     contracts/Observability: [0, 0.5]
     contracts/Policy: [0, 0]
-    contracts/Spec: [0.035, 0.016]
-    contracts/State: [0.095, 0]
+    contracts/Spec: [0.038, 0.016]
+    contracts/State: [0.091, 0]
     contracts/Support: [0, 0.2]
     contracts/Validation: [0.105, 0]
     document/Parser: [0.286, 0.065]
@@ -51,20 +51,12 @@ quadrantChart
     engine/Execution: [0.4, 0]
     engine/Runtime: [0.6, 0.19]
     engine/_: [1, 0.5]
-    evaluation/Condition: [0.889, 0.111]
-    evaluation/Data: [0.4, 0]
-    evaluation/Enum: [0, 0]
-    evaluation/Events: [0.333, 0]
-    evaluation/Exceptions: [0.333, 0]
-    evaluation/Interfaces: [0.6, 1]
-    evaluation/Plugins: [1, 0]
-    evaluation/Registries: [0.857, 0]
-    evaluation/_: [0.519, 0.167]
     expression/Ast: [0.333, 0]
-    expression/Data: [0.238, 0]
+    expression/Criteria: [0.9, 0.111]
+    expression/Data: [0.25, 0]
     expression/Enum: [0, 0]
-    expression/Exceptions: [0.083, 0]
-    expression/Interfaces: [0.333, 1]
+    expression/Exceptions: [0.091, 0]
+    expression/Interfaces: [0.5, 1]
     expression/Internal: [0.778, 0]
     expression/JsonPath: [0.667, 0.111]
     expression/Plugins: [1, 0]
@@ -72,14 +64,14 @@ quadrantChart
     expression/Registries: [0.625, 0]
     expression/Support: [0.714, 0]
     expression/Xpath: [0.5, 0.333]
-    expression/_: [0.667, 0]
+    expression/_: [0.469, 0.1]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.85, 0.063]
+    protocol-http/Execution: [0.842, 0.063]
     protocol-http/Plugins: [0.846, 0]
     protocol-http/Policy: [0.429, 0]
-    protocol-http/Resolver: [0.813, 0]
-    protocol-http/_: [0.923, 0]
+    protocol-http/Resolver: [0.8, 0]
+    protocol-http/_: [0.909, 0]
     protocol-rpc/Exceptions: [0.2, 0]
     protocol-rpc/Execution: [0.875, 0]
     protocol-rpc/Normalizer: [0.5, 0]
@@ -104,7 +96,7 @@ quadrantChart
     runner/Registries: [0.6, 0]
     runner/Store: [0.6, 0]
     runner/Sync: [0.84, 0]
-    runner/_: [0.75, 0.667]
+    runner/_: [0.737, 0.667]
     sources/Exceptions: [0, 0]
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.667, 0.167]
@@ -136,14 +128,13 @@ Contracts declaring more than 7 methods:
 
 | Interface | Methods |
 |---|---:|
+| `ExpressionInterface` <small>expression</small> | 18 |
 | `WorkflowContextInterface` <small>contracts</small> | 16 |
 | `AsyncRunnerInterface` <small>runner</small> | 16 |
-| `ExpressionEngineInterface` <small>expression</small> | 14 |
 | `EvaluationInputInterface` <small>expression</small> | 12 |
 | `SourcesInterface` <small>sources</small> | 11 |
 | `RunnerInterface` <small>runner</small> | 10 |
 | `ExecutionStoreInterface` <small>runner</small> | 9 |
-| `EvaluationEngineInterface` <small>evaluation</small> | 8 |
 
 ## Concrete hubs (DIP)
 

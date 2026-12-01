@@ -11,7 +11,7 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\Reusable;
@@ -24,9 +24,8 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
@@ -52,7 +51,7 @@ afterEach(function (): void {
 });
 
 it('rehydrates ExecutionState from persisted executionId payload and ignores non-array step records in StepExecutionWorker', function (): void {
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $queue = new SyncQueueDriver();
@@ -109,7 +108,7 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
 });
 
 it('handles expression/literal outputs, reusable sub-workflow failure actions, call-stack merging, and downstream dispatch in StepOutcomeHandler', function (): void {
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $store = new InMemoryExecutionStore();
     $queue = new SyncQueueDriver();
 
@@ -121,7 +120,7 @@ it('handles expression/literal outputs, reusable sub-workflow failure actions, c
         null,
         new StepFlow(onFailure: [new Reusable('$components.failureActions.recoverRef')]),
         new StepIo(outputs: [
-            'exprOut' => new Expression('$inputs.name'),
+            'exprOut' => new SpecExpression('$inputs.name'),
             'litOut' => 'constant',
         ]),
         'opA',
@@ -160,13 +159,13 @@ it('handles expression/literal outputs, reusable sub-workflow failure actions, c
 });
 
 it('covers WorkflowEngine goto parameters, reusable validation errors, cycle/depth guards, dependency skipping, and failing output evaluation', function (): void {
-    $realEngine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $realEngine = Expression::create();
     $wfEngine = new WorkflowEngine($realEngine);
 
     // 1. Goto with expression, literal, and Reusable parameters targeting a second workflow.
     $gotoAction = new SuccessGotoAction('jump', null, 'wf2', [], [
         new Reusable('$components.parameters.shared'),
-        new Parameter('fromExpr', ParameterIn::Query, new Expression('$inputs.seed')),
+        new Parameter('fromExpr', ParameterIn::Query, new SpecExpression('$inputs.seed')),
         new Parameter('fromLit', ParameterIn::Query, 'static'),
     ]);
     $stepA = StepFactory::http('A', null, new StepFlow(onSuccess: [$gotoAction]), new StepIo(), 'opA');
@@ -216,9 +215,9 @@ it('covers WorkflowEngine goto parameters, reusable validation errors, cycle/dep
     expect($next->stepId)->toBe('s2');
 
     // 6. evaluateWorkflowOutputs catches throwable and returns null for that output.
-    $throwingEval = Mockery::mock(EvaluationEngineInterface::class);
+    $throwingEval = Mockery::mock(ExpressionInterface::class);
     $throwingEval->shouldReceive('evaluate')->once()->andThrow(new RuntimeException('eval boom'));
-    $outWf = new Workflow('wfOut', null, null, null, [], [], [], [], ['broken' => new Expression('$steps.x.outputs.y')], []);
+    $outWf = new Workflow('wfOut', null, null, null, [], [], [], [], ['broken' => new SpecExpression('$steps.x.outputs.y')], []);
     $evaluated = (new WorkflowEngine($throwingEval))->evaluateWorkflowOutputs($outWf, ExecutionState::start('e', 'd', 'wfOut'));
     expect($evaluated)->toBe(['broken' => null]);
 });
@@ -267,7 +266,7 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
         ->and($stub->calls)->toBe(1);
 
     // Reusable SubWorkflowSuccessAction in StepOutcomeHandler + multi-workflow RetryAction target + memoized WorkflowExecutor dependency.
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $wfEngine = new WorkflowEngine($engine);
     $subOk = new SubWorkflowSuccessAction('callOk', 'base', [], []);
     $sOk = StepFactory::http('sOk', null, new StepFlow(onSuccess: [new Reusable('$components.successActions.okRef')]), new StepIo(), 'opOk');

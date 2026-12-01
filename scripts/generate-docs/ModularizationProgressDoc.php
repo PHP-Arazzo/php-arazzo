@@ -26,7 +26,7 @@ MD;
  * @var array<string, list<string>>
  */
 const FACADE_PAIRS = [
-    'packages/expression/src' => ['ExpressionEngineInterface.php', 'ExpressionEngine.php'],
+    'packages/expression/src' => ['ExpressionInterface.php', 'Expression.php'],
     'packages/document/src' => ['DocumentInterface.php', 'Document.php'],
     'packages/runner/src' => ['RunnerFacadeInterface.php', 'RunnerFacade.php'],
 ];

@@ -13,8 +13,8 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
@@ -32,14 +32,14 @@ it('routes SubWorkflowSuccessAction to SubWorkflowInvoker', function () {
     $store->shouldReceive('hasPendingCorrelations')->once()->andReturn(false);
     $store->shouldReceive('markCompleted')->once();
 
-    $resolver = Mockery::mock(EvaluationEngineInterface::class);
+    $resolver = Mockery::mock(ExpressionInterface::class);
     $resolver->shouldReceive('evaluateCriteria')->andReturn(new CriterionResultCollection([]));
 
     $handler = new StepOutcomeHandler(
         $store,
         new RunControlFlow(new WorkflowEngine($resolver), Mockery::mock(QueueDriverInterface::class)),
         invoker: $invoker,
-        evaluationEngine: Mockery::mock(EvaluationEngineInterface::class),
+        expression: Mockery::mock(ExpressionInterface::class),
     );
 
     $step = StepFactory::http(

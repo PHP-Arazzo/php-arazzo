@@ -6,13 +6,12 @@ use Alama\Arazzo\Contracts\Spec\Action\SubWorkflowSuccessAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Execution\Data\SubWorkflowResult;
@@ -56,12 +55,12 @@ it('binds parameters, executes child workflow, returns SubWorkflowResult', funct
         })
         ->andReturn(new WorkflowExecutionResult('reconcile', ExecutionStatus::Succeeded, ['some_output' => 'val'], []));
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
 
     $parent = new WorkflowContext($definitionId, ['rideId' => 'r-42']);
     $action = new SubWorkflowSuccessAction(
         'call', 'reconcile',
-        ['ride' => new Expression('{$inputs.rideId}')],
+        ['ride' => new SpecExpression('{$inputs.rideId}')],
         [],
     );
 
@@ -88,7 +87,7 @@ it('throws ExecutionException when sub workflow cannot be found', function () {
     $definitionId = $registry->save($document);
 
     $executor = Mockery::mock(WorkflowExecutor::class);
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
 
     $parent = new WorkflowContext($definitionId, []);
     $action = new SubWorkflowSuccessAction(

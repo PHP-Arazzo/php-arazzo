@@ -14,7 +14,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 
 /**
  * wsdl-step rules (Arazzo Specification, Step Object):
@@ -33,7 +33,7 @@ use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
 final class WsdlStepRule implements ValidationRuleInterface
 {
     public function __construct(
-        private readonly ?ExpressionEngineInterface $engine = null,
+        private readonly ?ExpressionInterface $engine = null,
     ) {}
 
     public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void

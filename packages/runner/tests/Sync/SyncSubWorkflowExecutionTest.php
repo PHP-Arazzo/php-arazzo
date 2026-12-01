@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -18,8 +18,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
@@ -50,13 +49,13 @@ function subWorkflowDocument(): ArazzoDocument
                 'fetch',
                 null,
                 new StepFlow(),
-                new StepIo(outputs: ['id' => new Expression('$response.body#/id')]),
+                new StepIo(outputs: ['id' => new SpecExpression('$response.body#/id')]),
                 'get-order',
             ),
         ],
         successActions: [],
         failureActions: [],
-        outputs: ['order_id' => new Expression('$steps.fetch.outputs.id')],
+        outputs: ['order_id' => new SpecExpression('$steps.fetch.outputs.id')],
         parameters: [],
     );
 
@@ -77,7 +76,7 @@ function subWorkflowDocument(): ArazzoDocument
         ],
         successActions: [],
         failureActions: [],
-        outputs: ['order_id' => new Expression('$steps.call-child.outputs.order_id')],
+        outputs: ['order_id' => new SpecExpression('$steps.call-child.outputs.order_id')],
         parameters: [],
     );
 
@@ -111,12 +110,12 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
         new Operation([]),
     ));
 
-    $evaluation = new EvaluationEngine(expression: new ExpressionEngine());
+    $evaluation = Expression::create();
     $httpPlugin = new HttpStepExecutor(
         new FakeOpenApiExecutor($response ?? new Response(200, ['Content-Type' => 'application/json'], '{"id":"ord_1"}')),
         $resolver,
         $evaluation,
-        new StepOutputExtractor($resolver, $evaluation, new ExpressionEngine()),
+        new StepOutputExtractor($resolver, $evaluation),
         new FakeResponseValidator(),
     );
 

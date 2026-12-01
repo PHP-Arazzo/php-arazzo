@@ -20,8 +20,8 @@ use Alama\Arazzo\Contracts\Spec\Reusable;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\GotoTargetNotFoundException;
 use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
@@ -47,7 +47,7 @@ final class WorkflowEngine
      *                                         explicit RetryPolicy is supplied.
      */
     public function __construct(
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         int|null|RetryPolicy $maxRetryAttempts = null,
         private float $retryBackoffMultiplier = 1.0,
     ) {
@@ -99,7 +99,7 @@ final class WorkflowEngine
         foreach ($workflow->outputs as $name => $expression) {
             try {
                 $outputs[$name] = $expression instanceof Expression
-                    ? $this->evaluationEngine->evaluate($expression, new EvaluationContext($context))
+                    ? $this->expression->evaluate($expression, new EvaluationContext($context))
                     : $expression;
             } catch (\Throwable) {
                 $outputs[$name] = null;
@@ -139,7 +139,7 @@ final class WorkflowEngine
         bool $criteriaMet,
     ): array {
         foreach ($this->navigator->resolveActions($document, $workflow, $step, $criteriaMet) as $action) {
-            $criteriaResults = $this->evaluationEngine->evaluateCriteria($action->criteria, $step, $state->toContext(), $document);
+            $criteriaResults = $this->expression->evaluateCriteria($action->criteria, $step, $state->toContext(), $document);
             if (!$criteriaResults->criteriaMet()) {
                 continue;
             }
@@ -256,7 +256,7 @@ final class WorkflowEngine
             }
 
             $value = $parameter->value instanceof Expression
-                ? $this->evaluationEngine->evaluate($parameter->value, new EvaluationContext($gotoState->toContext(), $step->stepId))
+                ? $this->expression->evaluate($parameter->value, new EvaluationContext($gotoState->toContext(), $step->stepId))
                 : $parameter->value;
 
             $inputs = $gotoState->inputs;

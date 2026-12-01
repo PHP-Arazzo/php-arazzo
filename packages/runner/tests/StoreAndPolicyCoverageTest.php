@@ -11,7 +11,7 @@ use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -25,8 +25,7 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Document\OperationResolverInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\InvalidSourcePolicyException;
@@ -104,7 +103,7 @@ it('covers InMemoryLockManager tryAcquire and release', function (): void {
 });
 
 it('extracts Selector, JSONPath, runtime Expression, and literal outputs via EvaluationOutputExtractor', function (): void {
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
     $extractor = new EvaluationOutputExtractor($engine);
 
     $step = new Step(
@@ -114,8 +113,8 @@ it('extracts Selector, JSONPath, runtime Expression, and literal outputs via Eva
         new StepFlow(),
         new StepIo(outputs: [
             'sel' => new Selector(null, '$.response.body.id', ExpressionType::JsonPath),
-            'jp' => new Expression('$.name'),
-            'expr' => new Expression('$inputs.greeting'),
+            'jp' => new SpecExpression('$.name'),
+            'expr' => new SpecExpression('$inputs.greeting'),
             'lit' => 'fixed',
         ]),
     );
@@ -258,7 +257,7 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
     $definitions = new InMemoryDefinitionStore();
     $defId = $definitions->save($doc, 'pinned-v1');
     $queue = new SyncQueueDriver();
-    $engine = new EvaluationEngine(expression: ExpressionEngine::create());
+    $engine = Expression::create();
 
     $resolver = Mockery::mock(OperationResolverInterface::class);
     $resolver->shouldReceive('supportsStep')->andReturn(false);
@@ -329,7 +328,7 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
 it('exposes SubWorkflowStepExecutor metadata', function (): void {
     $sub = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
-        new EvaluationEngine(expression: ExpressionEngine::create()),
+        Expression::create(),
     );
 
     expect($sub->name())->toBe('subworkflow')

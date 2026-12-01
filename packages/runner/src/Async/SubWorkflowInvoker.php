@@ -10,8 +10,8 @@ use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
 use Alama\Arazzo\Runner\Execution\Data\SubWorkflowResult;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -24,7 +24,7 @@ class SubWorkflowInvoker
     public function __construct(
         private DefinitionStoreInterface $definitions,
         private WorkflowExecutor $executor,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
     ) {}
 
     public function invoke(
@@ -45,8 +45,8 @@ class SubWorkflowInvoker
 
         $bound = array_map(function ($spec) use ($parent) {
             return match (true) {
-                $spec instanceof Expression => $this->evaluationEngine->evaluate($spec, new EvaluationContext($parent, '__invoke__')),
-                $spec instanceof Selector => $this->evaluationEngine->evaluateSelector($spec, $parent, '__invoke__'),
+                $spec instanceof Expression => $this->expression->evaluate($spec, new EvaluationContext($parent, '__invoke__')),
+                $spec instanceof Selector => $this->expression->evaluateSelector($spec, $parent, '__invoke__'),
                 default => $spec,
             };
         }, $action->parameters);

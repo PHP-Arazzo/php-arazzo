@@ -5,9 +5,8 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Lexer;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
@@ -90,8 +89,8 @@ it('preserves raw body, content type, and transport category on synthetic failur
     $document = $classificationHarness->boot($fixture);
     $runtime = $classificationHarness->sourceRuntime();
     $documents = $runtime->document;
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
-    $outputExtractor = new StepOutputExtractor($runtime->operations, $engine, new ExpressionEngine());
+    $engine = Expression::create();
+    $outputExtractor = new StepOutputExtractor($runtime->operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($runtime->operations);
 
     $executor = new HttpStepExecutor(
@@ -157,8 +156,8 @@ it('classifies unmet-criteria failures on step events while keeping execution fa
     $document = $classificationHarness->boot($fixture);
     $runtime = $classificationHarness->sourceRuntime();
     $documents = $runtime->document;
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
-    $outputExtractor = new StepOutputExtractor($runtime->operations, $engine, new ExpressionEngine());
+    $engine = Expression::create();
+    $outputExtractor = new StepOutputExtractor($runtime->operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($runtime->operations);
 
     foreach ($fixture['responses'] as $response) {

@@ -16,7 +16,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
 use LogicException;
 use Mockery;
@@ -24,7 +24,7 @@ use Mockery;
 it('rejects async fields on 1.0 doc at execution', function () {
     $executor = new AsyncApiStepExecutor(
         Mockery::mock(PendingCorrelationRegistryInterface::class),
-        Mockery::mock(EvaluationEngineInterface::class),
+        Mockery::mock(ExpressionInterface::class),
         Mockery::mock(HttpClientInterface::class),
     );
 
@@ -46,7 +46,7 @@ it('accepts async fields on 1.1 doc', function () {
     $pending = Mockery::mock(PendingCorrelationRegistryInterface::class);
     $pending->shouldReceive('create')->with('corr-1', 'exec_1', 'step1', 'test/channel', null)->once();
 
-    $engine = Mockery::mock(EvaluationEngineInterface::class);
+    $engine = Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('evaluate')->once()->andReturn('corr-1');
 
     $executor = new AsyncApiStepExecutor(

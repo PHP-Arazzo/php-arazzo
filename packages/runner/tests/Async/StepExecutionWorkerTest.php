@@ -20,9 +20,8 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
@@ -35,6 +34,7 @@ use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Closure;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -64,7 +64,7 @@ class WorkerMockLockManager implements LockManagerInterface
     public function release(string $key): void {}
 }
 
-class WorkerMockExpressionResolver implements EvaluationEngineInterface
+class WorkerMockExpressionResolver extends TestExpression
 {
     public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
     {

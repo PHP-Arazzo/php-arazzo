@@ -12,7 +12,7 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ErrorClassifier;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Execution\Defaults\EvaluationOutputExtractor;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
@@ -34,13 +34,13 @@ class StepExecutor
      * @param  list<OperationExecutorPluginInterface>  $localExecutors
      */
     public function __construct(
-        private readonly EvaluationEngineInterface $evaluationEngine,
+        private readonly ExpressionInterface $expression,
         private readonly ?OperationExecutorRegistry $executors = null,
         private readonly array $localExecutors = [],
         ?OutputExtractorInterface $outputExtractor = null,
         ?ExecutionPolicy $policy = null,
     ) {
-        $this->outputExtractor = $outputExtractor ?? new EvaluationOutputExtractor($evaluationEngine);
+        $this->outputExtractor = $outputExtractor ?? new EvaluationOutputExtractor($expression);
         $this->policy = $policy;
     }
 
@@ -113,7 +113,7 @@ class StepExecutor
             }
         }
 
-        return [$context, $this->evaluationEngine->evaluateSuccessCriteria($step, $context, $document)];
+        return [$context, $this->expression->evaluateSuccessCriteria($step, $context, $document)];
     }
 
     /**

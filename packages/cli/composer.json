@@ -8,7 +8,6 @@
         "php": "^8.4",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-evaluation": "@dev",
         "php-arazzo/arazzo-expression": "@dev",
         "php-arazzo/arazzo-protocol-http": "@dev",
         "php-arazzo/arazzo-runner": "@dev",

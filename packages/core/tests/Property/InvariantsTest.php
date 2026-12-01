@@ -9,7 +9,7 @@ use Alama\Arazzo\Expression\JsonPointer;
 use Alama\Arazzo\Expression\Lexer;
 use Alama\Arazzo\Runner\Execution\Enum\TransitionType;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Alama\Arazzo\Tests\Support\Fx;
 
 /**
@@ -130,7 +130,7 @@ it('returns acyclic-consistent topological orders for random DAGs and finds cycl
 it('never retries beyond the configured ceiling', function (): void {
     mt_srand(20260827);
 
-    $resolver = new TestEvaluationEngine();
+    $resolver = new TestExpression();
     $document = Fx::doc([
         Fx::wf('wf', [
             Fx::step('flaky'),

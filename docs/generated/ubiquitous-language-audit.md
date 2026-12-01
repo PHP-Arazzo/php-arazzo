@@ -63,16 +63,17 @@ Evans' first question: does the code speak one language?
 
 | Name | Locations | Packages |
 |---|---|---|
-| `Lexer` | `Expression\Lexer`<br/>`Evaluation\Condition\Lexer` | expression, evaluation |
+| `Expression` | `Contracts\Spec\Expression`<br/>`Expression\Expression` | contracts, expression |
+| `Lexer` | `Expression\Criteria\Condition\Lexer`<br/>`Expression\Lexer` | expression |
 | `NormalizedOpenApiOperation` | `Contracts\Spec\NormalizedOpenApiOperation`<br/>`Document\NormalizedOpenApiOperation` | contracts, document |
-| `Parser` | `Expression\JsonPath\Parser`<br/>`Expression\Parser`<br/>`Evaluation\Condition\Parser`<br/>`Document\Parser\Parser` | expression, evaluation, document |
-| `ParserInterface` | `Expression\Interfaces\ParserInterface`<br/>`Evaluation\Condition\ParserInterface` | expression, evaluation |
+| `Parser` | `Expression\Criteria\Condition\Parser`<br/>`Expression\JsonPath\Parser`<br/>`Expression\Parser`<br/>`Document\Parser\Parser` | expression, document |
+| `ParserInterface` | `Expression\Criteria\Condition\ParserInterface`<br/>`Expression\Interfaces\ParserInterface` | expression |
 | `ResolvedOperation` | `Contracts\Spec\ResolvedOperation`<br/>`Document\ResolvedOperation` | contracts, document |
 | `SourceFetchException` | `Sources\Exceptions\SourceFetchException`<br/>`Sources\Resolver\Exceptions\SourceFetchException` | sources |
 | `SourceParseException` | `Sources\Exceptions\SourceParseException`<br/>`Sources\Resolver\Exceptions\SourceParseException` | sources |
 | `SourceResolutionException` | `Sources\Exceptions\SourceResolutionException`<br/>`Sources\Resolver\Exceptions\SourceResolutionException` | sources |
-| `Token` | `Expression\Data\Token`<br/>`Evaluation\Condition\Token` | expression, evaluation |
-| `TokenKind` | `Expression\Enum\TokenKind`<br/>`Evaluation\Enum\TokenKind` | expression, evaluation |
+| `Token` | `Expression\Criteria\Condition\Token`<br/>`Expression\Data\Token` | expression |
+| `TokenKind` | `Expression\Criteria\Enum\TokenKind`<br/>`Expression\Enum\TokenKind` | expression |
 | `Transition` | `Engine\Data\Transition`<br/>`Runner\Execution\Data\Transition` | engine, runner |
 | `UnresolvableReferenceException` | `Sources\Exceptions\UnresolvableReferenceException`<br/>`Sources\Resolver\Exceptions\UnresolvableReferenceException` | sources |
 | `UnsupportedSourceVersionException` | `Sources\Exceptions\UnsupportedSourceVersionException`<br/>`Sources\Resolver\Exceptions\UnsupportedSourceVersionException`<br/>`Protocol\Soap\Exceptions\UnsupportedSourceVersionException` | sources, protocol-soap |

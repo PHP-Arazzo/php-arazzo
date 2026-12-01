@@ -20,10 +20,10 @@ classDiagram
     class E_AuthoringException["AuthoringException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_CliException["CliException<br/><small>cli:Exceptions</small>"]:::domain
     class E_CliExecutionException["CliExecutionException<br/><small>cli:Exceptions</small>"]:::domain
-    class E_ConditionLexException["ConditionLexException<br/><small>evaluation:Condition</small>"]:::domain
-    class E_ConditionSyntaxException["ConditionSyntaxException<br/><small>evaluation:Condition</small>"]:::domain
+    class E_ConditionLexException["ConditionLexException<br/><small>expression:Criteria</small>"]:::domain
+    class E_ConditionSyntaxException["ConditionSyntaxException<br/><small>expression:Criteria</small>"]:::domain
     class E_CriteriaException["CriteriaException<br/><small>contracts:Exceptions</small>"]:::domain
-    class E_CriterionEvaluationException["CriterionEvaluationException<br/><small>evaluation:Exceptions</small>"]:::domain
+    class E_CriterionEvaluationException["CriterionEvaluationException<br/><small>expression:Criteria</small>"]:::domain
     class E_CustomTagsForbiddenException["CustomTagsForbiddenException<br/><small>document:Parser</small>"]:::domain
     class E_DecodeException["DecodeException<br/><small>document:Parser</small>"]:::domain
     class E_DecodeLimitException["DecodeLimitException<br/><small>document:Parser</small>"]:::domain
@@ -65,7 +65,7 @@ classDiagram
     class E_ProtobufResolutionException["ProtobufResolutionException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_ProtocolException["ProtocolException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_RateLimitExceededException["RateLimitExceededException<br/><small>protocol-http:Exceptions</small>"]:::domain
-    class E_RegistryInitializationException["RegistryInitializationException<br/><small>evaluation:Exceptions</small>"]:::domain
+    class E_RegistryInitializationException["RegistryInitializationException<br/><small>expression:Criteria</small>"]:::domain
     class E_RpcCodecException["RpcCodecException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_RpcExecutionException["RpcExecutionException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_RunnerException["RunnerException<br/><small>runner:Exceptions</small>"]:::domain
@@ -182,10 +182,10 @@ classDiagram
 | `AuthoringException` | `RuntimeException` | contracts:Exceptions |
 | `CliException` | `RuntimeException` | cli:Exceptions |
 | `CliExecutionException` | `CliException` | cli:Exceptions |
-| `ConditionLexException` | `ConditionSyntaxException` | evaluation:Condition |
-| `ConditionSyntaxException` | `ArazzoException` | evaluation:Condition |
+| `ConditionLexException` | `ConditionSyntaxException` | expression:Criteria |
+| `ConditionSyntaxException` | `ArazzoException` | expression:Criteria |
 | `CriteriaException` | `RuntimeException` | contracts:Exceptions |
-| `CriterionEvaluationException` | `ArazzoException` | evaluation:Exceptions |
+| `CriterionEvaluationException` | `ArazzoException` | expression:Criteria |
 | `CustomTagsForbiddenException` | `DecodeLimitException` | document:Parser |
 | `DecodeException` | `RuntimeException` | document:Parser |
 | `DecodeLimitException` | `DecodeException` | document:Parser |
@@ -227,7 +227,7 @@ classDiagram
 | `ProtobufResolutionException` | `EngineException` | protocol-rpc:Exceptions |
 | `ProtocolException` | `RuntimeException` | contracts:Exceptions |
 | `RateLimitExceededException` | `EngineException` | protocol-http:Exceptions |
-| `RegistryInitializationException` | `InvalidArgumentException` | evaluation:Exceptions |
+| `RegistryInitializationException` | `InvalidArgumentException` | expression:Criteria |
 | `RpcCodecException` | `EngineException` | protocol-rpc:Exceptions |
 | `RpcExecutionException` | `ExecutionException` | protocol-rpc:Exceptions |
 | `RunnerException` | `RuntimeException` | runner:Exceptions |

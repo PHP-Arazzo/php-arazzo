@@ -11,10 +11,9 @@ use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Engine\Execution\TypeCaster;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Enum\ReferenceKind;
-use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use cebe\openapi\spec\Reference;
@@ -29,17 +28,13 @@ use Psr\Log\LoggerInterface;
  */
 class StepOutputExtractor implements OutputExtractorInterface
 {
-    private readonly ExpressionEngineInterface $inspector;
-
     private readonly TypeCaster $typeCaster;
 
     public function __construct(
         private OpenApiOperationResolver $operationResolver,
-        private EvaluationEngineInterface $evaluationEngine,
-        ExpressionEngineInterface $inspector,
+        private ExpressionInterface $expression,
         private ?LoggerInterface $logger = null,
     ) {
-        $this->inspector = $inspector;
         $this->typeCaster = new TypeCaster();
     }
 
@@ -53,7 +48,7 @@ class StepOutputExtractor implements OutputExtractorInterface
         $outputs = [];
         foreach ($step->io->outputs as $outputName => $expression) {
             if ($expression instanceof Selector) {
-                $outputs[$outputName] = $this->evaluationEngine->evaluateSelector($expression, $context, $step->stepId);
+                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $context, $step->stepId);
 
                 continue;
             }
@@ -62,12 +57,12 @@ class StepOutputExtractor implements OutputExtractorInterface
                 $raw = trim($expression->raw);
 
                 if (str_starts_with($raw, '$.')) {
-                    $outputs[$outputName] = $this->evaluationEngine->jsonPath($raw, is_array($responseBody) ? $responseBody : []);
+                    $outputs[$outputName] = $this->expression->jsonPath($raw, is_array($responseBody) ? $responseBody : []);
 
                     continue;
                 }
 
-                $value = $this->evaluationEngine->evaluate($expression, new EvaluationContext($context, $step->stepId, $document));
+                $value = $this->expression->evaluate($expression, new EvaluationContext($context, $step->stepId, $document));
                 $outputs[$outputName] = $this->castResponseOutput($step, $context, $document, $expression, $value);
             } else {
                 $outputs[$outputName] = $expression;
@@ -101,7 +96,7 @@ class StepOutputExtractor implements OutputExtractorInterface
 
     private function responseBodyPointer(Expression $expression): ?string
     {
-        $ref = $this->inspector->expressionReferences($expression->raw);
+        $ref = $this->expression->expressionReferences($expression->raw);
         if ($ref === null || $ref->jsonPointer === null) {
             return null;
         }

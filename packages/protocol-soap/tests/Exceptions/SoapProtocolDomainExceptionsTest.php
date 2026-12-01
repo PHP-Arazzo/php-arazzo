@@ -16,8 +16,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\EngineException;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Soap\Exceptions\InvalidWsdlDocumentException;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapEnvelopeException;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
@@ -61,7 +60,7 @@ test('SoapResponseTransfer exposes failure, status, and body domain queries (Tel
 
 test('SoapRequestBuilder throws typed SoapExecutionException on missing metadata', function (): void {
     $httpFactory = new HttpFactory();
-    $builder = new SoapRequestBuilder($httpFactory, $httpFactory, new EvaluationEngine(expression: ExpressionEngine::create()));
+    $builder = new SoapRequestBuilder($httpFactory, $httpFactory, Expression::create());
     $source = new SourceDescription('calc', 'https://calc.test/wsdl', SourceType::Wsdl);
     $doc = new ArazzoDocument('1.0.1', new Info('T', null, null, '1'), [$source], [], new Components([], [], [], []), []);
     $step = new Step('s1', null, StepTarget::wsdl('Add'), new StepFlow(), new StepIo());

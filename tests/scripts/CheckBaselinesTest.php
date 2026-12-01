@@ -236,7 +236,7 @@ it('reports a populated inline ignoreErrors list as a suppression', function () 
 
 it('accepts an empty ignoreErrors and never mistakes other lists for suppressions', function () {
     $root = baselineFixture([
-        'packages/evaluation/phpstan.neon.dist' => <<<'NEON'
+        'packages/expression/phpstan.neon.dist' => <<<'NEON'
         includes:
             - phpstan-baseline.neon
 

@@ -9,10 +9,8 @@ use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
-use Alama\Arazzo\Expression\Interfaces\ExpressionEngineInterface;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpRuntimeContext;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepPipeline;
@@ -53,15 +51,12 @@ final readonly class HttpProtocol
         ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
         ?SourcesInterface $sources = null,
-        ?EvaluationEngineInterface $evaluationEngine = null,
-        ?ExpressionEngineInterface $expressionEngine = null,
+        ?ExpressionInterface $expression = null,
     ): self {
         $resolvedClient = $httpClient ?? new Client();
         $resolvedFactory = $requestFactory ?? new HttpFactory();
         $resolvedSources = $sources ?? Sources::create()->withHttpClient($resolvedClient, $resolvedFactory);
-        $resolvedExpr = $expressionEngine ?? ExpressionEngine::create();
-        $resolvedEval = $evaluationEngine ?? new EvaluationEngine(expression: $resolvedExpr);
-        $runtime = new HttpRuntimeContext($resolvedEval, $resolvedExpr);
+        $runtime = new HttpRuntimeContext($expression ?? Expression::create());
 
         return new self($resolvedClient, $resolvedFactory, $resolvedSources, $runtime);
     }
@@ -129,13 +124,13 @@ final readonly class HttpProtocol
         return (new HttpStepExecutor(
             openApiExecutor: $openApiExecutor,
             operationResolver: $this->operationResolver,
-            evaluationEngine: $this->runtime->evaluationEngine,
+            expression: $this->runtime->expression,
             outputExtractor: $this->outputExtractor(),
             schemaValidator: new ResponseSchemaValidator($this->operationResolver),
             strictDefault: $policy->strictValidation,
             injector: $idempotencyInjector,
             requestValidator: new RequestSchemaValidator($this->operationResolver),
-        ))->withPipeline(new HttpStepPipeline($this->runtime->evaluationEngine, $policy));
+        ))->withPipeline(new HttpStepPipeline($this->runtime->expression, $policy));
     }
 
     public function resolver(): OperationResolverInterface
@@ -147,8 +142,7 @@ final readonly class HttpProtocol
     {
         return new StepOutputExtractor(
             $this->operationResolver,
-            $this->runtime->evaluationEngine,
-            $this->runtime->expressionEngine,
+            $this->runtime->expression,
         );
     }
 }

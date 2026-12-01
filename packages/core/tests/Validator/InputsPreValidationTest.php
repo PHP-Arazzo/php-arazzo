@@ -5,8 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
@@ -61,10 +60,10 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
 
     $document = Document::create()->load(INPUTS_SCHEMA_DOC);
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $documents = Document::create();
     $operations = OpenApiOperationResolver::create(new Sources(new DefaultSourceResolver([])));
-    $outputExtractor = new StepOutputExtractor($operations, $engine, new ExpressionEngine());
+    $outputExtractor = new StepOutputExtractor($operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($operations);
 
     $executor = new WorkflowExecutor(

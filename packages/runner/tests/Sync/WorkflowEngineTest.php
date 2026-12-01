@@ -19,10 +19,10 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
@@ -32,10 +32,11 @@ use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
 use Alama\Arazzo\Runtime\State\Data\ExecutionContext;
 use Alama\Arazzo\Runtime\State\Data\StepResult;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 
-function workflowEngineResolver(): EvaluationEngineInterface
+function workflowEngineResolver(): ExpressionInterface
 {
-    return new class() implements EvaluationEngineInterface
+    return new class() extends TestExpression
     {
         public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
         {

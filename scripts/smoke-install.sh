@@ -29,7 +29,6 @@ cat > composer.json <<JSON
         {"type": "path", "url": "$REPO_ROOT/packages/core", "options": {"symlink": true}},
         {"type": "path", "url": "$REPO_ROOT/packages/document", "options": {"symlink": true}},
         {"type": "path", "url": "$REPO_ROOT/packages/engine", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/evaluation", "options": {"symlink": true}},
         {"type": "path", "url": "$REPO_ROOT/packages/expression", "options": {"symlink": true}},
         {"type": "path", "url": "$REPO_ROOT/packages/protocol-http", "options": {"symlink": true}},
         {"type": "path", "url": "$REPO_ROOT/packages/protocol-rpc", "options": {"symlink": true}},

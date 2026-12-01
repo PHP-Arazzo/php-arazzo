@@ -12,7 +12,7 @@ use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
 use Alama\Arazzo\Runner\Events\CorrelationResumedEvent;
 use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
@@ -47,14 +47,14 @@ class CorrelationResumer
 
     public function __construct(
         AsyncPorts $ports,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         private StepOutcomeHandler $outcomeHandler,
         ObservabilityContext $observability = new ObservabilityContext(),
     ) {
         $this->store = $ports->store;
         $this->definitions = $ports->definitions;
         $this->lockManager = $ports->lockManager;
-        $this->outputExtractor = $ports->outputExtractor ?? new EvaluationOutputExtractor($evaluationEngine);
+        $this->outputExtractor = $ports->outputExtractor ?? new EvaluationOutputExtractor($expression);
         $this->events = $observability->events;
         $this->logger = $observability->logger;
         $this->tracer = $observability->tracer;
@@ -151,7 +151,7 @@ class CorrelationResumer
             $this->clock->now(),
         ));
 
-        $criteriaMet = $this->evaluationEngine->evaluateSuccessCriteria($step, $contextWithResult, $document);
+        $criteriaMet = $this->expression->evaluateSuccessCriteria($step, $contextWithResult, $document);
 
         $this->store->saveState($executionId, $contextWithResult->toArray());
 
