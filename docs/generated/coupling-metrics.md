@@ -43,10 +43,10 @@ targets. Regenerated before every commit.
 | `expression:Criteria` | 36 | 2255 | 1 | 9 | 0.90 |  |
 | `expression:Data` | 6 | 384 | 15 | 5 | 0.25 |  |
 | `expression:Enum` | 3 | 76 | 7 | 0 | 0.00 |  |
-| `expression:Exceptions` | 4 | 205 | 10 | 1 | 0.09 |  |
+| `expression:Exceptions` | 4 | 209 | 10 | 1 | 0.09 |  |
 | `expression:Interfaces` | 3 | 116 | 5 | 5 | 0.50 |  |
 | `expression:Internal` | 6 | 879 | 2 | 7 | 0.78 |  |
-| `expression:JsonPath` | 9 | 1461 | 1 | 2 | 0.67 |  |
+| `expression:JsonPath` | 9 | 1568 | 1 | 2 | 0.67 |  |
 | `expression:Plugins` | 20 | 1591 | 0 | 13 | 1.00 |  |
 | `expression:Policy` | 1 | 36 | 1 | 0 | 0.00 |  |
 | `expression:Registries` | 1 | 112 | 3 | 5 | 0.63 |  |
