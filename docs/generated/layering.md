@@ -3,8 +3,8 @@
 
 # Generated: Layering Map
 
-The real architecture is eight composer packages, not one monolith with many
-namespaces: `contracts <- expression <- evaluation <- document <- sources <- runner <- cli <- laravel`,
+The real architecture is composed of focused composer packages, not one monolith with many
+namespaces: `contracts <- expression <- document <- sources <- engine <- protocol-* <- runner <- core <- cli`,
 read directly from each package's `composer.json` `require`. A package may
 only depend on packages strictly below it in that chain. Edges that point
 **upward across a package boundary** violate the layering and are drawn red —
@@ -35,6 +35,7 @@ flowchart TB
     end
     subgraph PKG_M_expression["expression"]
         M_expression_Ast["expression:Ast"]:::node
+        M_expression_Criteria["expression:Criteria"]:::node
         M_expression_Data["expression:Data"]:::node
         M_expression_Enum["expression:Enum"]:::node
         M_expression_Exceptions["expression:Exceptions"]:::node
@@ -62,17 +63,6 @@ flowchart TB
         M_engine_Execution["engine:Execution"]:::node
         M_engine_Runtime["engine:Runtime"]:::node
         M_engine__["(engine package root)"]:::node
-    end
-    subgraph PKG_M_evaluation["evaluation"]
-        M_evaluation_Condition["evaluation:Condition"]:::node
-        M_evaluation_Data["evaluation:Data"]:::node
-        M_evaluation_Enum["evaluation:Enum"]:::node
-        M_evaluation_Events["evaluation:Events"]:::node
-        M_evaluation_Exceptions["evaluation:Exceptions"]:::node
-        M_evaluation_Interfaces["evaluation:Interfaces"]:::node
-        M_evaluation_Plugins["evaluation:Plugins"]:::node
-        M_evaluation_Registries["evaluation:Registries"]:::node
-        M_evaluation__["(evaluation package root)"]:::node
     end
     subgraph PKG_M_sources["sources"]
         M_sources_Exceptions["sources:Exceptions"]:::node
@@ -142,7 +132,7 @@ flowchart TB
     M_cli_Console --> M_document_Parser
     M_cli_Console --> M_document__
     M_cli_Console --> M_engine_Runtime
-    M_cli_Console --> M_evaluation__
+    M_cli_Console --> M_expression__
     M_cli_Console --> M_protocol_http_Policy
     M_cli_Console --> M_protocol_http__
     M_cli_Console --> M_runner_Data
@@ -209,7 +199,7 @@ flowchart TB
     M_engine_Execution --> M_contracts_State
     M_engine_Execution --> M_document_Parser
     M_engine_Execution --> M_engine_Exceptions
-    M_engine_Execution -.->|violation| M_evaluation__
+    M_engine_Execution --> M_expression__
     M_engine_Runtime --> M_contracts_Clock
     M_engine_Runtime --> M_contracts_Interfaces
     M_engine_Runtime --> M_contracts_Observability
@@ -219,47 +209,17 @@ flowchart TB
     M_engine__ --> M_contracts_Spec
     M_engine__ --> M_contracts_State
     M_engine__ --> M_engine_Data
-    M_evaluation_Condition --> M_contracts_Spec
-    M_evaluation_Condition --> M_contracts_Support
-    M_evaluation_Condition --> M_evaluation_Enum
-    M_evaluation_Condition --> M_evaluation_Interfaces
-    M_evaluation_Condition --> M_expression_Data
-    M_evaluation_Condition --> M_expression_Exceptions
-    M_evaluation_Condition --> M_expression_Interfaces
-    M_evaluation_Condition --> M_expression__
-    M_evaluation_Data --> M_contracts_Spec
-    M_evaluation_Data --> M_evaluation_Enum
-    M_evaluation_Events --> M_evaluation_Data
-    M_evaluation_Exceptions --> M_contracts_Support
-    M_evaluation_Interfaces --> M_contracts_Spec
-    M_evaluation_Interfaces --> M_evaluation_Data
-    M_evaluation_Interfaces --> M_evaluation_Events
-    M_evaluation_Plugins --> M_contracts_Attributes
-    M_evaluation_Plugins --> M_contracts_Interfaces
-    M_evaluation_Plugins --> M_contracts_Spec
-    M_evaluation_Plugins --> M_expression_Interfaces
-    M_evaluation_Registries --> M_contracts_Attributes
-    M_evaluation_Registries --> M_contracts_Discovery
-    M_evaluation_Registries --> M_contracts_Interfaces
-    M_evaluation_Registries --> M_contracts_Spec
-    M_evaluation_Registries --> M_evaluation_Exceptions
-    M_evaluation_Registries --> M_expression_Interfaces
-    M_evaluation__ --> M_contracts_Interfaces
-    M_evaluation__ --> M_contracts_Spec
-    M_evaluation__ --> M_contracts_State
-    M_evaluation__ --> M_contracts_Support
-    M_evaluation__ --> M_evaluation_Condition
-    M_evaluation__ --> M_evaluation_Data
-    M_evaluation__ --> M_evaluation_Enum
-    M_evaluation__ --> M_evaluation_Events
-    M_evaluation__ --> M_evaluation_Exceptions
-    M_evaluation__ --> M_evaluation_Interfaces
-    M_evaluation__ --> M_evaluation_Registries
-    M_evaluation__ --> M_expression_Data
-    M_evaluation__ --> M_expression_Exceptions
-    M_evaluation__ --> M_expression_Interfaces
     M_expression_Ast --> M_expression_Data
     M_expression_Ast --> M_expression_Enum
+    M_expression_Criteria --> M_contracts_Attributes
+    M_expression_Criteria --> M_contracts_Discovery
+    M_expression_Criteria --> M_contracts_Interfaces
+    M_expression_Criteria --> M_contracts_Spec
+    M_expression_Criteria --> M_contracts_State
+    M_expression_Criteria --> M_contracts_Support
+    M_expression_Criteria --> M_expression_Data
+    M_expression_Criteria --> M_expression_Exceptions
+    M_expression_Criteria --> M_expression__
     M_expression_Data --> M_contracts_Spec
     M_expression_Data --> M_contracts_Validation
     M_expression_Data --> M_expression_Enum
@@ -270,7 +230,6 @@ flowchart TB
     M_expression_Interfaces --> M_expression_Ast
     M_expression_Interfaces --> M_expression_Data
     M_expression_Interfaces --> M_expression_Exceptions
-    M_expression_Interfaces --> M_expression_Policy
     M_expression_Interfaces --> M_expression_Registries
     M_expression_Internal --> M_contracts_Spec
     M_expression_Internal --> M_expression_Ast
@@ -307,7 +266,10 @@ flowchart TB
     M_expression_Xpath --> M_contracts_Spec
     M_expression_Xpath --> M_expression_Exceptions
     M_expression__ --> M_contracts_Spec
+    M_expression__ --> M_contracts_State
+    M_expression__ --> M_contracts_Support
     M_expression__ --> M_expression_Ast
+    M_expression__ --> M_expression_Criteria
     M_expression__ --> M_expression_Data
     M_expression__ --> M_expression_Enum
     M_expression__ --> M_expression_Exceptions
@@ -328,10 +290,9 @@ flowchart TB
     M_protocol_http_Execution --> M_contracts_Spec
     M_protocol_http_Execution --> M_contracts_State
     M_protocol_http_Execution --> M_engine_Execution
-    M_protocol_http_Execution --> M_evaluation__
     M_protocol_http_Execution --> M_expression_Data
     M_protocol_http_Execution --> M_expression_Enum
-    M_protocol_http_Execution --> M_expression_Interfaces
+    M_protocol_http_Execution --> M_expression__
     M_protocol_http_Execution --> M_protocol_http_Enum
     M_protocol_http_Execution --> M_protocol_http_Exceptions
     M_protocol_http_Execution --> M_protocol_http_Plugins
@@ -343,8 +304,8 @@ flowchart TB
     M_protocol_http_Plugins --> M_contracts_State
     M_protocol_http_Plugins --> M_engine_Exceptions
     M_protocol_http_Plugins --> M_engine_Execution
-    M_protocol_http_Plugins --> M_evaluation__
     M_protocol_http_Plugins --> M_expression_Data
+    M_protocol_http_Plugins --> M_expression__
     M_protocol_http_Plugins --> M_protocol_http_Exceptions
     M_protocol_http_Plugins --> M_protocol_http_Execution
     M_protocol_http_Plugins --> M_protocol_http_Resolver
@@ -356,7 +317,6 @@ flowchart TB
     M_protocol_http_Resolver --> M_contracts_State
     M_protocol_http_Resolver --> M_document__
     M_protocol_http_Resolver --> M_engine_Execution
-    M_protocol_http_Resolver --> M_evaluation__
     M_protocol_http_Resolver --> M_expression_Data
     M_protocol_http_Resolver --> M_expression__
     M_protocol_http_Resolver --> M_protocol_http_Exceptions
@@ -368,8 +328,6 @@ flowchart TB
     M_protocol_http__ --> M_contracts_Observability
     M_protocol_http__ --> M_document__
     M_protocol_http__ --> M_engine_Execution
-    M_protocol_http__ --> M_evaluation__
-    M_protocol_http__ --> M_expression_Interfaces
     M_protocol_http__ --> M_expression__
     M_protocol_http__ --> M_protocol_http_Execution
     M_protocol_http__ --> M_protocol_http_Plugins
@@ -380,7 +338,7 @@ flowchart TB
     M_protocol_rpc_Execution --> M_contracts_Spec
     M_protocol_rpc_Execution --> M_contracts_State
     M_protocol_rpc_Execution --> M_engine_Execution
-    M_protocol_rpc_Execution --> M_evaluation__
+    M_protocol_rpc_Execution --> M_expression__
     M_protocol_rpc_Execution --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Execution --> M_protocol_rpc_Protocol
     M_protocol_rpc_Execution --> M_protocol_rpc_Transfer
@@ -412,7 +370,7 @@ flowchart TB
     M_protocol_soap_Execution --> M_contracts_State
     M_protocol_soap_Execution --> M_document__
     M_protocol_soap_Execution --> M_engine_Execution
-    M_protocol_soap_Execution --> M_evaluation__
+    M_protocol_soap_Execution --> M_expression__
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
     M_protocol_soap_Execution --> M_protocol_soap_Plugins
     M_protocol_soap_Execution --> M_protocol_soap_Transfer
@@ -425,7 +383,7 @@ flowchart TB
     M_protocol_soap_Plugins --> M_contracts_Validation
     M_protocol_soap_Plugins --> M_document__
     M_protocol_soap_Plugins --> M_expression_Exceptions
-    M_protocol_soap_Plugins --> M_expression_Interfaces
+    M_protocol_soap_Plugins --> M_expression__
     M_protocol_soap_Plugins --> M_protocol_soap_Exceptions
     M_protocol_soap_Plugins --> M_protocol_soap_Execution
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
@@ -445,8 +403,8 @@ flowchart TB
     M_runner_Async --> M_document__
     M_runner_Async --> M_engine_Exceptions
     M_runner_Async --> M_engine_Execution
-    M_runner_Async --> M_evaluation__
     M_runner_Async --> M_expression_Data
+    M_runner_Async --> M_expression__
     M_runner_Async --> M_runner_Data
     M_runner_Async --> M_runner_Events
     M_runner_Async --> M_runner_Exceptions
@@ -472,8 +430,8 @@ flowchart TB
     M_runner_Execution --> M_contracts_Support
     M_runner_Execution --> M_document__
     M_runner_Execution --> M_engine_Runtime
-    M_runner_Execution --> M_evaluation__
     M_runner_Execution --> M_expression_Data
+    M_runner_Execution --> M_expression__
     M_runner_Execution --> M_runner_Exceptions
     M_runner_Execution --> M_runner_Policy
     M_runner_Execution --> M_runner_Preflight
@@ -487,8 +445,8 @@ flowchart TB
     M_runner_Plugins --> M_contracts_State
     M_runner_Plugins --> M_engine_Exceptions
     M_runner_Plugins --> M_engine_Execution
-    M_runner_Plugins --> M_evaluation__
     M_runner_Plugins --> M_expression_Data
+    M_runner_Plugins --> M_expression__
     M_runner_Plugins --> M_runner_Sync
     M_runner_Policy --> M_contracts_Policy
     M_runner_Policy --> M_engine_Runtime
@@ -516,8 +474,8 @@ flowchart TB
     M_runner_Sync --> M_engine_Exceptions
     M_runner_Sync --> M_engine_Execution
     M_runner_Sync --> M_engine_Runtime
-    M_runner_Sync --> M_evaluation__
     M_runner_Sync --> M_expression_Data
+    M_runner_Sync --> M_expression__
     M_runner_Sync --> M_runner_Data
     M_runner_Sync --> M_runner_Events
     M_runner_Sync --> M_runner_Exceptions
@@ -532,7 +490,6 @@ flowchart TB
     M_runner__ --> M_contracts_Spec
     M_runner__ --> M_contracts_Validation
     M_runner__ --> M_document__
-    M_runner__ --> M_evaluation__
     M_runner__ --> M_expression__
     M_runner__ --> M_runner_Async
     M_runner__ --> M_runner_Data
@@ -587,11 +544,7 @@ flowchart TB
 
 ## Package boundaries
 
-**1 package boundary violation(s):**
-
-| Package | ↑ depends on package | Refs | Modules involved |
-|---|---|---:|---|
-| `engine` | `evaluation` | 1 | `engine:Execution -> (evaluation package root)` |
+**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-http -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
 
 ### All package edges (reference counts)
 
@@ -600,44 +553,35 @@ flowchart TB
 | `cli` | `contracts` | 33 |
 | `cli` | `document` | 11 |
 | `cli` | `engine` | 3 |
-| `cli` | `evaluation` | 1 |
+| `cli` | `expression` | 1 |
 | `cli` | `protocol-http` | 4 |
 | `cli` | `runner` | 19 |
 | `cli` | `sources` | 4 |
 | `document` | `contracts` | 431 |
 | `engine` | `contracts` | 57 |
 | `engine` | `document` | 1 |
-| `engine` | `evaluation` | 1 |
-| `evaluation` | `contracts` | 63 |
-| `evaluation` | `expression` | 20 |
-| `expression` | `contracts` | 137 |
+| `engine` | `expression` | 1 |
+| `expression` | `contracts` | 193 |
 | `protocol-http` | `contracts` | 85 |
 | `protocol-http` | `document` | 3 |
 | `protocol-http` | `engine` | 20 |
-| `protocol-http` | `evaluation` | 8 |
-| `protocol-http` | `expression` | 9 |
+| `protocol-http` | `expression` | 13 |
 | `protocol-http` | `sources` | 11 |
 | `protocol-rpc` | `contracts` | 38 |
 | `protocol-rpc` | `document` | 2 |
 | `protocol-rpc` | `engine` | 5 |
-| `protocol-rpc` | `evaluation` | 1 |
+| `protocol-rpc` | `expression` | 1 |
 | `protocol-soap` | `contracts` | 46 |
 | `protocol-soap` | `document` | 2 |
 | `protocol-soap` | `engine` | 4 |
-| `protocol-soap` | `evaluation` | 1 |
-| `protocol-soap` | `expression` | 2 |
+| `protocol-soap` | `expression` | 3 |
 | `runner` | `contracts` | 189 |
 | `runner` | `document` | 14 |
 | `runner` | `engine` | 12 |
-| `runner` | `evaluation` | 14 |
-| `runner` | `expression` | 8 |
+| `runner` | `expression` | 20 |
 | `sources` | `contracts` | 74 |
 | `sources` | `document` | 3 |
 
 ## Module-level detail
 
-**1 module-level violation(s) found:**
-
-| From | ↑ depends on | Weight |
-|---|---|---:|
-| `engine:Execution` | `(evaluation package root)` | 1 |
+**No module-level layering violations.**

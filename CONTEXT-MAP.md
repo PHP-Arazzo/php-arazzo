@@ -12,21 +12,11 @@ The monorepo has been split into 7 focused packages with clear layering boundari
   Dependencies, Shared contracts
 - **Layer**: Foundation — depends on nothing; no other `Alama\Arazzo` packages
 
-### `alama/arazzo-expression`
+### `php-arazzo/arazzo-expression`
 
-- **Purpose**: Static Arazzo expression syntax, lexing, parsing, AST, symbol tables, and reference inspection
-- **Key contents**: `ExpressionEngineInterface` + `ExpressionEngine` (static analysis facade), `Lexer`, `Parser`,
-  AST nodes, `SymbolTable`, `ExpressionInspector`, `Data\ExpressionReference`
-- **Layer**: Expression — depends on `contracts` only; facade `ExpressionEngine` parses expressions, projects
-  references statically, and builds the document symbol table
-
-### `alama/arazzo-evaluation`
-
-- **Purpose**: Runtime dynamic evaluation of Arazzo expressions against workflow context
-- **Key contents**: `EvaluationEngineInterface` + `EvaluationEngine` (runtime facade), `ExpressionEvaluator`,
-  `CriteriaEvaluator`, `SelectorEvaluator` (JSONPath, XPath, JSON Pointer), `StringInterpolator`, `PayloadReplacer`
-- **Layer**: Evaluation — depends on `contracts` + `expression` + PSR-3 event-dispatcher + PSR-3 logger + jsonpath;
-  facade `EvaluationEngine` evaluates expressions, criteria, selectors, interpolation, and payload replacement at runtime
+- **Purpose**: Arazzo runtime expression parsing/evaluation, selectors (JSONPath, XPath, JSON Pointer), and Arazzo criteria evaluation
+- **Key contents**: `ExpressionInterface` + `Expression` (unified facade for expression parsing, AST, reference inspection, JSONPath/XPath/JSON Pointer selectors, criteria evaluation, condition language, string interpolation, payload replacement)
+- **Layer**: Expression — depends on `contracts` + `psr/event-dispatcher` + jsonpath; `Criteria\` consumes `ExpressionInterface` only (see ADR-019)
 
 ### `alama/arazzo-document`
 
@@ -34,8 +24,8 @@ The monorepo has been split into 7 focused packages with clear layering boundari
 - **Key contents**: `DocumentInterface` + `Document` (self-contained: Loader → Parser → Validator → PreflightValidator),
   `DocumentSymbols`, `RuleSet::default()`, `SourceRegistry`, `DefaultSourceResolver`, `OpenApiOperationResolver`,
   `OpenApiVersionDetector`, `OpenApi30Normalizer`, `OpenApi31Normalizer`
-- **Layer**: Document — depends on `contracts` + `expression` + cebe json-schema + jsonpath + symfony/yaml + psr/log +
-  psr/event-dispatcher (zero dependency on `evaluation`; validation is a static-domain concern)
+- **Layer**: Document — depends on `contracts` + cebe json-schema + symfony/yaml + psr/log +
+  psr/event-dispatcher (expression validation rules live in `expression` and are auto-discovered via `extra.arazzo.plugins`)
 
 ### `alama/arazzo-runner`
 
@@ -43,7 +33,7 @@ The monorepo has been split into 7 focused packages with clear layering boundari
 - **Key contents**: `RunnerFacadeInterface` + `RunnerFacade` (adapter-driven facade: `run()` & `resume()`),
   `ExecutionGraphFactory`, `WorkflowExecutor`, `StepExecutor`, `WorkflowEngine`, `StepExecutionWorker`,
   `PreflightValidator`, `OpenApiOperationResolver`
-- **Layer**: Runner — depends on `contracts` + `document` + `evaluation` + guzzle + otel + psr; facade `RunnerFacade`
+- **Layer**: Runner — depends on `contracts` + `document` + `expression` + guzzle + otel + psr; facade `RunnerFacade`
   hides the full execution graph behind external adapters
 
 ### `php-arazzo/arazzo-cli`
@@ -55,8 +45,7 @@ The monorepo has been split into 7 focused packages with clear layering boundari
 ### `alama/laravel-arazzo`
 
 - **Purpose**: Laravel integration package
-- **Key contents**: Facade bindings (`ExpressionEngineInterface → ExpressionEngine`,
-  `EvaluationEngineInterface → EvaluationEngine`, `DocumentInterface → Document`,
+- **Key contents**: Facade bindings (`ExpressionInterface → Expression`, `DocumentInterface → Document`,
   `RunnerFacadeInterface → RunnerFacade`), `ExecutionBindings` (registers external framework adapters into
   `RunnerFacade`), `PersistenceBindings`, `HttpBindings`, `EventBindings`
 - **Layer**: Laravel — depends on all core packages; binds each `*Interface` to its concrete facade and passes Laravel
@@ -74,16 +63,11 @@ The monorepo has been split into 7 focused packages with clear layering boundari
                 │                             │
      ┌──────────┴─────────┐        ┌──────────┴──────────┐
      │   arazzo-document  │        │  arazzo-expression  │
-     │  Parsing, Validation│       │  Syntax, AST, Lexer │
-     │    (Static Domain) │        │    (Static Domain)  │
+     │  Parsing, Validation│       │ Syntax, Selectors & │
+     │    (Static Domain) │        │  Criteria Engine    │
      └──────────▲─────────┘        └──────────▲──────────┘
                 │                             │
                 └──────────────┬──────────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    │  arazzo-evaluation  │
-                    │    Runtime Engine   │
-                    └──────────▲──────────┘
                                │
                     ┌──────────┴──────────┐
                     │     arazzo-runner   │
@@ -101,10 +85,9 @@ The monorepo has been split into 7 focused packages with clear layering boundari
 
 Each package exposes a single entry-point interface that hides its internal graph:
 
-| Package       | Interface                                              | Facade                                        | What it hides                                                          |
-|---------------|--------------------------------------------------------|-----------------------------------------------|----------------------------------------------------------------------|
-| `expression`  | `Alama\Arazzo\Expression\ExpressionEngineInterface`    | `Alama\Arazzo\Expression\ExpressionEngine`    | Lexer, Parser, AST, SymbolTable, reference inspection (static domain) |
-| `evaluation`  | `Alama\Arazzo\Evaluation\EvaluationEngineInterface`   | `Alama\Arazzo\Evaluation\EvaluationEngine`   | Evaluator, XPath, JSONPath, criteria, runtime payload replacer        |
+| Package       | Interface                                                    | Facade                                              | What it hides                                                                      |
+|---------------|--------------------------------------------------------------|-----------------------------------------------------|------------------------------------------------------------------------------------|
+| `expression`  | `Alama\Arazzo\Expression\ExpressionInterface`          | `Alama\Arazzo\Expression\Expression`          | Lexer, Parser, AST, selectors, condition language, criteria evaluators, string interpolation, payload replacement |
 | `document`    | `Alama\Arazzo\Document\DocumentInterface`              | `Alama\Arazzo\Document\Document`              | Loader, Parser, Validator, DocumentSymbols, PreflightValidator, RuleSet |
 | `runner`      | `Alama\Arazzo\Runner\RunnerFacadeInterface`            | `Alama\Arazzo\Runner\RunnerFacade`            | WorkflowExecutor, StepExecutor, WorkflowEngine, State Machine, Protocol, Async Workers |
 

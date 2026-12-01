@@ -18,8 +18,8 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
@@ -45,7 +45,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 
     public function __construct(
         private PendingCorrelationRegistryInterface $pendingCorrelations,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         private HttpClientInterface $httpClient,
         private ?RequestFactoryInterface $requestFactory = null,
         private ?StreamFactoryInterface $streamFactory = null,
@@ -92,7 +92,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
             throw AsyncApiStepException::missingReceiveChannelPath($step->stepId);
         }
 
-        $correlationId = self::stringify($this->evaluationEngine->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId, $document)));
+        $correlationId = self::stringify($this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId, $document)));
 
         $resolvedChannel = $this->resolveReceiveChannelTarget($step, $context, $document);
 
@@ -125,7 +125,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         $parameters = new ReusableParameterResolver()->resolve($step->io->parameters, $document);
         foreach ($parameters as $parameter) {
             $value = $parameter->value instanceof Expression
-                ? $this->evaluationEngine->evaluate($parameter->value, $evaluationContext)
+                ? $this->expression->evaluate($parameter->value, $evaluationContext)
                 : $parameter->value;
 
             if ($parameter->in?->value === 'header') {
@@ -213,11 +213,11 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         $requestBody = $step->io->requestBody;
 
         return $requestBody !== null && is_array($requestBody->payload)
-            ? $this->evaluationEngine->replacePayload(
+            ? $this->expression->replacePayload(
                 $step,
                 $requestBody->payload,
                 fn (PayloadReplacement $replacement) => $replacement->value instanceof Expression
-                    ? $this->evaluationEngine->evaluate($replacement->value, $context)
+                    ? $this->expression->evaluate($replacement->value, $context)
                     : $replacement->value,
             )
             : [];

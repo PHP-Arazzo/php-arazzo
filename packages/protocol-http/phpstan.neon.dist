@@ -12,7 +12,6 @@ parameters:
         - ../contracts/src
         - ../document/src
         - ../expression/src
-        - ../evaluation/src
         - ../engine/src
         - ../sources/src
     reportUnmatchedIgnoredErrors: true

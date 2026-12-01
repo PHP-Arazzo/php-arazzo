@@ -60,7 +60,7 @@ it('renders a per-package capability contract', function (): void {
     $doc = file_get_contents(dirname(__DIR__, 3).'/docs/generated/package-contracts.md');
 
     expect($doc)->toContain('## contracts')
-        ->and($doc)->toContain('## evaluation')
+        ->and($doc)->toContain('## expression')
         ->and($doc)->toContain('## document')
         ->and($doc)->toContain('## runner')
         ->and($doc)->toContain('## cli')
@@ -77,27 +77,27 @@ it('excludes @internal-docblocked types from the public api surface', function (
     $hidden = new ScannedFile(
         path: '',
         relativeDir: '',
-        namespace: 'Alama\\Arazzo\\Evaluation',
+        namespace: 'Alama\\Arazzo\\Expression\\Criteria',
         className: 'HiddenEvaluator',
         isInterface: true,
         uses: [],
         useStatements: [],
         content: "/**\n * Internal seam, not part of the advertised contract.\n *\n * @internal\n */\ninterface HiddenEvaluator\n{\n    public function resolve(): void;\n}\n",
-        package: 'evaluation',
+        package: 'expression',
     );
     $visible = new ScannedFile(
         path: '',
         relativeDir: '',
-        namespace: 'Alama\\Arazzo\\Evaluation',
+        namespace: 'Alama\\Arazzo\\Expression\\Criteria',
         className: 'VisibleFacade',
         isInterface: true,
         uses: [],
         useStatements: [],
         content: "/**\n * Public entry seam.\n */\ninterface VisibleFacade\n{\n    public function run(): void;\n}\n",
-        package: 'evaluation',
+        package: 'expression',
     );
 
-    $out = \ArazzoDocs\PublicApiDoc\render(['evaluation' => ['_' => [$hidden, $visible]]]);
+    $out = \ArazzoDocs\PublicApiDoc\render(['expression' => ['_' => [$hidden, $visible]]]);
 
     expect($out)->toContain('VisibleFacade')
         ->and($out)->not->toContain('HiddenEvaluator');
@@ -123,7 +123,7 @@ it('keeps generated dir markdown-only', function (): void {
 
 it('derives layer order from composer require', function (): void {
     expect(\ArazzoDocs\packageLayerOrder(dirname(__DIR__, 3)))->toBe(
-        ['contracts', 'expression', 'document', 'engine', 'evaluation', 'sources', 'runner', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'core', 'cli'],
+        ['contracts', 'expression', 'document', 'engine', 'sources', 'runner', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'core', 'cli'],
     );
 });
 
@@ -202,8 +202,8 @@ it('pins the fixed-doc contracts', function (): void {
         ->and($get('layering.md'))->toContain('Package boundaries');
 
     // Task 3: package sections, facades surfaced
-    expect($get('public-api.md'))->toContain('## evaluation')
-        ->and($get('public-api.md'))->toContain('### `ExpressionEngine`');
+    expect($get('public-api.md'))->toContain('## expression')
+        ->and($get('public-api.md'))->toContain('### `Expression`');
     // Task 4: real CLI introspection
     expect($get('cli-reference.md'))->toContain('arazzo run');
     // Task 5: live split tracking, not a missing plan

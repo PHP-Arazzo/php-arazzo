@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "158708ffb4598332b70523fe85c96e38",
+    "content-hash": "242128f386a3c001ba73522bf680c76e",
     "packages": [
         {
             "name": "brick/math",
@@ -1218,7 +1218,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cli",
-                "reference": "841e0ab9d4e8dbe503588955a5f40a9ff6db1c7d"
+                "reference": "3e8d88e7f9046a1896739eac5d42d916cc80158b"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1228,7 +1228,6 @@
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-protocol-http": "@dev",
                 "php-arazzo/arazzo-runner": "@dev",
@@ -1313,7 +1312,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "08669527cf6c501f0b5789fdbd75d6ef63bf3820"
+                "reference": "c6544c7b43c77ae0d54e8ec10c9e9e46a7b793e6"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1324,7 +1323,6 @@
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-runner": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
@@ -1433,12 +1431,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/engine",
-                "reference": "afd67a3c07132cfe4d6e7c9ba81000be6af13f6e"
+                "reference": "ab543c84d02a4e717df4a5ae65fa1139f17abd08"
             },
             "require": {
                 "open-telemetry/api": "^1.1",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
+                "php-arazzo/arazzo-expression": "@dev",
                 "psr/clock": "^1.0"
             },
             "require-dev": {
@@ -1467,67 +1466,17 @@
             }
         },
         {
-            "name": "php-arazzo/arazzo-evaluation",
-            "version": "1.0.0-alpha.1",
-            "dist": {
-                "type": "path",
-                "url": "packages/evaluation",
-                "reference": "22ed56ab266c12d62939adc3f8582931ebb30432"
-            },
-            "require": {
-                "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
-                "psr/event-dispatcher": "^1.0"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.14",
-                "mockery/mockery": "^1.6",
-                "pestphp/pest": "^5.0",
-                "pestphp/pest-plugin-arch": "^5.0",
-                "phpstan/phpstan": "^2.0",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0"
-            },
-            "type": "library",
-            "extra": {
-                "arazzo": {
-                    "plugins": [
-                        "src/Plugins/Expression",
-                        "src/Plugins/Criterion"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Alama\\Arazzo\\Evaluation\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Alama\\Arazzo\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Arazzo expression evaluation engine: criteria, selectors, interpolation, payload replacement.",
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
             "name": "php-arazzo/arazzo-expression",
             "version": "1.0.0-alpha.1",
             "dist": {
                 "type": "path",
                 "url": "packages/expression",
-                "reference": "8e7f69936ef8bf105b5ea8d20e6a44fbd416c0a4"
+                "reference": "02a0cf12ef45de67c4604063888f3cb3821f21ae"
             },
             "require": {
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
+                "psr/event-dispatcher": "^1.0",
                 "softcreatr/jsonpath": "^0.10.0"
             },
             "require-dev": {
@@ -1545,7 +1494,9 @@
                 "arazzo": {
                     "plugins": [
                         "src/Plugins/Selector",
-                        "src/Plugins/ValidationRule"
+                        "src/Plugins/ValidationRule",
+                        "src/Plugins/Expression",
+                        "src/Plugins/Criterion"
                     ]
                 }
             },
@@ -1562,7 +1513,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Arazzo expression engine and criteria evaluation.",
+            "description": "Arazzo runtime expressions (JSON Pointer, JSONPath, XPath selectors) and Criteria evaluation: conditions, interpolation, payload replacement.",
             "transport-options": {
                 "relative": true
             }
@@ -1573,7 +1524,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "f794a361051779dea2906b3e05774950ccdbd536"
+                "reference": "35e6d0d848589a7944cd594adde05487f01ef945"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1582,7 +1533,6 @@
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
                 "psr/http-client": "^1.0",
@@ -1634,14 +1584,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "9b5579a5bf99c6df9b07f071de9ccb1cee70a835"
+                "reference": "b2fb78e741f39e3b4d61acd6ad4ac0b950773de4"
             },
             "require": {
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
                 "psr/http-client": "^1.0",
@@ -1698,7 +1647,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "f2fc9e0acd30244a263c3af1dcda581bda9f429b"
+                "reference": "b0300dcb1de658213aad99bc3247a9bba9503387"
             },
             "require": {
                 "ext-dom": "*",
@@ -1707,7 +1656,6 @@
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
                 "psr/http-client": "^1.0",
@@ -1761,14 +1709,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/runner",
-                "reference": "57d911b0d872df71d0fc54ee4cf5d959bfc1b492"
+                "reference": "a359b7ef76074da8906bf7357534061683000153"
             },
             "require": {
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-evaluation": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
@@ -14329,7 +14276,6 @@
         "php-arazzo/arazzo-core": 20,
         "php-arazzo/arazzo-document": 20,
         "php-arazzo/arazzo-engine": 20,
-        "php-arazzo/arazzo-evaluation": 20,
         "php-arazzo/arazzo-expression": 20,
         "php-arazzo/arazzo-protocol-http": 20,
         "php-arazzo/arazzo-protocol-rpc": 20,

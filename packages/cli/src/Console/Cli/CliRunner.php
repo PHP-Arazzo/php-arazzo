@@ -8,7 +8,7 @@ use Alama\Arazzo\Cli\Exceptions\CliExecutionException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -40,7 +40,7 @@ final class CliRunner
      * @param  list<OperationExecutorPluginInterface>  $protocolExecutors
      */
     public function __construct(
-        EvaluationEngineInterface $evaluationEngine,
+        ExpressionInterface $expression,
         private readonly ExecutionStoreInterface $store,
         DefinitionStoreInterface $definitions,
         array $protocolExecutors = [],
@@ -49,7 +49,7 @@ final class CliRunner
         $this->queue = new SyncQueueDriver();
         $this->tracer = $tracer ?? new OtelTracer();
 
-        $configured = (new AsyncRunner(evaluationEngine: $evaluationEngine))
+        $configured = (new AsyncRunner(expression: $expression))
             ->withStore($this->store)
             ->withDefinitions($definitions)
             ->withQueueDriver($this->queue)

@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
 use Alama\Arazzo\Runner\Execution\Enum\TransitionType;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Alama\Arazzo\Tests\Support\Fx;
 
 it('persists and restores the shared budget across queue job boundaries', function (): void {
@@ -76,7 +76,7 @@ it('keeps the shared budget and call stack when recording workflow outputs', fun
 });
 
 it('shares one step budget between parent and nested sub-workflow invocation', function (): void {
-    $resolver = new TestEvaluationEngine();
+    $resolver = new TestExpression();
 
     $childWf = Fx::wf('child', [Fx::step('c1'), Fx::step('c2')]);
     $parentStep = Fx::step('hop', null, null, null, onSuccess: [

@@ -14,8 +14,8 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 
 /**
@@ -30,7 +30,7 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
 {
     public function __construct(
         private WorkflowExecutor $executor,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
     ) {}
 
     public function name(): string
@@ -63,7 +63,7 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
 
         foreach ($parameters as $parameter) {
             $bound[$parameter->name] = $parameter->value instanceof Expression
-                ? $this->evaluationEngine->evaluate($parameter->value, $evaluationContext)
+                ? $this->expression->evaluate($parameter->value, $evaluationContext)
                 : $parameter->value;
         }
 

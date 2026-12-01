@@ -117,7 +117,7 @@ Syntax errors (`ExpressionSyntaxException`) now carry a real zero-based byte off
 
 ### Embedded expression splitting
 
-`ExpressionEngineInterface::parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0)` returns ordered `EmbeddedSegment` records (literal vs expression, bare text, byte offset). Each expression segment is validated with the same `Parser` used for bare expressions, and unterminated or invalid expressions throw `ExpressionSyntaxException` with the absolute offset of the opening delimiter. The splitting policy is version-explicit because the vendored grammars disagree:
+`ExpressionInterface::parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0)` returns ordered `EmbeddedSegment` records (literal vs expression, bare text, byte offset). Each expression segment is validated with the same `Parser` used for bare expressions, and unterminated or invalid expressions throw `ExpressionSyntaxException` with the absolute offset of the opening delimiter. The splitting policy is version-explicit because the vendored grammars disagree:
 
 | Spec version | Grammar source | Embedded form | `${...}` spelling | `}` inside a JSON Pointer |
 | --- | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ This lets callers distinguish "criterion evaluated to false" from "criterion cou
 
 ### Default success outcomes
 
-`EvaluationEngine::evaluateSuccessCriteria()` delegates to `CriteriaEvaluator`, so default outcomes apply at runtime:
+`Expression::evaluateSuccessCriteria()` delegates to `CriteriaEvaluator`, so default outcomes apply at runtime:
 
 - **Operation step** (`operationId`/`operationPath`) with no `successCriteria`: passes on any 2xx response status code.
 - **AsyncAPI `receive` step** with no `successCriteria`: passes only when the step's persisted record carries `messageReceived => true`. `CorrelationResumer` sets that marker when a message resumes the step; no record, a non-array record, or a marker that is not `true` fails the step. This keeps a receive step from silently passing when no message arrived.

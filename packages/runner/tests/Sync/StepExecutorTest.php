@@ -9,7 +9,7 @@ use Alama\Arazzo\Contracts\Interfaces\ResponseValidatorInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -22,8 +22,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
@@ -72,7 +71,7 @@ afterEach(function (): void {
 });
 
 it('throws ExecutionException when no OperationExecutorPluginInterface supports the step', function (): void {
-    $executor = new StepExecutor(new EvaluationEngine(expression: new ExpressionEngine()));
+    $executor = new StepExecutor(Expression::create());
     $step = StepFactory::http('orphan-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -102,7 +101,7 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
         }
     };
 
-    $executor = new StepExecutor(new EvaluationEngine(expression: new ExpressionEngine()), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
     $step = StepFactory::http('wait-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -132,12 +131,12 @@ it('evaluates declared step outputs when a custom plugin returns only a response
         }
     };
 
-    $executor = new StepExecutor(new EvaluationEngine(expression: new ExpressionEngine()), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
     $step = StepFactory::http(
         'get-item',
         null,
         new StepFlow(),
-        new StepIo(outputs: ['itemId' => new Expression('$response.body#/id')]),
+        new StepIo(outputs: ['itemId' => new SpecExpression('$response.body#/id')]),
         'op',
     );
 
@@ -164,7 +163,7 @@ it('validates response schema through HttpStepExecutor when strict validation is
         return new Response(200, ['Content-Type' => 'application/json'], '{"bad": true}');
     });
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(strictValidation: true), new StepIo(), 'op');
@@ -192,7 +191,7 @@ it('skips response schema validation when configured off globally and locally on
         return new Response(200, [], '{"bad": true}');
     });
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator, strictDefault: false);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(), new StepIo(), 'op');
@@ -216,11 +215,11 @@ it('injects the Idempotency-Key header through HttpStepExecutor when enabled', f
         return new Response(200, [], '{}');
     });
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $httpPlugin = new HttpStepExecutor(
         openApiExecutor: $openApiExecutor,
         operationResolver: createMockDocumentResolver(),
-        evaluationEngine: $engine,
+        expression: $engine,
         outputExtractor: $outputExtractor,
         schemaValidator: Mockery::mock(ResponseValidatorInterface::class),
         strictDefault: false,

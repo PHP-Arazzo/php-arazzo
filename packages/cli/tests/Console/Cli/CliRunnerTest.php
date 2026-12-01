@@ -18,7 +18,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 
 class CliFakeExecutor implements OperationExecutorPluginInterface
 {
@@ -71,7 +71,7 @@ function cliRunner(FileStateStore $stateStore): array
     $definitionId = $definitions->save(cliDocument());
 
     $runner = new CliRunner(
-        evaluationEngine: new TestEvaluationEngine(),
+        expression: new TestExpression(),
         store: new CliExecutionStore($stateStore),
         definitions: $definitions,
         protocolExecutors: [new CliFakeExecutor()],

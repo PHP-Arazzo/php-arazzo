@@ -6,8 +6,8 @@ namespace Alama\Arazzo\Tests;
 
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Document\Registries\ValidationRuleRegistry;
-use Alama\Arazzo\Evaluation\Registries\CriterionEvaluatorRegistry;
-use Alama\Arazzo\Evaluation\Registries\ExpressionEvaluatorRegistry;
+use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
+use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;

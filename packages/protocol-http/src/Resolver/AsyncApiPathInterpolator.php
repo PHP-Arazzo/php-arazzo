@@ -9,9 +9,9 @@ use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionEvaluator;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Stringable;
 
 /**
@@ -22,7 +22,7 @@ use Stringable;
 final class AsyncApiPathInterpolator
 {
     public function __construct(
-        private readonly ?EvaluationEngineInterface $evaluationEngine = null,
+        private readonly ?ExpressionInterface $expression = null,
     ) {}
 
     public function interpolate(string $path, Step $step, ?WorkflowContext $context, ArazzoDocument $document): string
@@ -43,8 +43,8 @@ final class AsyncApiPathInterpolator
         foreach ($parameters as $parameter) {
             $val = $parameter->value;
             if ($val instanceof Expression && $evalContext !== null) {
-                if ($this->evaluationEngine !== null) {
-                    $val = $this->evaluationEngine->evaluate($val, $evalContext);
+                if ($this->expression !== null) {
+                    $val = $this->expression->evaluate($val, $evalContext);
                 } else {
                     $fallbackEvaluator ??= new ExpressionEvaluator();
                     $val = $fallbackEvaluator->evaluate($val, $evalContext);

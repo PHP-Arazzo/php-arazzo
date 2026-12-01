@@ -17,8 +17,7 @@ Where mutable state lives, and which of it crosses process boundaries:
 | Package | Readonly | Mutable | Readonly share |
 |---|---:|---:|---:|
 | contracts | 73 | 23 | 76% |
-| expression | 28 | 45 | 38% |
-| evaluation | 14 | 16 | 47% |
+| expression | 42 | 60 | 41% |
 | sources | 8 | 30 | 21% |
 | document | 9 | 86 | 9% |
 | engine | 10 | 29 | 26% |

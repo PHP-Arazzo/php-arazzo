@@ -9,8 +9,7 @@ use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
@@ -81,7 +80,7 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
         $client,
         $httpFactory,
         $httpFactory,

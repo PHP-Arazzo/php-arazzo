@@ -18,9 +18,8 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
 use Alama\Arazzo\Runner\Events\StepRetriedEvent;
@@ -58,7 +57,7 @@ it('bypasses criteria evaluation and records null statusCode on transport failur
         }
     };
 
-    $mockEngine = Mockery::mock(EvaluationEngineInterface::class);
+    $mockEngine = Mockery::mock(ExpressionInterface::class);
     $mockEngine->shouldNotReceive('evaluateSuccessCriteria');
 
     $stepExecutor = new StepExecutor($mockEngine, localExecutors: [$failingPlugin]);
@@ -101,7 +100,7 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
         }
     };
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$failingPlugin]);
     $workflowExecutor = new WorkflowExecutor(
@@ -168,7 +167,7 @@ it('honours onFailure retry on transport failure before failing', function (): v
         }
     };
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$retryingPlugin]);
     $workflowExecutor = new WorkflowExecutor(

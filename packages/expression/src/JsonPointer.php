@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Expression;
 
 /**
  * JSON Pointer resolver (RFC 6901 §5, JSON string form); consumed by the
- * ExpressionEngine facade and exposed through its public jsonPointer() method.
+ * Expression facade and exposed through its public jsonPointer() method.
  *
  * Runtime expressions carry the pointer after `#`, so the URI-fragment
  * percent-decoding rules of RFC 6901 §6 do not apply: `%` stays literal.

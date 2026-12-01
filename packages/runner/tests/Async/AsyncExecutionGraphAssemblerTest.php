@@ -8,8 +8,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\AsyncExecutionGraphAssembler;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
@@ -53,7 +52,7 @@ afterEach(function (): void {
 it('assembles a StepExecutionWorker and CorrelationResumer from AsyncConfig defaults', function (): void {
     $assembler = new AsyncExecutionGraphAssembler(
         Document::create(),
-        new EvaluationEngine(expression: ExpressionEngine::create()),
+        Expression::create(),
         AsyncConfig::defaults(),
     );
 
@@ -72,7 +71,7 @@ it('snapshots global plugins and layers per-instance overrides without mutating 
 
     $assembler = new AsyncExecutionGraphAssembler(
         Document::create(),
-        new EvaluationEngine(expression: ExpressionEngine::create()),
+        Expression::create(),
         $config,
     );
 

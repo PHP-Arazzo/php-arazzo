@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -20,8 +20,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiDocumentLoader;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
@@ -82,7 +81,7 @@ beforeEach(function () {
             new OpenApi31Normalizer(),
         );
 
-        return new StepOutputExtractor($resolver, new EvaluationEngine(expression: new ExpressionEngine()), new ExpressionEngine());
+        return new StepOutputExtractor($resolver, Expression::create());
     };
 
     $this->makeDocument = function (): ArazzoDocument {
@@ -109,7 +108,7 @@ it('extracts output via runtime expression with schema cast', function () {
         stepId: 'create-user',
         description: null,
         flow: new StepFlow(),
-        io: new StepIo(outputs: ['userId' => new Expression('{$steps.create-user.response.body#/id}')]),
+        io: new StepIo(outputs: ['userId' => new SpecExpression('{$steps.create-user.response.body#/id}')]),
         operationId: 'createUser',
     );
 
@@ -132,7 +131,7 @@ it('extracts output via bare jsonpath', function () {
         description: null,
         target: new StepTarget(),
         flow: new StepFlow(),
-        io: new StepIo(outputs: ['firstId' => new Expression('$.users[0].id')]),
+        io: new StepIo(outputs: ['firstId' => new SpecExpression('$.users[0].id')]),
     );
 
     $context = (new WorkflowContext('def_1'))->withStepResponse('step1', [
@@ -238,7 +237,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
 
         $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
         $resolver = new OpenApiOperationResolver(new OpenApiDocumentLoader($sourceResolver));
-        $extractor = new StepOutputExtractor($resolver, new EvaluationEngine(expression: new ExpressionEngine()), new ExpressionEngine(), $logger);
+        $extractor = new StepOutputExtractor($resolver, Expression::create(), $logger);
 
         $doc = new ArazzoDocument(
             arazzo: '1.0.1',
@@ -255,16 +254,16 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
             flow: new StepFlow(),
             io: new StepIo(outputs: [
                 'literal' => 'plain',
-                'status' => new Expression('$statusCode'),
-                'price' => new Expression('{$steps.s1.response.body#/price}'),
-                'label' => new Expression('{$steps.s1.response.body#/label}'),
-                'active' => new Expression('{$steps.s1.response.body#/active}'),
-                'tags' => new Expression('{$steps.s1.response.body#/tags}'),
-                'firstTag' => new Expression('{$steps.s1.response.body#/tags/0}'),
-                'meta' => new Expression('{$steps.s1.response.body#/meta}'),
-                'untyped' => new Expression('{$steps.s1.response.body#/untyped}'),
-                'missing' => new Expression('{$steps.s1.response.body#/nope}'),
-                'badInt' => new Expression('{$steps.s1.response.body#/tags/1}'),
+                'status' => new SpecExpression('$statusCode'),
+                'price' => new SpecExpression('{$steps.s1.response.body#/price}'),
+                'label' => new SpecExpression('{$steps.s1.response.body#/label}'),
+                'active' => new SpecExpression('{$steps.s1.response.body#/active}'),
+                'tags' => new SpecExpression('{$steps.s1.response.body#/tags}'),
+                'firstTag' => new SpecExpression('{$steps.s1.response.body#/tags/0}'),
+                'meta' => new SpecExpression('{$steps.s1.response.body#/meta}'),
+                'untyped' => new SpecExpression('{$steps.s1.response.body#/untyped}'),
+                'missing' => new SpecExpression('{$steps.s1.response.body#/nope}'),
+                'badInt' => new SpecExpression('{$steps.s1.response.body#/tags/1}'),
             ]),
             operationId: 'getItem',
         );
@@ -306,7 +305,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
             stepId: 's1',
             description: null,
             flow: new StepFlow(),
-            io: new StepIo(outputs: ['price' => new Expression('{$steps.s1.response.body#/price}')]),
+            io: new StepIo(outputs: ['price' => new SpecExpression('{$steps.s1.response.body#/price}')]),
             operationId: 'missingOp',
         );
         expect($extractor->extractOutputs($unknownOpStep, $context, $doc)['price'])->toBe('12.5');
@@ -342,8 +341,8 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), new OpenApi([]), $emptyRespOp),
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), $refDoc, $refOp),
         );
-        $mockExtractor = new StepOutputExtractor($mockResolver, new EvaluationEngine(expression: new ExpressionEngine()), new ExpressionEngine());
-        $castStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(outputs: ['price' => new Expression('{$steps.s1.response.body#/price}')]), operationId: 'op');
+        $mockExtractor = new StepOutputExtractor($mockResolver, Expression::create());
+        $castStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(outputs: ['price' => new SpecExpression('{$steps.s1.response.body#/price}')]), operationId: 'op');
 
         expect($mockExtractor->extractOutputs($castStep, $context, $doc)['price'])->toBe('12.5')
             ->and($mockExtractor->extractOutputs($castStep, $context, $doc)['price'])->toBe('12.5')
@@ -359,7 +358,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
         $refResolver->shouldReceive('resolve')->andReturn(
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), $refDoc, new Operation(['responses' => ['default' => new Response(['description' => 'ok', 'content' => ['application/json' => ['schema' => $ref]]])]])),
         );
-        $refExtractor = new StepOutputExtractor($refResolver, new EvaluationEngine(expression: new ExpressionEngine()), new ExpressionEngine());
+        $refExtractor = new StepOutputExtractor($refResolver, Expression::create());
         expect($refExtractor->extractOutputs($castStep, $weirdContext, $doc)['price'])->toBe(12);
     } finally {
         @unlink($file);

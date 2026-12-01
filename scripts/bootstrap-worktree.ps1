@@ -43,7 +43,6 @@ $packages = @(
     'core',
     'document',
     'engine',
-    'evaluation',
     'expression',
     'protocol-http',
     'protocol-rpc',

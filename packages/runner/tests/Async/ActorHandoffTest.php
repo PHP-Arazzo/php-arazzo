@@ -23,9 +23,8 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\Data\CriterionResult;
-use Alama\Arazzo\Evaluation\Data\CriterionResultCollection;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
@@ -39,6 +38,7 @@ use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Closure;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -118,7 +118,7 @@ class HandoffMockStore implements ExecutionStoreInterface
     }
 }
 
-class HandoffMockExpressionResolver implements EvaluationEngineInterface
+class HandoffMockExpressionResolver extends TestExpression
 {
     public ?Closure $correlationHook = null;
 
@@ -257,7 +257,7 @@ function makeHandoffOutcomeHandler(WorkflowEngine $engine): array
         $store,
         new RunControlFlow($engine, $queue, new ObservabilityContext(events: $events)),
         invoker: \Mockery::mock(SubWorkflowInvoker::class),
-        evaluationEngine: $resolver,
+        expression: $resolver,
     );
 
     return [$handler, $store, $events, $resolver, $queue];
@@ -379,7 +379,7 @@ it('resumes an interaction step with the actor input and completes the step', fu
         $store,
         new RunControlFlow($engine, $queue, $observability),
         invoker: \Mockery::mock(SubWorkflowInvoker::class),
-        evaluationEngine: new HandoffMockExpressionResolver(),
+        expression: new HandoffMockExpressionResolver(),
     );
 
     $extractor = \Mockery::mock(OutputExtractorInterface::class)->shouldReceive('extractOutputs')->andReturn([])->getMock();

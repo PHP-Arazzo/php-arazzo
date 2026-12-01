@@ -6,7 +6,7 @@ namespace Tests\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
@@ -40,7 +40,7 @@ function expiryResumer(bool $expired): array
 
     $outputExtractor = \Mockery::mock(OutputExtractorInterface::class);
     $outputExtractor->shouldReceive('extractOutputs')->andReturn([]);
-    $engine = \Mockery::mock(EvaluationEngineInterface::class);
+    $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('evaluateSuccessCriteria')->andReturn(true);
 
     $resumer = new CorrelationResumer(

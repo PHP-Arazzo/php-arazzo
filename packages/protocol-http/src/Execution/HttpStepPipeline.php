@@ -10,7 +10,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Psr\Http\Message\RequestInterface;
@@ -27,10 +27,10 @@ final readonly class HttpStepPipeline
     private RequestCompiler $compiler;
 
     public function __construct(
-        EvaluationEngineInterface $evaluationEngine,
+        ExpressionInterface $expression,
         private ?HttpPolicy $policy = null,
     ) {
-        $this->compiler = new RequestCompiler($evaluationEngine);
+        $this->compiler = new RequestCompiler($expression);
     }
 
     /**

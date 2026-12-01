@@ -12,9 +12,8 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Document\Parser\Parser;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
@@ -98,9 +97,9 @@ abstract class ConformanceHarness
         return $document;
     }
 
-    protected function engine(): EvaluationEngineInterface
+    protected function engine(): ExpressionInterface
     {
-        return new EvaluationEngine(expression: new ExpressionEngine());
+        return Expression::create();
     }
 
     protected function runtime(DefaultSourceResolver $registry): object
@@ -116,14 +115,14 @@ abstract class ConformanceHarness
         return Document::create();
     }
 
-    protected function resolver(object $runtime): EvaluationEngineInterface
+    protected function resolver(object $runtime): ExpressionInterface
     {
         return $this->engine();
     }
 
     protected function outputExtractor(object $runtime): StepOutputExtractor
     {
-        return new StepOutputExtractor($runtime->operations, $this->engine(), new ExpressionEngine());
+        return new StepOutputExtractor($runtime->operations, $this->engine());
     }
 
     protected function schemaValidator(object $runtime): ResponseSchemaValidator

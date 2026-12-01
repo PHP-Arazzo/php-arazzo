@@ -9,7 +9,7 @@ use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -19,8 +19,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
@@ -31,7 +30,7 @@ use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceResolver;
 use Alama\Arazzo\Sources\Sources;
-use Alama\Arazzo\Tests\Expression\Support\TestEvaluationEngine;
+use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
@@ -449,13 +448,13 @@ it('executes a workflow end-to-end', function () {
         flow: new StepFlow(),
         io: new StepIo(
             parameters: [
-                new Parameter('customerId', ParameterIn::Query, new Expression('{$inputs.customerId}')),
+                new Parameter('customerId', ParameterIn::Query, new SpecExpression('{$inputs.customerId}')),
             ],
             successCriteria: [
                 new SuccessCriterion(null, '$statusCode == 201', null),
             ],
             outputs: [
-                'rideId' => new Expression('{$steps.create-ride.response.body#/data/id}'),
+                'rideId' => new SpecExpression('{$steps.create-ride.response.body#/data/id}'),
             ],
         ),
         operationId: 'createRide',
@@ -470,7 +469,7 @@ it('executes a workflow end-to-end', function () {
         steps: [$step],
         successActions: [],
         failureActions: [],
-        outputs: ['finalRideId' => new Expression('{$steps.create-ride.outputs.rideId}')],
+        outputs: ['finalRideId' => new SpecExpression('{$steps.create-ride.outputs.rideId}')],
         parameters: [],
     );
 
@@ -499,16 +498,16 @@ it('executes a workflow end-to-end', function () {
             return new SourceDocument($description->name, $description->type, $description->url, $json);
         }
     };
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $operations = OpenApiOperationResolver::create(new Sources($sourceResolver));
-    $outputExtractor = new StepOutputExtractor($operations, $engine, new ExpressionEngine());
+    $outputExtractor = new StepOutputExtractor($operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($operations);
 
     $openApiExecutor = new DefaultOpenApiExecutor($httpClient, $requestFactory);
     $httpPlugin = new HttpStepExecutor($openApiExecutor, $operations, $engine, $outputExtractor, $schemaValidator);
     $stepExecutor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
 
-    $workflowExecutor = new WorkflowExecutor($stepExecutor, new WorkflowEngine(new TestEvaluationEngine()));
+    $workflowExecutor = new WorkflowExecutor($stepExecutor, new WorkflowEngine(new TestExpression()));
 
     $result = $workflowExecutor->execute($workflow, $doc, ['customerId' => 12345]);
 

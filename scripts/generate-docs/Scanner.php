@@ -14,21 +14,19 @@ namespace ArazzoDocs;
  *
  * @var list<string>
  */
-const CORE_SRC_PACKAGES = ['contracts', 'expression', 'evaluation', 'document', 'sources', 'engine', 'runner', 'cli', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'core'];
+const CORE_SRC_PACKAGES = ['contracts', 'expression', 'document', 'sources', 'engine', 'runner', 'cli', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'core'];
 
 /**
  * Real cross-package dependency direction, bottom (most depended-upon) to top
  * (most dependent), read directly from each package's composer.json `require`:
- * contracts <- expression <- {evaluation, document} <- sources <- runtime <-
- * engine/events <- runner <- cli <- laravel. A package may
+ * contracts <- {expression, document, sources} <- engine <- protocol-* <-
+ * runner <- core <- cli. A package may
  * only import from packages strictly below it in this list; an import pointing
- * the other way is a layering violation. `engine` and `events` are siblings
- * (both depend only on contracts, and events additionally nothing from
- * runtime), so their relative order here is presentational only.
+ * the other way is a layering violation.
  *
  * @var list<string>
  */
-const PACKAGE_LAYER_ORDER = ['contracts', 'expression', 'evaluation', 'sources', 'document', 'engine', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'runner', 'core', 'cli'];
+const PACKAGE_LAYER_ORDER = ['contracts', 'expression', 'sources', 'document', 'engine', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'runner', 'core', 'cli'];
 
 /**
  * Namespace segment each package claims, used to render package-qualified
@@ -39,7 +37,6 @@ const PACKAGE_LAYER_ORDER = ['contracts', 'expression', 'evaluation', 'sources',
 const PACKAGE_NAMESPACE = [
     'contracts' => 'Contracts',
     'expression' => 'Expression',
-    'evaluation' => 'Evaluation',
     'document' => 'Document',
     'sources' => 'Sources',
     'engine' => 'Engine',
@@ -65,8 +62,8 @@ const MODULE_PACKAGE_MAP = [
     'Dependency' => 'contracts',
     'Spec' => 'contracts',
     'Support' => 'contracts',
-    'Evaluation' => 'evaluation',
-    'Expression' => 'evaluation',
+    'Criteria' => 'expression',
+    'Expression' => 'expression',
     'Normalizer' => 'sources',
     'Parser' => 'document',
     'Resolver' => 'sources',

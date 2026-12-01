@@ -19,7 +19,7 @@ flowchart LR
     E_StepFailedEvent(["StepFailedEvent"]):::event
     E_StepRetriedEvent(["StepRetriedEvent"]):::event
     E_StepStartedEvent(["StepStartedEvent"]):::event
-    S_Alama_Arazzo_Evaluation_CriteriaEvaluator["CriteriaEvaluator<br/><small>(evaluation root)</small>"] -->|dispatches| E_CriterionEvaluatedEvent
+    S_Alama_Arazzo_Expression_Criteria_CriteriaEvaluator["CriteriaEvaluator<br/><small>expression:Criteria</small>"] -->|dispatches| E_CriterionEvaluatedEvent
     S_Alama_Arazzo_Runner_Async_CorrelationResumer["CorrelationResumer<br/><small>runner:Async</small>"] -->|dispatches| E_CorrelationResumedEvent
     S_Alama_Arazzo_Runner_Async_StepExecutionWorker["StepExecutionWorker<br/><small>runner:Async</small>"] -->|dispatches| E_StepStartedEvent
     S_Alama_Arazzo_Runner_Sync_WorkflowExecutor["WorkflowExecutor<br/><small>runner:Sync</small>"] -->|dispatches| E_StepStartedEvent

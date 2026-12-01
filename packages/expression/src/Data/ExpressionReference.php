@@ -9,7 +9,7 @@ use Alama\Arazzo\Expression\Enum\ReferenceKind;
 /**
  * Public projection of a parsed expression root.
  *
- * Cross-seam value type: the `ExpressionEngineInterface` hands these to
+ * Cross-seam value type: the `ExpressionInterface` hands these to
  * downstream consumers so they can inspect what an expression references
  * without depending on the (internal) expression AST.
  *

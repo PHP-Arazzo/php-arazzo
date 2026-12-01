@@ -28,8 +28,7 @@ This repository is organized as a monorepo containing the following Composer pac
 | **[arazzo-engine](packages/engine)** | Application core: step state machine, execution pipeline, retry policy, telemetry, lock strategies, state stores. Merged from `engine` + `runtime`. | `^1.0.0-alpha.1` |
 | **[arazzo-runner](packages/runner)** | Workflow execution facade (`RunnerFacade`), execution machinery, events. Includes folded-in `events` package. | `^1.0.0-alpha.1` |
 | **[arazzo-document](packages/document)** | Document parsing, validation and vendor-free model types. | `^1.0.0-alpha.1` |
-| **[arazzo-expression](packages/expression)** | Expression engine: parsing, evaluation, criteria evaluation, JSONPath, JSON Pointer. | `^1.0.0-alpha.1` |
-| **[arazzo-evaluation](packages/evaluation)** | Expression evaluation: criteria evaluation, selector evaluation, string interpolation, payload replacement. | `^1.0.0-alpha.1` |
+| **[arazzo-expression](packages/expression)** | Unified `Expression` (`ExpressionInterface`) engine: parsing, evaluation, criteria evaluation, JSONPath, XPath, JSON Pointer, string interpolation, payload replacement. | `^1.0.0-alpha.1` |
 | **[arazzo-sources](packages/sources)** | Source resolution, fetching, OpenAPI normalization. | `^1.0.0-alpha.1` |
 | **[arazzi-protocol-http](packages/protocol-http)** | HTTP/OpenAPI + AsyncAPI vertical slice: normalizers, operation executors, transport, response validation. | `^1.0.0-alpha.1` |
 | **[arazzo-protocol-rpc](packages/protocol-rpc)** | Protocol-Buffer RPC vertical slice: gRPC, gRPC-Web, Twirp and Connect executors. | `^1.0.0-alpha.1` |
@@ -71,8 +70,7 @@ composer require php-arazzo/arazzo-document php-arazzo/arazzo-sources php-arazzo
 The `php-arazzo/arazzo-runner` package exposes `RunnerFacade` as the execution entry point:
 ```php
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
@@ -92,17 +90,16 @@ $document = $documentFacade->load('workflow.arazzo.yaml');
 // 2. Wire up source resolution and operation resolver
 $sources = Sources::create()->withHttpClient($httpClient, $httpFactory);
 $operationResolver = OpenApiOperationResolver::create($sources);
-$expressionEngine = new ExpressionEngine();
-$evaluationEngine = new EvaluationEngine(expression: $expressionEngine);
+$expression = Expression::create();
 
 // 3. Assemble runner and execute
 $runner = new RunnerFacade(
     document: $documentFacade,
     operationResolver: $operationResolver,
-    evaluationEngine: $evaluationEngine,
+    expression: $expression,
     inspector: null,
     openApiExecutor: new DefaultOpenApiExecutor($httpClient, $httpFactory),
-    outputExtractor: new StepOutputExtractor($operationResolver, $evaluationEngine, $expressionEngine),
+    outputExtractor: new StepOutputExtractor($operationResolver, $expression),
     schemaValidator: new ResponseSchemaValidator($operationResolver),
 );
 

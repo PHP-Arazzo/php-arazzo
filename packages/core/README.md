@@ -38,8 +38,7 @@ composer require guzzlehttp/guzzle
 require 'vendor/autoload.php';
 
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
@@ -67,16 +66,15 @@ if (!$validation->isValid()) {
 }
 
 // 3. Assemble the runner facade
-$expressionEngine = new ExpressionEngine();
-$evaluationEngine = new EvaluationEngine(expression: $expressionEngine);
+$expression = Expression::create();
 
 $runner = new RunnerFacade(
     document: $documentFacade,
     operationResolver: $operationResolver,
-    evaluationEngine: $evaluationEngine,
+    expression: $expression,
     inspector: null,
     openApiExecutor: new DefaultOpenApiExecutor($httpClient, $httpFactory),
-    outputExtractor: new StepOutputExtractor($operationResolver, $evaluationEngine, $expressionEngine),
+    outputExtractor: new StepOutputExtractor($operationResolver, $expression),
     schemaValidator: new ResponseSchemaValidator($operationResolver),
 );
 
@@ -109,7 +107,7 @@ For **durable, queue-driven, resumable** execution (steps run as background jobs
 use Alama\Arazzo\Validator\RuleSet;
 use Alama\Arazzo\Validator\Validator;
 
-$result = (new Validator(new \Alama\Arazzo\Expression\ExpressionEngine(), RuleSet::default(new \Alama\Arazzo\Expression\ExpressionEngine())))->validate($document);
+$result = (new Validator(\Alama\Arazzo\Expression\Expression::create(), RuleSet::default(\Alama\Arazzo\Expression\Expression::create())))->validate($document);
 
 if (!$result->isValid()) {
     foreach ($result->errors as $error) {

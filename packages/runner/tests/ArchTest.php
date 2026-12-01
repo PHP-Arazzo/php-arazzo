@@ -58,7 +58,7 @@ arch('runner stays protocol-agnostic, transport-free, vendor-agnostic, and frame
 
 arch('runner does not leak expression internals')
     ->expect('Alama\Arazzo\Expression')
-    ->not->toUse('Alama\Arazzo\Expression\EvaluationEngine');
+    ->not->toUse('Alama\Arazzo\Expression\Expression');
 
 arch('folded request pipeline stays transport-agnostic')
     ->expect(RequestCompiler::class)

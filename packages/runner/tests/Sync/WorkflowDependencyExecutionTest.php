@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Tests\Sync;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
@@ -16,8 +16,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
@@ -77,20 +76,20 @@ function dependencyFixtureExecutor(array &$seen, ?string $failStep = null): Work
 {
     return new WorkflowExecutor(
         recordingDependencyStepExecutor($seen, $failStep),
-        new WorkflowEngine(new EvaluationEngine(expression: new ExpressionEngine())),
+        new WorkflowEngine(Expression::create()),
     );
 }
 
 it('runs dependencies first and exposes their outputs inside steps and workflow outputs', function () {
     $seen = [];
     $login = dependencyFixtureWorkflow('login', [], [dependencyFixtureStep('login-step')], [
-        'token' => new Expression('$steps.login-step.outputs.token'),
+        'token' => new SpecExpression('$steps.login-step.outputs.token'),
     ]);
     $profile = dependencyFixtureWorkflow('profile', ['login'], [dependencyFixtureStep('profile-step')], [
-        'name' => new Expression('$steps.profile-step.outputs.token'),
+        'name' => new SpecExpression('$steps.profile-step.outputs.token'),
     ]);
     $orders = dependencyFixtureWorkflow('orders', ['profile', 'login'], [dependencyFixtureStep('orders-step')], [
-        'delegated' => new Expression('{$workflows.login.outputs.token}'),
+        'delegated' => new SpecExpression('{$workflows.login.outputs.token}'),
     ]);
 
     $result = dependencyFixtureExecutor($seen)->execute(
@@ -157,7 +156,7 @@ it('fires lifecycle events per workflow with a shared execution id', function ()
 
     $executor = new WorkflowExecutor(
         recordingDependencyStepExecutor($seen),
-        new WorkflowEngine(new EvaluationEngine(expression: new ExpressionEngine())),
+        new WorkflowEngine(Expression::create()),
         events: $events,
     );
     $executor->execute($target, dependencyFixtureDocument([$target, $dep]), []);

@@ -6,8 +6,8 @@ Guidance for autonomous AI agents and contributors developing in the `php-arazzo
 
 ```bash
 composer run test             # Run all Pest suites (or composer run test-<pkg>, see composer.json)
-composer run analyse          # Run PHPStan across all 12 packages (or composer run analyse-<pkg>)
-composer run phpmd            # Run PHPMD across all 12 packages
+composer run analyse          # Run PHPStan across all 11 packages (or composer run analyse-<pkg>)
+composer run phpmd            # Run PHPMD across all 11 packages
 composer run check-baselines  # Verify baseline policy compliance (no silent suppressions)
 composer run format           # Format codebase with Laravel Pint
 composer run docs             # Regenerate docs/generated/ architecture diagrams and API docs

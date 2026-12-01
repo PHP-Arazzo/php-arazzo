@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Tests\Expression;
 
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use RuntimeException;
 
 /**
@@ -56,7 +56,7 @@ function embeddedSegments(string $template, SpecVersion $version = SpecVersion::
             'text' => $segment->text,
             'offset' => $segment->offset,
         ],
-        (new ExpressionEngine())->parseEmbedded($template, $version),
+        (Expression::create())->parseEmbedded($template, $version),
     );
 }
 
@@ -144,28 +144,28 @@ it('treats a literal closing brace as text', function (): void {
 });
 
 it('throws on an unterminated embedded expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (new ExpressionEngine())->parseEmbedded('Hello {$inputs.name'));
+    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('Hello {$inputs.name'));
 
     expect($error->offset)->toBe(6)
         ->and($error->expression)->toBe('Hello {$inputs.name');
 });
 
 it('throws on an unterminated legacy ${...} expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (new ExpressionEngine())->parseEmbedded('${inputs.name'));
+    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('${inputs.name'));
 
     expect($error->offset)->toBe(0)
         ->and($error->expression)->toBe('${inputs.name');
 });
 
 it('throws on an invalid embedded expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (new ExpressionEngine())->parseEmbedded('Hello {$inputs.}!'));
+    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('Hello {$inputs.}!'));
 
     expect($error->offset)->toBe(6)
         ->and($error->expression)->toBe('Hello {$inputs.}!');
 });
 
 it('throws on a later invalid expression with its own absolute offset', function (): void {
-    $error = embeddedSyntaxError(fn () => (new ExpressionEngine())->parseEmbedded('a {$inputs.name} b {$inputs.x'));
+    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('a {$inputs.name} b {$inputs.x'));
 
     expect($error->offset)->toBe(19)
         ->and($error->expression)->toBe('a {$inputs.name} b {$inputs.x');

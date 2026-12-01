@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -19,8 +19,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -30,7 +29,7 @@ use Mockery;
 function nestedExecutorDocument(): ArazzoDocument
 {
     $fetchUser = Fx::wf('fetch-user', [
-        Fx::step('load', 'load-op', outputs: ['name' => new Expression('{$response.body#/name}')]),
+        Fx::step('load', 'load-op', outputs: ['name' => new SpecExpression('{$response.body#/name}')]),
     ], inputs: ['type' => 'object', 'properties' => ['userId' => []]]);
 
     $main = Fx::wf('main', [
@@ -39,8 +38,8 @@ function nestedExecutorDocument(): ArazzoDocument
             null,
             new StepFlow(),
             new StepIo(
-                parameters: [new Parameter('userId', ParameterIn::Query, new Expression('{$inputs.uid}'))],
-                outputs: ['userName' => new Expression('{$steps.enrich.outputs.name}')],
+                parameters: [new Parameter('userId', ParameterIn::Query, new SpecExpression('{$inputs.uid}'))],
+                outputs: ['userName' => new SpecExpression('{$steps.enrich.outputs.name}')],
             ),
             'fetch-user',
         ),
@@ -59,7 +58,7 @@ function nestedExecutorDocument(): ArazzoDocument
 it('supports steps targeting a workflowId and not plain operation steps', function (): void {
     $executor = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
-        new EvaluationEngine(expression: new ExpressionEngine()),
+        Expression::create(),
     );
 
     $document = nestedExecutorDocument();
@@ -83,7 +82,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
         })
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Succeeded, ['name' => 'user-42'], []));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, new EvaluationEngine(expression: new ExpressionEngine()));
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();
@@ -102,7 +101,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
 });
 
 it('throws a typed error when the target workflow does not exist', function (): void {
-    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), new EvaluationEngine(expression: new ExpressionEngine()));
+    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), Expression::create());
 
     $document = nestedExecutorDocument();
     $orphan = StepFactory::workflow('ghost', null, new StepFlow(), new StepIo(), 'missing-wf');
@@ -116,7 +115,7 @@ it('propagates child workflow failure on the step outcome', function (): void {
         ->once()
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Failed, [], []));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, new EvaluationEngine(expression: new ExpressionEngine()));
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();

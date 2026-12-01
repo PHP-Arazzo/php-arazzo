@@ -746,25 +746,49 @@ this file on a commit is a public API change — review it deliberately.
 
 ## expression
 
-### `Alama\Arazzo\Expression`
+### `ExpressionInterface` interface
+- `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed;`
+- `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
+- `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
+- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
+- `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
+- `public function expressionReferences(string $raw): ?ExpressionReference;`
+- `public function extract(string $template): array;`
+- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
+- `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string;`
+- `public function jsonPath(string $expression, array|object $data): mixed;`
+- `public function jsonPointer(array $data, ?string $pointer): mixed;`
+- `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
+- `public function parseExpression(string $raw): ?ExpressionSyntaxException;`
+- `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
+- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
+- `public function supportedSelectorVersions(ExpressionType $type): array;`
+- `public function test(string $raw): bool;`
+- `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
 
-#### `ExpressionEngine` class
-- `public function __construct()`
-- `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed`
+### `Expression` class
+- `public function __construct(?ExpressionEvaluatorRegistry $expressionRegistry = null, ?CriterionEvaluatorRegistry $criterionRegistry = null, ?EventDispatcherInterface $eventDispatcher = null)`
+- `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed`
+- `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection`
 - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
 - `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed`
+- `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool`
 - `public function expressionReferences(string $raw): ?ExpressionReference`
 - `public function extract(string $template): array`
-- `public function interpolate(string $template, callable $resolver, array $options = []): string`
-- `public function interpolateWithPolicy(string $template, callable $resolver, ?InterpolationPolicy $policy = null): string`
+- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string`
+- `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string`
 - `public function jsonPath(string $expression, array|object $data): mixed`
 - `public function jsonPointer(array $data, ?string $pointer): mixed`
 - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array`
 - `public function parseExpression(string $raw): ?ExpressionSyntaxException`
+- `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array`
+- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed`
 - `public function supportedSelectorVersions(ExpressionType $type): array`
 - `public function test(string $raw): bool`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
-- `public static function create(): self`
+- `public static function create(?EventDispatcherInterface $eventDispatcher = null): self`
+
+### `Alama\Arazzo\Expression`
 
 #### `JsonPathEvaluator` class
 - `public function __construct(private Rfc9535Engine $engine = new Rfc9535Engine())`
@@ -775,6 +799,32 @@ this file on a commit is a public API change — review it deliberately.
 #### `JsonPointer` class
 - `public static function isValid(string $pointer): bool`
 - `public static function resolve(array $data, ?string $pointer): mixed`
+
+### `Alama\Arazzo\Expression\Criteria\Exceptions`
+
+#### `CriterionEvaluationException` class
+- `public static function invalidRegex(string $pattern): self`
+- `public static function nullContext(string $context): self`
+- `public static function regexRequiresContext(): self`
+
+#### `RegistryInitializationException` class
+- `public static function missingExpression(string $registryName): self`
+
+### `Alama\Arazzo\Expression\Criteria\Registries`
+
+#### `CriterionEvaluatorRegistry` class
+- `public function all(): array`
+- `public function register(CriterionEvaluatorPluginInterface $plugin): void`
+- `public function resolve(CriterionType|SuccessCriterion $criterion): ?CriterionEvaluatorPluginInterface`
+- `public static function create(?ExpressionInterface $expression = null): self`
+- `public static function reset(): void`
+
+#### `ExpressionEvaluatorRegistry` class
+- `public function all(): array`
+- `public function register(ExpressionEvaluatorPluginInterface $plugin): void`
+- `public function resolve(Expression $expression): ?ExpressionEvaluatorPluginInterface`
+- `public static function create(?ExpressionInterface $expression = null): self`
+- `public static function reset(): void`
 
 ### `Alama\Arazzo\Expression\Data`
 
@@ -860,26 +910,26 @@ this file on a commit is a public API change — review it deliberately.
 - `public function stepResponse(string $stepId): ?array;`
 - `public function stepResponseHeader(string $stepId, string $name): ?string;`
 
-#### `ExpressionEngineInterface` interface
-- `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed;`
-- `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
-- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
-- `public function expressionReferences(string $raw): ?ExpressionReference;`
-- `public function extract(string $template): array;`
-- `public function interpolate(string $template, callable $resolver, array $options = []): string;`
-- `public function interpolateWithPolicy(string $template, callable $resolver, ?InterpolationPolicy $policy = null): string;`
-- `public function jsonPath(string $expression, array|object $data): mixed;`
-- `public function jsonPointer(array $data, ?string $pointer): mixed;`
-- `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
-- `public function parseExpression(string $raw): ?ExpressionSyntaxException;`
-- `public function supportedSelectorVersions(ExpressionType $type): array;`
-- `public function test(string $raw): bool;`
-- `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
-
 ### `Alama\Arazzo\Expression\JsonPath`
 
 #### `SelectorContext` interface
 - `public function select(array $ast, array $nodes, string $path, int &$visited, int $depth = 0): array;`
+
+### `Alama\Arazzo\Expression\Plugins\Criterion`
+
+#### `JsonPathCriterionPlugin` class
+- `public function __construct(private ExpressionInterface $expression)`
+- `public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool`
+- `public function priority(): int`
+- `public function supports(CriterionType|SuccessCriterion $criterion): bool`
+
+### `Alama\Arazzo\Expression\Plugins\Expression`
+
+#### `JsonPathExpressionPlugin` class
+- `public function __construct(private ExpressionInterface $expression)`
+- `public function evaluate(Expression $expression, mixed $context): mixed`
+- `public function priority(): int`
+- `public function supports(Expression $expression): bool`
 
 ### `Alama\Arazzo\Expression\Policy`
 
@@ -894,73 +944,6 @@ this file on a commit is a public API change — review it deliberately.
 #### `XpathEvaluator` interface
 - `public function query(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): mixed;`
 - `public function supportedVersions(): array;`
-
-## evaluation
-
-### `Alama\Arazzo\Evaluation`
-
-#### `EvaluationEngine` class
-- `public function __construct(private readonly ExpressionEngineInterface $expression, ?ExpressionEvaluatorRegistry $expressionRegistry = null, ?CriterionEvaluatorRegistry $criterionRegistry = null, ?EventDispatcherInterface $eventDispatcher = null)`
-- `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed`
-- `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection`
-- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed`
-- `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool`
-- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string`
-- `public function jsonPath(string $expression, array|object $data): mixed`
-- `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array`
-- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed`
-
-#### `EvaluationEngineInterface` interface
-- `public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed;`
-- `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
-- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
-- `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
-- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
-- `public function jsonPath(string $expression, array|object $data): mixed;`
-- `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
-- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
-
-### `Alama\Arazzo\Evaluation\Exceptions`
-
-#### `CriterionEvaluationException` class
-- `public static function invalidRegex(string $pattern): self`
-- `public static function nullContext(string $context): self`
-- `public static function regexRequiresContext(): self`
-
-#### `RegistryInitializationException` class
-- `public static function missingExpressionEngine(string $registryName): self`
-
-### `Alama\Arazzo\Evaluation\Plugins\Criterion`
-
-#### `JsonPathCriterionPlugin` class
-- `public function __construct(private ExpressionEngineInterface $expression)`
-- `public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool`
-- `public function priority(): int`
-- `public function supports(CriterionType|SuccessCriterion $criterion): bool`
-
-### `Alama\Arazzo\Evaluation\Plugins\Expression`
-
-#### `JsonPathExpressionPlugin` class
-- `public function __construct(private ExpressionEngineInterface $expression)`
-- `public function evaluate(Expression $expression, mixed $context): mixed`
-- `public function priority(): int`
-- `public function supports(Expression $expression): bool`
-
-### `Alama\Arazzo\Evaluation\Registries`
-
-#### `CriterionEvaluatorRegistry` class
-- `public function all(): array`
-- `public function register(CriterionEvaluatorPluginInterface $plugin): void`
-- `public function resolve(CriterionType|SuccessCriterion $criterion): ?CriterionEvaluatorPluginInterface`
-- `public static function create(?ExpressionEngineInterface $expression = null): self`
-- `public static function reset(): void`
-
-#### `ExpressionEvaluatorRegistry` class
-- `public function all(): array`
-- `public function register(ExpressionEvaluatorPluginInterface $plugin): void`
-- `public function resolve(Expression $expression): ?ExpressionEvaluatorPluginInterface`
-- `public static function create(?ExpressionEngineInterface $expression = null): self`
-- `public static function reset(): void`
 
 ## sources
 
@@ -1214,7 +1197,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withPolicy(HttpPolicy $policy): self`
 - `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
 - `public function withTracer(TracerInterface $tracer): self`
-- `public static function create(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourcesInterface $sources = null, ?EvaluationEngineInterface $evaluationEngine = null, ?ExpressionEngineInterface $expressionEngine = null, ): self`
+- `public static function create(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourcesInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
 
 ### `Alama\Arazzo\Protocol\Http\Enum`
 
@@ -1322,7 +1305,7 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Runner`
 
 #### `AsyncRunner` class
-- `public function __construct(?DocumentInterface $document = null, ?EvaluationEngineInterface $evaluationEngine = null, ?AsyncConfig $config = null)`
+- `public function __construct(?DocumentInterface $document = null, ?ExpressionInterface $expression = null, ?AsyncConfig $config = null)`
 - `public function handleStep(ExecuteStepJob $job): void`
 - `public function resume(ArazzoDocument $document, string $executionId): void`
 - `public function resumeCorrelation(string $correlationId, array $response): void`
@@ -1375,7 +1358,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function saveState(string $executionId, array $state, ?int $ttlSeconds = null): void;`
 
 #### `Runner` class
-- `public function __construct(?DocumentInterface $document = null, ?EvaluationEngineInterface $evaluationEngine = null, ?RunnerOptions $options = null)`
+- `public function __construct(?DocumentInterface $document = null, ?ExpressionInterface $expression = null, ?RunnerOptions $options = null)`
 - `public function preflight(ArazzoDocument $document, ?string $workflowId = null, array $inputs = [], ?string $stepId = null, ): ValidationResult`
 - `public function run(ArazzoDocument $document, string $workflowId, array $inputs = [], ?ExecutionPolicy $policy = null, ): WorkflowExecutionResult`
 - `public function runStep(ArazzoDocument $document, string $stepId, array $inputs = [], ?string $workflowId = null, ?ExecutionPolicy $policy = null, ): WorkflowExecutionResult`

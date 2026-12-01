@@ -19,8 +19,8 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Events\CorrelationPendingEvent;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
@@ -65,7 +65,7 @@ class StepOutcomeHandler
         private ExecutionStoreInterface $store,
         RunControlFlow $controlFlow,
         private SubWorkflowInvoker $invoker,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
     ) {
         $this->queueDriver = $controlFlow->queueDriver;
         $this->workflowEngine = $controlFlow->workflowEngine;
@@ -86,8 +86,8 @@ class StepOutcomeHandler
     ): void {
         foreach ($step->io->outputs as $name => $value) {
             $resolved = match (true) {
-                $value instanceof Selector => $this->evaluationEngine->evaluateSelector($value, $context, $step->stepId),
-                $value instanceof Expression => $this->evaluationEngine->evaluate($value, new EvaluationContext($context, $step->stepId)),
+                $value instanceof Selector => $this->expression->evaluateSelector($value, $context, $step->stepId),
+                $value instanceof Expression => $this->expression->evaluate($value, new EvaluationContext($context, $step->stepId)),
                 default => $value,
             };
             $context = $context->withStepOutput($step->stepId, $name, $resolved);
@@ -153,7 +153,7 @@ class StepOutcomeHandler
             return '';
         }
 
-        $evaluated = $this->evaluationEngine->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
+        $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
 
         return is_scalar($evaluated) ? (string) $evaluated : '';
     }

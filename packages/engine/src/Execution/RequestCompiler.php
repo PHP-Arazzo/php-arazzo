@@ -9,7 +9,7 @@ use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Psr\Http\Message\RequestInterface as Psr7Request;
 use Psr\Http\Message\ResponseInterface;
 
@@ -25,7 +25,7 @@ use Psr\Http\Message\ResponseInterface;
 final readonly class RequestCompiler
 {
     public function __construct(
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
     ) {}
 
     /**
@@ -45,7 +45,7 @@ final readonly class RequestCompiler
         $auto = [];
 
         foreach ($parameters as $param) {
-            $val = $this->evaluationEngine->resolveValue($param->value, $context, $step->stepId);
+            $val = $this->expression->resolveValue($param->value, $context, $step->stepId);
 
             $resolvedInputs[$param->name] = $val;
 
@@ -62,10 +62,10 @@ final readonly class RequestCompiler
         if ($step->io->requestBody && $step->io->requestBody->payload !== null) {
             $payloadBody = is_array($step->io->requestBody->payload) ? $step->io->requestBody->payload : [];
 
-            $bodyData = $this->evaluationEngine->replacePayload(
+            $bodyData = $this->expression->replacePayload(
                 $step,
                 $this->resolveBodyValues($payloadBody, $context, $step->stepId),
-                fn (PayloadReplacement $replacement) => $this->evaluationEngine->resolveValue($replacement->value, $context, $step->stepId),
+                fn (PayloadReplacement $replacement) => $this->expression->resolveValue($replacement->value, $context, $step->stepId),
                 $context,
             );
         }
@@ -109,7 +109,7 @@ final readonly class RequestCompiler
             }
 
             $resolved[$key] = is_string($value)
-                ? $this->evaluationEngine->resolveValue($value, $context, $stepId)
+                ? $this->expression->resolveValue($value, $context, $stepId)
                 : $value;
         }
 

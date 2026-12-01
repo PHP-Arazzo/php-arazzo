@@ -21,7 +21,7 @@ $env:PATH = "C:\ProgramData\envkit\services\php\8.4.27;$env:PATH"
 ```bash
 make verify                   # Pre-push gate: docs, pint --test, analyse, check-baselines, pest
 composer run test             # Run all Pest suites (or composer run test-<pkg>)
-composer run analyse          # Run PHPStan across all 12 packages
+composer run analyse          # Run PHPStan across all 11 packages
 composer run check-baselines  # Enforce docs/BASELINE-POLICY.md (no correctness suppressions)
 composer run format           # Format with Laravel Pint
 composer run phpmd            # Run PHPMD against phpmd.xml + phpmd.baseline.xml
@@ -41,8 +41,7 @@ make phpmd                    # Run PHPMD via Makefile
 | Package | Architectural Role |
 |---|---|
 | `packages/contracts/` | Foundation DTOs, spec/state models, tracing/clock/policy ports |
-| `packages/expression/` | Static Arazzo expression lexer, parser, AST, selector plugins |
-| `packages/evaluation/` | Runtime expression, criteria, selector, interpolation, payload evaluation |
+| `packages/expression/` | Unified `Expression` facade: Arazzo expression lexer, parser, AST, selectors, criteria, interpolation, payload replacement |
 | `packages/document/` | Arazzo document loading, parsing, validation, input schema validation |
 | `packages/sources/` | Source fetching/resolution and base OpenAPI/WSDL normalization |
 | `packages/engine/` | Step state machine, retry policy, execution pipeline, OTel adapter |

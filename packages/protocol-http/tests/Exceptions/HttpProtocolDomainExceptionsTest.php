@@ -7,7 +7,7 @@ use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\RequestBody;
@@ -18,8 +18,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\EngineException;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\Http\Exceptions\OpenApiResolutionException;
@@ -80,7 +79,7 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
         }
     };
 
-    $eval = new EvaluationEngine(expression: ExpressionEngine::create());
+    $eval = Expression::create();
     $factory = new HttpFactory();
 
     $doc11 = new ArazzoDocument(
@@ -102,11 +101,11 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
     expect(fn () => $noFactoryExecutor->execute($unsupportedAction, $ctx, $doc11, 'exec-1'))
         ->toThrow(AsyncApiStepException::class);
 
-    $recvNoChannel = new Step('s-no-chan', null, new StepTarget(action: 'receive', correlationId: new Expression('$inputs.arr')), new StepFlow(), new StepIo());
+    $recvNoChannel = new Step('s-no-chan', null, new StepTarget(action: 'receive', correlationId: new SpecExpression('$inputs.arr')), new StepFlow(), new StepIo());
     expect(fn () => $noFactoryExecutor->execute($recvNoChannel, $ctx, $doc11, 'exec-1'))
         ->toThrow(AsyncApiStepException::class);
 
-    $recvNonScalar = new Step('s-non-scalar', null, StepTarget::async('receive', '/events', new Expression('$inputs.arr')), new StepFlow(), new StepIo());
+    $recvNonScalar = new Step('s-non-scalar', null, StepTarget::async('receive', '/events', new SpecExpression('$inputs.arr')), new StepFlow(), new StepIo());
     $noFactoryExecutor->execute($recvNonScalar, $ctx, $doc11, 'exec-1');
     expect($registry->lastCorrelationId)->toBe('');
 

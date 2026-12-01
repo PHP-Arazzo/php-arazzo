@@ -13,9 +13,8 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Document\OperationResolverInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\AsyncExecutionGraphAssembler;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Execution\Data\AsyncConfig;
@@ -35,17 +34,17 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
 {
     private DocumentInterface $document;
 
-    private EvaluationEngineInterface $evaluationEngine;
+    private ExpressionInterface $expression;
 
     private AsyncConfig $config;
 
     public function __construct(
         ?DocumentInterface $document = null,
-        ?EvaluationEngineInterface $evaluationEngine = null,
+        ?ExpressionInterface $expression = null,
         ?AsyncConfig $config = null,
     ) {
         $this->document = $document ?? Document::create();
-        $this->evaluationEngine = $evaluationEngine ?? new EvaluationEngine(expression: ExpressionEngine::create());
+        $this->expression = $expression ?? Expression::create();
         $this->config = $config ?? AsyncConfig::defaults();
     }
 
@@ -61,87 +60,87 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
         ?string $executionId = null,
         ?string $definitionId = null,
     ): string {
-        return (new AsyncExecutionGraphAssembler($this->document, $this->evaluationEngine, $this->config))
+        return (new AsyncExecutionGraphAssembler($this->document, $this->expression, $this->config))
             ->start($document, $workflowId, $inputs, $executionId, $definitionId);
     }
 
     public function resume(ArazzoDocument $document, string $executionId): void
     {
-        (new AsyncExecutionGraphAssembler($this->document, $this->evaluationEngine, $this->config))
+        (new AsyncExecutionGraphAssembler($this->document, $this->expression, $this->config))
             ->resume($document, $executionId);
     }
 
     public function handleStep(ExecuteStepJob $job): void
     {
-        (new AsyncExecutionGraphAssembler($this->document, $this->evaluationEngine, $this->config))
+        (new AsyncExecutionGraphAssembler($this->document, $this->expression, $this->config))
             ->buildWorker()
             ->handle($job);
     }
 
     public function resumeCorrelation(string $correlationId, array $response): void
     {
-        (new AsyncExecutionGraphAssembler($this->document, $this->evaluationEngine, $this->config))
+        (new AsyncExecutionGraphAssembler($this->document, $this->expression, $this->config))
             ->buildResumer()
             ->resume($correlationId, $response);
     }
 
     public function withStore(ExecutionStoreInterface $store): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withPorts($this->config->ports->withStore($store)));
+        return new self($this->document, $this->expression, $this->config->withPorts($this->config->ports->withStore($store)));
     }
 
     public function withDefinitions(DefinitionStoreInterface $definitions): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withPorts($this->config->ports->withDefinitions($definitions)));
+        return new self($this->document, $this->expression, $this->config->withPorts($this->config->ports->withDefinitions($definitions)));
     }
 
     public function withQueueDriver(QueueDriverInterface $queueDriver): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withPorts($this->config->ports->withQueueDriver($queueDriver)));
+        return new self($this->document, $this->expression, $this->config->withPorts($this->config->ports->withQueueDriver($queueDriver)));
     }
 
     public function withLockManager(LockManagerInterface $lockManager): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withPorts($this->config->ports->withLockManager($lockManager)));
+        return new self($this->document, $this->expression, $this->config->withPorts($this->config->ports->withLockManager($lockManager)));
     }
 
     public function withPolicy(ExecutionPolicy $policy): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withPolicy($policy)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withPolicy($policy)));
     }
 
     public function withExecutor(OperationExecutorPluginInterface $executor): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withExecutor($executor)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withExecutor($executor)));
     }
 
     public function withOperationResolver(OperationResolverInterface $resolver): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withOperationResolver($resolver)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withOperationResolver($resolver)));
     }
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withEventDispatcher($dispatcher)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withEventDispatcher($dispatcher)));
     }
 
     public function withLogger(LoggerInterface $logger): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withLogger($logger)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withLogger($logger)));
     }
 
     public function withTracer(TracerInterface $tracer): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withTracer($tracer)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withTracer($tracer)));
     }
 
     public function withClock(ClockInterface $clock): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withOptions($this->config->options->withClock($clock)));
+        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withClock($clock)));
     }
 
     public function withOutputExtractor(OutputExtractorInterface $outputExtractor): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->config->withPorts($this->config->ports->withOutputExtractor($outputExtractor)));
+        return new self($this->document, $this->expression, $this->config->withPorts($this->config->ports->withOutputExtractor($outputExtractor)));
     }
 }

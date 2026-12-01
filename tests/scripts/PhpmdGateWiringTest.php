@@ -39,7 +39,6 @@ function phpmdScannedPackages(): array
         'packages/contracts/src',
         'packages/document/src',
         'packages/engine/src',
-        'packages/evaluation/src',
         'packages/expression/src',
         'packages/protocol-http/src',
         'packages/protocol-rpc/src',

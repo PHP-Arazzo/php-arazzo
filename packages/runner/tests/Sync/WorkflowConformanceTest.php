@@ -15,7 +15,7 @@ use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
@@ -30,8 +30,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
@@ -82,13 +81,13 @@ function confExecutor(array $workflows, array $responses = []): array
         new Operation([]),
     ));
 
-    $engine = new EvaluationEngine(expression: new ExpressionEngine());
+    $engine = Expression::create();
     $fake = new SequenceOpenApiExecutor($responses);
     $httpPlugin = new HttpStepExecutor(
         $fake,
         $resolver,
         $engine,
-        new StepOutputExtractor($resolver, $engine, new ExpressionEngine()),
+        new StepOutputExtractor($resolver, $engine),
         new FakeResponseValidator(),
     );
 
@@ -211,7 +210,7 @@ describe('conformance: onSuccess end/goto', function () {
         // 'c' emits output 'x'; 'b' may only succeed once 'c' has run, so a
         // working goto must execute 'c' immediately after 'a' (intermediate
         // 'b' is deferred, not run before the target).
-        $stepC = confStep('c', 'op-c', [], [], [], outputs: ['x' => new Expression('{$response.body#/x}')]);
+        $stepC = confStep('c', 'op-c', [], [], [], outputs: ['x' => new SpecExpression('{$response.body#/x}')]);
         $stepB = confStep('b', 'op-b', [
             new SuccessCriterion(null, '{$steps.c.outputs.x} == "done"', CriterionType::Simple),
         ]);
@@ -367,13 +366,13 @@ describe('conformance: workflowId child invocation', function () {
             steps: [
                 StepFactory::http(
                     'fetch', null, new StepFlow(),
-                    new StepIo(outputs: ['id' => new Expression('$response.body#/id')]),
+                    new StepIo(outputs: ['id' => new SpecExpression('$response.body#/id')]),
                     'get-order',
                 ),
             ],
             successActions: [],
             failureActions: [],
-            outputs: ['order_id' => new Expression('$steps.fetch.outputs.id')],
+            outputs: ['order_id' => new SpecExpression('$steps.fetch.outputs.id')],
             parameters: [],
         );
 
@@ -386,13 +385,13 @@ describe('conformance: workflowId child invocation', function () {
             steps: [
                 StepFactory::workflow(
                     'call-child', null, new StepFlow(),
-                    new StepIo(outputs: ['order_id' => new Expression('$steps.call-child.outputs.order_id')]),
+                    new StepIo(outputs: ['order_id' => new SpecExpression('$steps.call-child.outputs.order_id')]),
                     'child',
                 ),
             ],
             successActions: [],
             failureActions: [],
-            outputs: ['order_id' => new Expression('$steps.call-child.outputs.order_id')],
+            outputs: ['order_id' => new SpecExpression('$steps.call-child.outputs.order_id')],
             parameters: [],
         );
 

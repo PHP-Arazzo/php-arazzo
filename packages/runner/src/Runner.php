@@ -14,9 +14,8 @@ use Alama\Arazzo\Contracts\Validation\Warning;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Document\OperationResolverInterface;
-use Alama\Arazzo\Evaluation\EvaluationEngine;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
@@ -37,17 +36,17 @@ final readonly class Runner implements RunnerInterface
 {
     private DocumentInterface $document;
 
-    private EvaluationEngineInterface $evaluationEngine;
+    private ExpressionInterface $expression;
 
     private RunnerOptions $options;
 
     public function __construct(
         ?DocumentInterface $document = null,
-        ?EvaluationEngineInterface $evaluationEngine = null,
+        ?ExpressionInterface $expression = null,
         ?RunnerOptions $options = null,
     ) {
         $this->document = $document ?? Document::create();
-        $this->evaluationEngine = $evaluationEngine ?? new EvaluationEngine(expression: ExpressionEngine::create());
+        $this->expression = $expression ?? Expression::create();
         $this->options = $options ?? new RunnerOptions();
     }
 
@@ -67,7 +66,7 @@ final readonly class Runner implements RunnerInterface
 
         (new SourcePolicyResolver())->validate($document, $effectiveOptions->policy);
 
-        $executor = (new ExecutionGraphFactory($this->document, $this->evaluationEngine, $effectiveOptions))
+        $executor = (new ExecutionGraphFactory($this->document, $this->expression, $effectiveOptions))
             ->createWorkflowExecutor();
 
         return $executor->execute($workflow, $document, $inputs);
@@ -86,7 +85,7 @@ final readonly class Runner implements RunnerInterface
 
         (new SourcePolicyResolver())->validate($document, $effectiveOptions->policy);
 
-        $executor = (new ExecutionGraphFactory($this->document, $this->evaluationEngine, $effectiveOptions))
+        $executor = (new ExecutionGraphFactory($this->document, $this->expression, $effectiveOptions))
             ->createWorkflowExecutor();
 
         return $executor->executeStep($workflow, $document, $stepId, $inputs, policy: $effectiveOptions->policy);
@@ -160,36 +159,36 @@ final readonly class Runner implements RunnerInterface
 
     public function withPolicy(ExecutionPolicy $policy): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withPolicy($policy));
+        return new self($this->document, $this->expression, $this->options->withPolicy($policy));
     }
 
     public function withExecutor(OperationExecutorPluginInterface $executor): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withExecutor($executor));
+        return new self($this->document, $this->expression, $this->options->withExecutor($executor));
     }
 
     public function withOperationResolver(OperationResolverInterface $resolver): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withOperationResolver($resolver));
+        return new self($this->document, $this->expression, $this->options->withOperationResolver($resolver));
     }
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withEventDispatcher($dispatcher));
+        return new self($this->document, $this->expression, $this->options->withEventDispatcher($dispatcher));
     }
 
     public function withLogger(LoggerInterface $logger): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withLogger($logger));
+        return new self($this->document, $this->expression, $this->options->withLogger($logger));
     }
 
     public function withTracer(TracerInterface $tracer): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withTracer($tracer));
+        return new self($this->document, $this->expression, $this->options->withTracer($tracer));
     }
 
     public function withClock(ClockInterface $clock): static
     {
-        return new self($this->document, $this->evaluationEngine, $this->options->withClock($clock));
+        return new self($this->document, $this->expression, $this->options->withClock($clock));
     }
 }

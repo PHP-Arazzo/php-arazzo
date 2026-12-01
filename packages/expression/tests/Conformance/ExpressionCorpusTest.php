@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Expression\Tests\Conformance;
 
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\ExpressionEngine;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Parser;
 
 /** @internal stays out of the advertised contract; not part of the public API surface */
@@ -97,7 +97,7 @@ it('splits embedded templates into the expected segments', function (array $entr
         $thrown = false;
 
         try {
-            (new ExpressionEngine())->parseEmbedded($entry['template'], $version);
+            (Expression::create())->parseEmbedded($entry['template'], $version);
         } catch (ExpressionSyntaxException $e) {
             $thrown = true;
 
@@ -116,7 +116,7 @@ it('splits embedded templates into the expected segments', function (array $entr
             'text' => $segment->text,
             'offset' => $segment->offset,
         ],
-        (new ExpressionEngine())->parseEmbedded($entry['template'], $version),
+        (Expression::create())->parseEmbedded($entry['template'], $version),
     );
 
     expect($actual)->toBe($entry['segments']);

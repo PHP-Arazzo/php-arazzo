@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Tests\Validation;
 
 it('never imports expression parser/AST/internal services in validator src', function (): void {
     // The document validator consumes the expression package only through
-    // ExpressionEngineInterface plus cross-seam value shapes (SymbolTable,
+    // ExpressionInterface plus cross-seam value shapes (SymbolTable,
     // Data\*, Enum\ReferenceKind, Exceptions\*). Concrete parsers, AST nodes
     // and evaluator services must stay out of validator classes.
     $forbidden = [

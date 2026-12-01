@@ -8,7 +8,7 @@ use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 /**
- * @internal stays out of the advertised contract; consumed by the ExpressionEngine facade.
+ * @internal stays out of the advertised contract; consumed by the Expression facade.
  */
 final class Interpolator
 {

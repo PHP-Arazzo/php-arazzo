@@ -11,7 +11,7 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
@@ -40,7 +40,7 @@ final class SoapRequestBuilder
     public function __construct(
         private RequestFactoryInterface $requestFactory,
         private StreamFactoryInterface $streamFactory,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         private ?ReplacementTargetResolverInterface $replacementResolver = null,
     ) {}
 
@@ -63,7 +63,7 @@ final class SoapRequestBuilder
             throw SoapExecutionException::namespaceMissing($step->stepId);
         }
 
-        $compiled = (new RequestCompiler($this->evaluationEngine))->compile($step, $document, $context);
+        $compiled = (new RequestCompiler($this->expression))->compile($step, $document, $context);
         $inputs = $compiled['resolvedInputs'];
 
         $target = $this->override($inputs, 'url') ?? $this->override($inputs, 'location') ?? $normalized->resolvedServerUrl;
@@ -123,7 +123,7 @@ final class SoapRequestBuilder
                 continue;
             }
 
-            $value = $this->evaluationEngine->resolveValue($replacement->value, $context, $step->stepId);
+            $value = $this->expression->resolveValue($replacement->value, $context, $step->stepId);
             $resolver->resolve($envelope->dom(), $replacement->target, $value);
         }
     }

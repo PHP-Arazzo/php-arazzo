@@ -26,10 +26,6 @@
         },
         {
             "type": "path",
-            "url": "packages/evaluation"
-        },
-        {
-            "type": "path",
             "url": "packages/engine"
         },
         {
@@ -60,7 +56,6 @@
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",
         "php-arazzo/arazzo-expression": "@dev",
-        "php-arazzo/arazzo-evaluation": "@dev",
         "php-arazzo/arazzo-engine": "@dev",
         "php-arazzo/arazzo-runner": "@dev",
         "php-arazzo/arazzo-sources": "@dev",
@@ -107,7 +102,6 @@
             "Alama\\Arazzo\\Tests\\": "packages/core/tests/",
             "Alama\\Arazzo\\Tests\\Document\\": "packages/document/tests/",
             "Alama\\Arazzo\\Tests\\Expression\\": "packages/expression/tests/",
-            "Alama\\Arazzo\\Tests\\Evaluation\\": "packages/evaluation/tests/",
             "Alama\\Arazzo\\Tests\\Runner\\": "packages/runner/tests/",
             "Alama\\Arazzo\\Tests\\Sources\\": "packages/sources/tests/",
             "Alama\\Arazzo\\Tests\\Engine\\": "packages/engine/tests/",
@@ -121,7 +115,6 @@
             "@analyse-core",
             "@analyse-contracts",
             "@analyse-expression",
-            "@analyse-evaluation",
             "@analyse-document",
             "@analyse-sources",
             "@analyse-runner",
@@ -138,7 +131,6 @@
         "analyse-runner": "vendor/bin/phpstan analyse -c packages/runner/phpstan.neon.dist --memory-limit=1G",
         "analyse-cli": "vendor/bin/phpstan analyse -c packages/cli/phpstan.neon.dist --memory-limit=1G",
         "analyse-core": "vendor/bin/phpstan analyse -c packages/core/phpstan.neon.dist --memory-limit=1G",
-        "analyse-evaluation": "vendor/bin/phpstan analyse -c packages/evaluation/phpstan.neon.dist --memory-limit=1G",
         "analyse-engine": "vendor/bin/phpstan analyse -c packages/engine/phpstan.neon.dist --memory-limit=1G",
         "analyse-http": "vendor/bin/phpstan analyse -c packages/protocol-http/phpstan.neon.dist --memory-limit=1G",
         "analyse-soap": "vendor/bin/phpstan analyse -c packages/protocol-soap/phpstan.neon.dist --memory-limit=1G",
@@ -164,7 +156,6 @@
         "test": [
             "@test-contracts",
             "@test-expression",
-            "@test-evaluation",
             "@test-document",
             "@test-sources",
             "@test-runner",
@@ -182,7 +173,7 @@
         "ecosystem:poll:dry": "@php scripts/ecosystem/poll.php --dry-run",
         "ecosystem:check-refs": "@php scripts/ecosystem/check-refs.php",
         "format": "vendor/bin/pint",
-        "phpmd": "vendor/bin/phpmd analyze packages/core/src packages/contracts/src packages/document/src packages/engine/src packages/evaluation/src packages/expression/src packages/protocol-http/src packages/protocol-rpc/src packages/protocol-soap/src packages/runner/src packages/sources/src packages/cli/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml --threads 1",
+        "phpmd": "vendor/bin/phpmd analyze packages/core/src packages/contracts/src packages/document/src packages/engine/src packages/expression/src packages/protocol-http/src packages/protocol-rpc/src packages/protocol-soap/src packages/runner/src packages/sources/src packages/cli/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml --threads 1",
         "quality-gates": "@php scripts/quality-gates.php",
         "quality-gates:mutations": "@php scripts/quality-gates.php --with-mutations",
         "conformance": "@php scripts/generate-conformance-matrix.php"

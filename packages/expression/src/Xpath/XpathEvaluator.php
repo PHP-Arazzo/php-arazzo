@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Expression\Xpath;
 use Alama\Arazzo\Contracts\Spec\Expression;
 
 /**
- * XPath evaluation strategy; consumed by the ExpressionEngine facade and exposed
+ * XPath evaluation strategy; consumed by the Expression facade and exposed
  * through its public queryXPath() and supportedXPathVersions() methods.
  */
 interface XpathEvaluator

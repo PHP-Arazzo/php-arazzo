@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\State\ExecutionState;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\StepExecutionResult;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
@@ -17,7 +17,7 @@ use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 
 test('run control flow hosts with* mutators (Tell, Dont Ask)', function (): void {
-    $engine = new WorkflowEngine($this->createMock(EvaluationEngineInterface::class));
+    $engine = new WorkflowEngine($this->createMock(ExpressionInterface::class));
     $queue = $this->createMock(QueueDriverInterface::class);
     $observability = new ObservabilityContext();
     $policy = new ExecutionPolicy();
@@ -36,7 +36,7 @@ test('run control flow hosts with* mutators (Tell, Dont Ask)', function (): void
     expect($controlFlow->preflight)->toBeNull();
 
     // withWorkflowEngine returns a new instance with the engine replaced
-    $otherEngine = new WorkflowEngine($this->createMock(EvaluationEngineInterface::class));
+    $otherEngine = new WorkflowEngine($this->createMock(ExpressionInterface::class));
     $withEngine = $controlFlow->withWorkflowEngine($otherEngine);
     expect($withEngine)->not->toBe($controlFlow);
     expect($withEngine->workflowEngine)->toBe($otherEngine);

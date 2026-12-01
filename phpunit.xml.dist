@@ -34,9 +34,6 @@
         <testsuite name="Arazzo CLI Test Suite">
             <directory>packages/cli/tests</directory>
         </testsuite>
-        <testsuite name="Arazzo Evaluation Test Suite">
-            <directory>packages/evaluation/tests</directory>
-        </testsuite>
         <testsuite name="Arazzo Engine Test Suite">
             <directory>packages/engine/tests</directory>
         </testsuite>
@@ -63,7 +60,6 @@
         <include>
             <directory suffix=".php">packages/contracts/src</directory>
             <directory suffix=".php">packages/expression/src</directory>
-            <directory suffix=".php">packages/evaluation/src</directory>
             <directory suffix=".php">packages/document/src</directory>
             <directory suffix=".php">packages/sources/src</directory>
             <directory suffix=".php">packages/engine/src</directory>

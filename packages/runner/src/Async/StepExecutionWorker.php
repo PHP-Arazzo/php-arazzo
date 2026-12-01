@@ -19,8 +19,8 @@ use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\StepParameterMerger;
-use Alama\Arazzo\Evaluation\EvaluationEngineInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
 use Alama\Arazzo\Runner\Events\CorrelationPendingEvent;
@@ -77,7 +77,7 @@ class StepExecutionWorker
 
     public function __construct(
         AsyncPorts $ports,
-        private EvaluationEngineInterface $evaluationEngine,
+        private ExpressionInterface $expression,
         private ?OperationExecutorRegistry $executors,
         RunControlFlow $controlFlow,
     ) {
@@ -163,7 +163,7 @@ class StepExecutionWorker
         }
 
         $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt);
-        $criteriaMet = $this->evaluationEngine->evaluateSuccessCriteria($step, $contextWithResult, $document);
+        $criteriaMet = $this->expression->evaluateSuccessCriteria($step, $contextWithResult, $document);
         $this->store->markStarted($executionId, $contextWithResult->getDefinitionId(), $workflow->workflowId);
 
         $state = $this->synchronizer->hydrateState($contextWithResult, $workflow, $step, $this->policy);
@@ -228,7 +228,7 @@ class StepExecutionWorker
         ]);
 
         if ($step->isReceiveAction() && $step->target->correlationId !== null && $step->target->channelPath !== null) {
-            $evaluated = $this->evaluationEngine->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
+            $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
             $correlationIdValue = is_scalar($evaluated) ? (string) $evaluated : '';
             $this->events->dispatch(new CorrelationPendingEvent(
                 $executionId,

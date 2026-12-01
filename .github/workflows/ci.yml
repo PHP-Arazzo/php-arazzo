@@ -156,7 +156,7 @@ jobs:
           # if the two lists drift apart or if a package is left out.
           vendor/bin/phpmd analyze \
             packages/core/src packages/contracts/src packages/document/src \
-            packages/engine/src packages/evaluation/src packages/expression/src \
+            packages/engine/src packages/expression/src \
             packages/protocol-http/src packages/protocol-rpc/src packages/protocol-soap/src \
             packages/runner/src packages/sources/src packages/cli/src \
             --format github \

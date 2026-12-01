@@ -31,10 +31,12 @@ Comparing `arazzo-core/1.0.0-alpha.1` → working tree.
 | removed method | `DocumentInterface` | `preflightInputs` | `public function preflightInputs(ArazzoDocument $document, string $workflowId, array $inputs): ValidationResult` |
 | removed method | `DocumentInterface` | `resolveOperation` | `public function resolveOperation(Step $step, ArazzoDocument $document): ResolvedOperation` |
 
-**Additions (non-breaking):** 177
+**Additions (non-breaking):** 179
 
 | Kind | Class | Member |
 |---|---|---|
+| added class | `Expression` | — |
+| added class | `ExpressionInterface` | — |
 | added enum case | `DocumentInterface` | `Dependency` |
 | added enum case | `DocumentInterface` | `Host` |
 | added enum case | `DocumentInterface` | `Run` |
