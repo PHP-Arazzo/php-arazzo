@@ -21,7 +21,6 @@ flowchart LR
     I_DefinitionRegistryInterface["DefinitionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_DefinitionStoreInterface["DefinitionStoreInterface<br/><small>(runner root)</small>"]:::contract
     I_DocumentInterface["DocumentInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_EvaluationInputInterface["EvaluationInputInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_ExecutionRegistryInterface["ExecutionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_ExecutionStoreInterface["ExecutionStoreInterface<br/><small>(runner root)</small>"]:::contract
     I_ExpressionEvaluatorPluginInterface["ExpressionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -109,8 +108,6 @@ flowchart LR
     C_expression_expression___Parser -.->|implements| I_ParserInterface
     C_expression_expression_Criteria_CriteriaEvaluator["CriteriaEvaluator<br/><small>expression:Criteria</small>"]:::implCore
     C_expression_expression_Criteria_CriteriaEvaluator -.->|implements| I_CriteriaEvaluatorInterface
-    C_expression_expression_Data_EvaluationContext["EvaluationContext<br/><small>expression:Data</small>"]:::implCore
-    C_expression_expression_Data_EvaluationContext -.->|implements| I_EvaluationInputInterface
     C_expression_expression___Expression["Expression<br/><small>(expression root)</small>"]:::implCore
     C_expression_expression___Expression -.->|implements| I_ExpressionInterface
     C_expression_expression_JsonPath_Rfc9535Engine["Rfc9535Engine<br/><small>expression:JsonPath</small>"]:::implCore

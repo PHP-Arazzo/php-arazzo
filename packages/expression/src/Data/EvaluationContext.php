@@ -6,19 +6,36 @@ namespace Alama\Arazzo\Expression\Data;
 
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Contracts\Spec\Step;
 
-final readonly class EvaluationContext implements EvaluationInputInterface
+final readonly class EvaluationContext
 {
+    public ?Step $step;
+
+    public ?string $currentStepId;
+
     public function __construct(
         public WorkflowContextInterface $workflowContext,
-        public ?string $currentStepId = null,
+        Step|string|null $step = null,
         public ?ArazzoDocument $document = null,
-    ) {}
+    ) {
+        if ($step instanceof Step) {
+            $this->step = $step;
+            $this->currentStepId = $step->stepId;
+        } else {
+            $this->step = null;
+            $this->currentStepId = $step;
+        }
+    }
 
     public function getWorkflowContext(): WorkflowContextInterface
     {
         return $this->workflowContext;
+    }
+
+    public function getStep(): ?Step
+    {
+        return $this->step;
     }
 
     public function getCurrentStepId(): ?string

@@ -11,6 +11,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
@@ -65,7 +66,7 @@ class RpcRequestBuilder
             throw RpcExecutionException::requestBodyMissing($step->stepId);
         }
 
-        $compiled = (new RequestCompiler($this->expression))->compile($step, $document, $context);
+        $compiled = (new RequestCompiler($this->expression))->compile(new EvaluationContext($context, $step, $document));
         $inputs = $compiled['resolvedInputs'];
 
         $target = $this->override($inputs, 'url') ?? $this->override($inputs, 'endpoint') ?? $resolved->normalized->resolvedServerUrl;

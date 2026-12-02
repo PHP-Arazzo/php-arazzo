@@ -37,8 +37,6 @@ mindmap
       InMemoryDefinitionStore
     DocumentInterface
       Document
-    EvaluationInputInterface
-      EvaluationContext
     ExecutionStoreInterface
       InMemoryExecutionStore
       CliExecutionStore
@@ -210,7 +208,6 @@ mindmap
 | `DecoderInterface` | no | `NativeJsonDecoder` <small>core</small>, `SymfonyYamlDecoder` <small>core</small> |
 | `DefinitionStoreInterface` | no | `InMemoryDefinitionStore` <small>core</small> |
 | `DocumentInterface` | no | `Document` <small>core</small> |
-| `EvaluationInputInterface` | no | `EvaluationContext` <small>core</small> |
 | `ExecutionStoreInterface` | no | `InMemoryExecutionStore` <small>core</small>, `CliExecutionStore` <small>core</small> |
 | `ExpressionEvaluatorPluginInterface` | no | `JsonPathExpressionPlugin` <small>core</small> |
 | `ExpressionInterface` | no | `Expression` <small>core</small> |

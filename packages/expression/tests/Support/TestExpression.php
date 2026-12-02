@@ -19,7 +19,6 @@ use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\ExpressionInterface;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
@@ -55,7 +54,7 @@ class TestExpression implements ExpressionInterface
         return true;
     }
 
-    public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed
     {
         return true;
     }
@@ -70,28 +69,28 @@ class TestExpression implements ExpressionInterface
         return true;
     }
 
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed
+    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
     {
         return null;
     }
 
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
+    public function interpolate(string $value, EvaluationContext $context): string
     {
         return $value;
     }
 
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed
+    public function resolveValue(mixed $value, EvaluationContext $context): mixed
     {
         if (is_string($value)) {
-            return $this->interpolate($value, $context, $stepId ?? '');
+            return $this->interpolate($value, $context);
         }
 
         if ($value instanceof SpecExpression) {
-            return $this->evaluate($value, new EvaluationContext($context, $stepId));
+            return $this->evaluate($value, $context);
         }
 
         if ($value instanceof Selector) {
-            return $this->evaluateSelector($value, $context, $stepId ?? '');
+            return $this->evaluateSelector($value, $context);
         }
 
         return $value;

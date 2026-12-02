@@ -19,6 +19,8 @@ These standards apply to every package in the `php-arazzo` monorepo and are bind
      throw new RuntimeException("Workflow '{$workflowId}' not found.");
      ```
    - Exception constructors remain minimal; all human-readable prose and formatting live in one place — the exception class itself.
+3. **Split exception classes before crossing `TooManyPublicMethods` ≤ 10.**
+   - When a domain exception class reaches 10 static factories, split it into cohesive sibling exception classes (for example, selector vs. filter syntax exceptions) rather than pushing ad-hoc `$reason` strings back into throw sites or adding PHPMD baseline entries.
 
 ## 2. Rich Domain DTOs (Tell, Don't Ask)
 
@@ -79,6 +81,7 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
    - **`CouplingBetweenObjects` (CBO) ≤ 13:** A class must not couple with more than 13 unique external classes (excluding primitive scalar types).
    - **`ExcessiveClassComplexity` (WMC) ≤ 50:** Weighted Methods per Class cyclomatic complexity must not exceed 50.
    - **`TooManyPublicMethods` ≤ 10:** Public methods must not exceed 10 (excluding standard getters and withers).
+   - **`NPathComplexity` ≤ 200 (PHPMD `NPathComplexity`):** Individual methods must stay at or below 200 acyclic execution paths; extract helper methods or decompose branching ternaries before hitting the ceiling.
    - **Method Cyclomatic Complexity ≤ 10 (`arazzo.custom.cyclomaticComplexity`):** Individual methods must not exceed cyclomatic complexity 10.
    - **Identifier Length 3–30 chars (`arazzo.custom.identifierLength`):** Method and symbol identifiers must be between 3 and 30 characters.
    - **Variable, Property & Parameter Length ≤ 20 chars (PHPMD `LongVariable`):** Local variables, properties, and method/constructor parameters must stay under 20 characters (prefer concise names like `$connectTimeout` / `$executionTimeout` over `$*TimeoutSeconds`).
@@ -86,10 +89,10 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
 
 2. **Facade Seam Policy:**
    - Cross-package references from library code must target `*Interface` contracts, allow-listed value types, or throwables.
-   - Non-facade code within library packages must NEVER reference another library package's concrete entry-point facade (`ExpressionEngine`, `Document`, `Runner`, `AsyncRunner`, `HttpProtocol`, `SourceGraph`). Always reference their contracts (`*Interface`) or internal workers (e.g. `ExpressionEvaluator`) instead. Facade-to-facade transitions are permitted only between entry-point facades.
+   - Non-facade code within library packages must NEVER reference another library package's concrete entry-point facade (`Expression`, `Document`, `Runner`, `AsyncRunner`, `HttpProtocol`, `Sources`). Always reference their contracts (`*Interface`) or internal workers (e.g. `ExpressionEvaluator`) instead. Facade-to-facade transitions are permitted only between entry-point facades.
 
 3. **Domain Enums Namespace Convention:**
-   - Domain enums must reside exclusively in the package's `Enum\` sub-namespace (e.g., `Alama\Arazzo\<Package>\Enum`), matching monorepo conventions (`Spec\Enum`, `Evaluation\Enum`, `Protocol\Http\Enum`).
+   - Domain enums must reside exclusively in the package's `Enum\` sub-namespace (e.g., `Alama\Arazzo\<Package>\Enum`), matching monorepo conventions (`Spec\Enum`, `Expression\Criteria\Enum`, `Protocol\Http\Enum`).
    - Never place enums directly inside `Policy\` or DTO namespaces subject to `->toBeReadonly()` Pest architecture assertions, as PHP enums cannot be declared `readonly`.
 
 4. **Single-Concern Collaborator Decomposition Guidance:**

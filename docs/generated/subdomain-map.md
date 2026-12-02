@@ -51,42 +51,42 @@ flowchart LR
         S_document_Registries["document:Registries<br/><small>97 LOC</small>"]:::unknownDomain
         S_engine_Data["engine:Data<br/><small>99 LOC</small>"]:::unknownDomain
         S_engine_Enum["engine:Enum<br/><small>17 LOC</small>"]:::unknownDomain
-        S_engine_Exceptions["engine:Exceptions<br/><small>222 LOC</small>"]:::unknownDomain
-        S_engine_Execution["engine:Execution<br/><small>1358 LOC</small>"]:::unknownDomain
+        S_engine_Exceptions["engine:Exceptions<br/><small>231 LOC</small>"]:::unknownDomain
+        S_engine_Execution["engine:Execution<br/><small>1380 LOC</small>"]:::unknownDomain
         S_engine_Protocol["engine:Protocol<br/><small>45 LOC</small>"]:::unknownDomain
         S_engine_Runtime["engine:Runtime<br/><small>1870 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>355 LOC</small>"]:::unknownDomain
-        S_expression_Criteria["expression:Criteria<br/><small>2333 LOC</small>"]:::unknownDomain
-        S_expression_Data["expression:Data<br/><small>390 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>2379 LOC</small>"]:::unknownDomain
+        S_expression_Data["expression:Data<br/><small>407 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>79 LOC</small>"]:::unknownDomain
-        S_expression_Exceptions["expression:Exceptions<br/><small>209 LOC</small>"]:::unknownDomain
-        S_expression_Interfaces["expression:Interfaces<br/><small>119 LOC</small>"]:::unknownDomain
+        S_expression_Exceptions["expression:Exceptions<br/><small>225 LOC</small>"]:::unknownDomain
+        S_expression_Interfaces["expression:Interfaces<br/><small>63 LOC</small>"]:::unknownDomain
         S_expression_Internal["expression:Internal<br/><small>885 LOC</small>"]:::unknownDomain
-        S_expression_JsonPath["expression:JsonPath<br/><small>1470 LOC</small>"]:::unknownDomain
-        S_expression_Plugins["expression:Plugins<br/><small>1611 LOC</small>"]:::unknownDomain
+        S_expression_JsonPath["expression:JsonPath<br/><small>1577 LOC</small>"]:::unknownDomain
+        S_expression_Plugins["expression:Plugins<br/><small>1616 LOC</small>"]:::unknownDomain
         S_expression_Policy["expression:Policy<br/><small>37 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>173 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
         S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>318 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2701 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>2702 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>93 LOC</small>"]:::unknownDomain
         S_protocol_http_Policy["protocol-http:Policy<br/><small>681 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>381 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>382 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>604 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Plugins["protocol-rpc:Plugins<br/><small>249 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>501 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>243 LOC</small>"]:::unknownDomain
         S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>152 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>638 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>639 LOC</small>"]:::unknownDomain
         S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>728 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>227 LOC</small>"]:::unknownDomain
         S_protocol_soap_Validation["protocol-soap:Validation<br/><small>139 LOC</small>"]:::unknownDomain
-        S_runner_Async["runner:Async<br/><small>1457 LOC</small>"]:::unknownDomain
+        S_runner_Async["runner:Async<br/><small>1461 LOC</small>"]:::unknownDomain
         S_runner_Data["runner:Data<br/><small>280 LOC</small>"]:::unknownDomain
         S_runner_Exceptions["runner:Exceptions<br/><small>377 LOC</small>"]:::unknownDomain
-        S_runner_Execution["runner:Execution<br/><small>815 LOC</small>"]:::unknownDomain
+        S_runner_Execution["runner:Execution<br/><small>813 LOC</small>"]:::unknownDomain
         S_runner_Policy["runner:Policy<br/><small>177 LOC</small>"]:::unknownDomain
         S_runner_Preflight["runner:Preflight<br/><small>304 LOC</small>"]:::unknownDomain
         S_runner_Registries["runner:Registries<br/><small>137 LOC</small>"]:::unknownDomain
@@ -110,7 +110,7 @@ flowchart LR
 | Core domain | 1 | 2,996 | 0 | 7% |
 | Supporting | 8 | 6,814 | 0 | 15% |
 | Generic subdomain | 5 | 2,007 | 0 | 4% |
-| Unclassified | 63 | 33,306 | 0 | 74% |
+| Unclassified | 63 | 33,477 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

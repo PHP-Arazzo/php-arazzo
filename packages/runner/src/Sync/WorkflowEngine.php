@@ -256,7 +256,7 @@ final class WorkflowEngine
             }
 
             $value = $parameter->value instanceof Expression
-                ? $this->expression->evaluate($parameter->value, new EvaluationContext($gotoState->toContext(), $step->stepId))
+                ? $this->expression->evaluate($parameter->value, new EvaluationContext($gotoState->toContext(), $step))
                 : $parameter->value;
 
             $inputs = $gotoState->inputs;

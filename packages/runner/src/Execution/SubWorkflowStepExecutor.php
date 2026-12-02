@@ -59,7 +59,7 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
             throw ExecutionException::subWorkflowNotFound((string) $step->target->workflowId);
         }
 
-        $evaluationContext = new EvaluationContext($context, $step->stepId, $document);
+        $evaluationContext = new EvaluationContext($context, $step, $document);
 
         $bound = [];
         $parameters = (new ReusableParameterResolver())->resolve($step->io->parameters, $document);

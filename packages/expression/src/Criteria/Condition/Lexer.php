@@ -102,17 +102,15 @@ final class Lexer
     private function scanExpression(string $condition, int $i): array
     {
         if ($condition[$i] === '{') {
-            $closing = strpos($condition, '}', $i);
-            if ($closing === false) {
-                throw ConditionLexException::unterminatedExpression($i);
-            }
-
-            $raw = trim(substr($condition, $i + 1, $closing - $i - 1));
-            $end = $closing + 1;
-        } else {
-            $end = $this->expressionEnd($condition, $i);
-            $raw = rtrim(substr($condition, $i, $end - $i));
+            return $this->scanBracedExpression($condition, $i, 1, false);
         }
+
+        if (($condition[$i + 1] ?? '') === '{') {
+            return $this->scanBracedExpression($condition, $i, 2, true);
+        }
+
+        $end = $this->expressionEnd($condition, $i);
+        $raw = rtrim(substr($condition, $i, $end - $i));
 
         if ($raw === '' || $raw[0] !== '$') {
             throw ConditionLexException::malformedExpression($i);
@@ -122,11 +120,42 @@ final class Lexer
     }
 
     /**
+     * Scan a braced runtime expression (`{$...}` or `${...}`) plus any
+     * immediately following accessor chain (`.` / `[`).
+     *
+     * @return array{Token, int}
+     */
+    private function scanBracedExpression(string $condition, int $start, int $prefixLen, bool $injectDollar): array
+    {
+        $closing = strpos($condition, '}', $start + $prefixLen);
+        if ($closing === false) {
+            throw ConditionLexException::unterminatedExpression($start);
+        }
+
+        $inner = trim(substr($condition, $start + $prefixLen, $closing - $start - $prefixLen));
+        if ($inner === '' || ($injectDollar === ($inner[0] === '$'))) {
+            throw ConditionLexException::malformedExpression($start);
+        }
+
+        $normalized = $injectDollar ? '$'.$inner : $inner;
+        $end = $closing + 1;
+
+        if (in_array($condition[$end] ?? '', ['.', '['], true)) {
+            $tailEnd = $this->expressionEnd($condition, $end);
+            $trailing = rtrim(substr($condition, $end, $tailEnd - $end));
+
+            return [new Token(TokenKind::Expr, '{'.$normalized.'}'.$trailing, $start), $tailEnd];
+        }
+
+        return [new Token(TokenKind::Expr, $normalized, $start), $end];
+    }
+
+    /**
      * @return array{Token, int}
      */
     private function scanNumberOrIdent(string $condition, int $i): array
     {
-        $number = $this->tryScanPattern($condition, $i, '/-?\d+(?:\.\d+)?/', TokenKind::Number);
+        $number = $this->tryScanPattern($condition, $i, '/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/', TokenKind::Number);
         if ($number !== null) {
             return $number;
         }
@@ -161,28 +190,28 @@ final class Lexer
     {
         $length = strlen($condition);
         $quote = $condition[$start];
+        $escapes = $quote === '"' ? ['\"' => '"', '\\\\' => '\\'] : ["''" => "'"];
         $value = '';
         $i = $start + 1;
 
-        while (true) {
-            if ($i >= $length) {
-                throw ConditionLexException::unterminatedString($start);
+        while ($i < $length) {
+            $pair = substr($condition, $i, 2);
+            if (isset($escapes[$pair])) {
+                $value .= $escapes[$pair];
+                $i += 2;
+
+                continue;
             }
 
             if ($condition[$i] === $quote) {
-                if ($quote === '\'' && ($condition[$i + 1] ?? '') === '\'') {
-                    $value .= '\'';
-                    $i += 2;
-
-                    continue;
-                }
-
                 return [new Token(TokenKind::String, $value, $start), $i + 1];
             }
 
             $value .= $condition[$i];
             $i++;
         }
+
+        throw ConditionLexException::unterminatedString($start);
     }
 
     /**
@@ -207,12 +236,7 @@ final class Lexer
     private function isExpressionDelimiter(string $condition, int $i, int $start): bool
     {
         $char = $condition[$i];
-        if (str_contains(" \t)", $char)) {
-            return true;
-        }
-
-        $two = substr($condition, $i, 2);
-        if ($two === '&&' || $two === '||') {
+        if (str_contains(" \t\n\r)", $char) || in_array(substr($condition, $i, 2), ['&&', '||'], true)) {
             return true;
         }
 

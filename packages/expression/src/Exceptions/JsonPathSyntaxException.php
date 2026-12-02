@@ -23,9 +23,13 @@ final class JsonPathSyntaxException extends ArazzoException
         return new self('Expected member name after ..', '', 'jsonpath.syntax');
     }
 
-    public static function unsupportedBracketSelector(): self
+    public static function unsupportedBracketSelector(?string $reason = null): self
     {
-        return new self('Unsupported bracket selector', '', 'jsonpath.syntax');
+        $message = $reason !== null
+            ? "Unsupported bracket selector: {$reason}"
+            : 'Unsupported bracket selector';
+
+        return new self($message, '', 'jsonpath.syntax');
     }
 
     public static function unexpectedFilterToken(mixed $value): self

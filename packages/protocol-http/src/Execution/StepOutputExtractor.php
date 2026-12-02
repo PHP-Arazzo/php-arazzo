@@ -44,11 +44,12 @@ class StepOutputExtractor implements OutputExtractorInterface
     public function extractOutputs(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): array
     {
         $responseBody = self::stepRecordValue($context, $step, 'response', 'body') ?? [];
+        $evaluationContext = new EvaluationContext($context, $step, $document);
 
         $outputs = [];
         foreach ($step->io->outputs as $outputName => $expression) {
             if ($expression instanceof Selector) {
-                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $context, $step->stepId);
+                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $evaluationContext);
 
                 continue;
             }
@@ -62,7 +63,7 @@ class StepOutputExtractor implements OutputExtractorInterface
                     continue;
                 }
 
-                $value = $this->expression->evaluate($expression, new EvaluationContext($context, $step->stepId, $document));
+                $value = $this->expression->evaluate($expression, $evaluationContext);
                 $outputs[$outputName] = $this->castResponseOutput($step, $context, $document, $expression, $value);
             } else {
                 $outputs[$outputName] = $expression;

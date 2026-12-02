@@ -35,7 +35,21 @@ final class AccessorParser
      */
     public function split(string $captured): array
     {
-        $bare = self::bareExpression($captured);
+        [$bare, $trailing] = self::splitBraced($captured);
+        [$base, $accessors] = $this->splitBare($bare, $captured);
+
+        if ($trailing !== null) {
+            return [$base, [...$accessors, ...$this->parseAccessors($trailing)]];
+        }
+
+        return [$base, $accessors];
+    }
+
+    /**
+     * @return array{string, list<Accessor>}
+     */
+    private function splitBare(string $bare, string $captured): array
+    {
         $length = strlen($bare);
 
         $cuts = [];
@@ -102,18 +116,31 @@ final class AccessorParser
     }
 
     /**
-     * The lexer captures runtime expressions verbatim: bare `$...`, the inner
-     * content of `{$...}`, or the alternate `${...}` spelling including its
-     * closing brace. Normalize all three to the bare `$...` form.
+     * Separate a braced runtime expression (`{$...}` or `${...}`) from any
+     * trailing accessor chain written after the closing brace, preserving the
+     * explicit `}` boundary.
+     *
+     * @return array{string, ?string}
      */
-    private static function bareExpression(string $captured): string
+    private static function splitBraced(string $captured): array
     {
-        $body = str_ends_with($captured, '}') ? substr($captured, 0, -1) : $captured;
+        $isAlt = str_starts_with($captured, '${');
+        if ($isAlt || str_starts_with($captured, '{')) {
+            $closing = strpos($captured, '}');
+            if ($closing !== false) {
+                $prefixLen = $isAlt ? 2 : 1;
+                $inner = trim(substr($captured, $prefixLen, $closing - $prefixLen));
+                if ($inner === '' || ($isAlt === str_starts_with($inner, '$'))) {
+                    throw ConditionSyntaxException::malformedRuntimeExpr($captured);
+                }
 
-        if (str_starts_with($body, '${')) {
-            $body = '$'.substr($body, 2);
+                $bare = $isAlt ? '$'.$inner : $inner;
+                $rest = substr($captured, $closing + 1);
+
+                return [$bare, $rest === '' ? null : $rest];
+            }
         }
 
-        return $body;
+        return [$captured, null];
     }
 }

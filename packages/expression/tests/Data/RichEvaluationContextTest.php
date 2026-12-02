@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Spec\StepFactory;
+use Alama\Arazzo\Contracts\Spec\StepFlow;
+use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 
@@ -33,22 +36,30 @@ test('evaluation context hosts step-record domain queries (Tell, Dont Ask)', fun
         ],
     );
 
-    $withStep = new EvaluationContext($context, currentStepId: 's1');
-    $withoutStep = new EvaluationContext($context, currentStepId: null);
-    $missingStep = new EvaluationContext($context, currentStepId: 'missing');
+    $stepObj = StepFactory::http(stepId: 's1', description: null, flow: new StepFlow(), io: new StepIo(), operationId: 'op');
+    $withStepObj = new EvaluationContext($context, step: $stepObj);
+    $withStep = new EvaluationContext($context, step: 's1');
+    $withoutStep = new EvaluationContext($context, step: null);
+    $missingStep = new EvaluationContext($context, step: 'missing');
 
     // Getters
+    expect($withStepObj->getStep())->toBe($stepObj);
+    expect($withStepObj->step)->toBe($stepObj);
+    expect($withStepObj->getCurrentStepId())->toBe('s1');
+    expect($withStepObj->currentStepId)->toBe('s1');
+    expect($withStep->getStep())->toBeNull();
     expect($withStep->getWorkflowContext())->toBe($context);
     expect($withStep->getCurrentStepId())->toBe('s1');
     expect($withStep->getDocument())->toBeNull();
 
     // defaultRootBody: current step response body, or [] when unavailable
+    expect($withStepObj->defaultRootBody())->toEqual(['id' => 1]);
     expect($withStep->defaultRootBody())->toEqual(['id' => 1]);
     expect($withoutStep->defaultRootBody())->toEqual([]);
     expect($missingStep->defaultRootBody())->toEqual([]);
-    $ctxS3 = new EvaluationContext($context, currentStepId: 's3');
+    $ctxS3 = new EvaluationContext($context, step: 's3');
     expect($ctxS3->defaultRootBody())->toEqual([]);
-    $ctxS4 = new EvaluationContext($context, currentStepId: 's4');
+    $ctxS4 = new EvaluationContext($context, step: 's4');
     expect($ctxS4->defaultRootBody())->toEqual([]);
 
     // stepResponse / stepRequest

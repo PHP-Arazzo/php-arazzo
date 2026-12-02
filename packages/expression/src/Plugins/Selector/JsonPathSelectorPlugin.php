@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Expression\Plugins\Selector;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 
@@ -30,6 +31,10 @@ final class JsonPathSelectorPlugin implements SelectorPluginInterface
      */
     public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
     {
+        if ($version !== null && !in_array($version, $this->supportedVersions(), true)) {
+            throw SelectorEvaluationException::unsupportedJsonPathVersion($version, $this->supportedVersions());
+        }
+
         if (!is_array($rootValue) && !is_object($rootValue)) {
             return null;
         }

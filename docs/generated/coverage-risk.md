@@ -45,15 +45,15 @@ quadrantChart
     engine/Data: [0.75, 1]
     engine/Enum: [0, 1]
     engine/Exceptions: [0.091, 1]
-    engine/Execution: [0.429, 1]
+    engine/Execution: [0.467, 1]
     engine/Protocol: [0.429, 1]
     engine/Runtime: [0.6, 1]
     expression/Ast: [0.333, 0.8]
     expression/Criteria: [0.9, 1]
-    expression/Data: [0.278, 1]
+    expression/Data: [0.2, 1]
     expression/Enum: [0, 1]
     expression/Exceptions: [0.091, 1]
-    expression/Interfaces: [0.5, 1]
+    expression/Interfaces: [0.556, 1]
     expression/Internal: [0.778, 0.167]
     expression/JsonPath: [0.667, 1]
     expression/Plugins: [1, 1]
@@ -68,13 +68,13 @@ quadrantChart
     protocol-http/Policy: [0.333, 0.857]
     protocol-http/Resolver: [0.786, 1]
     protocol-rpc/Exceptions: [0.25, 0.25]
-    protocol-rpc/Execution: [0.909, 1]
+    protocol-rpc/Execution: [0.917, 1]
     protocol-rpc/Normalizer: [0.5, 0.286]
     protocol-rpc/Plugins: [0.909, 1]
     protocol-rpc/Protocol: [0.571, 1]
     protocol-rpc/Transfer: [0.6, 1]
     protocol-soap/Exceptions: [0.333, 0.8]
-    protocol-soap/Execution: [0.833, 1]
+    protocol-soap/Execution: [0.846, 1]
     protocol-soap/Plugins: [0.917, 1]
     protocol-soap/Resolver: [1, 1]
     protocol-soap/Transfer: [0.333, 1]
@@ -115,7 +115,7 @@ quadrantChart
 | `contracts/Interfaces` | 0.13 | 69 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 14 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 13 | 5 | 100% |
-| `contracts/Spec` | 0.04 | 329 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 330 | 61 | 100% |
 | `contracts/State` | 0.11 | 99 | 4 | 100% |
 | `contracts/Support` | 0.08 | 16 | 6 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
@@ -125,18 +125,18 @@ quadrantChart
 | `document/Validator` | 0.75 | 28 | 6 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
-| `engine/Exceptions` | 0.09 | 13 | 8 | 100% |
-| `engine/Execution` | 0.43 | 16 | 11 | 100% |
+| `engine/Exceptions` | 0.09 | 14 | 8 | 100% |
+| `engine/Execution` | 0.47 | 16 | 11 | 100% |
 | `engine/Protocol` | 0.43 | 4 | 2 | 100% |
 | `engine/Runtime` | 0.60 | 24 | 21 | 100% |
 | `expression/Ast` | 0.33 | 12 | 15 | 80% |
 | `expression/Criteria` | 0.90 | 104 | 36 | 100% |
-| `expression/Data` | 0.28 | 30 | 6 | 100% |
+| `expression/Data` | 0.20 | 42 | 6 | 100% |
 | `expression/Enum` | 0.00 | 11 | 3 | 100% |
-| `expression/Exceptions` | 0.09 | 20 | 4 | 100% |
-| `expression/Interfaces` | 0.50 | 20 | 3 | 100% |
+| `expression/Exceptions` | 0.09 | 22 | 4 | 100% |
+| `expression/Interfaces` | 0.56 | 11 | 2 | 100% |
 | `expression/Internal` | 0.78 | 1 | 6 | 17% |
-| `expression/JsonPath` | 0.67 | 65 | 9 | 100% |
+| `expression/JsonPath` | 0.67 | 66 | 9 | 100% |
 | `expression/Plugins` | 1.00 | 28 | 20 | 100% |
 | `expression/Policy` | 0.00 | 4 | 1 | 100% |
 | `expression/Registries` | 0.62 | 3 | 1 | 100% |
@@ -149,15 +149,15 @@ quadrantChart
 | `protocol-http/Policy` | 0.33 | 6 | 7 | 86% |
 | `protocol-http/Resolver` | 0.79 | 25 | 6 | 100% |
 | `protocol-rpc/Exceptions` | 0.25 | 1 | 4 | 25% |
-| `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
+| `protocol-rpc/Execution` | 0.92 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.50 | 2 | 7 | 29% |
 | `protocol-rpc/Plugins` | 0.91 | 9 | 3 | 100% |
 | `protocol-rpc/Protocol` | 0.57 | 6 | 4 | 100% |
 | `protocol-rpc/Transfer` | 0.60 | 4 | 2 | 100% |
 | `protocol-soap/Exceptions` | 0.33 | 4 | 5 | 80% |
-| `protocol-soap/Execution` | 0.83 | 8 | 5 | 100% |
+| `protocol-soap/Execution` | 0.85 | 8 | 5 | 100% |
 | `protocol-soap/Plugins` | 0.92 | 11 | 5 | 100% |
-| `protocol-soap/Resolver` | 1.00 | 1 | 1 | 100% |
+| `protocol-soap/Resolver` | 1.00 | 2 | 1 | 100% |
 | `protocol-soap/Transfer` | 0.33 | 6 | 2 | 100% |
 | `protocol-soap/Validation` | 1.00 | 1 | 1 | 100% |
 | `runner/Async` | 0.95 | 17 | 6 | 100% |

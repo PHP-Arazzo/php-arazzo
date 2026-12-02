@@ -26,7 +26,6 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
@@ -122,7 +121,7 @@ class HandoffMockExpressionResolver extends TestExpression
 {
     public ?Closure $correlationHook = null;
 
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         if ($this->correlationHook !== null) {
             return ($this->correlationHook)($expression->raw);
@@ -149,28 +148,28 @@ class HandoffMockExpressionResolver extends TestExpression
         return [];
     }
 
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed
+    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
     {
         return null;
     }
 
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
+    public function interpolate(string $value, EvaluationContext $context): string
     {
         return $value;
     }
 
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed
+    public function resolveValue(mixed $value, EvaluationContext $context): mixed
     {
         if (is_string($value)) {
-            return $this->interpolate($value, $context, $stepId ?? '');
+            return $this->interpolate($value, $context);
         }
 
         if ($value instanceof Expression) {
-            return $this->evaluate($value, new EvaluationContext($context, $stepId));
+            return $this->evaluate($value, $context);
         }
 
         if ($value instanceof Selector) {
-            return $this->evaluateSelector($value, $context, $stepId ?? '');
+            return $this->evaluateSelector($value, $context);
         }
 
         return $value;

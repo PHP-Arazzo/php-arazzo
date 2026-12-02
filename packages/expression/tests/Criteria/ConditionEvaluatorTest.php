@@ -9,6 +9,7 @@ use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionSyntaxException;
 use Alama\Arazzo\Expression\Criteria\Condition\ParserInterface;
 use Alama\Arazzo\Expression\Criteria\Interfaces\ConditionNode;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 function conditionContext(): WorkflowContext
@@ -26,7 +27,7 @@ function evalCondition(string $condition): mixed
 {
     $evaluator = new ConditionEvaluator(Expression::create());
 
-    return $evaluator->evaluate($condition, conditionContext(), 's1');
+    return $evaluator->evaluate($condition, new EvaluationContext(conditionContext(), 's1'));
 }
 
 it('compares status code equality', function () {
@@ -125,6 +126,6 @@ it('covers lexer expression delimiters, braced expression errors, and nested com
         Expression::create(),
         parser: $stubParser,
     );
-    expect(fn () => $evaluator->evaluate('x', new WorkflowContext('def')))
+    expect(fn () => $evaluator->evaluate('x', new EvaluationContext(new WorkflowContext('def'))))
         ->toThrow(ConditionSyntaxException::class, 'Unsupported condition node');
 });

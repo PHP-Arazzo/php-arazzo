@@ -95,7 +95,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
             throw AsyncApiStepException::missingReceiveChannelPath($step->stepId);
         }
 
-        $correlationId = self::stringify($this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId, $document)));
+        $correlationId = self::stringify($this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step, $document)));
 
         $resolvedChannel = $this->resolveReceiveChannelTarget($step, $context, $document);
 
@@ -121,7 +121,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         // URI factory is absent, so there is nothing to pre-check here.
         $uri = $this->resolveChannelUri($step, $context, $document);
 
-        $evaluationContext = new EvaluationContext($context, $step->stepId, $document);
+        $evaluationContext = new EvaluationContext($context, $step, $document);
 
         $query = [];
         $headers = [];

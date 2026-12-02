@@ -295,6 +295,8 @@ function seamViolations(array $scans): array
                     $key = $package.'|'.$short.'|'.$toPackage;
                     if (!isset($review[$key])) {
                         $review[$key] = [$package, $short, $toPackage, 0, $from];
+                    } elseif (strcmp($from, $review[$key][4]) < 0) {
+                        $review[$key][4] = $from;
                     }
                     $review[$key][3]++;
                 }

@@ -54,8 +54,8 @@ it('covers evaluation domain exception factories, CriteriaEvaluator defaults, an
         ->and($builtIn->evaluate(new SuccessCriterion('$response.body', '^a,b$', CriterionType::Regex), CriterionType::Regex, ['a', 'b'], $ctx))->toBeTrue()
         ->and($builtIn->evaluate(new SuccessCriterion('$response.body', '^$', CriterionType::Regex), CriterionType::Regex, new stdClass(), $ctx))->toBeTrue();
 
-    // Operation step with no criteria and no recorded statusCode defaults to passing
+    // Operation step with no criteria and no recorded statusCode fails default criteria
     $evaluator = new CriteriaEvaluator($expr);
     $httpStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: 'op1');
-    expect($evaluator->evaluateSuccessCriteria($httpStep, new WorkflowContext('def-1')))->toBeTrue();
+    expect($evaluator->evaluateSuccessCriteria($httpStep, new WorkflowContext('def-1')))->toBeFalse();
 });

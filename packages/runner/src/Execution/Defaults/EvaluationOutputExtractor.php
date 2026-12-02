@@ -34,11 +34,12 @@ final readonly class EvaluationOutputExtractor implements OutputExtractorInterfa
     public function extractOutputs(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): array
     {
         $responseBody = self::responseBody($context, $step);
+        $evaluationContext = new EvaluationContext($context, $step, $document);
 
         $outputs = [];
         foreach ($step->io->outputs as $outputName => $expression) {
             if ($expression instanceof Selector) {
-                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $context, $step->stepId);
+                $outputs[$outputName] = $this->expression->evaluateSelector($expression, $evaluationContext);
 
                 continue;
             }
@@ -51,10 +52,7 @@ final readonly class EvaluationOutputExtractor implements OutputExtractorInterfa
                     continue;
                 }
 
-                $outputs[$outputName] = $this->expression->evaluate(
-                    $expression,
-                    new EvaluationContext($context, $step->stepId, $document),
-                );
+                $outputs[$outputName] = $this->expression->evaluate($expression, $evaluationContext);
 
                 continue;
             }

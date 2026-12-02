@@ -13,6 +13,10 @@ use Alama\Arazzo\Expression\Exceptions\JsonPathSyntaxException;
  */
 final class Parser
 {
+    private const float MIN_SAFE_INTEGER = -9007199254740991.0;
+
+    private const float MAX_SAFE_INTEGER = 9007199254740991.0;
+
     private readonly TokenCursor $cursor;
 
     private readonly FilterParser $filters;
@@ -132,7 +136,7 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string, start?: int, end?: int, step?: int, parts?: list<array<array-key, mixed>>, name?: string, child?: array<array-key, mixed>|null}
+     * @return array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, parts?: list<array<array-key, mixed>>, name?: string, child?: array<array-key, mixed>|null}
      */
     private function parseBracketContent(): array
     {
@@ -146,7 +150,7 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string, start?: int, end?: int, step?: int, name?: string, child?: array<array-key, mixed>|null}
+     * @return array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, parts?: list<array<array-key, mixed>>, name?: string, child?: array<array-key, mixed>|null}
      */
     private function parseSelectorPart(): array
     {
@@ -168,50 +172,71 @@ final class Parser
             return $this->parseSlice(null);
         }
 
-        if (is_numeric($value)) {
+        if ($type === 'NUMBER') {
             $this->cursor->advance();
-            $start = (int) $value;
+            $start = $this->parseSafeInt($value);
 
             if ($this->cursor->isType('COLON')) {
                 return $this->parseSlice($start);
             }
 
-            return ['kind' => 'slice', 'start' => $start, 'end' => $start + 1, 'step' => 1];
+            return ['kind' => 'index', 'index' => $start];
         }
 
         throw JsonPathSyntaxException::unsupportedBracketSelector();
     }
 
     /**
-     * @return array{kind: string, start: int, end: int, step: int}
+     * @return array{kind: string, start: int|null, end: int|null, step: int}
      */
     private function parseSlice(?int $start): array
     {
         $this->cursor->advance(); // consume ':'
 
-        $end = PHP_INT_MAX;
+        $end = null;
         $step = 1;
 
         $token = $this->cursor->current();
-        if ($token[0] !== 'COLON' && is_numeric($token[1])) {
+        if ($token[0] === 'NUMBER') {
             $this->cursor->advance();
-            $end = (int) $token[1];
+            $end = $this->parseSafeInt($token[1]);
         }
 
         if ($this->cursor->isType('COLON')) {
             $this->cursor->advance(); // consume second ':'
             $stepToken = $this->cursor->current();
-            if (is_numeric($stepToken[1])) {
+            if ($stepToken[0] === 'NUMBER') {
                 $this->cursor->advance();
-                $step = (int) $stepToken[1];
+                $step = $this->parseSafeInt($stepToken[1]);
             }
         }
 
-        return ['kind' => 'slice', 'start' => $start ?? 0, 'end' => $end, 'step' => $step];
+        return ['kind' => 'slice', 'start' => $start, 'end' => $end, 'step' => $step];
+    }
+
+    private function parseSafeInt(mixed $value): int
+    {
+        if (!is_numeric($value)) {
+            throw JsonPathSyntaxException::unsupportedBracketSelector();
+        }
+
+        $numeric = (float) $value;
+        if (
+            !is_finite($numeric)
+            || floor($numeric) !== $numeric
+            || $numeric < self::MIN_SAFE_INTEGER
+            || $numeric > self::MAX_SAFE_INTEGER
+        ) {
+            throw JsonPathSyntaxException::unsupportedBracketSelector(
+                'integer out of RFC 9535 safe range [-(2^53)+1, (2^53)-1]: '.var_export($value, true),
+            );
+        }
+
+        return (int) $numeric;
     }
 
     /**
-     * @param  array{kind: string, start?: int, end?: int, step?: int, name?: string, child?: array<array-key, mixed>|null}  $first
+     * @param  array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, name?: string, child?: array<array-key, mixed>|null}  $first
      * @return array{kind: string, parts: list<array<array-key, mixed>>}
      */
     private function parseUnion(array $first): array

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria\Condition;
 
-use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Expression\Criteria\Enum\ComparisonOperator;
 use Alama\Arazzo\Expression\Criteria\Enum\LogicalOperator;
 use Alama\Arazzo\Expression\Criteria\Interfaces\ConditionNode;
@@ -27,12 +25,11 @@ final class ConditionEvaluator
         $this->parser = new CachedParser(new Lexer(), $cache ?? new ConditionCache(), $parser);
     }
 
-    public function evaluate(string $condition, WorkflowContextInterface $context, ?string $stepId = null, ?ArazzoDocument $document = null): bool
+    public function evaluate(string $condition, EvaluationContext $context): bool
     {
         $ast = $this->parser->parse($condition);
-        $evaluationContext = new EvaluationContext($context, $stepId, $document);
 
-        return (bool) $this->resolve($ast, $evaluationContext);
+        return (bool) $this->resolve($ast, $context);
     }
 
     private function resolve(ConditionNode $node, EvaluationContext $context): bool
@@ -123,6 +120,10 @@ final class ConditionEvaluator
             return $comparison->op === ComparisonOperator::Eq ? $equal : !$equal;
         }
 
+        if (is_string($left) && is_string($right)) {
+            return false;
+        }
+
         $a = self::asNumber($left);
         $b = self::asNumber($right);
         if ($a === null || $b === null) {
@@ -141,6 +142,10 @@ final class ConditionEvaluator
     {
         if (self::isStrictComparisonType($left) || self::isStrictComparisonType($right)) {
             return $left === $right;
+        }
+
+        if (is_string($left) && is_string($right)) {
+            return strcasecmp($left, $right) === 0;
         }
 
         $a = self::asNumber($left);
@@ -179,18 +184,10 @@ final class ConditionEvaluator
 
     public static function truthy(mixed $value): bool
     {
-        if ($value === null || $value === false) {
-            return false;
-        }
-
-        if ($value === '' || $value === 0 || $value === 0.0 || $value === '0') {
-            return false;
-        }
-
         if (is_array($value)) {
             return $value !== [];
         }
 
-        return true;
+        return !in_array($value, [null, false, '', 0, 0.0, '0'], true);
     }
 }

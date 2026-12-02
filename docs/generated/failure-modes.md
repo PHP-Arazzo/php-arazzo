@@ -123,6 +123,7 @@ Regenerated before every commit.
 | `RuntimeException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `SoapOperationExecutor` |  |
 | `SchemaValidationException` | `RunExecutor` |  |
+| `SelectorEvaluationException` | `CriteriaEvaluator` |  |
 | `SelectorEvaluationException` | `SelectorEvaluator` |  |
 | `SourceParseException` | `SourceInspector` |  |
 | `Throwable` | `ValidateCommand` |  |

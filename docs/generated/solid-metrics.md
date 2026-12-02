@@ -50,16 +50,16 @@ quadrantChart
     engine/Data: [0.75, 0]
     engine/Enum: [0, 0]
     engine/Exceptions: [0.091, 0.125]
-    engine/Execution: [0.429, 0]
+    engine/Execution: [0.467, 0]
     engine/Protocol: [0.429, 0.5]
     engine/Runtime: [0.6, 0.19]
     engine/_: [1, 0.5]
     expression/Ast: [0.333, 0]
     expression/Criteria: [0.9, 0.111]
-    expression/Data: [0.278, 0]
+    expression/Data: [0.2, 0]
     expression/Enum: [0, 0]
     expression/Exceptions: [0.091, 0]
-    expression/Interfaces: [0.5, 1]
+    expression/Interfaces: [0.556, 1]
     expression/Internal: [0.778, 0]
     expression/JsonPath: [0.667, 0.111]
     expression/Plugins: [1, 0]
@@ -76,13 +76,13 @@ quadrantChart
     protocol-http/Resolver: [0.786, 0]
     protocol-http/_: [0.889, 0]
     protocol-rpc/Exceptions: [0.25, 0]
-    protocol-rpc/Execution: [0.909, 0]
+    protocol-rpc/Execution: [0.917, 0]
     protocol-rpc/Normalizer: [0.5, 0]
     protocol-rpc/Plugins: [0.909, 0]
     protocol-rpc/Protocol: [0.571, 0]
     protocol-rpc/Transfer: [0.6, 0]
     protocol-soap/Exceptions: [0.333, 0]
-    protocol-soap/Execution: [0.833, 0]
+    protocol-soap/Execution: [0.846, 0]
     protocol-soap/Plugins: [0.917, 0]
     protocol-soap/Resolver: [1, 0]
     protocol-soap/Transfer: [0.333, 0]
@@ -120,7 +120,7 @@ Concrete types over 300 LOC:
 | `WorkflowContext` | `contracts:State` | 544 |
 | `ExecutionState` | `contracts:State` | 511 |
 | `StepExecutionWorker` | `runner:Async` | 387 |
-| `StepOutcomeHandler` | `runner:Async` | 366 |
+| `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
 | `WorkflowEngine` | `runner:Sync` | 309 |
 
@@ -133,7 +133,6 @@ Contracts declaring more than 7 methods:
 | `ExpressionInterface` <small>expression</small> | 21 |
 | `WorkflowContextInterface` <small>contracts</small> | 16 |
 | `AsyncRunnerInterface` <small>runner</small> | 16 |
-| `EvaluationInputInterface` <small>expression</small> | 12 |
 | `SourcesInterface` <small>sources</small> | 12 |
 | `RunnerInterface` <small>runner</small> | 10 |
 | `ExecutionStoreInterface` <small>runner</small> | 9 |

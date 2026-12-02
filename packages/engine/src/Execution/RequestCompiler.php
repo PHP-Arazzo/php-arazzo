@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Engine\Execution;
 
-use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Engine\Exceptions\ExecutionException;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Psr\Http\Message\RequestInterface as Psr7Request;
 use Psr\Http\Message\ResponseInterface;
@@ -34,8 +35,18 @@ final readonly class RequestCompiler
      *
      * @return array{payload: OpenApiPayload, resolvedInputs: array<string, mixed>}
      */
-    public function compile(Step $step, ArazzoDocument $document, WorkflowContext $context): array
+    public function compile(EvaluationContext $evaluationContext): array
     {
+        $step = $evaluationContext->step;
+        if ($step === null) {
+            throw ExecutionException::missingCompilationContext('step');
+        }
+
+        $document = $evaluationContext->document;
+        if ($document === null) {
+            throw ExecutionException::missingCompilationContext('document');
+        }
+
         $resolvedInputs = [];
         $parameters = new ReusableParameterResolver()->resolve($step->io->parameters, $document);
 
@@ -45,7 +56,7 @@ final readonly class RequestCompiler
         $auto = [];
 
         foreach ($parameters as $param) {
-            $val = $this->expression->resolveValue($param->value, $context, $step->stepId);
+            $val = $this->expression->resolveValue($param->value, $evaluationContext);
 
             $resolvedInputs[$param->name] = $val;
 
@@ -57,20 +68,7 @@ final readonly class RequestCompiler
             };
         }
 
-        $bodyData = [];
-
-        if ($step->io->requestBody && $step->io->requestBody->payload !== null) {
-            $payloadBody = is_array($step->io->requestBody->payload) ? $step->io->requestBody->payload : [];
-
-            $bodyData = $this->expression->replacePayload(
-                $step,
-                $this->resolveBodyValues($payloadBody, $context, $step->stepId),
-                fn (PayloadReplacement $replacement) => $this->expression->resolveValue($replacement->value, $context, $step->stepId),
-                $context,
-            );
-        }
-
-        $body = $bodyData === [] ? null : $bodyData;
+        $body = $this->compileBody($step, $evaluationContext);
         $contentType = $step->io->requestBody !== null
             ? $step->io->requestBody->contentType
             : ($header['Content-Type'] ?? $header['content-type'] ?? null);
@@ -88,6 +86,30 @@ final readonly class RequestCompiler
     }
 
     /**
+     * @return array<array-key, mixed>|null
+     */
+    private function compileBody(Step $step, EvaluationContext $evaluationContext): ?array
+    {
+        if ($step->io->requestBody === null || $step->io->requestBody->payload === null) {
+            return null;
+        }
+
+        $payloadBody = is_array($step->io->requestBody->payload) ? $step->io->requestBody->payload : [];
+        $workflowContext = $evaluationContext->workflowContext instanceof WorkflowContext
+            ? $evaluationContext->workflowContext
+            : null;
+
+        $bodyData = $this->expression->replacePayload(
+            $step,
+            $this->resolveBodyValues($payloadBody, $evaluationContext),
+            fn (PayloadReplacement $replacement) => $this->expression->resolveValue($replacement->value, $evaluationContext),
+            $workflowContext,
+        );
+
+        return $bodyData === [] ? null : $bodyData;
+    }
+
+    /**
      * Resolves runtime expressions in every string value of a request body,
      * preserving keys, list order, nesting and non-string scalars.
      *
@@ -97,19 +119,19 @@ final readonly class RequestCompiler
      * @param  array<array-key, mixed>  $body
      * @return array<array-key, mixed>
      */
-    private function resolveBodyValues(array $body, WorkflowContext $context, string $stepId): array
+    private function resolveBodyValues(array $body, EvaluationContext $evaluationContext): array
     {
         $resolved = [];
 
         foreach ($body as $key => $value) {
             if (is_array($value)) {
-                $resolved[$key] = $this->resolveBodyValues($value, $context, $stepId);
+                $resolved[$key] = $this->resolveBodyValues($value, $evaluationContext);
 
                 continue;
             }
 
             $resolved[$key] = is_string($value)
-                ? $this->expression->resolveValue($value, $context, $stepId)
+                ? $this->expression->resolveValue($value, $evaluationContext)
                 : $value;
         }
 

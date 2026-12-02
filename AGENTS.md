@@ -16,12 +16,13 @@ composer run docs             # Regenerate docs/generated/ architecture diagrams
 - On hosts with GNU Make available, `make verify` runs the full pre-push gate.
 - Enable pre-commit hooks with `git config core.hooksPath .githooks`.
 - Yield immediately after backgrounding long-running commands and wait for reactive completion events.
-- **Targeted Feedback Loops:** When developing or debugging, run the targeted package or file test suite first (e.g. `vendor/bin/pest packages/runner/tests/Sync/StepExecutorFailureHandlingTest.php`) before invoking full-monorepo test runs.
+- **Targeted Feedback Loops:** Run package- or file-scoped gates before full-monorepo runs — e.g. `vendor/bin/pest packages/<pkg>/tests/...`, `composer run analyse-<pkg>`, and `vendor/bin/phpmd analyze packages/<pkg>/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml`.
+- **Slash-Named Repo Skills:** When the user invokes `/<name>`, read `.agents/skills/<name>/SKILL.md` directly (some skills set `disable-model-invocation: true` and are omitted from the auto-loaded skill catalog).
 
 ## 2. Context Pointers
 
-- **Coding Standards & Design Ceilings:** [`docs/CODING-STANDARDS.md`](docs/CODING-STANDARDS.md) (`CBO ≤ 13`, `WMC ≤ 50`, `cyclomaticComplexity ≤ 10`, `identifierLength` 3–30, `maxParameterCount ≤ 5`, domain exceptions, concrete DI over speculative interfaces).
+- **Coding Standards & Design Ceilings:** [`docs/CODING-STANDARDS.md`](docs/CODING-STANDARDS.md) — single source of truth for PHPMD/PHPStan ceilings, domain exceptions, facade seams, and concrete DI.
 - **Architecture Decision Records:** [`docs/adr/`](docs/adr/) for facade contracts, plugin attributes, and observability policies.
 - **Baseline Policy:** [`docs/BASELINE-POLICY.md`](docs/BASELINE-POLICY.md).
 - **Domain Glossary:** [`CONTEXT.md`](CONTEXT.md).
-- **Windows / PowerShell Setup:** [`docs/WINDOWS.md`](docs/WINDOWS.md) for PHP 8.4 `PATH` setup, PowerShell 5.1 chaining, and worktree `vendor/` bootstrap (`scripts/bootstrap-worktree.ps1`).
+- **Windows / PowerShell Setup:** [`docs/WINDOWS.md`](docs/WINDOWS.md) for PHP 8.4 `PATH` setup, PowerShell 5.1 chaining, non-TTY `gh` output, and worktree `vendor/` bootstrap (`scripts/bootstrap-worktree.ps1`).

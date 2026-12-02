@@ -131,7 +131,7 @@ final class Parser implements ParserInterface
         $token = $this->advance();
 
         $node = match ($token->kind) {
-            TokenKind::Number => new Literal(str_contains($token->value, '.') ? (float) $token->value : (int) $token->value),
+            TokenKind::Number => new Literal(strpbrk($token->value, '.eE') !== false ? (float) $token->value : (int) $token->value),
             TokenKind::String => new Literal($token->value),
             TokenKind::Ident => $this->parseIdentLiteral($token),
             default => $this->parseRuntimeExpr($token),

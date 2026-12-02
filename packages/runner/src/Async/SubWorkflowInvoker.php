@@ -43,10 +43,12 @@ class SubWorkflowInvoker
             throw ExecutionException::subWorkflowNotFound($action->workflowId);
         }
 
-        $bound = array_map(function ($spec) use ($parent) {
+        $evaluationContext = new EvaluationContext($parent, '__invoke__', $document);
+
+        $bound = array_map(function ($spec) use ($evaluationContext) {
             return match (true) {
-                $spec instanceof Expression => $this->expression->evaluate($spec, new EvaluationContext($parent, '__invoke__')),
-                $spec instanceof Selector => $this->expression->evaluateSelector($spec, $parent, '__invoke__'),
+                $spec instanceof Expression => $this->expression->evaluate($spec, $evaluationContext),
+                $spec instanceof Selector => $this->expression->evaluateSelector($spec, $evaluationContext),
                 default => $spec,
             };
         }, $action->parameters);

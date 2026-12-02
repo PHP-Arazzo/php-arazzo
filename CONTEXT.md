@@ -71,6 +71,7 @@ same pull request.
 | **TransferPolicy** | Immutable HTTP wire-transfer bounds value object (`Alama\Arazzo\Protocol\Http\Policy\TransferPolicy`) governing response body byte caps and connect timeouts. |
 | **IdempotencyPolicy** | Immutable HTTP idempotency header value object (`Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy`) configuring automatic idempotency key injection without leaking runtime injector services into `HttpPolicy`. |
 | **ExecutionTimeoutException** | Typed runner exception (`Alama\Arazzo\Runner\Exceptions\ExecutionTimeoutException`, error code `transport.execution_timeout`) thrown by `WorkflowExecutor` when cumulative workflow wall-clock duration exceeds `ExecutionBudgets::$executionTimeout`. |
+| **JSONPath admission budget** | Bounded resource ceiling applied to RFC 9535 JSONPath evaluation — covering expression length, selector depth, visited nodes, and result-set size — so untrusted queries cannot exhaust CPU or memory. _Avoid_: `JsonPathLimits`, `QueryQuota`. |
 
 ## 4. Validation
 

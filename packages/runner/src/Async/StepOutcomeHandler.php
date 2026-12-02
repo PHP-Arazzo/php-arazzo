@@ -84,10 +84,12 @@ class StepOutcomeHandler
         bool $criteriaMet,
         bool $suspended = false,
     ): void {
+        $evaluationContext = new EvaluationContext($context, $step, $document);
+
         foreach ($step->io->outputs as $name => $value) {
             $resolved = match (true) {
-                $value instanceof Selector => $this->expression->evaluateSelector($value, $context, $step->stepId),
-                $value instanceof Expression => $this->expression->evaluate($value, new EvaluationContext($context, $step->stepId)),
+                $value instanceof Selector => $this->expression->evaluateSelector($value, $evaluationContext),
+                $value instanceof Expression => $this->expression->evaluate($value, $evaluationContext),
                 default => $value,
             };
             $context = $context->withStepOutput($step->stepId, $name, $resolved);
@@ -153,7 +155,7 @@ class StepOutcomeHandler
             return '';
         }
 
-        $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
+        $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step));
 
         return is_scalar($evaluated) ? (string) $evaluated : '';
     }

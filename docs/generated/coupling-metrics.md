@@ -37,49 +37,49 @@ targets. Regenerated before every commit.
 | `(document root)` | 3 | 158 | 3 | 6 | 0.67 |  |
 | `engine:Data` | 2 | 97 | 1 | 3 | 0.75 |  |
 | `engine:Enum` | 1 | 16 | 1 | 0 | 0.00 |  |
-| `engine:Exceptions` | 8 | 214 | 10 | 1 | 0.09 |  |
-| `engine:Execution` | 11 | 1347 | 8 | 6 | 0.43 |  |
+| `engine:Exceptions` | 8 | 223 | 10 | 1 | 0.09 |  |
+| `engine:Execution` | 11 | 1369 | 8 | 7 | 0.47 |  |
 | `engine:Protocol` | 2 | 43 | 4 | 3 | 0.43 |  |
 | `engine:Runtime` | 21 | 1849 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 340 | 4 | 2 | 0.33 |  |
-| `expression:Criteria` | 36 | 2297 | 1 | 9 | 0.90 |  |
-| `expression:Data` | 6 | 384 | 13 | 5 | 0.28 |  |
+| `expression:Criteria` | 36 | 2343 | 1 | 9 | 0.90 |  |
+| `expression:Data` | 6 | 401 | 16 | 4 | 0.20 |  |
 | `expression:Enum` | 3 | 76 | 7 | 0 | 0.00 |  |
-| `expression:Exceptions` | 4 | 205 | 10 | 1 | 0.09 |  |
-| `expression:Interfaces` | 3 | 116 | 5 | 5 | 0.50 |  |
+| `expression:Exceptions` | 4 | 221 | 10 | 1 | 0.09 |  |
+| `expression:Interfaces` | 2 | 61 | 4 | 5 | 0.56 |  |
 | `expression:Internal` | 6 | 879 | 2 | 7 | 0.78 |  |
-| `expression:JsonPath` | 9 | 1461 | 1 | 2 | 0.67 |  |
-| `expression:Plugins` | 20 | 1591 | 0 | 13 | 1.00 |  |
+| `expression:JsonPath` | 9 | 1568 | 1 | 2 | 0.67 |  |
+| `expression:Plugins` | 20 | 1596 | 0 | 13 | 1.00 |  |
 | `expression:Policy` | 1 | 36 | 1 | 0 | 0.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
 | `expression:Xpath` | 3 | 170 | 2 | 2 | 0.50 |  |
-| `(expression root)` | 10 | 1212 | 17 | 16 | 0.48 |  |
+| `(expression root)` | 10 | 1201 | 17 | 16 | 0.48 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 19 | 2682 | 3 | 16 | 0.84 | ⚠ unstable hub |
+| `protocol-http:Execution` | 19 | 2683 | 3 | 16 | 0.84 | ⚠ unstable hub |
 | `protocol-http:Plugins` | 1 | 92 | 1 | 9 | 0.90 |  |
 | `protocol-http:Policy` | 7 | 674 | 6 | 3 | 0.33 |  |
 | `protocol-http:Resolver` | 6 | 610 | 3 | 11 | 0.79 |  |
 | `(protocol-http root)` | 1 | 157 | 1 | 8 | 0.89 |  |
 | `protocol-rpc:Exceptions` | 4 | 183 | 3 | 1 | 0.25 |  |
-| `protocol-rpc:Execution` | 3 | 378 | 1 | 10 | 0.91 |  |
+| `protocol-rpc:Execution` | 3 | 379 | 1 | 11 | 0.92 |  |
 | `protocol-rpc:Normalizer` | 7 | 597 | 1 | 1 | 0.50 |  |
 | `protocol-rpc:Plugins` | 3 | 246 | 1 | 10 | 0.91 |  |
 | `protocol-rpc:Protocol` | 4 | 497 | 3 | 4 | 0.57 |  |
 | `protocol-rpc:Transfer` | 2 | 241 | 2 | 3 | 0.60 |  |
 | `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
-| `protocol-soap:Execution` | 5 | 633 | 2 | 10 | 0.83 |  |
+| `protocol-soap:Execution` | 5 | 634 | 2 | 11 | 0.85 |  |
 | `protocol-soap:Plugins` | 5 | 723 | 1 | 11 | 0.92 |  |
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Validation` | 1 | 138 | 0 | 4 | 1.00 |  |
-| `runner:Async` | 6 | 1451 | 1 | 20 | 0.95 |  |
+| `runner:Async` | 6 | 1455 | 1 | 20 | 0.95 |  |
 | `runner:Data` | 4 | 276 | 4 | 3 | 0.43 |  |
 | `runner:Events` | 9 | 178 | 2 | 0 | 0.00 |  |
 | `runner:Exceptions` | 14 | 363 | 6 | 3 | 0.33 |  |
-| `runner:Execution` | 13 | 802 | 3 | 19 | 0.86 | ⚠ unstable hub |
+| `runner:Execution` | 13 | 800 | 3 | 19 | 0.86 | ⚠ unstable hub |
 | `runner:Policy` | 2 | 175 | 6 | 3 | 0.33 |  |
 | `runner:Preflight` | 3 | 301 | 5 | 5 | 0.50 |  |
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
@@ -107,10 +107,10 @@ Total cross-module edges: **1970**
 | `document:Parser` → `contracts:Spec` | 58 |
 | `document:Plugins` → `contracts:Attributes` | 55 |
 | `document:Plugins` → `contracts:Interfaces` | 55 |
-| `expression:Plugins` → `contracts:Spec` | 36 |
+| `expression:Plugins` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Validation` | 34 |
 | `runner:Sync` → `contracts:Spec` | 34 |
 | `protocol-http:Execution` → `contracts:Spec` | 33 |
 | `contracts:Interfaces` → `contracts:Spec` | 30 |
 | `runner:Async` → `contracts:Spec` | 29 |
-| `expression:Criteria` → `contracts:Spec` | 26 |
+| `expression:Criteria` → `contracts:Spec` | 24 |

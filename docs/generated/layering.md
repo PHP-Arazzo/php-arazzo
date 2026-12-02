@@ -219,6 +219,7 @@ flowchart TB
     M_engine_Execution --> M_contracts_State
     M_engine_Execution --> M_document_Parser
     M_engine_Execution --> M_engine_Exceptions
+    M_engine_Execution --> M_expression_Data
     M_engine_Execution --> M_expression__
     M_engine_Protocol --> M_contracts_Composition
     M_engine_Protocol --> M_contracts_Interfaces
@@ -247,7 +248,6 @@ flowchart TB
     M_expression_Data --> M_contracts_Validation
     M_expression_Data --> M_expression_Enum
     M_expression_Data --> M_expression_Exceptions
-    M_expression_Data --> M_expression_Interfaces
     M_expression_Exceptions --> M_contracts_Support
     M_expression_Interfaces --> M_contracts_Spec
     M_expression_Interfaces --> M_expression_Ast
@@ -360,6 +360,7 @@ flowchart TB
     M_protocol_rpc_Execution --> M_contracts_Spec
     M_protocol_rpc_Execution --> M_contracts_State
     M_protocol_rpc_Execution --> M_engine_Execution
+    M_protocol_rpc_Execution --> M_expression_Data
     M_protocol_rpc_Execution --> M_expression__
     M_protocol_rpc_Execution --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Execution --> M_protocol_rpc_Protocol
@@ -389,6 +390,7 @@ flowchart TB
     M_protocol_soap_Execution --> M_contracts_Spec
     M_protocol_soap_Execution --> M_contracts_State
     M_protocol_soap_Execution --> M_engine_Execution
+    M_protocol_soap_Execution --> M_expression_Data
     M_protocol_soap_Execution --> M_expression__
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
     M_protocol_soap_Execution --> M_protocol_soap_Plugins
@@ -570,20 +572,20 @@ flowchart TB
 | `core` | `runner` | 8 |
 | `core` | `sources` | 4 |
 | `document` | `contracts` | 424 |
-| `engine` | `contracts` | 62 |
+| `engine` | `contracts` | 61 |
 | `engine` | `document` | 1 |
-| `engine` | `expression` | 2 |
-| `expression` | `contracts` | 197 |
+| `engine` | `expression` | 3 |
+| `expression` | `contracts` | 194 |
 | `protocol-http` | `contracts` | 94 |
 | `protocol-http` | `engine` | 22 |
-| `protocol-http` | `expression` | 13 |
+| `protocol-http` | `expression` | 14 |
 | `protocol-http` | `sources` | 10 |
 | `protocol-rpc` | `contracts` | 42 |
 | `protocol-rpc` | `engine` | 7 |
-| `protocol-rpc` | `expression` | 1 |
-| `protocol-soap` | `contracts` | 50 |
+| `protocol-rpc` | `expression` | 2 |
+| `protocol-soap` | `contracts` | 49 |
 | `protocol-soap` | `engine` | 6 |
-| `protocol-soap` | `expression` | 3 |
+| `protocol-soap` | `expression` | 4 |
 | `runner` | `contracts` | 198 |
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |

@@ -42,15 +42,15 @@ it('immutably overrides selector plugins per Expression instance without mutatin
     $customized = $base->withSelectorPlugin($customXpath, ExpressionType::XPath);
 
     $xml = '<root><id>42</id></root>';
-    $context = new WorkflowContext(definitionId: 'def-1', inputs: ['xml' => $xml]);
+    $context = new EvaluationContext(new WorkflowContext(definitionId: 'def-1', inputs: ['xml' => $xml]), 's1');
     $selector = new Selector(context: '{$inputs.xml}', selector: '//id/text()', type: ExpressionType::XPath);
 
     expect($customized->supportedSelectorVersions(ExpressionType::XPath))->toBe(['xpath-custom'])
         ->and($customized->xpath('//id/text()', $xml))->toBe('custom-xpath://id/text()')
-        ->and($customized->evaluateSelector($selector, $context, 's1'))->toBe('custom-xpath://id/text()')
+        ->and($customized->evaluateSelector($selector, $context))->toBe('custom-xpath://id/text()')
         ->and($base->supportedSelectorVersions(ExpressionType::XPath))->not->toContain('xpath-custom')
         ->and($base->xpath('//id/text()', $xml))->toBe('42')
-        ->and($base->evaluateSelector($selector, $context, 's1'))->toBe('42');
+        ->and($base->evaluateSelector($selector, $context))->toBe('42');
 });
 
 it('immutably overrides expression plugins per Expression instance without mutating the base instance', function (): void {
