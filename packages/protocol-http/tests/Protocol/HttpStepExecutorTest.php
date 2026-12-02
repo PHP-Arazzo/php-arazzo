@@ -18,7 +18,6 @@ use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
-use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
@@ -27,9 +26,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\RateLimitExceededException;
@@ -50,69 +46,6 @@ class HttpStepExecutorMockEngine extends TestExpression
     public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed
     {
         return $expression->raw;
-    }
-
-    public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool
-    {
-        return true;
-    }
-
-    /**
-     * @return list<CriterionResult>
-     */
-    public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection
-    {
-        return new CriterionResultCollection([]);
-    }
-
-    /**
-     * @return list<CriterionResult>
-     */
-    public function evaluateCriteriaDetailed(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): array
-    {
-        return [];
-    }
-
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed
-    {
-        return null;
-    }
-
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
-    {
-        return $value;
-    }
-
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed
-    {
-        if (is_string($value)) {
-            return $this->interpolate($value, $context, $stepId ?? '');
-        }
-
-        if ($value instanceof SpecExpression) {
-            return $this->evaluate($value, new EvaluationContext($context, $stepId));
-        }
-
-        if ($value instanceof Selector) {
-            return $this->evaluateSelector($value, $context, $stepId ?? '');
-        }
-
-        return $value;
-    }
-
-    public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array
-    {
-        return $body;
-    }
-
-    public function jsonPath(string $expression, array|object $data): mixed
-    {
-        return null;
-    }
-
-    public function jsonPointer(array $data, ?string $pointer): mixed
-    {
-        return null;
     }
 }
 
