@@ -258,7 +258,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function workflowsCollection(): WorkflowCollection`
 
 #### `Components` class
-- `public function __construct(public array $inputs, public array $parameters, public array $successActions, public array $failureActions, public array $interactions = [])`
+- `public function __construct(public array $inputs = [], public array $parameters = [], public array $successActions = [], public array $failureActions = [], public array $interactions = [])`
 - `public function findFailureAction(string $name): ?FailureAction`
 - `public function findInteraction(string $name): ?Interaction`
 - `public function findSuccessAction(string $name): ?SuccessAction`
@@ -298,7 +298,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function fromArray(array $outputs): self`
 
 #### `Parameter` class
-- `public function __construct(public string $name, public ?ParameterIn $in, public mixed $value, public ?ValueMode $valueMode = null, public ?string $rawIn = null)`
+- `public function __construct(public string $name, public ?ParameterIn $in = null, public mixed $value = null, public ?ValueMode $valueMode = null, public ?string $rawIn = null)`
 - `public function isBody(): bool`
 - `public function isCookie(): bool`
 - `public function isExpression(): bool`

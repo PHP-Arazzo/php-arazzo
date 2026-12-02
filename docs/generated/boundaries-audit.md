@@ -118,10 +118,10 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
 | `document` | `KnownOperations` | `contracts` | 3 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
-| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Validator` |
+| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Document` |
 | `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
-| `document` | `ValidationResult` | `contracts` | 3 | `Validator` |
-| `document` | `ValidatorPolicy` | `contracts` | 3 | `HttpStepSuccessCriteriaRule` |
+| `document` | `ValidationResult` | `contracts` | 3 | `Document` |
+| `document` | `ValidatorPolicy` | `contracts` | 3 | `Document` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |
 | `engine` | `EvaluationContext` | `expression` | 1 | `RequestCompiler` |
 | `engine` | `SystemClock` | `contracts` | 1 | `RetryPolicy` |

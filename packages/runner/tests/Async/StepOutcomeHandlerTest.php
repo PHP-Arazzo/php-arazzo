@@ -20,7 +20,6 @@ use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\Reusable;
-use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
@@ -115,11 +114,6 @@ class StepOutcomeMockExpressionResolver extends TestExpression
         return $expression->raw;
     }
 
-    public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool
-    {
-        return true;
-    }
-
     public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection
     {
         if ($criteria === []) {
@@ -135,56 +129,6 @@ class StepOutcomeMockExpressionResolver extends TestExpression
                 CriterionReason::Evaluated,
             ),
         ]);
-    }
-
-    /**
-     * @return list<CriterionResult>
-     */
-    public function evaluateCriteriaDetailed(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): array
-    {
-        return [];
-    }
-
-    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
-    {
-        return null;
-    }
-
-    public function interpolate(string $value, EvaluationContext $context): string
-    {
-        return $value;
-    }
-
-    public function resolveValue(mixed $value, EvaluationContext $context): mixed
-    {
-        if (is_string($value)) {
-            return $this->interpolate($value, $context);
-        }
-
-        if ($value instanceof Expression) {
-            return $this->evaluate($value, $context);
-        }
-
-        if ($value instanceof Selector) {
-            return $this->evaluateSelector($value, $context);
-        }
-
-        return $value;
-    }
-
-    public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array
-    {
-        return $body;
-    }
-
-    public function jsonPath(string $expression, array|object $data): mixed
-    {
-        return null;
-    }
-
-    public function jsonPointer(array $data, ?string $pointer): mixed
-    {
-        return null;
     }
 }
 

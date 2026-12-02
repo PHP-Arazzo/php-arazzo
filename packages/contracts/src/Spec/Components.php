@@ -17,10 +17,10 @@ final readonly class Components
      * @param  array<string,Interaction>  $interactions
      */
     public function __construct(
-        public array $inputs,
-        public array $parameters,
-        public array $successActions,
-        public array $failureActions,
+        public array $inputs = [],
+        public array $parameters = [],
+        public array $successActions = [],
+        public array $failureActions = [],
         public array $interactions = [],
     ) {}
 
