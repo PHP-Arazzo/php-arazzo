@@ -24,7 +24,6 @@ use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -113,7 +112,7 @@ final readonly class Expression implements ExpressionInterface
         return $this->provider->getInterpolator()->test($raw);
     }
 
-    public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed
     {
         $plugin = $this->expressionRegistry->resolve($expression);
         if ($plugin !== null) {
@@ -123,35 +122,31 @@ final readonly class Expression implements ExpressionInterface
         return $this->provider->getExpressionEvaluator()->evaluate($expression, $context);
     }
 
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed
+    public function resolveValue(mixed $value, EvaluationContext $context): mixed
     {
         if ($value instanceof Selector) {
-            return $this->evaluateSelector($value, $context, $stepId ?? '');
+            return $this->evaluateSelector($value, $context);
         }
 
         if ($value instanceof SpecExpression) {
-            return $this->evaluate($value, new EvaluationContext($context, $stepId));
+            return $this->evaluate($value, $context);
         }
 
         if (!is_string($value)) {
             return $value;
         }
 
-        if ($stepId === null) {
-            $stepId = '';
-        }
-
         // Arazzo values may spell a runtime expression either `{$...}` or
         // `${...}`, anywhere in the string; the interpolator understands both.
         if (str_contains($value, '{$') || str_contains($value, '${')) {
-            return $this->interpolate($value, $context, $stepId);
+            return $this->interpolate($value, $context);
         }
 
         // A whole value may instead be a bare runtime expression (`$inputs.x`).
         // A bare `$` carries no closing delimiter, so it is only meaningful
         // when it is the entire value.
         if (preg_match('/^\$[A-Za-z]/', $value) === 1 && !str_contains($value, ' ')) {
-            return $this->interpolate('{'.$value.'}', $context, $stepId);
+            return $this->interpolate('{'.$value.'}', $context);
         }
 
         return $value;
@@ -167,14 +162,14 @@ final readonly class Expression implements ExpressionInterface
         return $this->criteriaEvaluator->evaluateSuccessCriteria($step, $context, $document);
     }
 
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed
+    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
     {
-        return $this->provider->getSelectorEvaluator()->evaluate($selector, $context, $stepId);
+        return $this->provider->getSelectorEvaluator()->evaluate($selector, $context);
     }
 
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
+    public function interpolate(string $value, EvaluationContext $context): string
     {
-        return $this->stringInterpolator->interpolate($value, $context, $stepId);
+        return $this->stringInterpolator->interpolate($value, $context);
     }
 
     public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array

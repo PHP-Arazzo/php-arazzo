@@ -26,8 +26,8 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\RateLimitExceededException;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
@@ -43,7 +43,7 @@ use Psr\Http\Message\ResponseInterface;
 
 class HttpStepExecutorMockEngine extends TestExpression
 {
-    public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
     }

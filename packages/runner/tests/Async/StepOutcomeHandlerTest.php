@@ -31,8 +31,8 @@ use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
 use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
@@ -109,7 +109,7 @@ class StepOutcomeSpyLogger extends AbstractLogger
 
 class StepOutcomeMockExpressionResolver extends TestExpression
 {
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
     }

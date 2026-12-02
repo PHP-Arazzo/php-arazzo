@@ -27,7 +27,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
 use Alama\Arazzo\Protocol\Rpc\Plugins\OperationExecutor\RpcOperationExecutor;
@@ -45,7 +45,7 @@ use RuntimeException;
 
 class RpcExecutorMockEngine extends TestExpression
 {
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
     }

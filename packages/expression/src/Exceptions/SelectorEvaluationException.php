@@ -20,6 +20,18 @@ final class SelectorEvaluationException extends ArazzoException
         );
     }
 
+    /** @param list<string> $supported */
+    public static function unsupportedJsonPathVersion(string $requested, array $supported, string $location = '/'): self
+    {
+        $list = implode(', ', $supported);
+
+        return new self(
+            "Requested JSONPath version '{$requested}' not supported by JSONPath evaluator (supports: {$list}).",
+            $location,
+            'selector.unsupported_jsonpath_version',
+        );
+    }
+
     public static function xpathRequiresXml(string $pointer): self
     {
         return new self(

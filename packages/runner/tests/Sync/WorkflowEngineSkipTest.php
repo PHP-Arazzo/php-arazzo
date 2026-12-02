@@ -14,8 +14,8 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Runner\Execution\Enum\TransitionType;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
@@ -26,7 +26,7 @@ function skipEngineResolver(): ExpressionInterface
 {
     return new class() extends TestExpression
     {
-        public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+        public function evaluate(Expression $expression, EvaluationContext $context): mixed
         {
             return $expression->raw;
         }

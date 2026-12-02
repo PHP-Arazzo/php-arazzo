@@ -41,3 +41,7 @@ powershell -ExecutionPolicy Bypass -File scripts/bootstrap-worktree.ps1 -SourceV
 ## 4. Git Pre-Commit Hooks
 
 Enable hooks with `git config core.hooksPath .githooks` and ensure Git Bash discovers PHP 8.4 on `PATH` so `php scripts/generate-docs.php` runs cleanly.
+
+## 5. GitHub CLI (`gh`) in Non-TTY PowerShell
+
+`gh issue view` / `gh pr view` may exit `0` with blank stdout when invoked without a TTY in PowerShell. Pass `--json <fields>` (e.g. `gh issue view 506 --json number,title,body,comments`) or set `$env:GH_PAGER = 'cat'`.

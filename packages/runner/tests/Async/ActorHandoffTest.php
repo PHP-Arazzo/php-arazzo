@@ -21,7 +21,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
@@ -117,7 +117,7 @@ class HandoffMockExpressionResolver extends TestExpression
 {
     public ?Closure $correlationHook = null;
 
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         if ($this->correlationHook !== null) {
             return ($this->correlationHook)($expression->raw);

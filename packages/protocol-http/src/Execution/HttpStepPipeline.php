@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -38,7 +39,7 @@ final readonly class HttpStepPipeline
      */
     public function compile(Step $step, ArazzoDocument $document, WorkflowContext $context): array
     {
-        return $this->compiler->compile($step, $document, $context);
+        return $this->compiler->compile(new EvaluationContext($context, $step, $document));
     }
 
     /**

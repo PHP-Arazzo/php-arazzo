@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Criteria\Condition\AccessorParser;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Comparison;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Index;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Member;
@@ -13,6 +14,7 @@ use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionSyntaxException;
 use Alama\Arazzo\Expression\Criteria\Condition\Lexer;
 use Alama\Arazzo\Expression\Criteria\Condition\Parser;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 /*
@@ -64,6 +66,7 @@ function conditionAccessorContext(): WorkflowContext
                 'scalar' => 'text',
                 'nil' => null,
                 'nested' => ['a' => ['b' => 42]],
+                'nested.a' => ['b' => 999],
             ],
         ]);
 }
@@ -71,7 +74,7 @@ function conditionAccessorContext(): WorkflowContext
 function evalConditionAccessor(string $condition): bool
 {
     return (new ConditionEvaluator(Expression::create()))
-        ->evaluate($condition, conditionAccessorContext(), 's1');
+        ->evaluate($condition, new EvaluationContext(conditionAccessorContext(), 's1'));
 }
 
 it('records the accessor chain on the runtime-expression AST (spec: [] and .)', function (): void {
@@ -149,16 +152,44 @@ it('applies accessors after a JSON-pointer base (spec: runtime expressions)', fu
 
 it('applies accessors in both braced spellings (spec: runtime expressions)', function (): void {
     expect(evalConditionAccessor('${response.body.items[0].id} == 1'))->toBeTrue()
-        ->and(evalConditionAccessor('{$response.body.items[1].id} == 2'))->toBeTrue();
+        ->and(evalConditionAccessor('{$response.body.items[1].id} == 2'))->toBeTrue()
+        ->and(evalConditionAccessor('{$response.body}.items[0].id == 1'))->toBeTrue()
+        ->and(evalConditionAccessor('${response.body}.items[1].name == \'two\''))->toBeTrue()
+        ->and(evalConditionAccessor('{$response.body.items}[0].id == 1'))->toBeTrue()
+        ->and(evalConditionAccessor('${response.body.items}[1].id == 2'))->toBeTrue()
+        ->and(evalConditionAccessor('{$response.body#/items}[0].id == 1'))->toBeTrue();
+});
+
+it('preserves the explicit closing-brace boundary before trailing accessors', function (): void {
+    // Both 'nested.a' (flat key) and 'nested' => ['a' => ['b' => 42]] exist.
+    // The closing brace forces $response.body#/nested to resolve first, then .a.b.
+    expect(evalConditionAccessor('{$response.body#/nested}.a.b == 42'))->toBeTrue()
+        ->and(evalConditionAccessor('${response.body#/nested}.a.b == 42'))->toBeTrue()
+        ->and(evalConditionAccessor('{$response.body#/nested}.a.b == 999'))->toBeFalse();
 });
 
 it('rejects malformed accessors (spec: no accessor grammar stated)', function (string $condition): void {
     (new ConditionEvaluator(Expression::create()))
-        ->evaluate($condition, conditionAccessorContext(), 's1');
+        ->evaluate($condition, new EvaluationContext(conditionAccessorContext(), 's1'));
 })->throws(ConditionSyntaxException::class)->with([
     'non-numeric index' => ['$response.body.items[abc] == 1'],
     'unterminated index' => ['$response.body.items[0 == 1'],
     'empty index' => ['$response.body.items[] == 1'],
     'dangling member' => ['$response.body.items. == 1'],
     'negative index' => ['$response.body.items[-1] == 1'],
+    'non-accessor suffix after brace' => ['{$response.body}foo == 1'],
+    'dangling trailing member after brace' => ['{$response.body}. == 1'],
+    'malformed trailing index after canonical brace' => ['{$response.body}[abc] == 1'],
+    'malformed trailing index after alternate brace' => ['${response.body}[abc] == 1'],
+    'unterminated alternate brace' => ['${response.body == 1'],
+    'double-dollar alternate brace' => ['${$response.body} == 1'],
+    'double-dollar alternate brace with trailing accessor' => ['${$response.body}.items[0] == 1'],
+    'dollarless canonical brace' => ['{response.body}.items[0] == 1'],
+]);
+
+it('rejects dollarless and double-dollar braced inputs in AccessorParser directly', function (string $captured): void {
+    (new AccessorParser())->split($captured);
+})->throws(ConditionSyntaxException::class)->with([
+    'dollarless canonical brace' => ['{response.body}'],
+    'double-dollar alternate brace' => ['${$response.body}'],
 ]);

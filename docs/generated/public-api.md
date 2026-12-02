@@ -747,42 +747,42 @@ this file on a commit is a public API change — review it deliberately.
 ## expression
 
 ### `ExpressionInterface` interface
-- `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed;`
+- `public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed;`
 - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
 - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
-- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
+- `public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed;`
 - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
 - `public function expressionReferences(string $raw): ?ExpressionReference;`
 - `public function extract(string $template): array;`
-- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
+- `public function interpolate(string $value, EvaluationContext $context): string;`
 - `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string;`
 - `public function jsonPath(string $expression, array|object $data): mixed;`
 - `public function jsonPointer(array $data, ?string $pointer): mixed;`
 - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
 - `public function parseExpression(string $raw): ?ExpressionSyntaxException;`
 - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
-- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
+- `public function resolveValue(mixed $value, EvaluationContext $context): mixed;`
 - `public function supportedSelectorVersions(ExpressionType $type): array;`
 - `public function test(string $raw): bool;`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
 
 ### `Expression` class
 - `public function __construct(?ExpressionEvaluatorRegistry $expressionRegistry = null, ?CriterionEvaluatorRegistry $criterionRegistry = null, ?EventDispatcherInterface $eventDispatcher = null)`
-- `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed`
+- `public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed`
 - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection`
 - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
-- `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed`
+- `public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed`
 - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool`
 - `public function expressionReferences(string $raw): ?ExpressionReference`
 - `public function extract(string $template): array`
-- `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string`
+- `public function interpolate(string $value, EvaluationContext $context): string`
 - `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string`
 - `public function jsonPath(string $expression, array|object $data): mixed`
 - `public function jsonPointer(array $data, ?string $pointer): mixed`
 - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array`
 - `public function parseExpression(string $raw): ?ExpressionSyntaxException`
 - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array`
-- `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed`
+- `public function resolveValue(mixed $value, EvaluationContext $context): mixed`
 - `public function supportedSelectorVersions(ExpressionType $type): array`
 - `public function test(string $raw): bool`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
@@ -833,10 +833,12 @@ this file on a commit is a public API change — review it deliberately.
 - `public function isSoleExpressionOf(string $source): bool`
 
 #### `EvaluationContext` class
-- `public function __construct(public WorkflowContextInterface $workflowContext, public ?string $currentStepId = null, public ?ArazzoDocument $document = null)`
+- `public function __construct(public WorkflowContextInterface $workflowContext, Step|string|null $step = null, public ?ArazzoDocument $document = null)`
 - `public function defaultRootBody(): array`
 - `public function getCurrentStepId(): ?string`
 - `public function getDocument(): ?ArazzoDocument`
+- `public function getStep(): ?Step`
+- `public function getWorkflowContext(): WorkflowContextInterface`
 - `public function httpMetaForStep(string $stepId, string $field): mixed`
 - `public function requestBodyForStep(string $stepId): array`
 - `public function responseBodyForStep(string $stepId): array`
@@ -891,24 +893,9 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function atLocation(self $previous, string $location): self`
 - `public static function jsonPathBudgetExceeded(string $limitName, string $location = '/'): self`
 - `public static function noPluginRegistered(string $type, string $location = ''): self`
+- `public static function unsupportedJsonPathVersion(string $requested, array $supported, string $location = '/'): self`
 - `public static function unsupportedXpathVersion(string $requested, array $supported, string $location = '/'): self`
 - `public static function xpathRequiresXml(string $pointer): self`
-
-### `Alama\Arazzo\Expression\Interfaces`
-
-#### `EvaluationInputInterface` interface
-- `public function defaultRootBody(): array;`
-- `public function getCurrentStepId(): ?string;`
-- `public function getDocument(): ?ArazzoDocument;`
-- `public function getWorkflowContext(): WorkflowContextInterface;`
-- `public function httpMetaForStep(string $stepId, string $field): mixed;`
-- `public function requestBodyForStep(string $stepId): array;`
-- `public function responseBodyForStep(string $stepId): array;`
-- `public function stepInputs(string $stepId): array;`
-- `public function stepOutputs(string $stepId): array;`
-- `public function stepRequest(string $stepId): ?array;`
-- `public function stepResponse(string $stepId): ?array;`
-- `public function stepResponseHeader(string $stepId, string $name): ?string;`
 
 ### `Alama\Arazzo\Expression\JsonPath`
 

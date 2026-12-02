@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Tests\Expression;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionDependencyProvider;
 use Alama\Arazzo\Expression\SelectorEvaluator;
 
@@ -30,7 +31,7 @@ it('evaluates JSONPath selector against the default response body context', func
         'body' => ['userId' => 'user-123'],
     ]);
 
-    $result = $evaluator->evaluate($selector, $context, 'step1');
+    $result = $evaluator->evaluate($selector, new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('user-123');
 });
@@ -50,7 +51,7 @@ it('evaluates JSONPointer selector against the default response body context', f
         'body' => ['userId' => 'user-123'],
     ]);
 
-    $result = $evaluator->evaluate($selector, $context, 'step1');
+    $result = $evaluator->evaluate($selector, new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('user-123');
 });
@@ -71,7 +72,7 @@ it('evaluates XPath selector', function () {
         inputs: ['xmlData' => $xml],
     );
 
-    $result = $evaluator->evaluate($selector, $context, 'step1');
+    $result = $evaluator->evaluate($selector, new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('user-123');
 });
@@ -95,7 +96,7 @@ it('evaluates selector with context expression', function () {
         ],
     );
 
-    $result = $evaluator->evaluate($selector, $context, 'step1');
+    $result = $evaluator->evaluate($selector, new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('user-123');
 });
@@ -117,7 +118,7 @@ it('evaluates namespaced XPath selector when namespaces are declared', function 
         inputs: ['xmlData' => $xml],
     );
 
-    $result = $evaluator->evaluate($selector, $context, 'step1');
+    $result = $evaluator->evaluate($selector, new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('widget');
 });
