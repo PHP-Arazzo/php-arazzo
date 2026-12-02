@@ -36,7 +36,7 @@ final class AsyncApiPathInterpolator
             return $path;
         }
 
-        $evalContext = $context !== null ? new EvaluationContext($context, $step->stepId, $document) : null;
+        $evalContext = $context !== null ? new EvaluationContext($context, $step, $document) : null;
         $fallbackEvaluator = null;
 
         $replacements = [];

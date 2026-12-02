@@ -63,4 +63,13 @@ class ExecutionException extends EngineException
             'execution.suspended_in_sync_mode',
         );
     }
+
+    public static function missingCompilationContext(string $missing): self
+    {
+        return new self(
+            "Request compilation requires '{$missing}' on EvaluationContext.",
+            '/',
+            'execution.missing_compilation_context',
+        );
+    }
 }
