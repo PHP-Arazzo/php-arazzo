@@ -127,8 +127,10 @@ function render(array $scans): string
         $lines[] = sprintf('    %s["%s"]:::%s', nodeId($id), $label, $style);
     }
 
+    ksort($edges);
     $seen = [];
     foreach ($edges as $from => $targets) {
+        ksort($targets);
         foreach (array_keys($targets) as $to) {
             $key = "{$from}->{$to}";
             if (isset($seen[$key])) {

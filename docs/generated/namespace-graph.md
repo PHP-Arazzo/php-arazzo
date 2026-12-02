@@ -91,6 +91,34 @@ flowchart LR
     sources_Registries["Alama\Arazzo\Sources\Registries"]:::coreNode
     sources_Resolver["Alama\Arazzo\Sources\Resolver\Exceptions"]:::coreNode
     sources__["(sources package root)"]:::coreNode
+    cli_Console --> cli_Exceptions
+    cli_Console --> cli_Renderer
+    cli_Console --> contracts_Clock
+    cli_Console --> contracts_Dependency
+    cli_Console --> contracts_Exceptions
+    cli_Console --> contracts_Interfaces
+    cli_Console --> contracts_Observability
+    cli_Console --> contracts_Spec
+    cli_Console --> contracts_Validation
+    cli_Console --> document_Parser
+    cli_Console --> document__
+    cli_Console --> engine_Runtime
+    cli_Console --> expression__
+    cli_Console --> protocol_http_Policy
+    cli_Console --> protocol_http__
+    cli_Console --> runner_Data
+    cli_Console --> runner_Exceptions
+    cli_Console --> runner_Policy
+    cli_Console --> runner_Preflight
+    cli_Console --> runner_Queue
+    cli_Console --> runner_Store
+    cli_Console --> runner__
+    cli_Console --> sources_Policy
+    cli_Console --> sources__
+    cli_Exceptions --> engine_Exceptions
+    cli_Generator --> cli_Exceptions
+    cli_Generator --> contracts_Interfaces
+    cli_Renderer --> contracts_Spec
     contracts_Attributes --> contracts_Spec
     contracts_Attributes --> contracts_Validation
     contracts_Data --> contracts_Spec
@@ -98,9 +126,9 @@ flowchart LR
     contracts_Dependency --> contracts_State
     contracts_Discovery --> contracts_Exceptions
     contracts_Exceptions --> contracts_Support
+    contracts_Interfaces --> contracts_Exceptions
     contracts_Interfaces --> contracts_Spec
     contracts_Interfaces --> contracts_State
-    contracts_Interfaces --> contracts_Exceptions
     contracts_Interfaces --> contracts_Validation
     contracts_Spec --> contracts_Exceptions
     contracts_Spec --> contracts_Interfaces
@@ -181,6 +209,7 @@ flowchart LR
     document_Parser --> contracts_Spec
     document_Parser --> contracts_Support
     document_Plugins --> contracts_Attributes
+    document_Plugins --> contracts_Dependency
     document_Plugins --> contracts_Interfaces
     document_Plugins --> contracts_Spec
     document_Plugins --> contracts_Validation
@@ -243,8 +272,8 @@ flowchart LR
     sources__ --> sources_Registries
     sources__ --> sources_Resolver
     engine_Data --> contracts_Spec
-    engine_Data --> engine_Enum
     engine_Data --> contracts_State
+    engine_Data --> engine_Enum
     engine_Exceptions --> contracts_Support
     engine_Execution --> contracts_Exceptions
     engine_Execution --> contracts_Spec
@@ -465,9 +494,11 @@ flowchart LR
     protocol_rpc_Plugins --> contracts_Policy
     protocol_rpc_Plugins --> contracts_Spec
     protocol_rpc_Plugins --> contracts_State
+    protocol_rpc_Plugins --> contracts_Validation
     protocol_rpc_Plugins --> document__
     protocol_rpc_Plugins --> protocol_rpc_Exceptions
     protocol_rpc_Plugins --> protocol_rpc_Execution
+    protocol_rpc_Plugins --> protocol_rpc_Normalizer
     protocol_rpc_Plugins --> protocol_rpc_Protocol
     protocol_rpc_Plugins --> protocol_rpc_Transfer
     protocol_rpc_Plugins --> protocol_rpc_Normalizer
@@ -486,6 +517,7 @@ flowchart LR
     protocol_soap_Execution --> protocol_soap_Transfer
     protocol_soap_Execution --> contracts_Interfaces
     protocol_soap_Execution --> contracts_State
+    protocol_soap_Execution --> document__
     protocol_soap_Execution --> engine_Execution
     protocol_soap_Execution --> expression_Data
     protocol_soap_Execution --> expression__
@@ -497,7 +529,10 @@ flowchart LR
     protocol_soap_Plugins --> contracts_Policy
     protocol_soap_Plugins --> contracts_Spec
     protocol_soap_Plugins --> contracts_State
+    protocol_soap_Plugins --> contracts_Validation
     protocol_soap_Plugins --> document__
+    protocol_soap_Plugins --> expression_Exceptions
+    protocol_soap_Plugins --> expression__
     protocol_soap_Plugins --> protocol_soap_Exceptions
     protocol_soap_Plugins --> protocol_soap_Execution
     protocol_soap_Plugins --> protocol_soap_Transfer
@@ -510,6 +545,150 @@ flowchart LR
     protocol_soap_Validation --> contracts_Interfaces
     protocol_soap_Validation --> contracts_Spec
     protocol_soap_Validation --> protocol_soap_Execution
+    runner_Async --> contracts_Dependency
+    runner_Async --> contracts_Exceptions
+    runner_Async --> contracts_Interfaces
+    runner_Async --> contracts_Observability
+    runner_Async --> contracts_Spec
+    runner_Async --> contracts_State
+    runner_Async --> contracts_Validation
+    runner_Async --> document__
+    runner_Async --> engine_Exceptions
+    runner_Async --> engine_Execution
+    runner_Async --> expression_Data
+    runner_Async --> expression__
+    runner_Async --> runner_Data
+    runner_Async --> runner_Events
+    runner_Async --> runner_Exceptions
+    runner_Async --> runner_Execution
+    runner_Async --> runner_Plugins
+    runner_Async --> runner_Policy
+    runner_Async --> runner_Preflight
+    runner_Async --> runner_Registries
+    runner_Async --> runner_Sync
+    runner_Async --> runner__
+    runner_Data --> contracts_Spec
+    runner_Data --> contracts_State
+    runner_Data --> runner__
+    runner_Exceptions --> contracts_Support
+    runner_Exceptions --> contracts_Validation
+    runner_Exceptions --> runner_Policy
+    runner_Execution --> contracts_Clock
+    runner_Execution --> contracts_Interfaces
+    runner_Execution --> contracts_Observability
+    runner_Execution --> contracts_Policy
+    runner_Execution --> contracts_Spec
+    runner_Execution --> contracts_State
+    runner_Execution --> contracts_Support
+    runner_Execution --> document__
+    runner_Execution --> engine_Runtime
+    runner_Execution --> expression_Data
+    runner_Execution --> expression__
+    runner_Execution --> runner_Exceptions
+    runner_Execution --> runner_Policy
+    runner_Execution --> runner_Preflight
+    runner_Execution --> runner_Queue
+    runner_Execution --> runner_Store
+    runner_Execution --> runner_Sync
+    runner_Execution --> runner__
+    runner_Plugins --> contracts_Attributes
+    runner_Plugins --> contracts_Interfaces
+    runner_Plugins --> contracts_Spec
+    runner_Plugins --> contracts_State
+    runner_Plugins --> engine_Exceptions
+    runner_Plugins --> engine_Execution
+    runner_Plugins --> expression_Data
+    runner_Plugins --> expression__
+    runner_Plugins --> runner_Sync
+    runner_Policy --> contracts_Policy
+    runner_Policy --> engine_Runtime
+    runner_Policy --> runner_Exceptions
+    runner_Preflight --> contracts_Dependency
+    runner_Preflight --> contracts_Spec
+    runner_Preflight --> contracts_Validation
+    runner_Preflight --> document__
+    runner_Preflight --> runner_Exceptions
+    runner_Queue --> contracts_Interfaces
+    runner_Registries --> contracts_Attributes
+    runner_Registries --> contracts_Interfaces
+    runner_Registries --> contracts_Spec
+    runner_Store --> contracts_Clock
+    runner_Store --> contracts_Spec
+    runner_Store --> runner__
+    runner_Sync --> contracts_Dependency
+    runner_Sync --> contracts_Exceptions
+    runner_Sync --> contracts_Interfaces
+    runner_Sync --> contracts_Observability
+    runner_Sync --> contracts_Spec
+    runner_Sync --> contracts_State
+    runner_Sync --> contracts_Validation
+    runner_Sync --> document__
+    runner_Sync --> engine_Exceptions
+    runner_Sync --> engine_Execution
+    runner_Sync --> engine_Runtime
+    runner_Sync --> expression_Data
+    runner_Sync --> expression__
+    runner_Sync --> runner_Data
+    runner_Sync --> runner_Events
+    runner_Sync --> runner_Exceptions
+    runner_Sync --> runner_Execution
+    runner_Sync --> runner_Plugins
+    runner_Sync --> runner_Policy
+    runner_Sync --> runner_Preflight
+    runner_Sync --> runner_Registries
+    runner__ --> contracts_Exceptions
+    runner__ --> contracts_Interfaces
+    runner__ --> contracts_Observability
+    runner__ --> contracts_Spec
+    runner__ --> contracts_Validation
+    runner__ --> document__
+    runner__ --> expression__
+    runner__ --> runner_Async
+    runner__ --> runner_Data
+    runner__ --> runner_Exceptions
+    runner__ --> runner_Execution
+    runner__ --> runner_Policy
+    runner__ --> runner_Preflight
+    runner__ --> runner_Sync
+    sources_Inspection --> contracts_Data
+    sources_Inspection --> contracts_Spec
+    sources_Inspection --> sources_Exceptions
+    sources_Inspection --> sources_Resolver
+    sources_Inspection --> sources__
+    sources_Normalizer --> contracts_Data
+    sources_Normalizer --> contracts_Spec
+    sources_Normalizer --> sources_Exceptions
+    sources_Normalizer --> sources_Policy
+    sources_Normalizer --> sources_Resolver
+    sources_Normalizer --> sources__
+    sources_Plugins --> contracts_Attributes
+    sources_Plugins --> contracts_Interfaces
+    sources_Plugins --> contracts_Spec
+    sources_Plugins --> sources_Exceptions
+    sources_Plugins --> sources_Normalizer
+    sources_Plugins --> sources_Resolver
+    sources_Policy --> sources_Exceptions
+    sources_Registries --> contracts_Attributes
+    sources_Registries --> contracts_Discovery
+    sources_Registries --> contracts_Interfaces
+    sources_Registries --> contracts_Spec
+    sources_Resolver --> contracts_Interfaces
+    sources_Resolver --> contracts_Observability
+    sources_Resolver --> contracts_Spec
+    sources_Resolver --> document_Parser
+    sources_Resolver --> sources_Exceptions
+    sources_Resolver --> sources_Policy
+    sources__ --> contracts_Data
+    sources__ --> contracts_Interfaces
+    sources__ --> contracts_Observability
+    sources__ --> contracts_Spec
+    sources__ --> document_Parser
+    sources__ --> sources_Exceptions
+    sources__ --> sources_Inspection
+    sources__ --> sources_Normalizer
+    sources__ --> sources_Policy
+    sources__ --> sources_Registries
+    sources__ --> sources_Resolver
     classDef coreNode fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a;
     classDef laravelNode fill:#fef7e0,stroke:#f9ab00,color:#1a1a1a;
 ```

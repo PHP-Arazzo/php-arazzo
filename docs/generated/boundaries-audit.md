@@ -116,7 +116,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `document` | `AsValidationRulePlugin` | `contracts` | 56 | `ActionDuplicateRule` |
 | `document` | `ErrorCollector` | `contracts` | 58 | `ActionDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
-| `document` | `KnownOperations` | `contracts` | 3 | `Validator` |
+| `document` | `KnownOperations` | `contracts` | 3 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
 | `document` | `SourceResolutionCollection` | `contracts` | 3 | `Validator` |
 | `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
@@ -151,7 +151,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `SchemaValidator` | `engine` | 3 | `RequestBodyValidator` |
 | `protocol-http` | `SourcePolicy` | `contracts` | 3 | `DefaultOpenApiExecutor` |
 | `protocol-http` | `SourceReferenceParser` | `sources` | 1 | `OpenApiOperationResolver` |
-| `protocol-http` | `Sources` | `sources` | 3 | `AsyncApiOperationResolver` |
+| `protocol-http` | `Sources` | `sources` | 3 | `HttpProtocol` |
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `DefaultOpenApiExecutor` |
 | `protocol-rpc` | `AsOperationExecutorPlugin` | `contracts` | 1 | `RpcOperationExecutor` |
