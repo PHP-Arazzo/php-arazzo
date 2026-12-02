@@ -114,7 +114,7 @@ quadrantChart
 | `contracts/Observability` | 0.00 | 11 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 13 | 5 | 100% |
 | `contracts/Spec` | 0.04 | 331 | 61 | 100% |
-| `contracts/State` | 0.09 | 98 | 4 | 100% |
+| `contracts/State` | 0.09 | 96 | 4 | 100% |
 | `contracts/Support` | 0.00 | 13 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
 | `document/Parser` | 0.29 | 65 | 31 | 100% |
@@ -127,8 +127,8 @@ quadrantChart
 | `engine/Execution` | 0.40 | 16 | 11 | 100% |
 | `engine/Runtime` | 0.60 | 24 | 21 | 100% |
 | `expression/Ast` | 0.33 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.90 | 107 | 36 | 100% |
-| `expression/Data` | 0.25 | 30 | 6 | 100% |
+| `expression/Criteria` | 0.90 | 99 | 36 | 100% |
+| `expression/Data` | 0.25 | 21 | 6 | 100% |
 | `expression/Enum` | 0.00 | 11 | 3 | 100% |
 | `expression/Exceptions` | 0.09 | 21 | 4 | 100% |
 | `expression/Interfaces` | 0.50 | 19 | 3 | 100% |
