@@ -12,9 +12,11 @@ $env:PATH = "C:\ProgramData\envkit\services\php\8.4.27;$env:PATH"
 
 Verify with `php -v` and `composer --version`.
 
-## 2. PowerShell 5.1 Command Chaining
+## 2. PowerShell 5.1 Command Chaining & Quoting
 
-Bash-style `&&` is invalid in Windows PowerShell 5.1. Chain dependent commands with `; if ($?) { ... }` and separate independent commands with `;`.
+- Bash-style `&&` is invalid in Windows PowerShell 5.1. Chain dependent commands with `; if ($?) { ... }` and separate independent commands with `;`.
+- Pass `-e` before `git grep` patterns starting with `-` (for example `git grep -n -e "->interpolate(" -- packages/`), and pass directory roots rather than shell globs (`packages/*/tests/` is not expanded by PowerShell).
+- Single-quote strings containing literal `$` tokens (`$document`, `$self`) in `gh` and `git commit -m '...'`; double-quoted PowerShell strings expand `$var` to empty text (`\$` does not escape `$` — backtick `` ` `` does).
 
 ## 3. Git Worktree `vendor/` Bootstrap
 

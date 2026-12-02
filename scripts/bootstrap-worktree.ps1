@@ -67,6 +67,9 @@ foreach ($pkg in $packages) {
     cmd /c mklink /J "$linkPath" "$pkgTarget" | Out-Null
 }
 
+Write-Host 'Configuring pre-commit hooks...'
+git config core.hooksPath .githooks
+
 Write-Host 'Regenerating Composer autoloader...'
 composer dump-autoload
 Write-Host 'Worktree vendor bootstrap complete.'

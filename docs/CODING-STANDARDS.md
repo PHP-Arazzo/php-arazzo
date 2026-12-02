@@ -60,6 +60,9 @@ These standards apply to every package in the `php-arazzo` monorepo and are bind
    - Outcome and result value objects (e.g. `StepExecutionOutcome`, `StepExecutionResult`) must encapsulate queries over their internal request/response records (e.g. `$outcome->targetUrl()`, `$outcome->requestMethod()`, `$outcome->isFailed()`).
    - Consumers and taxonomy services (e.g. `ErrorClassifier`) must accept the outcome DTO directly rather than forcing caller-side decomposition of raw arrays.
 
+5. **Pass context DTOs rather than repeating parameter clumps.**
+   - Pass cohesive context DTOs (such as `EvaluationContext`, carrying workflow context, optional `Step`/step ID, and `ArazzoDocument`) across evaluators, interpolators, and request compilers instead of threading `(WorkflowContextInterface, ?string $stepId, ?ArazzoDocument)` tuples through collaborators.
+
 ## 3. Symmetric Decomposition & Quality Gates
 
 1. **Decompose peers symmetrically.**
@@ -86,10 +89,10 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
 
 2. **Facade Seam Policy:**
    - Cross-package references from library code must target `*Interface` contracts, allow-listed value types, or throwables.
-   - Non-facade code within library packages must NEVER reference another library package's concrete entry-point facade (`ExpressionEngine`, `Document`, `Runner`, `AsyncRunner`, `HttpProtocol`, `SourceGraph`). Always reference their contracts (`*Interface`) or internal workers (e.g. `ExpressionEvaluator`) instead. Facade-to-facade transitions are permitted only between entry-point facades.
+   - Non-facade code within library packages must NEVER reference another library package's concrete entry-point facade (`Expression`, `Document`, `Runner`, `AsyncRunner`, `HttpProtocol`, `SourceGraph`). Always reference their contracts (`*Interface`) or internal workers (e.g. `ExpressionEvaluator`) instead. Facade-to-facade transitions are permitted only between entry-point facades.
 
 3. **Domain Enums Namespace Convention:**
-   - Domain enums must reside exclusively in the package's `Enum\` sub-namespace (e.g., `Alama\Arazzo\<Package>\Enum`), matching monorepo conventions (`Spec\Enum`, `Evaluation\Enum`, `Protocol\Http\Enum`).
+   - Domain enums must reside exclusively in the package's `Enum\` sub-namespace (e.g., `Alama\Arazzo\<Package>\Enum`), matching monorepo conventions (`Spec\Enum`, `Expression\Criteria\Enum`, `Protocol\Http\Enum`).
    - Never place enums directly inside `Policy\` or DTO namespaces subject to `->toBeReadonly()` Pest architecture assertions, as PHP enums cannot be declared `readonly`.
 
 4. **Single-Concern Collaborator Decomposition Guidance:**
@@ -103,9 +106,10 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
    - Keep `Alama\Arazzo\Cli\Console\Command\` strictly for Symfony `#[AsCommand]` classes (enforced by `packages/cli/tests/ArchTest.php`).
    - Place internal command collaborators in dedicated sibling sub-namespaces (e.g., `Console\Run\`, `Console\Config\`).
 
-6. **Concrete Collaborators Over Speculative Interfaces & Untyped Callables:**
-   - Avoid introducing single-implementation `*Interface` contracts purely as test doubles, and avoid untyped `?callable` / `mixed` factory properties on constructors.
+6. **Concrete Collaborators & DTOs Over Speculative Interfaces and Duplicated Test Doubles:**
+   - Avoid introducing single-implementation `*Interface` contracts purely as test doubles or wrapping same-package `final readonly` DTOs (such as `EvaluationContext`) in an interface; type-hint the concrete DTO directly and avoid untyped `?callable` / `mixed` factory properties on constructors.
    - Prefer concrete injectable collaborators (non-`final` when subclass-spying is needed in tests, or constructor-injected dependencies); reserve `*Interface` contracts for cross-package ports and multi-implementation extension seams.
+   - In tests, extend shared base test doubles (such as `TestExpression`) and override only the methods a test customizes; flag hand-rolled or copy-pasted `ExpressionInterface` stubs during code review.
 
 7. **Preserve Clean Interface Boundaries Under Coupling Constraints:**
    - Never use duck-typing, union types, or proxy aliasing in constructors to evade CBO ceilings. Keep domain interface contracts clean and separate responsibilities.
