@@ -102,12 +102,12 @@ public contract between packages.
   - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
   - `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string;`
   - `public function test(string $raw): bool;`
-  - `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed;`
-  - `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
+  - `public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed;`
+  - `public function resolveValue(mixed $value, EvaluationContext $context): mixed;`
   - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
   - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
-  - `public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;`
-  - `public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;`
+  - `public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed;`
+  - `public function interpolate(string $value, EvaluationContext $context): string;`
   - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
   - `public function jsonPath(string $expression, array|object $data): mixed;`
   - `public function jsonPointer(array $data, ?string $pointer): mixed;`
