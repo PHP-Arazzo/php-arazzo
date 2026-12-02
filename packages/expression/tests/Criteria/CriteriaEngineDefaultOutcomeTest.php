@@ -43,3 +43,64 @@ it('evaluates sub-workflow steps without criteria from child outcome', function 
         ->and($engine->evaluateSuccessCriteria($step, $failedByCategory))->toBeFalse()
         ->and($engine->evaluateSuccessCriteria($step, $failedAsync))->toBeFalse();
 });
+
+it('fails default HTTP criteria when the step record is missing or statusCode is null or malformed', function (mixed $statusCode): void {
+    $engine = Expression::create();
+    $step = StepFactory::http('op', null, new StepFlow(), new StepIo(), operationId: 'findPet');
+
+    $context = (new WorkflowContext('def_1'))->withStepResponse('op', [
+        'statusCode' => $statusCode,
+        'headers' => [],
+        'body' => [],
+    ]);
+
+    expect($engine->evaluateSuccessCriteria($step, $context))->toBeFalse();
+})->with([
+    'null' => [null],
+    'trailing garbage' => ['200abc'],
+    'leading/trailing whitespace' => [' 200 '],
+    'plus sign' => ['+200'],
+    'minus sign' => ['-200'],
+    'empty string' => [''],
+    'float' => [200.0],
+    'bool' => [true],
+    'array' => [[200]],
+    '199 string' => ['199'],
+    '300 string' => ['300'],
+    '500 string' => ['500'],
+]);
+
+it('accepts strictly digit-only 2xx string status codes for default HTTP criteria', function (string $statusCode): void {
+    $engine = Expression::create();
+    $step = StepFactory::http('op', null, new StepFlow(), new StepIo(), operationId: 'findPet');
+
+    $context = (new WorkflowContext('def_1'))->withStepResponse('op', [
+        'statusCode' => $statusCode,
+        'headers' => [],
+        'body' => [],
+    ]);
+
+    expect($engine->evaluateSuccessCriteria($step, $context))->toBeTrue();
+})->with(['200', '204', '299']);
+
+it('fails default HTTP criteria when no step record exists', function (): void {
+    $engine = Expression::create();
+    $step = StepFactory::http('op', null, new StepFlow(), new StepIo(), operationId: 'findPet');
+
+    expect($engine->evaluateSuccessCriteria($step, new WorkflowContext('def_1')))->toBeFalse();
+});
+
+it('fails default sub-workflow criteria when record is missing or statusCode is null or malformed', function (): void {
+    $engine = Expression::create();
+    $step = StepFactory::workflow('call-child', null, new StepFlow(), new StepIo(), workflowId: 'childFlow');
+
+    $missing = new WorkflowContext('def_1');
+    $nullStatus = (new WorkflowContext('def_1'))->withStepResponse('call-child', ['statusCode' => null, 'headers' => [], 'body' => []]);
+    $malformedStatus = (new WorkflowContext('def_1'))->withStepResponse('call-child', ['statusCode' => '200abc', 'headers' => [], 'body' => []]);
+    $stringOk = (new WorkflowContext('def_1'))->withStepResponse('call-child', ['statusCode' => '200', 'headers' => [], 'body' => []]);
+
+    expect($engine->evaluateSuccessCriteria($step, $missing))->toBeFalse()
+        ->and($engine->evaluateSuccessCriteria($step, $nullStatus))->toBeFalse()
+        ->and($engine->evaluateSuccessCriteria($step, $malformedStatus))->toBeFalse()
+        ->and($engine->evaluateSuccessCriteria($step, $stringOk))->toBeTrue();
+});

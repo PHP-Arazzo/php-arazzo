@@ -113,5 +113,5 @@ it('evaluates selectors through the public face', function () {
 
     $selector = new Selector(type: ExpressionType::JsonPath, selector: '$.userId', context: null);
 
-    expect($engine->evaluateSelector($selector, $context, 'step1'))->toBe('user-123');
+    expect($engine->evaluateSelector($selector, new EvaluationContext($context, 'step1')))->toBe('user-123');
 });

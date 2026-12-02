@@ -7,17 +7,23 @@ namespace Alama\Arazzo\Tests\Execution;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
+use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\RequestBody;
+use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Closure;
 use GuzzleHttp\Psr7\Request;
@@ -75,7 +81,7 @@ it('routes each parameter into the payload bucket its location names', function 
         new Parameter('a', ParameterIn::Body, '{$inputs.a}'),
     ]);
 
-    $result = requestCompilerFor($engine)->compile($step, requestCompilerDocument(), new WorkflowContext('def-1'));
+    $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
     expect($result['payload']->path)->toBe(['p' => 'path-value'])
         ->and($result['payload']->query)->toBe(['q' => 'query-value'])
@@ -95,7 +101,7 @@ it('records every resolved value under its parameter name', function (): void {
         new Parameter('second', ParameterIn::Query, '{$inputs.second}'),
     ]);
 
-    $result = requestCompilerFor($engine)->compile($step, requestCompilerDocument(), new WorkflowContext('def-1'));
+    $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
     expect($result['resolvedInputs'])->toBe(['first' => 'first', 'second' => 'second']);
 });
@@ -104,7 +110,7 @@ it('resolves payload replacements into the body through the callback it hands th
     $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('resolveValue')
         ->once()
-        ->with('{$inputs.amount}', \Mockery::type(WorkflowContext::class), 'step-a')
+        ->with('{$inputs.amount}', \Mockery::on(static fn (mixed $ctx): bool => $ctx instanceof EvaluationContext && $ctx->step instanceof Step && $ctx->currentStepId === 'step-a' && $ctx->document instanceof ArazzoDocument))
         ->andReturn('100');
 
     // Stand in for the engine: drive the replacement the way it would, so this
@@ -124,7 +130,7 @@ it('resolves payload replacements into the body through the callback it hands th
         replacements: [new PayloadReplacement('/amount', '{$inputs.amount}')],
     ));
 
-    $result = requestCompilerFor($engine)->compile($step, requestCompilerDocument(), new WorkflowContext('def-1'));
+    $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
     expect($result['payload']->body)->toBe(['/amount' => '100']);
 });
@@ -168,7 +174,7 @@ it('resolves runtime expressions in payload body values before replacements', fu
         replacements: [],
     ));
 
-    $result = requestCompilerFor($engine)->compile($step, requestCompilerDocument(), new WorkflowContext('def-1'));
+    $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
     expect($result['payload']->body)->toBe([
         'name' => 'Rex',
@@ -193,7 +199,7 @@ it('keeps the body null when the engine returns an empty replacement result', fu
         replacements: [],
     ));
 
-    $result = requestCompilerFor($engine)->compile($step, requestCompilerDocument(), new WorkflowContext('def-1'));
+    $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
     expect($result['payload']->body)->toBeNull();
 });
@@ -261,4 +267,57 @@ it('flattens multi-value headers and skips non-string keys', function (): void {
     ]);
 
     expect($flat)->toBe(['X-Multi' => 'a, b', 'X-Single' => 'only']);
+});
+
+it('forwards $document when resolving parameters, body strings, and payload replacements', function (): void {
+    $document = new ArazzoDocument(
+        arazzo: '1.1.0',
+        info: new Info(title: 'Doc Forward', summary: null, description: null, version: '1.0.0'),
+        sourceDescriptions: [
+            new SourceDescription(name: 'billing', url: 'https://billing.example.com/openapi.yaml', type: SourceType::Openapi),
+        ],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+        specVersion: SpecVersion::V1_1,
+        self: 'https://example.com/flows/checkout.arazzo.yaml',
+    );
+
+    $step = StepFactory::http(
+        'charge',
+        null,
+        new StepFlow(),
+        new StepIo(
+            parameters: [
+                new Parameter('X-Self', ParameterIn::Header, '{$self}'),
+            ],
+            requestBody: new RequestBody(
+                contentType: 'application/json',
+                payload: ['sourceUrl' => '{$sourceDescriptions.billing.url}', 'doc' => 'placeholder'],
+                replacements: [
+                    new PayloadReplacement('/doc', '{$self}'),
+                ],
+            ),
+        ),
+        operationId: 'billing.charge',
+    );
+
+    $compiled = (new RequestCompiler(Expression::create()))->compile(new EvaluationContext(new WorkflowContext('def_1'), $step, $document));
+
+    expect($compiled['payload']->header['X-Self'])->toBe('https://example.com/flows/checkout.arazzo.yaml')
+        ->and($compiled['payload']->body)->toBe([
+            'sourceUrl' => 'https://billing.example.com/openapi.yaml',
+            'doc' => 'https://example.com/flows/checkout.arazzo.yaml',
+        ]);
+});
+
+it('throws ExecutionException when compile() receives an EvaluationContext missing step or document', function (): void {
+    $compiler = new RequestCompiler(Expression::create());
+    $workflowContext = new WorkflowContext('def_1');
+    $step = requestCompilerStep([]);
+
+    expect(fn () => $compiler->compile(new EvaluationContext($workflowContext, 'step-a', requestCompilerDocument())))
+        ->toThrow(ExecutionException::class, "Request compilation requires 'step' on EvaluationContext.")
+        ->and(fn () => $compiler->compile(new EvaluationContext($workflowContext, $step)))
+        ->toThrow(ExecutionException::class, "Request compilation requires 'document' on EvaluationContext.");
 });

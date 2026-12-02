@@ -30,7 +30,7 @@ it('resolves array index', function (): void {
     );
 
     $resolver = new StepReferenceResolver(new ValueReader(new JsonPointer()));
-    $evaluation = new EvaluationContext($context, currentStepId: 'getPetsByStatus');
+    $evaluation = new EvaluationContext($context, step: 'getPetsByStatus');
 
     expect($resolver->resolve($ast, $evaluation))->toBe(1);
 });
