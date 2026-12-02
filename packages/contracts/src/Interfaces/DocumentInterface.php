@@ -9,6 +9,7 @@ use Alama\Arazzo\Contracts\Data\SourceResolutionCollection;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
+use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
 
 /**
  * Entry-point port for the document package.
@@ -42,6 +43,11 @@ interface DocumentInterface
      * Immutably register an extra or overriding validation rule for this Document instance.
      */
     public function withRule(ValidationRuleInterface $rule): static;
+
+    /**
+     * Immutably configure the validation policy (severities, strictness, conformance mode).
+     */
+    public function withValidatorPolicy(ValidatorPolicy $policy): static;
 
     /**
      * Static validation of a parsed document against spec rules.

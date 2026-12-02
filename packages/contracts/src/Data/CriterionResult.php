@@ -2,11 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Criteria\Data;
+namespace Alama\Arazzo\Contracts\Data;
 
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 
 /**
  * The outcome of evaluating one success criterion.

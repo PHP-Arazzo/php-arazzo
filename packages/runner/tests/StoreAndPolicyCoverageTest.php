@@ -11,7 +11,6 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -39,17 +38,12 @@ use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Policy\ExecutionBudgets;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('covers InMemoryExecutionStore state, status, and correlation operations end-to-end', function (): void {
     $fixedNow = new DateTimeImmutable('2026-01-01T00:00:00Z');
@@ -280,14 +274,14 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
                 return 'noop';
             }
 
-            public function priority(): int
+            public function protocol(): string
             {
-                return 0;
+                return $this->name();
             }
 
-            public function protocol(): ?OperationProtocol
+            public function isFallback(): bool
             {
-                return null;
+                return false;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool
@@ -338,5 +332,6 @@ it('exposes SubWorkflowStepExecutor metadata', function (): void {
     );
 
     expect($sub->name())->toBe('subworkflow')
-        ->and($sub->priority())->toBe(0);
+        ->and($sub->protocol())->toBe('sub-workflow')
+        ->and($sub->isFallback())->toBeFalse();
 });

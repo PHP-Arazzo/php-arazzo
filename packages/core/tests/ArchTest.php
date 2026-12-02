@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoCoreFactory;
+use Alama\Arazzo\ArazzoRunnerBuilder;
+use Alama\Arazzo\ArazzoRuntime;
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
 use Alama\Arazzo\Protocol\Soap\Plugins\Protocol\SoapProtocolExtension;
+use Alama\Arazzo\ProtocolExtensionDiscovery;
 
 arch('it will not use debugging functions')
     ->expect(['dd', 'dump', 'ray'])
@@ -31,6 +36,7 @@ arch('composition DTOs are strictly typed and readonly')
     ->classes()
     ->toBeFinal()
     ->toBeReadonly()
+    ->ignoring(ProtocolExtensionInterface::class)
     ->toUseStrictTypes();
 
 arch('no package in the monorepo imports PHP-DI')
@@ -47,3 +53,13 @@ arch('every protocol extension implements ProtocolExtensionInterface, carries As
     ->toHaveAttribute(AsProtocolPlugin::class)
     ->toBeFinal()
     ->toBeReadonly();
+
+arch('core composition root does not import concrete protocol packages')
+    ->expect([
+        Arazzo::class,
+        ArazzoRuntime::class,
+        ArazzoCoreFactory::class,
+        ArazzoRunnerBuilder::class,
+        ProtocolExtensionDiscovery::class,
+    ])
+    ->not->toUse('Alama\Arazzo\Protocol');

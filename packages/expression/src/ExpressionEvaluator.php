@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Expression\Ast\ComponentRef;
 use Alama\Arazzo\Expression\Ast\ExpressionAst;
@@ -11,7 +12,6 @@ use Alama\Arazzo\Expression\Ast\InputRef;
 use Alama\Arazzo\Expression\Ast\SelfRef;
 use Alama\Arazzo\Expression\Ast\SourceRef;
 use Alama\Arazzo\Expression\Ast\WorkflowRef;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
 use Alama\Arazzo\Expression\Internal\StepReferenceResolver;
 use Alama\Arazzo\Expression\Internal\ValueReader;

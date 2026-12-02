@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\CriterionReason;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Expression\Criteria\Condition\Token;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 use Alama\Arazzo\Expression\Criteria\Enum\TokenKind;
 
 test('evaluation Data objects host domain predicates directly (Tell, Dont Ask)', function (): void {

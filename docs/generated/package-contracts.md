@@ -95,38 +95,17 @@ public contract between packages.
 
 ### Public entry surface
 
-- `ExpressionInterface` (`interface`)
-  - `public function parseExpression(string $raw): ?ExpressionSyntaxException;`
-  - `public function expressionReferences(string $raw): ?ExpressionReference;`
-  - `public function extract(string $template): array;`
-  - `public function parseEmbedded(string $raw, SpecVersion $version = SpecVersion::V1_0): array;`
-  - `public function interpolateTemplate(string $template, callable $resolver, InterpolationPolicy|array|null $policy = null): string;`
-  - `public function test(string $raw): bool;`
-  - `public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed;`
-  - `public function resolveValue(mixed $value, EvaluationContext $context): mixed;`
-  - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection;`
-  - `public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool;`
-  - `public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed;`
-  - `public function interpolate(string $value, EvaluationContext $context): string;`
-  - `public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array;`
-  - `public function jsonPath(string $expression, array|object $data): mixed;`
-  - `public function jsonPointer(array $data, ?string $pointer): mixed;`
-  - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
-  - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
-  - `public function supportedSelectorVersions(ExpressionType $type): array;`
-  - `public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static;`
-  - `public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static;`
-  - `public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static;`
+- `ExpressionInterface` — _not found in scan_
 
 ### Cross-boundary value types
 
 - `SymbolTable` — not found
 - `WorkflowSymbols` — not found
 - `StepSymbols` — not found
-- `ExpressionSyntaxException` — present
-- `ExpressionReference` — present
-- `ReferenceKind` — present
-- `SelectorEvaluationException` — present
+- `ExpressionSyntaxException` — not found
+- `ExpressionReference` — not found
+- `ReferenceKind` — not found
+- `SelectorEvaluationException` — not found
 
 ### Deliberately internal
 

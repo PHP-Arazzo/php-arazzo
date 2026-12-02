@@ -6,7 +6,6 @@ use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
@@ -20,7 +19,6 @@ use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 
@@ -50,14 +48,14 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
             return 'async-stub';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -71,10 +69,6 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
         }
     };
 }
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('creates an immutable AsyncRunner implementing AsyncRunnerInterface with in-memory defaults', function (): void {
     $base = AsyncRunner::create();

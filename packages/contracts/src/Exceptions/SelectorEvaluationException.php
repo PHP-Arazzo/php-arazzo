@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Exceptions;
+namespace Alama\Arazzo\Contracts\Exceptions;
 
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 

@@ -22,9 +22,8 @@ Comparing `arazzo-core/1.0.0-alpha.1` → working tree.
 | removed class | `RunnerFacadeInterface` | — | was interface |
 | removed class | `SourceGraph` | — | was class |
 
-**Additions (non-breaking):** 2
+**Additions (non-breaking):** 1
 
 | Kind | Class | Member |
 |---|---|---|
 | added class | `Expression` | — |
-| added class | `ExpressionInterface` | — |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionCache;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
@@ -12,7 +13,6 @@ use Alama\Arazzo\Expression\Criteria\Condition\Lexer;
 use Alama\Arazzo\Expression\Criteria\Condition\Parser as ConditionParser;
 use Alama\Arazzo\Expression\Criteria\Condition\ParserInterface as ConditionParserInterface;
 use Alama\Arazzo\Expression\Criteria\Interfaces\ConditionNode;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use ReflectionClass;
 use ReflectionProperty;

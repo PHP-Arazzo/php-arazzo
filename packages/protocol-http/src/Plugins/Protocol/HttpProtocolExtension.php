@@ -6,11 +6,11 @@ namespace Alama\Arazzo\Protocol\Http\Plugins\Protocol;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
-use Alama\Arazzo\Engine\Protocol\ProtocolContext;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -34,14 +34,15 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
         $protocol = HttpProtocol::create(
-            httpClient: $context->transport->psrClient,
+            httpClient: $context->transport->httpClient,
             requestFactory: $context->transport->requestFactory,
-            sources: $context->sources,
+            sources: $context->sources->resolver,
             expression: $context->expression,
         );
 
-        if ($this->policy !== null) {
-            $protocol = $protocol->withPolicy($this->policy);
+        $policy = $context->policy(HttpPolicy::class) ?? $this->policy;
+        if ($policy !== null) {
+            $protocol = $protocol->withPolicy($policy);
         }
 
         if ($context->observability->logger !== null) {
@@ -52,14 +53,14 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
             $protocol = $protocol->withTracer($context->observability->tracer);
         }
 
-        $asyncResolver = AsyncApiOperationResolver::create($context->sources);
+        $asyncResolver = AsyncApiOperationResolver::create($context->sources->resolver);
         $asyncExecutor = new AsyncApiStepExecutor(
             pendingCorrelations: $context->transport->correlations ?? self::nullCorrelations(),
             expression: $context->expression,
             httpClient: $context->transport->httpClient,
             requestFactory: $context->transport->requestFactory,
             streamFactory: $context->transport->streamFactory,
-            uriFactory: $context->transport->uriFactory(),
+            uriFactory: $context->transport->uriFactory,
             operationResolver: $asyncResolver,
         );
 

@@ -10,7 +10,6 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\StepStatus;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Selector;
@@ -46,10 +45,6 @@ use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Psr\Log\AbstractLogger;
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('handles missing definition, missing workflow, preflight failures, unresolved executors, and runtime exceptions in StepExecutionWorker', function (): void {
     $logs = [];
@@ -127,14 +122,14 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
                 return 'schema-boom';
             }
 
-            public function priority(): int
+            public function protocol(): string
             {
-                return 0;
+                return $this->name();
             }
 
-            public function protocol(): ?OperationProtocol
+            public function isFallback(): bool
             {
-                return null;
+                return false;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool

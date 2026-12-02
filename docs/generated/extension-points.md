@@ -44,8 +44,6 @@ mindmap
       JsonPathExpressionPlugin
     ExpressionInterface
       Expression
-    HttpClientInterface
-      PsrHttpClient
     LockManagerInterface
       InMemoryLockManager
     LockStrategyInterface
@@ -211,7 +209,6 @@ mindmap
 | `ExecutionStoreInterface` | no | `InMemoryExecutionStore` <small>core</small>, `CliExecutionStore` <small>core</small> |
 | `ExpressionEvaluatorPluginInterface` | no | `JsonPathExpressionPlugin` <small>core</small> |
 | `ExpressionInterface` | no | `Expression` <small>core</small> |
-| `HttpClientInterface` | no | `PsrHttpClient` <small>core</small> |
 | `LockManagerInterface` | no | `InMemoryLockManager` <small>core</small> |
 | `LockStrategyInterface` | no | `FileLockStrategy` <small>core</small>, `NullLockStrategy` <small>core</small>, `PessimisticLockStrategy` <small>core</small> |
 | `OpenApiExecutorInterface` | no | `DefaultOpenApiExecutor` <small>core</small> |

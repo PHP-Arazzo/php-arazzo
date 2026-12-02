@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Validation\Rules;
 
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Expression\Ast\ExpressionAst;
 use Alama\Arazzo\Expression\Ast\SelfRef;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
 use Alama\Arazzo\Expression\Plugins\ValidationRule\ActionOutputTargetExclusivityRule;
 use Alama\Arazzo\Tests\Support\Fx;

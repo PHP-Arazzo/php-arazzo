@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Data;
+namespace Alama\Arazzo\Contracts\Data;
 
 /**
  * One segment of a template string produced by {@see ExpressionInterface::parseEmbedded()}.

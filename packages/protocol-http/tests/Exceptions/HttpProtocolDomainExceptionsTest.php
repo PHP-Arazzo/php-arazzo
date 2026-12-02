@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
@@ -25,6 +24,7 @@ use Alama\Arazzo\Protocol\Http\Exceptions\OpenApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -71,9 +71,9 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
         }
     };
 
-    $http = new class() implements HttpClientInterface
+    $http = new class() implements ClientInterface
     {
-        public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+        public function sendRequest(RequestInterface $request): ResponseInterface
         {
             return new Response(202);
         }
@@ -95,7 +95,8 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
 
     $noFactoryExecutor = new AsyncApiStepExecutor($registry, $eval, $http);
     expect($noFactoryExecutor->name())->toBe('asyncapi')
-        ->and($noFactoryExecutor->priority())->toBe(AsyncApiStepExecutor::PLUGIN_PRIORITY);
+        ->and($noFactoryExecutor->protocol())->toBe('asyncapi')
+        ->and($noFactoryExecutor->isFallback())->toBeFalse();
 
     $unsupportedAction = new Step('s-bad-action', null, StepTarget::async('publish', 'https://broker.test/ch'), new StepFlow(), new StepIo());
     expect(fn () => $noFactoryExecutor->execute($unsupportedAction, $ctx, $doc11, 'exec-1'))

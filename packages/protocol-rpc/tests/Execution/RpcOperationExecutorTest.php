@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Rpc\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
@@ -29,9 +31,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
@@ -42,6 +41,7 @@ use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
@@ -125,7 +125,7 @@ class RpcExecutorFakeResolver implements OperationResolverInterface
     }
 }
 
-class RpcExecutorFakeClient implements HttpClientInterface
+class RpcExecutorFakeClient implements ClientInterface
 {
     public ?RequestInterface $lastRequest = null;
 
@@ -133,7 +133,7 @@ class RpcExecutorFakeClient implements HttpClientInterface
 
     public function __construct(private ResponseInterface $response) {}
 
-    public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+    public function sendRequest(RequestInterface $request): ResponseInterface
     {
         if ($this->throwOnSend) {
             throw new RpcExecutorClientException('connection refused');
@@ -206,7 +206,7 @@ function rpcExecutorResolvedOperation(
     );
 }
 
-function rpcExecutor(OperationResolverInterface $resolver, HttpClientInterface $client): RpcOperationExecutor
+function rpcExecutor(OperationResolverInterface $resolver, ClientInterface $client): RpcOperationExecutor
 {
     $psr17 = new HttpFactory();
 
@@ -242,7 +242,8 @@ it('exposes the rpc plugin contract', function (): void {
 
     expect($executor)->toBeInstanceOf(OperationExecutorPluginInterface::class);
     expect($executor->name())->toBe('rpc');
-    expect($executor->priority())->toBe(50);
+    expect($executor->protocol())->toBe('rpc')
+        ->and($executor->isFallback())->toBeFalse();
     expect($executor->supports(rpcExecutorStep(), rpcExecutorDocument()))->toBeTrue();
     expect($executor->supports(new Step('a', null, new StepTarget(action: 'send'), new StepFlow(), new StepIo()), rpcExecutorDocument()))->toBeFalse();
 });

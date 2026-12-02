@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Criteria\Enum;
+namespace Alama\Arazzo\Contracts\Data;
 
 /**
  * Whether a single success criterion passed, failed, or could not be evaluated.
- *
- * @internal stays out of the advertised contract; not part of the public API surface
  */
 enum CriterionOutcome: string
 {

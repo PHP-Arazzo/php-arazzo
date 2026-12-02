@@ -77,7 +77,6 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         $definitionId = $definitions->save($document);
         $queue = new SyncQueueDriver();
 
-        OperationExecutorRegistry::reset();
         $executors = OperationExecutorRegistry::create();
         $httpPlugin = new HttpStepExecutor(
             new FakerOpenApiExecutor(
@@ -130,7 +129,6 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         } catch (\Throwable) {
             // Observed through the event stream.
         } finally {
-            OperationExecutorRegistry::reset();
         }
 
         return $this->observe();

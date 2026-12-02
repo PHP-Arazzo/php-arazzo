@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria\Exceptions;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
@@ -21,7 +22,6 @@ use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Criteria\Exceptions\RegistryInitializationException;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use stdClass;
 

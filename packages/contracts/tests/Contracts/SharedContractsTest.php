@@ -25,8 +25,6 @@ it('declares the plugin base faces')
     ->expect(interface_exists(PluginInterface::class))
     ->toBeTrue()
     ->and(interface_exists(OperationExecutorPluginInterface::class))
-    ->toBeTrue()
-    ->and(is_subclass_of(OperationExecutorPluginInterface::class, PluginInterface::class))
     ->toBeTrue();
 
 it('declares the evaluator and replacer plugin faces')

@@ -14,7 +14,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -51,10 +50,6 @@ function runnerFixtureDocument(): ArazzoDocument
         specificationExtensions: [],
     );
 }
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('exposes the RunnerInterface entry point', function (): void {
     $runner = runnerWithHttpFake();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -12,7 +13,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Plugins\Expression\JsonPathExpressionPlugin;
 

@@ -8,7 +8,6 @@ use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Action\RetryAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
@@ -71,14 +70,14 @@ function slowStepPlugin(ClockInterface $clock, int $secondsPerStep, array &$exec
             return 'slow-http';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 10;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

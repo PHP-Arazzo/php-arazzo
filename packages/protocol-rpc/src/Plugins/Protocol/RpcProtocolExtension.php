@@ -6,9 +6,9 @@ namespace Alama\Arazzo\Protocol\Rpc\Plugins\Protocol;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Engine\Protocol\ProtocolContext;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
@@ -26,7 +26,7 @@ final readonly class RpcProtocolExtension implements ProtocolExtensionInterface
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
         $resolver = new ProtobufOperationResolver(
-            $context->sourceFetcher,
+            $context->sources->fetcher,
             new ProtoSourceNormalizer(),
         );
         $codec = new RpcMessageCodec();

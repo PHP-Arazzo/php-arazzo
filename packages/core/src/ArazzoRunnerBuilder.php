@@ -7,7 +7,7 @@ namespace Alama\Arazzo;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
-use Alama\Arazzo\Expression\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Runner;

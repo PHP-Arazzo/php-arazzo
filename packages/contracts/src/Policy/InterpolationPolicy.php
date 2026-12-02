@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Policy;
+namespace Alama\Arazzo\Contracts\Policy;
 
 use Closure;
 

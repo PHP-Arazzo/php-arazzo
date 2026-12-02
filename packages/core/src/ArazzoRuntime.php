@@ -6,11 +6,13 @@ namespace Alama\Arazzo;
 
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
+use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
+use Alama\Arazzo\Contracts\Composition\SourceContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
-use Alama\Arazzo\Engine\Protocol\ProtocolContext;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
-use Alama\Arazzo\Expression\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\SourcesInterface;
@@ -45,6 +47,7 @@ final class ArazzoRuntime
         private readonly ObservabilityContext $observability,
         private readonly ?SourcesInterface $customSources,
         private readonly array $extensions,
+        private readonly ProtocolPolicies $policies,
     ) {}
 
     public function document(): DocumentInterface
@@ -79,10 +82,13 @@ final class ArazzoRuntime
         $sources = $this->sources();
         $context = new ProtocolContext(
             expression: $this->expression(),
-            sources: $sources,
-            sourceFetcher: $sources,
+            sources: new SourceContext(
+                resolver: $sources,
+                fetcher: $sources,
+            ),
             transport: $this->transport(),
             observability: $this->observability,
+            policies: $this->policies,
         );
 
         $bindings = new ProtocolBindings();

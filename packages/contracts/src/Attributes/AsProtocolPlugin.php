@@ -15,6 +15,13 @@ use Attribute;
 final readonly class AsProtocolPlugin
 {
     public function __construct(
-        public OperationProtocol $protocol,
+        public OperationProtocol|string $protocol,
     ) {}
+
+    public function key(): string
+    {
+        return $this->protocol instanceof OperationProtocol
+            ? $this->protocol->value
+            : $this->protocol;
+    }
 }

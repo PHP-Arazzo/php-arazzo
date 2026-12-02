@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -29,14 +28,14 @@ function assemblerStubPlugin(string $pluginName): OperationExecutorPluginInterfa
             return $this->pluginName;
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->pluginName;
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -51,10 +50,6 @@ function assemblerStubPlugin(string $pluginName): OperationExecutorPluginInterfa
     };
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('assembles a StepExecutionWorker and CorrelationResumer from AsyncConfig defaults', function (): void {
     $assembler = new AsyncExecutionGraphAssembler(
         Document::create(),
@@ -66,9 +61,9 @@ it('assembles a StepExecutionWorker and CorrelationResumer from AsyncConfig defa
         ->and($assembler->buildResumer())->toBeInstanceOf(CorrelationResumer::class);
 });
 
-it('snapshots global plugins and layers per-instance overrides without mutating the global registry', function (): void {
-    $globalPlugin = assemblerStubPlugin('global-http');
-    OperationExecutorRegistry::create()->register($globalPlugin);
+it('builds an isolated per-instance executor registry without reading global state', function (): void {
+    $unrelated = OperationExecutorRegistry::create();
+    $unrelated->register(assemblerStubPlugin('unrelated-http'));
 
     $localOverride = assemblerStubPlugin('local-custom');
     $config = AsyncConfig::defaults()->withOptions(
@@ -84,5 +79,6 @@ it('snapshots global plugins and layers per-instance overrides without mutating 
     $worker = $assembler->buildWorker();
 
     expect($worker)->toBeInstanceOf(StepExecutionWorker::class)
-        ->and(OperationExecutorRegistry::create()->all())->toBe([$globalPlugin]);
+        ->and($unrelated->all())->toHaveCount(1)
+        ->and(OperationExecutorRegistry::create()->all())->toBe([]);
 });

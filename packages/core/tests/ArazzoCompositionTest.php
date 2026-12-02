@@ -6,12 +6,12 @@ use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Contracts\Clock\SystemClock;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
-use Alama\Arazzo\Engine\Protocol\ProtocolContext;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
@@ -79,7 +79,7 @@ it('wires all facades, protocols, transport, observability, and policies through
     $configured = $base
         ->withTransport(TransportContext::fromPsrClient($client, new HttpFactory()))
         ->withObservability($observability)
-        ->withHttpPolicy(HttpPolicy::default()->withStrictValidation(true))
+        ->withProtocolPolicy(HttpPolicy::default()->withStrictValidation(true))
         ->withExtension($spyExtension);
 
     expect($configured->runner())->toBeInstanceOf(RunnerInterface::class)

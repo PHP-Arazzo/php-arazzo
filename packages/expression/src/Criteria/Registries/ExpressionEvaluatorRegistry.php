@@ -7,10 +7,10 @@ namespace Alama\Arazzo\Expression\Criteria\Registries;
 use Alama\Arazzo\Contracts\Attributes\AsExpressionPlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Expression\Criteria\Exceptions\RegistryInitializationException;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use ReflectionClass;
 
 /**

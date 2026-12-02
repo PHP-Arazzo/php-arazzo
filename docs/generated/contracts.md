@@ -24,8 +24,7 @@ flowchart LR
     I_ExecutionRegistryInterface["ExecutionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_ExecutionStoreInterface["ExecutionStoreInterface<br/><small>(runner root)</small>"]:::contract
     I_ExpressionEvaluatorPluginInterface["ExpressionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_ExpressionInterface["ExpressionInterface<br/><small>(expression root)</small>"]:::contract
-    I_HttpClientInterface["HttpClientInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_ExpressionInterface["ExpressionInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockManagerInterface["LockManagerInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockStrategyInterface["LockStrategyInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_OpenApiExecutorInterface["OpenApiExecutorInterface<br/><small>protocol-http:Execution</small>"]:::contract
@@ -36,7 +35,7 @@ flowchart LR
     I_ParserInterface["ParserInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_PendingCorrelationRegistryInterface["PendingCorrelationRegistryInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_PluginInterface["PluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_ProtocolExtensionInterface["ProtocolExtensionInterface<br/><small>engine:Protocol</small>"]:::contract
+    I_ProtocolExtensionInterface["ProtocolExtensionInterface<br/><small>contracts:Composition</small>"]:::contract
     I_QueueDriverInterface["QueueDriverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ReplacementTargetResolverInterface["ReplacementTargetResolverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_RequestValidatorInterface["RequestValidatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -44,7 +43,7 @@ flowchart LR
     I_ResponseValidatorInterface["ResponseValidatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_RunnerInterface["RunnerInterface<br/><small>(runner root)</small>"]:::contract
     I_SelectorContext["SelectorContext<br/><small>expression:JsonPath</small>"]:::contract
-    I_SelectorPluginInterface["SelectorPluginInterface<br/><small>expression:Interfaces</small>"]:::contract
+    I_SelectorPluginInterface["SelectorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_SourceFetcher["SourceFetcher<br/><small>sources:Resolver</small>"]:::contract
     I_SourceFetcherInterface["SourceFetcherInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_SourceNormalizerInterface["SourceNormalizerInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -84,8 +83,6 @@ flowchart LR
     C_protocol_soap_protocol_soap_Transfer_SoapResponseTransfer -.->|implements| I_ResponseTransferInterface
     C_contracts_contracts_State_WorkflowContext["WorkflowContext<br/><small>contracts:State</small>"]:::implCore
     C_contracts_contracts_State_WorkflowContext -.->|implements| I_WorkflowContextInterface
-    C_contracts_contracts_Support_PsrHttpClient["PsrHttpClient<br/><small>contracts:Support</small>"]:::implCore
-    C_contracts_contracts_Support_PsrHttpClient -.->|implements| I_HttpClientInterface
     C_expression_expression_Criteria_Comparison["Comparison<br/><small>expression:Criteria</small>"]:::implCore
     C_expression_expression_Criteria_Comparison -.->|implements| I_ConditionNode
     C_expression_expression_Criteria_Literal["Literal<br/><small>expression:Criteria</small>"]:::implCore

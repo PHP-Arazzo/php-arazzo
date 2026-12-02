@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -35,14 +34,14 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
             return 'single-step-test-executor';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

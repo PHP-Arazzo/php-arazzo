@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Action\RetryAction;
 use Alama\Arazzo\Contracts\Spec\Action\SubWorkflowFailureAction;
@@ -10,7 +11,6 @@ use Alama\Arazzo\Contracts\Spec\Action\SuccessGotoAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -26,7 +26,6 @@ use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
@@ -46,10 +45,6 @@ use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\ExecutionGraphFactory;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('rehydrates ExecutionState from persisted executionId payload and ignores non-array step records in StepExecutionWorker', function (): void {
     $engine = Expression::create();
@@ -79,14 +74,14 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
                 return 'ok';
             }
 
-            public function priority(): int
+            public function protocol(): string
             {
-                return 0;
+                return $this->name();
             }
 
-            public function protocol(): ?OperationProtocol
+            public function isFallback(): bool
             {
-                return null;
+                return false;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool
@@ -238,14 +233,14 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
             return 'counter';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Alama\Arazzo;
 
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
+use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
-use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
-use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\SourcesInterface;
@@ -30,6 +30,7 @@ final class Arazzo
         private readonly ObservabilityContext $observability,
         private readonly ?SourcesInterface $customSources,
         private readonly array $extensions,
+        private readonly ProtocolPolicies $policies,
     ) {}
 
     public static function create(): self
@@ -39,6 +40,7 @@ final class Arazzo
             observability: ObservabilityContext::create(),
             customSources: null,
             extensions: ProtocolExtensionDiscovery::discover(),
+            policies: ProtocolPolicies::empty(),
         );
     }
 
@@ -49,6 +51,7 @@ final class Arazzo
             $this->observability,
             $this->customSources,
             [...$this->extensions, $extension],
+            $this->policies,
         );
     }
 
@@ -59,6 +62,7 @@ final class Arazzo
             $this->observability,
             $this->customSources,
             $this->extensions,
+            $this->policies,
         );
     }
 
@@ -69,33 +73,23 @@ final class Arazzo
             $observability,
             $this->customSources,
             $this->extensions,
+            $this->policies,
         );
     }
 
-    public function withHttpPolicy(HttpPolicy $policy): self
+    /**
+     * Immutably register or override a protocol-specific policy value object
+     * (e.g. HttpPolicy, SoapPolicy, RpcPolicy) consumed by its protocol plugin
+     * via {@see ProtocolContext::policy()}.
+     */
+    public function withProtocolPolicy(object $policy): self
     {
-        $updated = [];
-        $replaced = false;
-
-        foreach ($this->extensions as $extension) {
-            if ($extension instanceof HttpProtocolExtension) {
-                $updated[] = $extension->withPolicy($policy);
-                $replaced = true;
-
-                continue;
-            }
-            $updated[] = $extension;
-        }
-
-        if (!$replaced) {
-            $updated[] = new HttpProtocolExtension($policy);
-        }
-
         return new self(
             $this->transport,
             $this->observability,
             $this->customSources,
-            $updated,
+            $this->extensions,
+            $this->policies->with($policy),
         );
     }
 
@@ -106,6 +100,7 @@ final class Arazzo
             $this->observability,
             $sources,
             $this->extensions,
+            $this->policies,
         );
     }
 
@@ -136,6 +131,7 @@ final class Arazzo
             $this->observability,
             $this->customSources,
             $this->extensions,
+            $this->policies,
         );
     }
 }

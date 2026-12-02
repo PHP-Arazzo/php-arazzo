@@ -31,7 +31,7 @@ classDiagram
     class E_EngineException["EngineException<br/><small>engine:Exceptions</small>"]:::domain
     class E_ExecutionException["ExecutionException<br/><small>engine:Exceptions</small>"]:::domain
     class E_ExecutionTimeoutException["ExecutionTimeoutException<br/><small>runner:Exceptions</small>"]:::domain
-    class E_ExpressionSyntaxException["ExpressionSyntaxException<br/><small>expression:Exceptions</small>"]:::domain
+    class E_ExpressionSyntaxException["ExpressionSyntaxException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_GeneratorApiException["GeneratorApiException<br/><small>cli:Exceptions</small>"]:::domain
     class E_GotoTargetNotFoundException["GotoTargetNotFoundException<br/><small>runner:Exceptions</small>"]:::domain
     class E_HttpPolicyViolationException["HttpPolicyViolationException<br/><small>protocol-http:Exceptions</small>"]:::domain
@@ -70,7 +70,7 @@ classDiagram
     class E_RpcExecutionException["RpcExecutionException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_RunnerException["RunnerException<br/><small>runner:Exceptions</small>"]:::domain
     class E_SchemaValidationException["SchemaValidationException<br/><small>contracts:Exceptions</small>"]:::domain
-    class E_SelectorEvaluationException["SelectorEvaluationException<br/><small>expression:Exceptions</small>"]:::domain
+    class E_SelectorEvaluationException["SelectorEvaluationException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_SoapEnvelopeException["SoapEnvelopeException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SoapExecutionException["SoapExecutionException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SourceFetchException["SourceFetchException<br/><small>sources:Resolver</small>"]:::domain
@@ -193,7 +193,7 @@ classDiagram
 | `EngineException` | `RuntimeException` | engine:Exceptions |
 | `ExecutionException` | `EngineException` | engine:Exceptions |
 | `ExecutionTimeoutException` | `RunnerException` | runner:Exceptions |
-| `ExpressionSyntaxException` | `ArazzoException` | expression:Exceptions |
+| `ExpressionSyntaxException` | `ArazzoException` | contracts:Exceptions |
 | `GeneratorApiException` | `CliException` | cli:Exceptions |
 | `GotoTargetNotFoundException` | `RunnerException` | runner:Exceptions |
 | `HttpPolicyViolationException` | `EngineException` | protocol-http:Exceptions |
@@ -232,7 +232,7 @@ classDiagram
 | `RpcExecutionException` | `ExecutionException` | protocol-rpc:Exceptions |
 | `RunnerException` | `RuntimeException` | runner:Exceptions |
 | `SchemaValidationException` | `RuntimeException` | contracts:Exceptions |
-| `SelectorEvaluationException` | `ArazzoException` | expression:Exceptions |
+| `SelectorEvaluationException` | `ArazzoException` | contracts:Exceptions |
 | `SoapEnvelopeException` | `EngineException` | protocol-soap:Exceptions |
 | `SoapExecutionException` | `ExecutionException` | protocol-soap:Exceptions |
 | `SourceFetchException` | `BaseException` | sources:Resolver |

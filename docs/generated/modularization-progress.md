@@ -11,14 +11,14 @@ package entry point must expose its `*Interface` + facade pair. Any file in
 regression to fix, not drift to accept.
 
 - Core aggregator clean: **no** (5 stray file(s) in `packages/core/src`)
-- Facade pairs present: **3 / 6** (**50%**)
+- Facade pairs present: **2 / 6** (**33%**)
 
 ```mermaid
 xychart-beta
-    title "Facade entry points present (50%)"
+    title "Facade entry points present (33%)"
     x-axis ["present", "missing"]
     y-axis "Files" 0 --> 6
-    bar [3, 3]
+    bar [2, 4]
 ```
 
 ## Stray files in packages/core/src
@@ -32,5 +32,6 @@ xychart-beta
 ## Missing facade files
 
 - `packages/document/src/DocumentInterface.php`
+- `packages/expression/src/ExpressionInterface.php`
 - `packages/runner/src/RunnerFacade.php`
 - `packages/runner/src/RunnerFacadeInterface.php`

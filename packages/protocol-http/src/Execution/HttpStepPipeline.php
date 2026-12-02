@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -11,8 +13,6 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -26,7 +26,7 @@ use Throwable;
  */
 final readonly class HttpStepPipeline
 {
-    private RequestCompiler $compiler;
+    public RequestCompiler $compiler;
 
     public function __construct(
         ExpressionInterface $expression,
@@ -41,22 +41,6 @@ final readonly class HttpStepPipeline
     public function compile(Step $step, ArazzoDocument $document, WorkflowContext $context): array
     {
         return $this->compiler->compile(new EvaluationContext($context, $step, $document));
-    }
-
-    /**
-     * @return array{statusCode: int, headers: array<string, string>, body: array<string, mixed>, rawBody: string, contentType: string}
-     */
-    public function decodeResponse(ResponseInterface $response): array
-    {
-        return $this->compiler->decodeResponse($response);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function requestRecord(?RequestInterface $captured, OpenApiPayload $payload): array
-    {
-        return $this->compiler->requestRecord($captured, $payload);
     }
 
     public function shouldValidateSchema(

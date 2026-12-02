@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Criteria\Data;
+namespace Alama\Arazzo\Contracts\Data;
 
 use ArrayIterator;
 

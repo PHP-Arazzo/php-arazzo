@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression;
+namespace Alama\Arazzo\Contracts\Interfaces;
 
-use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EmbeddedSegment;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -16,15 +21,6 @@ use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
-use Alama\Arazzo\Expression\Data\EmbeddedSegment;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
-use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 /**
  * Entry-point seam for Arazzo expression parsing, analysis, selector evaluation,
@@ -94,7 +90,7 @@ interface ExpressionInterface
      * Evaluate a list of success criteria against the current workflow step.
      *
      * Short-circuits at the first criterion that is not `Passed`. Each evaluated
-     * criterion is emitted as a {@see CriterionEvaluatedEvent}.
+     * criterion is emitted as a criterion-evaluated event.
      *
      * @param  list<SuccessCriterion>  $criteria
      */

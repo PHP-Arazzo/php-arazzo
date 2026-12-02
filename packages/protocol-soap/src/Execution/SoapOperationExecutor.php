@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Soap\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
@@ -20,6 +19,7 @@ use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -42,12 +42,6 @@ use RuntimeException;
  */
 final class SoapOperationExecutor implements OperationExecutorPluginInterface
 {
-    /**
-     * Below HttpStepExecutor::PLUGIN_PRIORITY (100): the registry tries lower
-     * priorities first, so WSDL steps land here before the generic executor.
-     */
-    public const PLUGIN_PRIORITY = 50;
-
     private LoggerInterface $logger;
 
     private TracerInterface $tracer;
@@ -55,7 +49,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     public function __construct(
         private OperationResolverInterface $operationResolver,
         private SoapRequestBuilder $requestBuilder,
-        private HttpClientInterface $httpClient,
+        private ClientInterface $httpClient,
         private SoapResponseTransferMapper $responseMapper,
         private SoapFaultMapper $faultMapper,
     ) {
@@ -63,19 +57,19 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         $this->tracer = new NullTracer();
     }
 
-    public function protocol(): OperationProtocol
+    public function protocol(): string
     {
-        return OperationProtocol::Soap;
+        return OperationProtocol::Soap->value;
+    }
+
+    public function isFallback(): bool
+    {
+        return false;
     }
 
     public function name(): string
     {
         return 'soap';
-    }
-
-    public function priority(): int
-    {
-        return self::PLUGIN_PRIORITY;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
@@ -87,7 +81,6 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     {
         $resolved = $this->resolve($step, $document);
         $sourcePolicy = $context->getActiveSourcePolicy();
-        $timeoutSeconds = $step->flow->timeout ?? $sourcePolicy?->timeoutSeconds();
 
         $span = $this->tracer->startSpan('arazzo.soap.request', [
             'arazzo.step.id' => $step->stepId,
@@ -96,7 +89,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         try {
             $request = $this->requestBuilder->build($step, $context, $document, $resolved, $executionId);
             $request = $this->decorateRequest($request, $sourcePolicy);
-            $response = $this->httpClient->sendRequest($request, $timeoutSeconds);
+            $response = $this->httpClient->sendRequest($request);
         } catch (ClientExceptionInterface $e) {
             $span->recordException($e);
             $span->setStatus(false, $e->getMessage());

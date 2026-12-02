@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Plugins;
 
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 use Alama\Arazzo\Expression\Plugins\Selector\JsonPathSelectorPlugin;
 

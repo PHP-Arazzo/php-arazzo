@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console\Cli;
 
 use Alama\Arazzo\Cli\Exceptions\CliExecutionException;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;

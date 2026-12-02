@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Execution;
 
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\RequestValidatorInterface;
@@ -14,7 +15,6 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 
@@ -23,12 +23,6 @@ use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
  */
 final class HttpStepExecutor implements OperationExecutorPluginInterface
 {
-    /**
-     * Registry ordering (ascending, first supports() wins). HTTP steps and
-     * AsyncAPI actions are disjoint, so the value only stabilises iteration.
-     */
-    public const PLUGIN_PRIORITY = 100;
-
     private HttpStepPipeline $pipeline;
 
     public function __construct(
@@ -44,9 +38,14 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
         $this->pipeline = new HttpStepPipeline($this->expression);
     }
 
-    public function protocol(): OperationProtocol
+    public function protocol(): string
     {
-        return OperationProtocol::Http;
+        return OperationProtocol::Http->value;
+    }
+
+    public function isFallback(): bool
+    {
+        return true;
     }
 
     public function withPipeline(HttpStepPipeline $pipeline): self
@@ -60,11 +59,6 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
     public function name(): string
     {
         return 'http';
-    }
-
-    public function priority(): int
-    {
-        return self::PLUGIN_PRIORITY;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
@@ -104,7 +98,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             return $dispatched;
         }
 
-        $decoded = $this->pipeline->decodeResponse($dispatched->response);
+        $decoded = $this->pipeline->compiler->decodeResponse($dispatched->response);
 
         if ($strict) {
             $this->schemaValidator->validateResponseSchema(
@@ -116,7 +110,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             );
         }
 
-        $requestRecord = $this->pipeline->requestRecord($dispatched->request, $payload);
+        $requestRecord = $this->pipeline->compiler->requestRecord($dispatched->request, $payload);
 
         $contextWithResponse = $context
             ->withStepRequest($step->stepId, $requestRecord)

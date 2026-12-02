@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Exceptions;
 
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
@@ -17,11 +20,8 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\InvalidSelectorPluginException;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\ExpressionEvaluator;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Interpolator;
 use Alama\Arazzo\Expression\Plugins\ValidationRule\MessageRefRequiresReceiveRule;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;

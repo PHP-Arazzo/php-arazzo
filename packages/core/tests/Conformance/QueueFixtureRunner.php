@@ -48,7 +48,6 @@ final class QueueFixtureRunner extends ConformanceHarness
 
         $engine = $this->engine();
 
-        OperationExecutorRegistry::reset();
         $executors = OperationExecutorRegistry::create();
         $executors->register(new HttpStepExecutor(
             new DefaultOpenApiExecutor($this->http, new HttpFactory()),
@@ -90,7 +89,6 @@ final class QueueFixtureRunner extends ConformanceHarness
         } catch (\Throwable) {
             // Terminal failures are observed through the event stream.
         } finally {
-            OperationExecutorRegistry::reset();
         }
 
         return $this->observe();

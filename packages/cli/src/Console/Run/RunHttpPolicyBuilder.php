@@ -20,7 +20,7 @@ final readonly class RunHttpPolicyBuilder
     {
         $policy = $this->build($input);
 
-        return $policy !== null ? $arazzo->withHttpPolicy($policy) : $arazzo;
+        return $policy !== null ? $arazzo->withProtocolPolicy($policy) : $arazzo;
     }
 
     public function build(InputInterface $input): ?HttpPolicy

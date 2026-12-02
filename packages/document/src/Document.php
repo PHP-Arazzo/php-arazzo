@@ -85,7 +85,7 @@ final readonly class Document implements DocumentInterface
         );
     }
 
-    public function withValidatorPolicy(ValidatorPolicy $policy): self
+    public function withValidatorPolicy(ValidatorPolicy $policy): static
     {
         return new self(
             loader: $this->loader,

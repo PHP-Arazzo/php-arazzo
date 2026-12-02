@@ -4,8 +4,17 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EmbeddedSegment;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
+use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -16,18 +25,10 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
 use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Criteria\PayloadReplacer;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\StringInterpolator;
-use Alama\Arazzo\Expression\Data\EmbeddedSegment;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
-use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

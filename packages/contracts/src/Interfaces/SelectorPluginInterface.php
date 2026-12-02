@@ -2,19 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Interfaces;
+namespace Alama\Arazzo\Contracts\Interfaces;
 
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 /**
  * Plugin contract for evaluating a selector type against a resolved root value.
  *
- * Plugins are registered in {@see SelectorPluginRegistry}
- * keyed by {@see ExpressionType}. The engine is type-agnostic: it looks up the
- * plugin for a selector's type and delegates evaluation to it.
- *
- * @internal stays out of the advertised contract; consumed by SelectorEvaluator.
+ * Plugins are keyed by {@see ExpressionType}. The engine is type-agnostic: it
+ * looks up the plugin for a selector's type and delegates evaluation to it.
  */
 interface SelectorPluginInterface
 {

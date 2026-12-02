@@ -1611,7 +1611,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "dd396efd68fef9615f9d4486a1bc2650432d6b8f"
+                "reference": "4612e627536254db2c65ddeee45e32d877b9c1ed"
             },
             "require": {
                 "php": "^8.4",
@@ -1619,7 +1619,6 @@
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-sources": "@dev",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
@@ -1627,7 +1626,8 @@
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
-                "pestphp/pest-plugin-arch": "^5.0"
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-sources": "@dev"
             },
             "type": "library",
             "extra": {
@@ -1674,7 +1674,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "0482a2c72c48d1431cea56839a65272a78b80cf9"
+                "reference": "b8fbbaf178c9c18deb4c1a9c9519198b8a898cdc"
             },
             "require": {
                 "ext-dom": "*",
@@ -1684,7 +1684,6 @@
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-sources": "@dev",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
@@ -1692,7 +1691,8 @@
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
-                "pestphp/pest-plugin-arch": "^5.0"
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-sources": "@dev"
             },
             "type": "library",
             "extra": {

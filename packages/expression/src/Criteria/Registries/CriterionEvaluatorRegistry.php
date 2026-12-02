@@ -7,10 +7,10 @@ namespace Alama\Arazzo\Expression\Criteria\Registries;
 use Alama\Arazzo\Contracts\Attributes\AsCriterionPlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Expression\Criteria\Exceptions\RegistryInitializationException;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use ReflectionClass;
 
 /**

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Contracts\Composition;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
-use Alama\Arazzo\Contracts\Support\Http\PsrHttpClient;
 use InvalidArgumentException;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -14,15 +12,15 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
 
 /**
- * Immutable transport ports shared across sources and protocol extensions.
+ * Immutable PSR-18 / PSR-17 transport ports shared across sources and protocol extensions.
  */
 final readonly class TransportContext
 {
     public function __construct(
-        public ClientInterface $psrClient,
-        public HttpClientInterface $httpClient,
+        public ClientInterface $httpClient,
         public RequestFactoryInterface $requestFactory,
         public StreamFactoryInterface $streamFactory,
+        public UriFactoryInterface $uriFactory,
         public ?PendingCorrelationRegistryInterface $correlations = null,
     ) {}
 
@@ -30,6 +28,7 @@ final readonly class TransportContext
         ClientInterface $client,
         RequestFactoryInterface $requestFactory,
         ?StreamFactoryInterface $streamFactory = null,
+        ?UriFactoryInterface $uriFactory = null,
         ?PendingCorrelationRegistryInterface $correlations = null,
     ): self {
         $streams = $streamFactory
@@ -41,27 +40,31 @@ final readonly class TransportContext
             );
         }
 
+        $uris = $uriFactory
+            ?? ($requestFactory instanceof UriFactoryInterface ? $requestFactory : null);
+
+        if ($uris === null) {
+            throw new InvalidArgumentException(
+                'TransportContext requires a PSR-17 UriFactoryInterface when requestFactory does not implement it.',
+            );
+        }
+
         return new self(
-            psrClient: $client,
-            httpClient: new PsrHttpClient($client),
+            httpClient: $client,
             requestFactory: $requestFactory,
             streamFactory: $streams,
+            uriFactory: $uris,
             correlations: $correlations,
         );
     }
 
-    public function uriFactory(): ?UriFactoryInterface
-    {
-        return $this->requestFactory instanceof UriFactoryInterface ? $this->requestFactory : null;
-    }
-
-    public function withHttpClient(HttpClientInterface $httpClient): self
+    public function withHttpClient(ClientInterface $httpClient): self
     {
         return new self(
-            $this->psrClient,
             $httpClient,
             $this->requestFactory,
             $this->streamFactory,
+            $this->uriFactory,
             $this->correlations,
         );
     }
@@ -69,10 +72,10 @@ final readonly class TransportContext
     public function withCorrelations(PendingCorrelationRegistryInterface $correlations): self
     {
         return new self(
-            $this->psrClient,
             $this->httpClient,
             $this->requestFactory,
             $this->streamFactory,
+            $this->uriFactory,
             $correlations,
         );
     }

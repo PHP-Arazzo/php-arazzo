@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Sync;
 
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
-use Alama\Arazzo\Expression\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
 use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Preflight\OperationResolvers;
@@ -27,8 +27,8 @@ final class ExecutionGraphFactory
 
     public function createWorkflowExecutor(?OperationExecutorRegistry $executors = null): WorkflowExecutor
     {
-        // Snapshot the registry so registering this graph's SubWorkflowStepExecutor
-        // and per-instance overrides never mutates the global singleton.
+        // Build an isolated graph-local registry from injected executors and
+        // per-instance RunnerOptions overrides.
         $base = $executors ?? OperationExecutorRegistry::create();
         $graphRegistry = $base->snapshot($this->options->executors);
 
@@ -55,12 +55,9 @@ final class ExecutionGraphFactory
             document: $this->options->policy->preflight ? $this->document : null,
         );
 
-        // Register SubWorkflowStepExecutor unless the caller explicitly overrode
-        // the SubWorkflow protocol on this Runner instance.
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        // Attach the runner-intrinsic SubWorkflowStepExecutor so nested workflow
+        // steps are always handled first without being shadowed by external plugins.
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
         return $workflowExecutor;
     }

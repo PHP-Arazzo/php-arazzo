@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -17,12 +18,11 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use JsonException;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -34,36 +34,29 @@ use Psr\Http\Message\UriInterface;
  */
 final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 {
-    /**
-     * Registry ordering (ascending, first supports() wins). AsyncAPI actions
-     * are disjoint from plain HTTP steps, so the value only stabilises
-     * iteration; see HttpStepExecutor::PLUGIN_PRIORITY.
-     */
-    public const PLUGIN_PRIORITY = 200;
-
     public function __construct(
         private PendingCorrelationRegistryInterface $pendingCorrelations,
         private ExpressionInterface $expression,
-        private HttpClientInterface $httpClient,
+        private ClientInterface $httpClient,
         private ?RequestFactoryInterface $requestFactory = null,
         private ?StreamFactoryInterface $streamFactory = null,
         private ?UriFactoryInterface $uriFactory = null,
         private ?AsyncApiOperationResolver $operationResolver = null,
     ) {}
 
-    public function protocol(): OperationProtocol
+    public function protocol(): string
     {
-        return OperationProtocol::AsyncApi;
+        return OperationProtocol::AsyncApi->value;
+    }
+
+    public function isFallback(): bool
+    {
+        return false;
     }
 
     public function name(): string
     {
         return 'asyncapi';
-    }
-
-    public function priority(): int
-    {
-        return self::PLUGIN_PRIORITY;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
@@ -79,7 +72,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 
         if ($step->target->action === 'send') {
             $message = $this->compileMessage($step, $context, $document);
-            $response = $this->httpClient->sendRequest($message, $step->flow->timeoutSeconds());
+            $response = $this->httpClient->sendRequest($message);
 
             return StepExecutionOutcome::resolved($response->getStatusCode(), [], []);
         }

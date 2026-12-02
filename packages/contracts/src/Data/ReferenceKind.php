@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Enum;
+namespace Alama\Arazzo\Contracts\Data;
 
 /**
  * The kind of Arazzo reference an expression resolves to.

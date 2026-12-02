@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Engine\Protocol;
-
-use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+namespace Alama\Arazzo\Contracts\Composition;
 
 /**
  * Extension point for protocol packages (HTTP/OpenAPI, AsyncAPI, SOAP, RPC,

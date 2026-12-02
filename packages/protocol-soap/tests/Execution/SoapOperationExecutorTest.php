@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
@@ -30,9 +32,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression as ExpressionFacade;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
@@ -47,6 +46,7 @@ use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
@@ -134,7 +134,7 @@ class SoapExecutorFakeResolver implements OperationResolverInterface
     }
 }
 
-class SoapExecutorFakeClient implements HttpClientInterface
+class SoapExecutorFakeClient implements ClientInterface
 {
     public ?RequestInterface $lastRequest = null;
 
@@ -142,7 +142,7 @@ class SoapExecutorFakeClient implements HttpClientInterface
 
     public function __construct(private ResponseInterface $response) {}
 
-    public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+    public function sendRequest(RequestInterface $request): ResponseInterface
     {
         if ($this->throwOnSend) {
             throw new SoapExecutorClientException('connection refused');
@@ -235,7 +235,8 @@ it('supports WSDL steps and rejects non-SOAP steps', function (): void {
 
     $document = soapExecutorDocument();
     expect($executor->name())->toBe('soap');
-    expect($executor->priority())->toBe(50);
+    expect($executor->protocol())->toBe('soap')
+        ->and($executor->isFallback())->toBeFalse();
     expect($executor->supports(soapExecutorStep(), $document))->toBeTrue();
     expect($executor->supports(new Step('a', null, new StepTarget(action: 'send'), new StepFlow(), new StepIo()), $document))->toBeFalse();
     expect($executor->supports(new Step('b', null, new StepTarget(operationName: '$sourceDescriptions.rest.Add'), new StepFlow(), new StepIo()), $document))->toBeFalse();

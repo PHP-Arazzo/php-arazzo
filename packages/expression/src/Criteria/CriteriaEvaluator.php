@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\CriterionReason;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Expression;
@@ -14,17 +21,10 @@ use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionSyntaxException;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Criteria\Interfaces\CriteriaEvaluatorInterface;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**

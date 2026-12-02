@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Async;
 
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\StepStatus;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -221,11 +221,7 @@ final class AsyncExecutionGraphAssembler
         $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
 
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
-
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->config->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
         return $graphRegistry;
     }
@@ -234,11 +230,7 @@ final class AsyncExecutionGraphAssembler
     {
         $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
-
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->config->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
         return $workflowExecutor;
     }

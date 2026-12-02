@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Support;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
-final class FakeHttpClient implements HttpClientInterface
+final class FakeHttpClient implements ClientInterface
 {
     /** @var RequestInterface[] */
     public array $requests = [];

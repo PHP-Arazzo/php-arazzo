@@ -7,9 +7,9 @@ namespace Alama\Arazzo;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
 use GuzzleHttp\Client;
@@ -42,7 +42,7 @@ final readonly class ArazzoCoreFactory
         ObservabilityContext $observability,
     ): SourcesInterface {
         $sources = Sources::create()->withHttpClient(
-            $transport->psrClient,
+            $transport->httpClient,
             $transport->requestFactory,
         );
 

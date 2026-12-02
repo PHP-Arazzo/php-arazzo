@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Execution;
 
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
@@ -21,9 +23,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
@@ -195,14 +194,14 @@ class WorkerHandoffSuspendingExecutor implements OperationExecutorPluginInterfac
         return 'handoff';
     }
 
-    public function priority(): int
+    public function protocol(): string
     {
-        return 100;
+        return $this->name();
     }
 
-    public function protocol(): ?OperationProtocol
+    public function isFallback(): bool
     {
-        return null;
+        return false;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
@@ -225,7 +224,6 @@ function makeHandoffWorker(ArazzoDocument $document, WorkerHandoffExpressionReso
     $store = new InMemoryExecutionStore();
     $queue = new WorkerMockQueueDriver();
 
-    OperationExecutorRegistry::reset();
     $executors = OperationExecutorRegistry::create();
     $executors->register(new WorkerHandoffSuspendingExecutor());
 
@@ -267,8 +265,4 @@ it('emits an empty correlation id for a receive step whose correlation expressio
     expect($pendingEvents)->toHaveCount(1)
         ->and($pendingEvents[0]->correlationId)->toBe('')
         ->and($pendingEvents[0]->channelPath)->toBe('channels/approvals');
-});
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
 });

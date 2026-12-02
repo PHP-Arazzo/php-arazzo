@@ -6,9 +6,9 @@ namespace Alama\Arazzo\Protocol\Soap\Plugins\Protocol;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
+use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Engine\Protocol\ProtocolContext;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
@@ -25,7 +25,7 @@ final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
         $resolver = new WsdlOperationResolver(
-            $context->sourceFetcher,
+            $context->sources->fetcher,
             new WsdlSourceNormalizer(),
         );
 

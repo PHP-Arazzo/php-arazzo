@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Alama\Arazzo;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
+use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
-use Alama\Arazzo\Engine\Protocol\ProtocolExtensionInterface;
 
 /**
  * Discovers installed {@see ProtocolExtensionInterface} implementations

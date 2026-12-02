@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 
 /**
@@ -31,19 +30,19 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
         private ExpressionInterface $expression,
     ) {}
 
-    public function protocol(): OperationProtocol
+    public function protocol(): string
     {
-        return OperationProtocol::SubWorkflow;
+        return 'sub-workflow';
+    }
+
+    public function isFallback(): bool
+    {
+        return false;
     }
 
     public function name(): string
     {
         return 'subworkflow';
-    }
-
-    public function priority(): int
-    {
-        return 0;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool

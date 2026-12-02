@@ -9,7 +9,6 @@ use Alama\Arazzo\Cli\Console\Config\ValidateConfigLoader;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
 use Alama\Arazzo\Contracts\Validation\Warning;
-use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -124,8 +123,7 @@ final class ValidateCommand extends Command
             }
         }
 
-        $docFacade = $app->document();
-        $result = ($docFacade instanceof Document ? $docFacade : Document::create())
+        $result = $app->document()
             ->withValidatorPolicy($policyOrExit)
             ->validate($document, $knownOperations, $sourceResolutions);
 

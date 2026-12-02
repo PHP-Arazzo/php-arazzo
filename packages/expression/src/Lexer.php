@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Data\Token;
 use Alama\Arazzo\Expression\Enum\TokenKind;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 
 /**
  * @internal stays out of the advertised contract; consumed by the Expression facade.

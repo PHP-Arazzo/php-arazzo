@@ -11,7 +11,6 @@ use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -78,14 +77,14 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
             return 'stub-executor';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -99,10 +98,6 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
         }
     };
 }
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('creates a protocol-agnostic Runner implementing RunnerInterface via Runner::create()', function (): void {
     $runner = Runner::create();
@@ -295,14 +290,14 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
             return 'inspect';
         }
 
-        public function priority(): int
+        public function protocol(): string
         {
-            return 0;
+            return $this->name();
         }
 
-        public function protocol(): ?OperationProtocol
+        public function isFallback(): bool
         {
-            return null;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

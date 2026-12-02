@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Protocol;
 
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\RequestValidatorInterface;
@@ -27,9 +30,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Exceptions\RateLimitExceededException;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
@@ -384,7 +384,8 @@ it('forwards active SourcePolicy timeout and strictValidation override to execut
         ->and($capturedTimeout)->toBe(9.5)
         ->and($capturedPolicy)->toBe($sourcePolicy)
         ->and($executor->name())->toBe('http')
-        ->and($executor->priority())->toBe(HttpStepExecutor::PLUGIN_PRIORITY);
+        ->and($executor->protocol())->toBe('http')
+        ->and($executor->isFallback())->toBeTrue();
 
     // Step-level timeout (in ms) overrides SourcePolicy timeout and IdempotencyKeyInjector runs when configured
     $injectedExecutor = new HttpStepExecutor(

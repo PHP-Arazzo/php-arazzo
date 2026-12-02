@@ -127,12 +127,7 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
         ->createWorkflowExecutor($registry);
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not mutate the global singleton', function (): void {
-    OperationExecutorRegistry::reset();
     $registry = OperationExecutorRegistry::create();
 
     subWorkflowGraph($registry);
@@ -142,7 +137,6 @@ it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not muta
 
 it('runs a parent -> child workflow synchronously', function (): void {
     $document = subWorkflowDocument();
-    OperationExecutorRegistry::reset();
     $result = subWorkflowGraph(OperationExecutorRegistry::create())
         ->execute($document->firstWorkflow(), $document, []);
 
@@ -156,7 +150,6 @@ it('runs a parent -> child workflow synchronously', function (): void {
 
 it('fails the parent workflow step when a child workflow fails and successCriteria is omitted', function (): void {
     $document = subWorkflowDocument();
-    OperationExecutorRegistry::reset();
     $result = subWorkflowGraph(
         OperationExecutorRegistry::create(),
         new Response(500, ['Content-Type' => 'application/json'], '{"error":"boom"}'),

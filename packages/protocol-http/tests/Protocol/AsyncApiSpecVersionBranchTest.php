@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Protocol;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
@@ -16,16 +16,16 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use LogicException;
 use Mockery;
+use Psr\Http\Client\ClientInterface;
 
 it('rejects async fields on 1.0 doc at execution', function () {
     $executor = new AsyncApiStepExecutor(
         Mockery::mock(PendingCorrelationRegistryInterface::class),
         Mockery::mock(ExpressionInterface::class),
-        Mockery::mock(HttpClientInterface::class),
+        Mockery::mock(ClientInterface::class),
     );
 
     $step = new Step(
@@ -52,7 +52,7 @@ it('accepts async fields on 1.1 doc', function () {
     $executor = new AsyncApiStepExecutor(
         $pending,
         $engine,
-        Mockery::mock(HttpClientInterface::class),
+        Mockery::mock(ClientInterface::class),
     );
 
     $step = new Step(

@@ -6,9 +6,9 @@ namespace Alama\Arazzo\Expression\Registries;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Expression\Exceptions\InvalidSelectorPluginException;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use ReflectionClass;
 
 /**

@@ -16,11 +16,11 @@ Where mutable state lives, and which of it crosses process boundaries:
 
 | Package | Readonly | Mutable | Readonly share |
 |---|---:|---:|---:|
-| contracts | 77 | 23 | 77% |
-| expression | 42 | 60 | 41% |
+| contracts | 85 | 25 | 77% |
+| expression | 36 | 58 | 38% |
 | sources | 8 | 30 | 21% |
 | document | 9 | 86 | 9% |
-| engine | 11 | 29 | 28% |
+| engine | 10 | 29 | 26% |
 | protocol-http | 17 | 22 | 44% |
 | protocol-rpc | 6 | 16 | 27% |
 | protocol-soap | 2 | 17 | 11% |

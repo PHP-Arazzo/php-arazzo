@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Core\Feature;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -15,6 +14,7 @@ use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -42,11 +42,11 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     expect($concreteUrl)->toBe('https://broker.example.com/v1/user/events');
 
     // Test send step execution against concrete URL
-    $client = new class() implements HttpClientInterface
+    $client = new class() implements ClientInterface
     {
         public ?RequestInterface $sent = null;
 
-        public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+        public function sendRequest(RequestInterface $request): ResponseInterface
         {
             $this->sent = $request;
 

@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Expression\Data;
-
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
+namespace Alama\Arazzo\Contracts\Data;
 
 /**
  * Public projection of a parsed expression root.
