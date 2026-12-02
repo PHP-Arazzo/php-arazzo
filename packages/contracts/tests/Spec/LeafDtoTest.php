@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Dto;
 
+use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -80,4 +81,29 @@ it('builds Reusable', function (): void {
 it('stores raw Expression string', function (): void {
     $e = new Expression('{$inputs.name}');
     expect($e->raw)->toBe('{$inputs.name}');
+});
+
+it('provides optional constructor defaults for Components, Parameter, and RequestBody', function (): void {
+    $components = new Components();
+    expect($components->inputs)->toBe([])
+        ->and($components->parameters)->toBe([])
+        ->and($components->successActions)->toBe([])
+        ->and($components->failureActions)->toBe([])
+        ->and($components->interactions)->toBe([]);
+
+    $parameter = new Parameter(name: 'note', value: 'x');
+    expect($parameter->name)->toBe('note')
+        ->and($parameter->in)->toBeNull()
+        ->and($parameter->value)->toBe('x')
+        ->and($parameter->rawIn)->toBeNull();
+
+    $requestBody = new RequestBody(contentType: 'application/xml');
+    expect($requestBody->contentType)->toBe('application/xml')
+        ->and($requestBody->payload)->toBeNull()
+        ->and($requestBody->replacements)->toBe([]);
+
+    $emptyBody = new RequestBody();
+    expect($emptyBody->contentType)->toBeNull()
+        ->and($emptyBody->payload)->toBeNull()
+        ->and($emptyBody->replacements)->toBe([]);
 });

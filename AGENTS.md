@@ -16,7 +16,7 @@ composer run docs             # Regenerate docs/generated/ architecture diagrams
 - On hosts with GNU Make available, `make verify` runs the full pre-push gate.
 - Enable pre-commit hooks with `git config core.hooksPath .githooks`.
 - Yield immediately after backgrounding long-running commands and wait for reactive completion events.
-- **Targeted Feedback Loops:** Run package- or file-scoped gates before full-monorepo runs — e.g. `vendor/bin/pest packages/<pkg>/tests/...`, `composer run analyse-<pkg>`, and `vendor/bin/phpmd analyze packages/<pkg>/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml`.
+- **Fast-First Feedback Loops:** Run fast package- or file-scoped checks first — `composer run phpmd` (or `vendor/bin/phpmd analyze packages/<pkg>/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml`), `composer run analyse-<pkg>`, and targeted Pest files (`vendor/bin/pest packages/<pkg>/tests/...`) — before invoking the full-monorepo `composer run test` sweep.
 - **Slash-Named Repo Skills:** When the user invokes `/<name>`, read `.agents/skills/<name>/SKILL.md` directly (some skills set `disable-model-invocation: true` and are omitted from the auto-loaded skill catalog).
 
 ## 2. Context Pointers

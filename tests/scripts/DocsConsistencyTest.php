@@ -111,3 +111,48 @@ it('test_coverage_insights_driver_notes', function () {
         ->toContain('ArchTest')
         ->toContain('PHPUnit 11');
 });
+
+it('test_issue_tracker_agent_doc_exists', function () {
+    $repo = dirname(__DIR__, 2);
+    $path = $repo.'/docs/agents/issue-tracker.md';
+
+    expect(file_exists($path))->toBeTrue('docs/agents/issue-tracker.md must exist');
+
+    $contents = (string) file_get_contents($path);
+    expect($contents)
+        ->toContain('gh issue view')
+        ->toContain('PHP-Arazzo/php-arazzo')
+        ->toContain('Closes #<number>');
+});
+
+it('test_coding_standards_context_dto_and_test_doubles_documented', function () {
+    $repo = dirname(__DIR__, 2);
+    $contents = codingStandardsContents($repo);
+
+    expect($contents)
+        ->toContain('EvaluationContext')
+        ->toContain('TestExpression')
+        ->toContain('Expression\\Criteria\\Enum')
+        ->not->toContain('ExpressionEngine')
+        ->not->toContain('Evaluation\\Enum');
+});
+
+it('test_windows_bootstrap_hooks_and_fast_first_guidance', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $windows = (string) file_get_contents($repo.'/docs/WINDOWS.md');
+    expect($windows)
+        ->toContain('git grep -n -e')
+        ->toContain('Single-quote');
+
+    $bootstrap = (string) file_get_contents($repo.'/scripts/bootstrap-worktree.ps1');
+    expect($bootstrap)->toContain('core.hooksPath .githooks');
+
+    $agents = agentsDocContents($repo);
+    expect($agents)
+        ->toContain('Fast-First Feedback Loops')
+        ->toContain('composer run phpmd');
+
+    $claude = (string) file_get_contents($repo.'/CLAUDE.md');
+    expect($claude)->toContain('docs/WINDOWS.md');
+});

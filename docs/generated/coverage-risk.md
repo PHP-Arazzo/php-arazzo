@@ -114,7 +114,7 @@ quadrantChart
 | `contracts/Observability` | 0.00 | 14 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 17 | 6 | 100% |
 | `contracts/Spec` | 0.04 | 328 | 61 | 100% |
-| `contracts/State` | 0.11 | 99 | 4 | 100% |
+| `contracts/State` | 0.11 | 97 | 4 | 100% |
 | `contracts/Support` | 0.00 | 16 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
 | `document/Parser` | 0.33 | 65 | 31 | 100% |

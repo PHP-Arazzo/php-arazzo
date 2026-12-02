@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Execution;
 
-use Alama\Arazzo\Contracts\Data\CriterionResult;
-use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Action\SuccessGotoAction;
@@ -13,14 +11,11 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
-use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
-use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
-use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Runner\Execution\Enum\TransitionType;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
@@ -34,57 +29,6 @@ function skipEngineResolver(): ExpressionInterface
         public function evaluate(Expression $expression, EvaluationContext $context): mixed
         {
             return $expression->raw;
-        }
-
-        public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool
-        {
-            return true;
-        }
-
-        /** @return list<CriterionResult> */
-        public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection
-        {
-            return new CriterionResultCollection([]);
-        }
-
-        public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
-        {
-            return null;
-        }
-
-        public function interpolate(string $value, EvaluationContext $context): string
-        {
-            return $value;
-        }
-
-        public function resolveValue(mixed $value, EvaluationContext $context): mixed
-        {
-            if (is_string($value)) {
-                return $value;
-            }
-            if ($value instanceof Expression) {
-                return $this->evaluate($value, $context);
-            }
-            if ($value instanceof Selector) {
-                return $this->evaluateSelector($value, $context);
-            }
-
-            return $value;
-        }
-
-        public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array
-        {
-            return $body;
-        }
-
-        public function jsonPath(string $expression, array|object $data): mixed
-        {
-            return null;
-        }
-
-        public function jsonPointer(array $data, ?string $pointer): mixed
-        {
-            return null;
         }
     };
 }

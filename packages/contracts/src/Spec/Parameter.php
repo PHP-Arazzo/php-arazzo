@@ -14,8 +14,8 @@ final readonly class Parameter
      */
     public function __construct(
         public string $name,
-        public ?ParameterIn $in,
-        public mixed $value,
+        public ?ParameterIn $in = null,
+        public mixed $value = null,
         public ?ValueMode $valueMode = null,
         public ?string $rawIn = null,
     ) {}

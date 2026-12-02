@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
-use Alama\Arazzo\Contracts\Data\CriterionResult;
-use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
@@ -18,13 +16,11 @@ use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
-use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\RequestBody;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
-use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
@@ -57,65 +53,6 @@ class SoapExecutorMockEngine extends TestExpression
     public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
-    }
-
-    public function evaluateSuccessCriteria(Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): bool
-    {
-        return true;
-    }
-
-    /**
-     * @return list<CriterionResult>
-     */
-    public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection
-    {
-        return new CriterionResultCollection([]);
-    }
-
-    /**
-     * @return list<CriterionResult>
-     */
-    public function evaluateCriteriaDetailed(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): array
-    {
-        return [];
-    }
-
-    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
-    {
-        return null;
-    }
-
-    public function interpolate(string $value, EvaluationContext $context): string
-    {
-        return $value;
-    }
-
-    public function resolveValue(mixed $value, EvaluationContext $context): mixed
-    {
-        if (is_string($value)) {
-            return $this->interpolate($value, $context);
-        }
-
-        if ($value instanceof Expression) {
-            return $this->evaluate($value, $context);
-        }
-
-        return $value;
-    }
-
-    public function replacePayload(Step $step, array $body, ?callable $resolveValue = null, ?WorkflowContext $context = null): array
-    {
-        return $body;
-    }
-
-    public function jsonPath(string $expression, array|object $data): mixed
-    {
-        return null;
-    }
-
-    public function jsonPointer(array $data, ?string $pointer): mixed
-    {
-        return null;
     }
 }
 
