@@ -84,7 +84,7 @@ it('keeps the operation 2xx default', function (): void {
 });
 
 it('does not apply a default to other empty-criteria targets', function (): void {
-    $step = StepFactory::workflow('child', null, new StepFlow(), new StepIo(), 'child_workflow');
+    $step = StepFactory::async('pub', null, new StepFlow(), new StepIo(), 'send', 'channels/rides/created');
 
     expect(receiveDefaultEvaluator()->evaluateSuccessCriteria($step, new WorkflowContext('def_1')))->toBeTrue();
 });

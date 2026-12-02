@@ -17,10 +17,10 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 use Alama\Arazzo\Expression\Data\EmbeddedSegment;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 /**
@@ -79,13 +79,13 @@ interface ExpressionInterface
     /**
      * Evaluate an Arazzo expression against a run context.
      */
-    public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed;
+    public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed;
 
     /**
      * Resolve a step-level runtime value: a {@see SpecExpression}, a {@see Selector},
      * a string carrying Arazzo expression templates, or a plain value passed through.
      */
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;
+    public function resolveValue(mixed $value, EvaluationContext $context): mixed;
 
     /**
      * Evaluate a list of success criteria against the current workflow step.
@@ -105,12 +105,12 @@ interface ExpressionInterface
     /**
      * Evaluate a selector (JSONPath, JSON-pointer or XPath) against the workflow context.
      */
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed;
+    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed;
 
     /**
      * Interpolate {$...} expression references within a string against the workflow context.
      */
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string;
+    public function interpolate(string $value, EvaluationContext $context): string;
 
     /**
      * Apply a step's payload replacements to an array-shaped body.

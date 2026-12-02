@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Expression\Criteria;
 
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Expression;
-use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\ExpressionInterface;
@@ -18,7 +17,7 @@ class StringInterpolator
 {
     public function __construct(private ExpressionInterface $expression) {}
 
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
+    public function interpolate(string $value, EvaluationContext $context): string
     {
         // Arazzo spells a runtime expression either `{$token}` or `${token}`;
         // both are captured here and handed to the evaluator in the canonical
@@ -31,9 +30,8 @@ class StringInterpolator
         // decided by the parser, not a character class.
         //
         // Runtime interpolation uses the 1.0.x compatibility policy
-        // explicitly: a workflow context carries no document spec version, so
-        // the legacy `${...}` spelling must keep working here. Validation is
-        // the strict, version-aware path.
+        // explicitly so the legacy `${...}` spelling keeps working across
+        // documents. Validation is the strict, version-aware path.
         try {
             $segments = $this->expression->parseEmbedded($value, SpecVersion::V1_0);
         } catch (ExpressionSyntaxException) {
@@ -52,8 +50,7 @@ class StringInterpolator
             }
 
             $expr = new Expression('{'.$segment->text.'}');
-            $ctx = new EvaluationContext($context, $stepId);
-            $result = $this->expression->evaluate($expr, $ctx);
+            $result = $this->expression->evaluate($expr, $context);
 
             if ($result === null) {
                 continue;

@@ -139,6 +139,34 @@ it('reports a malformed jsonpath as error/selector_error on the built-in path', 
         ->and($results->results[0]->message)->not->toBeNull();
 });
 
+it('reports an unsupported jsonpath version as error/selector_error on both plugin and built-in paths', function (): void {
+    $criterion = new SuccessCriterion(context: '$response.body', condition: '$.ok', type: CriterionType::JsonPath, version: 'draft-99');
+    $scalarCriterion = new SuccessCriterion(context: '$response.body#/text', condition: '$.ok', type: CriterionType::JsonPath, version: 'draft-99');
+    $validCriterion = new SuccessCriterion(context: '$response.body', condition: '$.ok', type: CriterionType::JsonPath, version: 'rfc9535');
+    $step = detailedStep([$criterion]);
+    $context = detailedContext();
+
+    $pluginEngine = Expression::create();
+    $builtInEngine = detailedEvaluator();
+
+    $pluginResult = $pluginEngine->evaluateCriteria([$criterion], $step, $context)->results[0];
+    $pluginScalarResult = $pluginEngine->evaluateCriteria([$scalarCriterion], $step, $context)->results[0];
+    $builtInResult = $builtInEngine->evaluateCriteria([$criterion], $step, $context)->results[0];
+    $builtInScalarResult = $builtInEngine->evaluateCriteria([$scalarCriterion], $step, $context)->results[0];
+
+    expect($pluginResult->outcome)->toBe(CriterionOutcome::Error)
+        ->and($pluginResult->reason)->toBe(CriterionReason::SelectorError)
+        ->and($pluginResult->message)->toContain('draft-99')
+        ->and($pluginScalarResult->outcome)->toBe(CriterionOutcome::Error)
+        ->and($pluginScalarResult->reason)->toBe(CriterionReason::SelectorError)
+        ->and($builtInResult->outcome)->toBe(CriterionOutcome::Error)
+        ->and($builtInResult->reason)->toBe(CriterionReason::SelectorError)
+        ->and($builtInScalarResult->outcome)->toBe(CriterionOutcome::Error)
+        ->and($builtInScalarResult->reason)->toBe(CriterionReason::SelectorError)
+        ->and($pluginEngine->evaluateCriteria([$validCriterion], $step, $context)->results[0]->outcome)->toBe(CriterionOutcome::Passed)
+        ->and($builtInEngine->evaluateCriteria([$validCriterion], $step, $context)->results[0]->outcome)->toBe(CriterionOutcome::Passed);
+});
+
 it('reports an unresolved jsonpath context as context_unresolved', function (): void {
     $criterion = new SuccessCriterion('$response.body.missing', '$.ok', CriterionType::JsonPath);
     $step = detailedStep([$criterion]);

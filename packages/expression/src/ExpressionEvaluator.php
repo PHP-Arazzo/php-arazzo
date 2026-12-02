@@ -11,7 +11,7 @@ use Alama\Arazzo\Expression\Ast\InputRef;
 use Alama\Arazzo\Expression\Ast\SelfRef;
 use Alama\Arazzo\Expression\Ast\SourceRef;
 use Alama\Arazzo\Expression\Ast\WorkflowRef;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
 use Alama\Arazzo\Expression\Internal\StepReferenceResolver;
 use Alama\Arazzo\Expression\Internal\ValueReader;
@@ -50,7 +50,7 @@ final class ExpressionEvaluator
         $this->parser = $parser ?? new ExpressionParser();
     }
 
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         $ast = $this->astCache->get($expression->raw);
 
@@ -62,7 +62,7 @@ final class ExpressionEvaluator
         return $this->evaluateAst($ast, $context);
     }
 
-    private function evaluateAst(ExpressionAst $ast, EvaluationInputInterface $context): mixed
+    private function evaluateAst(ExpressionAst $ast, EvaluationContext $context): mixed
     {
         if ($this->steps->supports($ast)) {
             return $this->steps->resolve($ast, $context);
@@ -81,7 +81,7 @@ final class ExpressionEvaluator
         };
     }
 
-    private function workflow(WorkflowRef $ast, EvaluationInputInterface $context): mixed
+    private function workflow(WorkflowRef $ast, EvaluationContext $context): mixed
     {
         $workflowData = $context->getWorkflowContext()->getWorkflows()[$ast->workflowId] ?? null;
         if ($workflowData === null) {
@@ -91,14 +91,14 @@ final class ExpressionEvaluator
         return $workflowData[$ast->partKind][$ast->name] ?? null;
     }
 
-    private function component(ComponentRef $ast, EvaluationInputInterface $context): mixed
+    private function component(ComponentRef $ast, EvaluationContext $context): mixed
     {
         $components = $context->getWorkflowContext()->getComponents();
 
         return $this->values->map($components, $ast->type)[$ast->name] ?? null;
     }
 
-    private function source(SourceRef $ast, EvaluationInputInterface $context): mixed
+    private function source(SourceRef $ast, EvaluationContext $context): mixed
     {
         $sourceDesc = $context->getDocument()?->findSource($ast->name);
         if ($sourceDesc === null) {

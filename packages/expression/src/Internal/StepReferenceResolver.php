@@ -14,7 +14,7 @@ use Alama\Arazzo\Expression\Ast\RequestPart;
 use Alama\Arazzo\Expression\Ast\ResponsePart;
 use Alama\Arazzo\Expression\Ast\StepPart;
 use Alama\Arazzo\Expression\Ast\StepRef;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 
 /**
  * Resolves the references that read a step record: `$steps.*`, `$outputs.*`,
@@ -38,7 +38,7 @@ final readonly class StepReferenceResolver
             || $ast instanceof OutputRef;
     }
 
-    public function resolve(ExpressionAst $ast, EvaluationInputInterface $context): mixed
+    public function resolve(ExpressionAst $ast, EvaluationContext $context): mixed
     {
         return match (true) {
             $ast instanceof StepRef => $this->step($ast, $context),
@@ -54,7 +54,7 @@ final readonly class StepReferenceResolver
      * step records the invoked workflow's outputs on the step result, and the
      * step's own `outputs` map is evaluated against that same record.
      */
-    private function output(OutputRef $ast, EvaluationInputInterface $context): mixed
+    private function output(OutputRef $ast, EvaluationContext $context): mixed
     {
         $stepId = $context->getCurrentStepId();
         if ($stepId === null) {
@@ -67,7 +67,7 @@ final readonly class StepReferenceResolver
         return $this->values->withPointer($output, $ast->jsonPointer);
     }
 
-    private function httpMeta(HttpMetaRef $ast, EvaluationInputInterface $context): mixed
+    private function httpMeta(HttpMetaRef $ast, EvaluationContext $context): mixed
     {
         $stepId = $context->getCurrentStepId();
         if ($stepId === null) {
@@ -77,7 +77,7 @@ final readonly class StepReferenceResolver
         return $context->httpMetaForStep($stepId, $ast->field);
     }
 
-    private function step(StepRef $ast, EvaluationInputInterface $context): mixed
+    private function step(StepRef $ast, EvaluationContext $context): mixed
     {
         $targetStepId = $ast->stepId ?? $context->getCurrentStepId();
         if ($targetStepId === null) {
@@ -87,7 +87,7 @@ final readonly class StepReferenceResolver
         return $this->part($ast->part, $context, $targetStepId);
     }
 
-    private function part(StepPart $part, EvaluationInputInterface $context, string $stepId): mixed
+    private function part(StepPart $part, EvaluationContext $context, string $stepId): mixed
     {
         return match (true) {
             $part instanceof RequestPart => $this->requestPart($part, $context, $stepId),
@@ -98,7 +98,7 @@ final readonly class StepReferenceResolver
         };
     }
 
-    private function outputsPart(OutputPart $part, EvaluationInputInterface $context, string $stepId): mixed
+    private function outputsPart(OutputPart $part, EvaluationContext $context, string $stepId): mixed
     {
         $outputs = $context->stepOutputs($stepId);
 
@@ -108,7 +108,7 @@ final readonly class StepReferenceResolver
         );
     }
 
-    private function requestPart(RequestPart $part, EvaluationInputInterface $context, string $stepId): mixed
+    private function requestPart(RequestPart $part, EvaluationContext $context, string $stepId): mixed
     {
         $request = $context->stepRequest($stepId);
         if ($request === null) {
@@ -124,7 +124,7 @@ final readonly class StepReferenceResolver
         };
     }
 
-    private function responsePart(ResponsePart $part, EvaluationInputInterface $context, string $stepId): mixed
+    private function responsePart(ResponsePart $part, EvaluationContext $context, string $stepId): mixed
     {
         $response = $context->stepResponse($stepId);
         if ($response === null) {
@@ -142,7 +142,7 @@ final readonly class StepReferenceResolver
         };
     }
 
-    private function message(MessageRef $ast, EvaluationInputInterface $context): mixed
+    private function message(MessageRef $ast, EvaluationContext $context): mixed
     {
         $stepId = $context->getCurrentStepId();
         if ($stepId === null) {

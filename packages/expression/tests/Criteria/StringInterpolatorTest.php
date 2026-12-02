@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Components;
+use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Contracts\Spec\Info;
+use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\StringInterpolator;
 use Alama\Arazzo\Expression\Data\EmbeddedSegment;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Mockery;
@@ -52,7 +60,7 @@ it('interpolates multiple expressions in a string', function () {
 
     $interpolator = new StringInterpolator($evaluator);
 
-    $result = $interpolator->interpolate('Bearer {$inputs.token} for user {$inputs.userId}', $context, 'step1');
+    $result = $interpolator->interpolate('Bearer {$inputs.token} for user {$inputs.userId}', new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('Bearer abc1234 for user 42');
 });
@@ -68,7 +76,7 @@ it('json encodes complex values', function () {
 
     $interpolator = new StringInterpolator($evaluator);
 
-    $result = $interpolator->interpolate('User data: {$inputs.user}', $context, 'step1');
+    $result = $interpolator->interpolate('User data: {$inputs.user}', new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('User data: {"id":42,"name":"Alice"}');
 });
@@ -84,7 +92,7 @@ it('leaves missing expressions blank', function () {
 
     $interpolator = new StringInterpolator($evaluator);
 
-    $result = $interpolator->interpolate('Bearer {$inputs.missing}', $context, 'step1');
+    $result = $interpolator->interpolate('Bearer {$inputs.missing}', new EvaluationContext($context, 'step1'));
 
     expect($result)->toBe('Bearer ');
 });
@@ -122,10 +130,11 @@ it('interpolates the ${...} spelling and mixes it with the {$...} spelling', fun
     });
 
     $interpolator = new StringInterpolator($evaluator);
+    $evalContext = new EvaluationContext($context, 'step1');
 
-    expect($interpolator->interpolate('Bearer ${inputs.token}', $context, 'step1'))->toBe('Bearer abc1234')
-        ->and($interpolator->interpolate('u-${inputs.userId}', $context, 'step1'))->toBe('u-42')
-        ->and($interpolator->interpolate('${inputs.token}/${inputs.userId}', $context, 'step1'))->toBe('abc1234/42');
+    expect($interpolator->interpolate('Bearer ${inputs.token}', $evalContext))->toBe('Bearer abc1234')
+        ->and($interpolator->interpolate('u-${inputs.userId}', $evalContext))->toBe('u-42')
+        ->and($interpolator->interpolate('${inputs.token}/${inputs.userId}', $evalContext))->toBe('abc1234/42');
 });
 
 it('leaves a bare dollar that is not a braced expression alone', function () {
@@ -138,44 +147,72 @@ it('leaves a bare dollar that is not a braced expression alone', function () {
 
     $interpolator = new StringInterpolator($evaluator);
 
-    expect($interpolator->interpolate('costs $5 and $token', $context, 'step1'))->toBe('costs $5 and $token');
+    expect($interpolator->interpolate('costs $5 and $token', new EvaluationContext($context, 'step1')))->toBe('costs $5 and $token');
 });
 
 it('returns a template without expressions untouched', function () {
-    $context = new WorkflowContext('wf1', []);
+    $context = new EvaluationContext(new WorkflowContext('wf1', []), 'step1');
 
-    expect(grammarInterpolator()->interpolate('plain text', $context, 'step1'))->toBe('plain text');
+    expect(grammarInterpolator()->interpolate('plain text', $context))->toBe('plain text');
 });
 
 it('interpolates adjacent expressions without inventing a separator', function () {
-    $context = new WorkflowContext('wf1', ['a' => 'A', 'b' => 'B']);
+    $context = new EvaluationContext(new WorkflowContext('wf1', ['a' => 'A', 'b' => 'B']), 'step1');
 
-    expect(grammarInterpolator()->interpolate('{$inputs.a}{$inputs.b}', $context, 'step1'))->toBe('AB');
+    expect(grammarInterpolator()->interpolate('{$inputs.a}{$inputs.b}', $context))->toBe('AB');
 });
 
 it('passes a literal brace that does not open an expression through', function () {
-    $context = new WorkflowContext('wf1', ['x' => 'X']);
+    $context = new EvaluationContext(new WorkflowContext('wf1', ['x' => 'X']), 'step1');
 
-    expect(grammarInterpolator()->interpolate('{not an expression} {$inputs.x}', $context, 'step1'))
+    expect(grammarInterpolator()->interpolate('{not an expression} {$inputs.x}', $context))
         ->toBe('{not an expression} X');
 });
 
 it('closes an embedded expression at the first closing brace', function () {
     // A `}` inside a JSON Pointer is not a delimiter under any supported spec
     // version, so it ends the expression and the remainder stays literal.
-    $context = new WorkflowContext('wf1', ['user' => ['city' => 'Berlin']]);
+    $context = new EvaluationContext(new WorkflowContext('wf1', ['user' => ['city' => 'Berlin']]), 'step1');
 
-    expect(grammarInterpolator()->interpolate('{$inputs.user#/city}b}', $context, 'step1'))
+    expect(grammarInterpolator()->interpolate('{$inputs.user#/city}b}', $context))
         ->toBe('Berlinb}');
 });
 
 it('returns the template unchanged when an embedded expression is malformed', function () {
     // Runtime interpolation must stay lenient: the validator is the strict
     // path, while odd step data passes through verbatim.
-    $context = new WorkflowContext('wf1', []);
+    $context = new EvaluationContext(new WorkflowContext('wf1', []), 'step1');
 
-    expect(grammarInterpolator()->interpolate('Hello {$inputs.name', $context, 'step1'))
+    expect(grammarInterpolator()->interpolate('Hello {$inputs.name', $context))
         ->toBe('Hello {$inputs.name')
-        ->and(grammarInterpolator()->interpolate('Bad {$inputs.}!', $context, 'step1'))
+        ->and(grammarInterpolator()->interpolate('Bad {$inputs.}!', $context))
         ->toBe('Bad {$inputs.}!');
+});
+
+it('forwards $document so {$self} and {$sourceDescriptions.*} interpolate properly', function () {
+    $document = new ArazzoDocument(
+        arazzo: '1.1.0',
+        info: new Info(title: 'Test', summary: null, description: null, version: '1.0.0'),
+        sourceDescriptions: [
+            new SourceDescription(name: 'petstore', url: 'https://petstore.example.com/openapi.yaml', type: SourceType::Openapi),
+        ],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+        specVersion: SpecVersion::V1_1,
+        self: 'https://example.com/workflows/pets.arazzo.yaml',
+    );
+    $evalContext = new EvaluationContext(new WorkflowContext('wf1', ['id' => 7]), 'step1', $document);
+    $engine = Expression::create();
+
+    expect($engine->interpolate('self={$self} url={$sourceDescriptions.petstore.url} type={$sourceDescriptions.petstore.type}', $evalContext))
+        ->toBe('self=https://example.com/workflows/pets.arazzo.yaml url=https://petstore.example.com/openapi.yaml type=openapi')
+        ->and($engine->interpolate('legacy=${sourceDescriptions.petstore.url}/${inputs.id}', $evalContext))
+        ->toBe('legacy=https://petstore.example.com/openapi.yaml/7')
+        ->and($engine->resolveValue('$self', $evalContext))
+        ->toBe('https://example.com/workflows/pets.arazzo.yaml')
+        ->and($engine->resolveValue('{$sourceDescriptions.petstore.url}', $evalContext))
+        ->toBe('https://petstore.example.com/openapi.yaml')
+        ->and($engine->resolveValue(new SpecExpression('$self'), $evalContext))
+        ->toBe('https://example.com/workflows/pets.arazzo.yaml');
 });

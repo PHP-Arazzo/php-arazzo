@@ -6,11 +6,11 @@ namespace Alama\Arazzo\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\ReplacementTargetResolverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -63,7 +63,8 @@ final class SoapRequestBuilder
             throw SoapExecutionException::namespaceMissing($step->stepId);
         }
 
-        $compiled = (new RequestCompiler($this->expression))->compile($step, $document, $context);
+        $evaluationContext = new EvaluationContext($context, $step, $document);
+        $compiled = (new RequestCompiler($this->expression))->compile($evaluationContext);
         $inputs = $compiled['resolvedInputs'];
 
         $target = $this->override($inputs, 'url') ?? $this->override($inputs, 'location') ?? $normalized->resolvedServerUrl;
@@ -71,12 +72,12 @@ final class SoapRequestBuilder
             throw SoapExecutionException::targetEndpointMissing($step->stepId);
         }
 
-        $soapAction = $this->override($inputs, 'soapAction') ?? $this->declaredSoapAction($normalized);
+        $soapAction = $this->override($inputs, 'soapAction') ?? $this->declaredSoapAction($resolved);
         $operationName = $resolved->operationName ?? $normalized->path;
         $bodyParameters = array_diff_key($inputs, array_flip(self::OVERRIDE_PARAMETERS));
 
         $envelope = SoapEnvelope::build($operationName, $namespace, $bodyParameters, $executionId, $soapVersion);
-        $this->applyReplacements($step, $context, $envelope);
+        $this->applyReplacements($evaluationContext, $envelope);
 
         $request = $this->requestFactory->createRequest('POST', $target);
         $request = $request->withBody($this->streamFactory->createStream((string) $envelope));
@@ -94,9 +95,9 @@ final class SoapRequestBuilder
         return is_string($value) && $value !== '' ? $value : null;
     }
 
-    private function declaredSoapAction(NormalizedOpenApiOperation $normalized): ?string
+    private function declaredSoapAction(ResolvedOperation $resolved): ?string
     {
-        $soapAction = $normalized->headerParameters['SOAPAction']['value'] ?? null;
+        $soapAction = $resolved->normalized->headerParameters['SOAPAction']['value'] ?? null;
 
         return is_string($soapAction) && $soapAction !== '' ? $soapAction : null;
     }
@@ -107,10 +108,10 @@ final class SoapRequestBuilder
      * address array-shaped bodies and are handled by RequestCompiler /
      * PayloadReplacer instead; only DOM-resolvable xpath targets land here.
      */
-    private function applyReplacements(Step $step, WorkflowContext $context, SoapEnvelope $envelope): void
+    private function applyReplacements(EvaluationContext $evaluationContext, SoapEnvelope $envelope): void
     {
         $resolver = $this->replacementResolver;
-        $replacements = $step->io->requestBody->replacements ?? [];
+        $replacements = $evaluationContext->step?->io->requestBody->replacements ?? [];
 
         if ($resolver === null || $replacements === []) {
             return;
@@ -123,7 +124,7 @@ final class SoapRequestBuilder
                 continue;
             }
 
-            $value = $this->expression->resolveValue($replacement->value, $context, $step->stepId);
+            $value = $this->expression->resolveValue($replacement->value, $evaluationContext);
             $resolver->resolve($envelope->dom(), $replacement->target, $value);
         }
     }

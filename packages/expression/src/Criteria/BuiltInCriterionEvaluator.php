@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Criteria;
 
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
@@ -39,12 +40,7 @@ final readonly class BuiltInCriterionEvaluator
         EvaluationContext $context,
     ): bool {
         return match ($type) {
-            CriterionType::Simple => $this->conditionEvaluator->evaluate(
-                $criterion->condition,
-                $context->getWorkflowContext(),
-                $context->getCurrentStepId() ?? '',
-                $context->getDocument(),
-            ),
+            CriterionType::Simple => $this->conditionEvaluator->evaluate($criterion->condition, $context),
             CriterionType::Regex => $this->evaluateRegex($criterion, $root),
             CriterionType::JsonPath => $this->evaluateJsonPath($criterion, $root),
             CriterionType::XPath => $this->evaluateXPath($criterion, $root),
@@ -69,11 +65,12 @@ final readonly class BuiltInCriterionEvaluator
 
     private function evaluateJsonPath(SuccessCriterion $criterion, mixed $root): bool
     {
-        if (!is_array($root) && !is_object($root)) {
-            return false;
-        }
-
-        $result = $this->expression->jsonPath($criterion->condition, $root);
+        $result = $this->expression->evaluateRawSelector(
+            ExpressionType::JsonPath,
+            $criterion->condition,
+            $root,
+            $criterion->version,
+        );
 
         return !empty($result);
     }

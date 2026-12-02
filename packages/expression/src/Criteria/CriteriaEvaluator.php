@@ -23,6 +23,7 @@ use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Criteria\Interfaces\CriteriaEvaluatorInterface;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
+use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -106,9 +107,10 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
     public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection
     {
         $results = [];
+        $evaluationContext = new EvaluationContext($context, $step, $document);
 
         foreach ($criteria as $criterion) {
-            $result = $this->evaluateCriterion($criterion, $step, $context, $document);
+            $result = $this->evaluateCriterion($criterion, $step, $evaluationContext);
             $results[] = $result;
 
             $this->eventDispatcher->dispatch(
@@ -126,8 +128,7 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
     private function evaluateCriterion(
         SuccessCriterion $criterion,
         Step $step,
-        WorkflowContextInterface $context,
-        ?ArazzoDocument $document,
+        EvaluationContext $evaluationContext,
     ): CriterionResult {
         $type = $criterion->type ?? CriterionType::Simple;
 
@@ -135,18 +136,18 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
             $plugin = $this->criterionRegistry->resolve($criterion);
 
             if ($plugin !== null) {
-                return $this->evaluatePlugin($criterion, $plugin, $step, $context, $document);
+                return $this->evaluatePlugin($criterion, $plugin, $step, $evaluationContext);
             }
         }
 
         try {
-            $root = $this->resolveRoot($criterion, $type, $context, $step->stepId, $document);
+            $root = $this->resolveRoot($criterion, $type, $evaluationContext);
         } catch (\Throwable $exception) {
             return self::error($criterion, CriterionReason::ContextUnresolved, $exception->getMessage());
         }
 
         try {
-            $passed = $this->builtIn->evaluate($criterion, $type, $root, new EvaluationContext($context, $step->stepId, $document));
+            $passed = $this->builtIn->evaluate($criterion, $type, $root, $evaluationContext);
         } catch (ConditionSyntaxException $exception) {
             return self::error($criterion, CriterionReason::SyntaxError, $exception->getMessage());
         } catch (\Throwable $exception) {
@@ -160,17 +161,18 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
         SuccessCriterion $criterion,
         CriterionEvaluatorPluginInterface $plugin,
         Step $step,
-        WorkflowContextInterface $context,
-        ?ArazzoDocument $document,
+        EvaluationContext $evaluationContext,
     ): CriterionResult {
         try {
-            $root = $this->criterionRoot($criterion, $context, $step->stepId, $document);
+            $root = $this->criterionRoot($criterion, $evaluationContext);
         } catch (\Throwable $exception) {
             return self::error($criterion, CriterionReason::ContextUnresolved, $exception->getMessage());
         }
 
         try {
-            $passed = $plugin->evaluate($criterion, $root, $step, $context);
+            $passed = $plugin->evaluate($criterion, $root, $step, $evaluationContext->getWorkflowContext());
+        } catch (SelectorEvaluationException $exception) {
+            return self::error($criterion, CriterionReason::SelectorError, $exception->getMessage());
         } catch (\Throwable $exception) {
             return self::error($criterion, CriterionReason::PluginError, $exception->getMessage());
         }
@@ -187,9 +189,7 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
     private function resolveRoot(
         SuccessCriterion $criterion,
         CriterionType $type,
-        WorkflowContextInterface $context,
-        string $stepId,
-        ?ArazzoDocument $document,
+        EvaluationContext $evaluationContext,
     ): mixed {
         if ($type === CriterionType::Simple) {
             return null;
@@ -199,7 +199,7 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
             throw CriterionEvaluationException::regexRequiresContext();
         }
 
-        return $this->criterionRoot($criterion, $context, $stepId, $document);
+        return $this->criterionRoot($criterion, $evaluationContext);
     }
 
     /**
@@ -211,17 +211,15 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
      */
     private function criterionRoot(
         SuccessCriterion $criterion,
-        WorkflowContextInterface $context,
-        string $stepId,
-        ?ArazzoDocument $document,
+        EvaluationContext $evaluationContext,
     ): mixed {
         if ($criterion->context === null) {
-            return $this->responseBody($context, $stepId);
+            return $this->responseBody($evaluationContext);
         }
 
         $root = $this->expression->evaluate(
             new Expression($criterion->context),
-            new EvaluationContext($context, $stepId, $document),
+            $evaluationContext,
         );
 
         if ($root === null) {
@@ -231,11 +229,14 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
         return $root;
     }
 
-    private function responseBody(WorkflowContextInterface $context, string $stepId): mixed
+    private function responseBody(EvaluationContext $evaluationContext): mixed
     {
-        $steps = $context->getSteps();
-        $stepData = $steps[$stepId] ?? null;
-        $response = is_array($stepData) ? ($stepData['response'] ?? null) : null;
+        $stepId = $evaluationContext->getCurrentStepId();
+        if ($stepId === null) {
+            return [];
+        }
+
+        $response = $evaluationContext->stepResponse($stepId);
 
         return is_array($response) ? ($response['body'] ?? []) : [];
     }
@@ -244,7 +245,7 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
     {
         $record = $context->getSteps()[$stepId] ?? null;
         if (!is_array($record)) {
-            return true;
+            return false;
         }
 
         $response = is_array($record['response'] ?? null) ? $record['response'] : [];
@@ -264,14 +265,17 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
 
     private static function isSuccessStatusCode(mixed $statusCode): bool
     {
-        if (!is_int($statusCode) && !is_string($statusCode)) {
-            // No status code recorded yet (e.g. mocked transports); fall back to pass.
-            return true;
+        if (is_int($statusCode)) {
+            return $statusCode >= 200 && $statusCode < 300;
         }
 
-        $code = (int) $statusCode;
+        if (is_string($statusCode) && ctype_digit($statusCode)) {
+            $code = (int) $statusCode;
 
-        return $code >= 200 && $code < 300;
+            return $code >= 200 && $code < 300;
+        }
+
+        return false;
     }
 
     private static function result(SuccessCriterion $criterion, bool $passed): CriterionResult

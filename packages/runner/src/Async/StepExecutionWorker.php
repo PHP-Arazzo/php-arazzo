@@ -228,7 +228,7 @@ class StepExecutionWorker
         ]);
 
         if ($step->isReceiveAction() && $step->target->correlationId !== null && $step->target->channelPath !== null) {
-            $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step->stepId));
+            $evaluated = $this->expression->evaluate($step->target->correlationId, new EvaluationContext($context, $step));
             $correlationIdValue = is_scalar($evaluated) ? (string) $evaluated : '';
             $this->events->dispatch(new CorrelationPendingEvent(
                 $executionId,

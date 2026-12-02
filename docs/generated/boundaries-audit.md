@@ -118,11 +118,12 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
 | `document` | `KnownOperations` | `contracts` | 3 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
-| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Document` |
+| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Validator` |
 | `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
-| `document` | `ValidationResult` | `contracts` | 3 | `Document` |
-| `document` | `ValidatorPolicy` | `contracts` | 3 | `Document` |
+| `document` | `ValidationResult` | `contracts` | 3 | `Validator` |
+| `document` | `ValidatorPolicy` | `contracts` | 3 | `HttpStepSuccessCriteriaRule` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |
+| `engine` | `EvaluationContext` | `expression` | 1 | `RequestCompiler` |
 | `engine` | `SystemClock` | `contracts` | 1 | `RetryPolicy` |
 | `expression` | `AsCriterionPlugin` | `contracts` | 2 | `CriterionEvaluatorRegistry` |
 | `expression` | `AsExpressionPlugin` | `contracts` | 2 | `ExpressionEvaluatorRegistry` |
@@ -136,7 +137,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `AsOperationExecutorPlugin` | `contracts` | 2 | `AsyncApiStepExecutor` |
 | `protocol-http` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
 | `protocol-http` | `Credential` | `contracts` | 1 | `SourcePolicyApplicator` |
-| `protocol-http` | `EvaluationContext` | `expression` | 3 | `StepOutputExtractor` |
+| `protocol-http` | `EvaluationContext` | `expression` | 4 | `HttpStepPipeline` |
 | `protocol-http` | `ExpressionEvaluator` | `expression` | 1 | `AsyncApiPathInterpolator` |
 | `protocol-http` | `IdempotencyKeyInjector` | `engine` | 3 | `HttpStepPipeline` |
 | `protocol-http` | `NullTracer` | `contracts` | 2 | `DefaultOpenApiExecutor` |
@@ -157,6 +158,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-rpc` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `ProtoSourceNormalizer` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
+| `protocol-rpc` | `EvaluationContext` | `expression` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `NullTracer` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `RequestCompiler` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `ReusableParameterResolver` | `engine` | 1 | `RpcRequestBuilder` |
@@ -166,6 +168,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-soap` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `WsdlSourceNormalizer` |
 | `protocol-soap` | `AsValidationRulePlugin` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
+| `protocol-soap` | `EvaluationContext` | `expression` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `NullTracer` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `RequestCompiler` | `engine` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `SourcePolicy` | `contracts` | 1 | `SoapOperationExecutor` |

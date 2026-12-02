@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Expression\Plugins\Criterion;
 use Alama\Arazzo\Contracts\Attributes\AsCriterionPlugin;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
@@ -40,16 +41,15 @@ final readonly class JsonPathCriterionPlugin implements CriterionEvaluatorPlugin
 
     public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool
     {
-        // $context is the root the criterion applies to: the resolved `context`
-        // expression when the criterion declares one, otherwise the response
-        // body. It need not be structured: a JSONPath query over anything else
-        // cannot match, the same answer jsonPath() gives for an empty collection.
-        if (!is_array($context) && !is_object($context)) {
-            return false;
-        }
-
-        // Delegate to the public expression API.
-        $result = $this->expression->jsonPath($criterion->condition, $context);
+        // Delegate through the raw selector seam so version validation runs
+        // consistently (failing fast even on non-array/object roots), while
+        // valid versions over scalar roots return null -> false.
+        $result = $this->expression->evaluateRawSelector(
+            ExpressionType::JsonPath,
+            $criterion->condition,
+            $context,
+            $criterion->version,
+        );
 
         // Truthiness: non-empty array or non-false/non-null scalar
         if (is_array($result)) {

@@ -12,11 +12,14 @@ use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
+use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
+use Alama\Arazzo\Contracts\Spec\RequestBody;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -30,12 +33,13 @@ use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
 use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Expression as ExpressionFacade;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Plugins\OperationExecutor\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
@@ -50,7 +54,7 @@ use RuntimeException;
 
 class SoapExecutorMockEngine extends TestExpression
 {
-    public function evaluate(Expression $expression, EvaluationInputInterface $context): mixed
+    public function evaluate(Expression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
     }
@@ -76,24 +80,24 @@ class SoapExecutorMockEngine extends TestExpression
         return [];
     }
 
-    public function evaluateSelector(Selector $selector, WorkflowContextInterface $context, string $stepId): mixed
+    public function evaluateSelector(Selector $selector, EvaluationContext $context): mixed
     {
         return null;
     }
 
-    public function interpolate(string $value, WorkflowContextInterface $context, string $stepId): string
+    public function interpolate(string $value, EvaluationContext $context): string
     {
         return $value;
     }
 
-    public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed
+    public function resolveValue(mixed $value, EvaluationContext $context): mixed
     {
         if (is_string($value)) {
-            return $this->interpolate($value, $context, $stepId ?? '');
+            return $this->interpolate($value, $context);
         }
 
         if ($value instanceof Expression) {
-            return $this->evaluate($value, new EvaluationContext($context, $stepId));
+            return $this->evaluate($value, $context);
         }
 
         return $value;
@@ -414,4 +418,53 @@ it('wraps resolver RuntimeException as ExecutionException', function (): void {
 
     expect(fn () => $executor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'SOAP resolution failed');
+});
+
+it('forwards $document when resolving XPath payload replacements in SoapRequestBuilder', function (): void {
+    $psr17 = new HttpFactory();
+    $builder = new SoapRequestBuilder(
+        requestFactory: $psr17,
+        streamFactory: $psr17,
+        expression: ExpressionFacade::create(),
+        replacementResolver: new XPathReplacementTargetResolver(),
+    );
+
+    $document = new ArazzoDocument(
+        arazzo: '1.1.0',
+        info: new Info(title: 'Soap Doc', summary: null, description: null, version: '1.0.0'),
+        sourceDescriptions: [
+            new SourceDescription(name: 'calculator', url: 'https://calc.example.com/calculator.wsdl', type: SourceType::Wsdl),
+        ],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+        specVersion: SpecVersion::V1_1,
+        self: 'https://example.com/flows/calc.arazzo.yaml',
+    );
+
+    $step = new Step(
+        stepId: 'add',
+        description: null,
+        target: new StepTarget(operationName: '$sourceDescriptions.calculator.Add'),
+        flow: new StepFlow(),
+        io: new StepIo(
+            parameters: [new Parameter(name: 'note', in: null, value: 'placeholder')],
+            requestBody: new RequestBody(
+                contentType: 'application/xml',
+                payload: null,
+                replacements: [
+                    new PayloadReplacement(
+                        target: "//*[local-name()='note']",
+                        value: '{$self}|{$sourceDescriptions.calculator.url}',
+                        targetSelectorType: 'xpath',
+                    ),
+                ],
+            ),
+        ),
+    );
+
+    $request = $builder->build($step, soapExecutorContext(), $document, soapExecutorResolvedOperation(), 'exec-1');
+
+    expect((string) $request->getBody())
+        ->toContain('https://example.com/flows/calc.arazzo.yaml|https://calc.example.com/calculator.wsdl');
 });

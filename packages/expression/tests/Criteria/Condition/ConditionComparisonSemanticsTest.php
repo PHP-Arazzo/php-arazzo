@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Tests\Expression\Criteria;
 
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\ExpressionInterface;
 
@@ -30,12 +31,12 @@ use Alama\Arazzo\Expression\ExpressionInterface;
  * |---|---|---|---|---|
  * | 1 | `==`/`!=` on strings | MUST be case-insensitive | `strcasecmp` (ASCII) | conformant |
  * | 2 | `3 == 3.0` (int vs float) | numbers are one JSON type; comparisons are loose | compared with `===` before #157, so 3 != 3.0 | divergent — fixed here |
- * | 3 | Numeric string vs number (`'3' == 3`) | only "loose comparisons" is stated; no coercion algorithm | numeric-looking strings are coerced to int/float | unspecified — pinned |
- * | 4 | `<`, `>`, `<=`, `>=` with a non-numeric side | no cross-type ordering is defined | false | unspecified — pinned |
+ * | 3 | Numeric string vs number (`'3' == 3`) vs two numeric strings (`'007' == '7'`) | only "loose comparisons" is stated; no coercion algorithm | mixed number-vs-decimal-string coerces; two strings never coerce numerically and compare with `strcasecmp` | unspecified — pinned |
+ * | 4 | `<`, `>`, `<=`, `>=` with strings or non-numeric side | no cross-type ordering is defined | false for two strings (`'10' > '9'`) or any non-numeric side; mixed numeric string vs number coerces (`'10' > 9`) | unspecified — pinned |
  * | 5 | Truthiness of a standalone value | not defined; literals are typed but a condition is an assertion | `''`, `'0'`, `0`, `0.0`, `[]`, `null`, `false` are false | unspecified — pinned |
  * | 6 | `&&`/`||` short-circuit | not stated | short-circuits: the right operand is not evaluated | unspecified — pinned |
  * | 7 | `''` inside a single-quoted string | MUST escape a literal `'` as `''` | the first `'` closed the literal, so `'it''s'` was a syntax error | divergent — fixed here |
- * | 8 | Double-quoted string literals | authors MUST use single quotes | accepted as well | lenient extension — pinned, not a misreading of conformant documents |
+ * | 8 | Double-quoted string literals | authors MUST use single quotes | accepted as a lenient extension with `\"` and `\\` escapes (other `\x` sequences stay verbatim); single-quoted strings stay `''`-only | lenient extension — pinned, not a misreading of conformant documents |
  * | 9 | Non-ASCII case folding | "case insensitive", with no folding algorithm named | ASCII-only `strcasecmp` | unspecified — pinned as a limitation |
  *
  * The spec defines no ABNF for simple conditions: the only ABNF is the Runtime
@@ -54,6 +55,9 @@ function comparisonContext(): WorkflowContext
                 'n' => 3,
                 'f' => 3.0,
                 'quote' => "it's",
+                'doubleQuote' => 'say "hi"',
+                'backslash' => 'C:\\temp',
+                'trailingBackslash' => 'ends \\',
                 'empty' => [],
                 'zeroString' => '0',
                 'nil' => null,
@@ -64,7 +68,7 @@ function comparisonContext(): WorkflowContext
 function evalComparison(string $condition, ?ExpressionInterface $engine = null): bool
 {
     return (new ConditionEvaluator($engine ?? Expression::create()))
-        ->evaluate($condition, comparisonContext(), 's1');
+        ->evaluate($condition, new EvaluationContext(comparisonContext(), 's1'));
 }
 
 it('pins string equality and inequality as case-insensitive (spec: MUST)', function (): void {
@@ -83,19 +87,30 @@ it('treats an integer and a float of the same value as equal (spec: one JSON num
         ->and(evalComparison('$response.body#/n != 3.0'))->toBeFalse();
 });
 
-it('pins numeric-string coercion for loose equality (spec: unspecified)', function (): void {
+it('pins numeric-string coercion for loose equality and refuses string-vs-string numeric coercion (spec: unspecified)', function (): void {
     expect(evalComparison('$response.body#/n == \'3\''))->toBeTrue()
         ->and(evalComparison('\'3\' == 3'))->toBeTrue()
         ->and(evalComparison('\'3.0\' == 3'))->toBeTrue()
-        // Exponent notation is a valid JSON number but not a numeric string here.
+        // Two strings never coerce numerically (prevents '007' == '7' false positives).
+        ->and(evalComparison('\'007\' == \'7\''))->toBeFalse()
+        ->and(evalComparison('\'007\' != \'7\''))->toBeTrue()
+        ->and(evalComparison('\'1.0\' == \'1\''))->toBeFalse()
+        ->and(evalComparison('\' 7 \' == \'7\''))->toBeFalse()
+        // Exponent notation is a valid JSON number literal, not a coerced numeric string.
         ->and(evalComparison('\'1e3\' == 1000'))->toBeFalse()
+        ->and(evalComparison('1e3 == 1000'))->toBeTrue()
+        ->and(evalComparison('1.5e-2 == 0.015'))->toBeTrue()
+        ->and(evalComparison('-2E+3 == -2000'))->toBeTrue()
+        ->and(evalComparison('1e3 > 999'))->toBeTrue()
         ->and(evalComparison('\'abc\' == 0'))->toBeFalse();
 });
 
-it('pins ordered comparison as false when either side is not numeric (spec: unspecified)', function (): void {
-    // Numeric strings coerce; two strings get no lexicographic ordering, so the
-    // case-insensitivity rule cannot even be applied to '<' between strings.
+it('pins ordered comparison as false for two strings or when either side is not numeric (spec: unspecified)', function (): void {
+    // Mixed numeric string vs number coerces; two strings get no ordering at all.
     expect(evalComparison('\'10\' > 9'))->toBeTrue()
+        ->and(evalComparison('\'10\' > \'9\''))->toBeFalse()
+        ->and(evalComparison('\'2\' < \'10\''))->toBeFalse()
+        ->and(evalComparison('\'10\' >= \'10\''))->toBeFalse()
         ->and(evalComparison('$response.body#/status < \'ZZZ\''))->toBeFalse()
         ->and(evalComparison('\'abc\' < \'abd\''))->toBeFalse()
         ->and(evalComparison('\'A\' < \'a\''))->toBeFalse()
@@ -139,9 +154,16 @@ it('supports the spec escape for a literal single quote', function (): void {
         ->and(evalComparison('\'it\'\'s\' != \'its\''))->toBeTrue();
 });
 
-it('accepts double-quoted literals as a lenient extension (spec: authors MUST use single quotes)', function (): void {
+it('accepts double-quoted literals as a lenient extension with quote and backslash escapes (spec: authors MUST use single quotes)', function (): void {
     expect(evalComparison('$response.body#/status == "OK"'))->toBeTrue()
-        ->and(evalComparison('$response.body#/quote == "it\'s"'))->toBeTrue();
+        ->and(evalComparison('$response.body#/quote == "it\'s"'))->toBeTrue()
+        ->and(evalComparison('$response.body#/doubleQuote == "say \\"hi\\""'))->toBeTrue()
+        ->and(evalComparison('$response.body#/backslash == "C:\\\\temp"'))->toBeTrue()
+        ->and(evalComparison('$response.body#/backslash == "C:\\temp"'))->toBeTrue()
+        ->and(evalComparison('$response.body#/trailingBackslash == "ends \\\\"'))->toBeTrue()
+        // Single-quoted strings keep backslashes strictly literal per Arazzo spec.
+        ->and(evalComparison('$response.body#/backslash == \'C:\\temp\''))->toBeTrue()
+        ->and(evalComparison('$response.body#/trailingBackslash == \'ends \\'.'\''))->toBeTrue();
 });
 
 it('pins non-ASCII case comparison to ASCII folding (spec: unspecified algorithm)', function (): void {

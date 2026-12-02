@@ -24,6 +24,7 @@ use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 function capabilityStep(?RequestBody $body = null, array $criteria = [], array $outputs = []): Step
@@ -91,7 +92,7 @@ it('evaluates selectors rooted at the current step', function (): void {
 
     $selector = new Selector(null, '$.users[0].id', ExpressionType::JsonPath);
 
-    expect($engine->evaluateSelector($selector, $context, 's1'))->toBe(1);
+    expect($engine->evaluateSelector($selector, new EvaluationContext($context, 's1')))->toBe(1);
 });
 
 it('reports xpath supported versions and evaluates xpath directly through expression engine', function (): void {
@@ -106,7 +107,7 @@ it('interpolates expression references into strings', function (): void {
     $engine = Expression::create();
     $context = (new WorkflowContext('def_1'))->withInput('name', 'Ada');
 
-    expect($engine->interpolate('Hello {$inputs.name}!', $context, 's1'))->toBe('Hello Ada!');
+    expect($engine->interpolate('Hello {$inputs.name}!', new EvaluationContext($context, 's1')))->toBe('Hello Ada!');
 });
 
 it('applies pointer payload replacements and delegates selector targets', function (): void {

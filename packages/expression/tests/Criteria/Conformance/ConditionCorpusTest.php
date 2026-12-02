@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Tests\Expression\Criteria\Conformance;
 
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
+use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 /**
@@ -45,7 +46,7 @@ it('evaluates the simple-conditions conformance corpus', function (array $entry)
     }
 
     $result = (new ConditionEvaluator(Expression::create()))
-        ->evaluate($entry['condition'], $context, $stepId);
+        ->evaluate($entry['condition'], new EvaluationContext($context, $stepId));
 
     expect($result)->toBe($entry['expected']);
 })->with($dataset);
