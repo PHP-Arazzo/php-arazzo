@@ -17,6 +17,25 @@ this file on a commit is a public API change — review it deliberately.
 #### `SystemClock` class
 - `public function now(): DateTimeImmutable`
 
+### `Alama\Arazzo\Contracts\Composition`
+
+#### `ObservabilityContext` class
+- `public function __construct(public ?LoggerInterface $logger = null, public ?TracerInterface $tracer = null, public ?EventDispatcherInterface $dispatcher = null, public ?ClockInterface $clock = null)`
+- `public function withClock(ClockInterface $clock): self`
+- `public function withEventDispatcher(EventDispatcherInterface $dispatcher): self`
+- `public function withLogger(LoggerInterface $logger): self`
+- `public function withTracer(TracerInterface $tracer): self`
+
+#### `ProtocolBindings` class
+- `public function __construct(public array $executors = [], public array $resolvers = [])`
+- `public function withResolver(OperationResolverInterface $resolver): self`
+
+#### `TransportContext` class
+- `public function __construct(public ClientInterface $psrClient, public HttpClientInterface $httpClient, public RequestFactoryInterface $requestFactory, public StreamFactoryInterface $streamFactory, public ?PendingCorrelationRegistryInterface $correlations = null)`
+- `public function uriFactory(): ?UriFactoryInterface`
+- `public function withCorrelations(PendingCorrelationRegistryInterface $correlations): self`
+- `public function withHttpClient(HttpClientInterface $httpClient): self`
+
 ### `Alama\Arazzo\Contracts\Data`
 
 #### `KnownOperations` class
@@ -123,6 +142,14 @@ this file on a commit is a public API change — review it deliberately.
 - `public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool;`
 - `public function supports(CriterionType|SuccessCriterion $criterion): bool;`
 
+#### `DocumentInterface` interface
+- `public function load(string $path): ArazzoDocument;`
+- `public function loadFromJson(string $content, string $virtualPath = 'inline.json'): ArazzoDocument;`
+- `public function loadFromYaml(string $content, string $virtualPath = 'inline.yaml'): ArazzoDocument;`
+- `public function validate(ArazzoDocument $document, ?KnownOperations $operations = null, ?SourceResolutionCollection $sourceResolutions = null, ): ValidationResult;`
+- `public function validateInputs(ArazzoDocument $document, string $workflowId, array $inputs): ValidationResult;`
+- `public function withRule(ValidationRuleInterface $rule): static;`
+
 #### `ExpressionEvaluatorPluginInterface` interface
 - `public function evaluate(Expression $expression, mixed $context): mixed;`
 - `public function supports(Expression $expression): bool;`
@@ -134,7 +161,12 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `OperationExecutorPluginInterface` interface
 - `public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome;`
+- `public function protocol(): ?OperationProtocol;`
 - `public function supports(Step $step, ArazzoDocument $document): bool;`
+
+#### `OperationResolverInterface` interface
+- `public function resolve(Step $step, ArazzoDocument $document): ResolvedOperation;`
+- `public function supportsStep(Step $step, ArazzoDocument $document): bool;`
 
 #### `PluginInterface` interface
 - `public function name(): string;`
@@ -764,10 +796,13 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed;`
 - `public function supportedSelectorVersions(ExpressionType $type): array;`
 - `public function test(string $raw): bool;`
+- `public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static;`
+- `public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static;`
+- `public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static;`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
 
 ### `Expression` class
-- `public function __construct(?ExpressionEvaluatorRegistry $expressionRegistry = null, ?CriterionEvaluatorRegistry $criterionRegistry = null, ?EventDispatcherInterface $eventDispatcher = null)`
+- `public function __construct(?ExpressionEvaluatorRegistry $expressionRegistry = null, ?CriterionEvaluatorRegistry $criterionRegistry = null, ?EventDispatcherInterface $eventDispatcher = null, ?SelectorPluginRegistry $selectorRegistry = null)`
 - `public function evaluate(SpecExpression $expression, EvaluationInputInterface $context): mixed`
 - `public function evaluateCriteria(array $criteria, Step $step, WorkflowContextInterface $context, ?ArazzoDocument $document = null): CriterionResultCollection`
 - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
@@ -785,6 +820,9 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolveValue(mixed $value, WorkflowContextInterface $context, ?string $stepId = null): mixed`
 - `public function supportedSelectorVersions(ExpressionType $type): array`
 - `public function test(string $raw): bool`
+- `public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static`
+- `public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static`
+- `public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
 - `public static function create(?EventDispatcherInterface $eventDispatcher = null): self`
 
@@ -814,17 +852,21 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `CriterionEvaluatorRegistry` class
 - `public function all(): array`
+- `public function explicitPlugins(): array`
 - `public function register(CriterionEvaluatorPluginInterface $plugin): void`
 - `public function resolve(CriterionType|SuccessCriterion $criterion): ?CriterionEvaluatorPluginInterface`
+- `public function snapshot(): self`
+- `public function withPlugin(CriterionEvaluatorPluginInterface $plugin): self`
 - `public static function create(?ExpressionInterface $expression = null): self`
-- `public static function reset(): void`
 
 #### `ExpressionEvaluatorRegistry` class
 - `public function all(): array`
+- `public function explicitPlugins(): array`
 - `public function register(ExpressionEvaluatorPluginInterface $plugin): void`
 - `public function resolve(Expression $expression): ?ExpressionEvaluatorPluginInterface`
+- `public function snapshot(): self`
+- `public function withPlugin(ExpressionEvaluatorPluginInterface $plugin): self`
 - `public static function create(?ExpressionInterface $expression = null): self`
-- `public static function reset(): void`
 
 ### `Alama\Arazzo\Expression\Data`
 
@@ -951,6 +993,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `Sources` class
 - `public function __construct(?SourceResolverInterface $resolver = null, array $normalizers = [], array $documents = [], ?FetchPolicy $policy = null, ?SourcesRuntimeConfig $runtime = null)`
+- `public function fetch(string $urlOrPath, string $basePath = ''): string`
 - `public function findNormalizer(SourceType $type): ?SourceNormalizerInterface`
 - `public function inspectSources(ArazzoDocument $document, string $basePath = ''): SourceInspectionResult`
 - `public function knownOperations(ArazzoDocument $document, string $basePath = ''): KnownOperations`
@@ -966,6 +1009,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function create(): self`
 
 #### `SourcesInterface` interface
+- `public function fetch(string $urlOrPath, string $basePath = ''): string;`
 - `public function inspectSources(ArazzoDocument $document, string $basePath = ''): SourceInspectionResult;`
 - `public function knownOperations(ArazzoDocument $document, string $basePath = ''): KnownOperations;`
 - `public function normalizeSources(ArazzoDocument $document, string $basePath = ''): ResolvedOperationCollection;`
@@ -1060,14 +1104,6 @@ this file on a commit is a public API change — review it deliberately.
 
 ## document
 
-### `DocumentInterface` interface
-- `public function load(string $path): ArazzoDocument;`
-- `public function loadFromJson(string $content, string $virtualPath = 'inline.json'): ArazzoDocument;`
-- `public function loadFromYaml(string $content, string $virtualPath = 'inline.yaml'): ArazzoDocument;`
-- `public function validate(ArazzoDocument $document, ?KnownOperations $operations = null, ?SourceResolutionCollection $sourceResolutions = null, ): ValidationResult;`
-- `public function validateInputs(ArazzoDocument $document, string $workflowId, array $inputs): ValidationResult;`
-- `public function withRule(ValidationRuleInterface $rule): static;`
-
 ### `Alama\Arazzo\Document`
 
 #### `Document` class
@@ -1081,10 +1117,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withRule(ValidationRuleInterface $rule): static`
 - `public function withValidatorPolicy(ValidatorPolicy $policy): self`
 - `public static function create(): self`
-
-#### `OperationResolverInterface` interface
-- `public function resolve(Step $step, ArazzoDocument $document): ResolvedOperation;`
-- `public function supportsStep(Step $step, ArazzoDocument $document): bool;`
 
 ### `Alama\Arazzo\Document\Parser`
 
@@ -1166,6 +1198,11 @@ this file on a commit is a public API change — review it deliberately.
 - `public function classify(StepExecutionOutcome|Throwable $target): string`
 - `public function toTransportException(StepExecutionOutcome|Throwable $target, string $targetUrl = '', string $requestMethod = '', ): ?TransportException`
 
+### `Alama\Arazzo\Engine\Protocol`
+
+#### `ProtocolExtensionInterface` interface
+- `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings;`
+
 ### `Alama\Arazzo\Runtime\Policy`
 
 #### `RetryPolicy` class
@@ -1197,7 +1234,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withPolicy(HttpPolicy $policy): self`
 - `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
 - `public function withTracer(TracerInterface $tracer): self`
-- `public static function create(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourcesInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
+- `public static function create(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourceResolverInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
 
 ### `Alama\Arazzo\Protocol\Http\Enum`
 
@@ -1218,10 +1255,19 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function emptyAllowedSchemes(): self`
 - `public static function emptyHeaderName(): self`
 - `public static function emptySourceName(): self`
+- `public static function invalidScope(string $scope): self`
 - `public static function negativeMaxRedirects(int $value): self`
 - `public static function nestedSourceOverrides(string $sourceName): self`
 - `public static function nonPositiveLimit(string $field, int|float $value): self`
 - `public static function nonPositiveRequestsPerSecond(float $value): self`
+
+### `Alama\Arazzo\Protocol\Http\Plugins\Protocol`
+
+#### `HttpProtocolExtension` class
+- `public function __construct(private ?HttpPolicy $policy = null)`
+- `public function consume(string $correlationId): void`
+- `public function create(string $correlationId, string $executionId, string $stepId, string $channelPath, ?int $timeoutSeconds = null): void`
+- `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
 
 ### `Alama\Arazzo\Protocol\Http\Policy`
 
@@ -1293,12 +1339,24 @@ this file on a commit is a public API change — review it deliberately.
 #### `OpenApiOperationHandle` class
 - `public function __construct(ResolvedOperation $operation, public readonly OpenApi $openApi, public readonly Operation $cebeOperation)`
 
+## protocol-rpc
+
+### `Alama\Arazzo\Protocol\Rpc\Plugins\Protocol`
+
+#### `RpcProtocolExtension` class
+- `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
+
 ## protocol-soap
 
 ### `Alama\Arazzo\Protocol\Soap\Exceptions`
 
 #### `UnsupportedSourceVersionException` class
 - `public static function forVersion(string $version, string $sourceName): self`
+
+### `Alama\Arazzo\Protocol\Soap\Plugins\Protocol`
+
+#### `SoapProtocolExtension` class
+- `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
 
 ## runner
 
@@ -1533,20 +1591,46 @@ this file on a commit is a public API change — review it deliberately.
 - `public function saveCorrelation(string $correlationId, string $executionId, string $stepId, string $channelPath, ?int $timeoutSeconds = null, ): void`
 - `public function statusOf(string $executionId): ?ExecutionStatus`
 
+## core
+
+### `Alama\Arazzo`
+
+#### `Arazzo` class
+- `public function asyncRunner(): AsyncRunnerInterface`
+- `public function document(): DocumentInterface`
+- `public function runner(): RunnerInterface`
+- `public function sources(): SourcesInterface`
+- `public function withExtension(ProtocolExtensionInterface $extension): self`
+- `public function withHttpPolicy(HttpPolicy $policy): self`
+- `public function withObservability(ObservabilityContext $observability): self`
+- `public function withSources(SourcesInterface $sources): self`
+- `public function withTransport(TransportContext $transport): self`
+- `public static function create(): self`
+
 ## cli
 
 ### `Alama\Arazzo\Cli\Console`
 
 #### `Application` class
-- `public function __construct()`
+- `public function __construct(?Arazzo $arazzo = null)`
+- `public function doRun(InputInterface $input, OutputInterface $output): int`
 
 ### `Alama\Arazzo\Cli\Console\Command`
 
+#### `ExplainCommand` class
+- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+
+#### `ListWorkflowsCommand` class
+- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+
+#### `RenderCommand` class
+- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+
 #### `RunCommand` class
-- `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly RunnerFactory $runnerFactory = new RunnerFactory(), private readonly RunExecutor $executor = new RunExecutor())`
+- `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?Arazzo $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 
 #### `ValidateCommand` class
-- `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader())`
+- `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?Arazzo $arazzo = null)`
 
 ### `Alama\Arazzo\Cli\Console\Config`
 

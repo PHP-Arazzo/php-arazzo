@@ -22,7 +22,7 @@ use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\Http\Exceptions\OpenApiResolutionException;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;

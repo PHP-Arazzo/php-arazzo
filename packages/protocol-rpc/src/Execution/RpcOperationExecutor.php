@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Soap\Plugins\OperationExecutor;
+namespace Alama\Arazzo\Protocol\Rpc\Execution;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
@@ -16,12 +16,10 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
-use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
-use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
-use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
-use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
-use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
+use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
+use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
@@ -29,26 +27,25 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * Operation protocol plugin executing steps bound to a WSDL-described SOAP
- * operation (plan F4.2).
+ * Operation protocol plugin executing steps bound to a protobuf-described RPC
+ * method (plan F5.1).
  *
- * Registered first (priority 50, below HttpStepExecutor's 100) so a WSDL step
- * is claimed here rather than falling through to the generic HTTP executor;
- * supports() only claims steps that resolve to a WSDL source.
+ * Registered at priority 50 (below HttpStepExecutor's 100) so an RPC step is
+ * claimed here rather than falling through to the generic HTTP executor;
+ * supports() only claims steps that resolve to a protobuf source.
  *
- * Outcome mapping (plan F4.2): SOAP faults (HTTP 200 with a fault envelope)
- * and transport failures become failed StepExecutionOutcomes carrying
- * `{'soap.faultcode', 'soap.faultstring'}` in the transfer meta; success
- * exposes the SoapResponseTransfer as `responseBody['transfer']`.
+ * Outcome mapping (plan F5.1): RPC errors (grpc-status / X-Twirp-Error /
+ * Connect-Error-Code) and transport failures become failed StepExecutionOutcomes
+ * carrying the RPC error keys in the transfer meta; success exposes the
+ * RpcResponseTransfer as `responseBody['transfer']`.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsOperationExecutorPlugin(OperationProtocol::Soap)]
-final class SoapOperationExecutor implements OperationExecutorPluginInterface
+final class RpcOperationExecutor implements OperationExecutorPluginInterface
 {
     /**
      * Below HttpStepExecutor::PLUGIN_PRIORITY (100): the registry tries lower
-     * priorities first, so WSDL steps land here before the generic executor.
+     * priorities first, so RPC steps land here before the generic executor.
      */
     public const PLUGIN_PRIORITY = 50;
 
@@ -58,34 +55,23 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
 
     public function __construct(
         private OperationResolverInterface $operationResolver,
-        private SoapRequestBuilder $requestBuilder,
+        private RpcRequestBuilder $requestBuilder,
         private HttpClientInterface $httpClient,
-        private SoapResponseTransferMapper $responseMapper,
-        private SoapFaultMapper $faultMapper,
+        private RpcResponseTransferMapper $responseMapper,
+        private RpcFailureMapper $failureMapper,
     ) {
         $this->logger = new NullLogger();
         $this->tracer = new NullTracer();
     }
 
-    public function withLogger(LoggerInterface $logger): self
+    public function protocol(): OperationProtocol
     {
-        $clone = clone $this;
-        $clone->logger = $logger;
-
-        return $clone;
-    }
-
-    public function withTracer(TracerInterface $tracer): self
-    {
-        $clone = clone $this;
-        $clone->tracer = $tracer;
-
-        return $clone;
+        return OperationProtocol::Rpc;
     }
 
     public function name(): string
     {
-        return 'soap';
+        return 'rpc';
     }
 
     public function priority(): int
@@ -104,43 +90,53 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         $sourcePolicy = $context->getActiveSourcePolicy();
         $timeoutSeconds = $step->flow->timeout ?? $sourcePolicy?->timeoutSeconds();
 
-        $span = $this->tracer->startSpan('arazzo.soap.request', [
+        $span = $this->tracer->startSpan('arazzo.rpc.request', [
             'arazzo.step.id' => $step->stepId,
         ]);
 
         try {
-            $request = $this->requestBuilder->build($step, $context, $document, $resolved, $executionId);
+            $request = $this->requestBuilder->build($step, $context, $document, $resolved);
             $request = $this->decorateRequest($request, $sourcePolicy);
             $response = $this->httpClient->sendRequest($request, $timeoutSeconds);
         } catch (ClientExceptionInterface $e) {
             $span->recordException($e);
             $span->setStatus(false, $e->getMessage());
             $span->end();
-            $this->logger->warning('SOAP transport request failed.', [
+            $this->logger->warning('RPC transport request failed.', [
                 'step' => $step->stepId,
                 'error' => $e->getMessage(),
             ]);
 
             // Transport-level failures become a synthetic 500 (HTTP precedent)
             // so failureActions apply identically to the sync adapter.
-            return $this->faultMapper->map(
-                new SoapResponseTransfer(status: 500, headers: [], rawBody: '', meta: ['error' => $e->getMessage()]),
+            return $this->failureMapper->map(
+                new RpcResponseTransfer(status: 500, headers: [], rawBody: '', views: [], meta: ['error' => $e->getMessage()]),
                 'transport',
             );
         }
 
-        $transfer = $this->responseMapper->map($response);
+        $protocol = $resolved->rpcProtocol;
+        if ($protocol === null) {
+            $span->setStatus(false, 'rpc_protocol_missing');
+            $span->end();
+
+            throw RpcExecutionException::protocolMissing($step->stepId);
+        }
+
+        $bags = $resolved->normalized->requestBodies['application/protobuf'] ?? null;
+        $responseFields = RpcFieldBag::normalize(is_array($bags) ? ($bags['responseFields'] ?? []) : []);
+        $transfer = $this->responseMapper->map($response, $protocol, $responseFields);
 
         if ($transfer->hasFailure()) {
             $category = $transfer->failureCategory() ?? 'transport';
             $span->setStatus(false, $category);
             $span->end();
-            $this->logger->warning('SOAP operation returned fault or transport error.', [
+            $this->logger->warning('RPC operation returned error.', [
                 'step' => $step->stepId,
                 'category' => $category,
             ]);
 
-            return $this->faultMapper->map($transfer, $category);
+            return $this->failureMapper->map($transfer, $category);
         }
 
         $statusCode = $transfer->httpStatusCode();
@@ -148,7 +144,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         $span->setStatus(true);
         $span->end();
 
-        $this->logger->debug('Executed SOAP operation.', [
+        $this->logger->debug('Executed RPC operation.', [
             'step' => $step->stepId,
             'status' => $statusCode,
         ]);
@@ -158,7 +154,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
             outputs: [],
             responseBody: ['transfer' => $transfer],
             responseHeaders: $transfer->headers(),
-            rawBody: $transfer->rawXmlBody(),
+            rawBody: $transfer->rawPayload(),
         );
     }
 
@@ -186,7 +182,23 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         try {
             return $this->operationResolver->resolve($step, $document);
         } catch (RuntimeException $e) {
-            throw SoapExecutionException::resolutionFailed($step->stepId, $e);
+            throw RpcExecutionException::resolutionFailed($step->stepId, $e);
         }
+    }
+
+    public function withLogger(LoggerInterface $logger): self
+    {
+        $clone = clone $this;
+        $clone->logger = $logger;
+
+        return $clone;
+    }
+
+    public function withTracer(TracerInterface $tracer): self
+    {
+        $clone = clone $this;
+        $clone->tracer = $tracer;
+
+        return $clone;
     }
 }

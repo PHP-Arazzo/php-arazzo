@@ -29,11 +29,11 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Execution/DefaultOpenApiExecutor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Execution/StepOutputExtractor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/HttpProtocol.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Plugins/OperationExecutor/AsyncApiStepExecutor.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Execution/AsyncApiStepExecutor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Resolver/OpenApiOperationResolver.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-rpc/src/Execution/RpcRequestBuilder.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-rpc/src/Plugins/OperationExecutor/RpcOperationExecutor.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-soap/src/Plugins/OperationExecutor/SoapOperationExecutor.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-rpc/src/Execution/RpcOperationExecutor.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-soap/src/Execution/SoapOperationExecutor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/runner/src/Async/AsyncExecutionGraphAssembler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/runner/src/Async/CorrelationResumer.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/runner/src/Async/StepExecutionWorker.php"/>

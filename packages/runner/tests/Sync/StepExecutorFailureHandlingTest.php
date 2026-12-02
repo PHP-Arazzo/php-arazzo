@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Spec\Action\RetryAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
@@ -40,6 +41,11 @@ it('bypasses criteria evaluation and records null statusCode on transport failur
         public function priority(): int
         {
             return 100;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -87,6 +93,11 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
         public function priority(): int
         {
             return 100;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -152,6 +163,11 @@ it('honours onFailure retry on transport failure before failing', function (): v
         public function priority(): int
         {
             return 100;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

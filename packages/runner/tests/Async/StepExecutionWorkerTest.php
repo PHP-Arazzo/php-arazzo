@@ -9,6 +9,7 @@ use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
@@ -198,6 +199,11 @@ class WorkerHandoffSuspendingExecutor implements OperationExecutorPluginInterfac
     public function priority(): int
     {
         return 100;
+    }
+
+    public function protocol(): ?OperationProtocol
+    {
+        return null;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool

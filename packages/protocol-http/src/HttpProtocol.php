@@ -5,20 +5,21 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Http;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
+use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpRuntimeContext;
+use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepPipeline;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\Execution\RequestSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
@@ -40,7 +41,7 @@ final readonly class HttpProtocol
     private function __construct(
         private ClientInterface $httpClient,
         private RequestFactoryInterface $requestFactory,
-        private SourcesInterface $sources,
+        private SourceResolverInterface $sources,
         private HttpRuntimeContext $runtime,
         private OutboundRateLimiter $rateLimiter = new OutboundRateLimiter(),
     ) {
@@ -50,7 +51,7 @@ final readonly class HttpProtocol
     public static function create(
         ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
-        ?SourcesInterface $sources = null,
+        ?SourceResolverInterface $sources = null,
         ?ExpressionInterface $expression = null,
     ): self {
         $resolvedClient = $httpClient ?? new Client();
@@ -74,10 +75,14 @@ final readonly class HttpProtocol
 
     public function withLogger(LoggerInterface $logger): self
     {
+        $sources = $this->sources instanceof SourcesInterface
+            ? $this->sources->withLogger($logger)
+            : $this->sources;
+
         return new self(
             $this->httpClient,
             $this->requestFactory,
-            $this->sources->withLogger($logger),
+            $sources,
             $this->runtime->withLogger($logger),
             $this->rateLimiter,
         );
@@ -85,10 +90,14 @@ final readonly class HttpProtocol
 
     public function withTracer(TracerInterface $tracer): self
     {
+        $sources = $this->sources instanceof SourcesInterface
+            ? $this->sources->withTracer($tracer)
+            : $this->sources;
+
         return new self(
             $this->httpClient,
             $this->requestFactory,
-            $this->sources->withTracer($tracer),
+            $sources,
             $this->runtime->withTracer($tracer),
             $this->rateLimiter,
         );

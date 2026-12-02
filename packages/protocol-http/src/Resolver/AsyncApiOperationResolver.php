@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Resolver;
 
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
+use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Sources\Plugins\SourceNormalizer\AsyncApiSourceNormalizer;
 use Alama\Arazzo\Sources\Sources;
-use Alama\Arazzo\Sources\SourcesInterface;
 use Throwable;
 
 /**
@@ -27,7 +27,7 @@ class AsyncApiOperationResolver implements OperationResolverInterface
     private readonly AsyncApiPathInterpolator $interpolator;
 
     public function __construct(
-        private readonly SourcesInterface $sources,
+        private readonly SourceResolverInterface $sources,
         private readonly AsyncApiSourceNormalizer $normalizer = new AsyncApiSourceNormalizer(),
         ?AsyncApiPathInterpolator $interpolator = null,
         private readonly string $basePath = '',
@@ -35,7 +35,7 @@ class AsyncApiOperationResolver implements OperationResolverInterface
         $this->interpolator = $interpolator ?? new AsyncApiPathInterpolator();
     }
 
-    public static function create(?SourcesInterface $sources = null, string $basePath = ''): self
+    public static function create(?SourceResolverInterface $sources = null, string $basePath = ''): self
     {
         return new self($sources ?? Sources::create(), basePath: $basePath);
     }

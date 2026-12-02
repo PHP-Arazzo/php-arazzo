@@ -26,10 +26,6 @@ use Alama\Arazzo\Expression\Interpolator;
 use Alama\Arazzo\Expression\Plugins\ValidationRule\MessageRefRequiresReceiveRule;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
-afterEach(function (): void {
-    SelectorPluginRegistry::reset();
-});
-
 it('covers expression domain exception factories, ExpressionEvaluator::jsonPointer, and MessageRefRequiresReceiveRule', function (): void {
     $registry = SelectorPluginRegistry::create();
 

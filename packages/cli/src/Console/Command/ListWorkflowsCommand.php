@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
-use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Cli\Console\DocumentLoader;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -14,6 +15,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'list-workflows', description: 'List the workflows defined in an Arazzo document')]
 final class ListWorkflowsCommand extends Command
 {
+    public function __construct(
+        private readonly ?Arazzo $arazzo = null,
+    ) {
+        parent::__construct();
+    }
+
     protected function configure(): void
     {
         $this->addArgument('file', InputArgument::REQUIRED, 'Path to an Arazzo YAML/JSON document');
@@ -23,7 +30,11 @@ final class ListWorkflowsCommand extends Command
     {
         /** @var string $file */
         $file = $input->getArgument('file');
-        $document = Document::create()->load($file);
+
+        $document = DocumentLoader::load($this->arazzo, $file, $output);
+        if ($document === null) {
+            return Command::FAILURE;
+        }
 
         if ($document->workflows->isEmpty()) {
             $output->writeln('<comment>no workflows</comment>');

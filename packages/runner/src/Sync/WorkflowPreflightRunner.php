@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Sync;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 

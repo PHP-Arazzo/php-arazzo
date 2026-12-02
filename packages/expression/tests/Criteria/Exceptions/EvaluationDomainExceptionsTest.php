@@ -25,11 +25,6 @@ use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use stdClass;
 
-afterEach(function (): void {
-    ExpressionEvaluatorRegistry::reset();
-    CriterionEvaluatorRegistry::reset();
-});
-
 it('covers evaluation domain exception factories, CriteriaEvaluator defaults, and BuiltInCriterionEvaluator stringify/regex edge cases', function (): void {
     $parser = new Parser(new Lexer());
     expect(fn () => $parser->parse('== 1'))->toThrow(ConditionSyntaxException::class, "Unexpected '=='")
@@ -38,8 +33,6 @@ it('covers evaluation domain exception factories, CriteriaEvaluator defaults, an
         ->and(fn () => $parser->parse('foo == 1'))->toThrow(ConditionSyntaxException::class, "Unknown identifier 'foo'")
         ->and(fn () => (new AccessorParser())->split('not-an-expr'))->toThrow(ConditionSyntaxException::class, 'Malformed runtime expression');
 
-    ExpressionEvaluatorRegistry::reset();
-    CriterionEvaluatorRegistry::reset();
     expect(fn () => ExpressionEvaluatorRegistry::create())->toThrow(RegistryInitializationException::class, 'ExpressionEvaluatorRegistry')
         ->and(fn () => CriterionEvaluatorRegistry::create())->toThrow(RegistryInitializationException::class, 'CriterionEvaluatorRegistry');
 

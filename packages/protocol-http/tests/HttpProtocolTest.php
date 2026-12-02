@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -19,7 +20,6 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;

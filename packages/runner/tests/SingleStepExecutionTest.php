@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -37,6 +38,11 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
         public function priority(): int
         {
             return 0;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

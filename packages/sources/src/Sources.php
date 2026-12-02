@@ -70,6 +70,18 @@ final readonly class Sources implements SourcesInterface
         return new self();
     }
 
+    public function fetch(string $urlOrPath, string $basePath = ''): string
+    {
+        $scheme = $this->extractScheme($urlOrPath, $basePath);
+        $this->assertAllowedSchemeName($scheme, $urlOrPath);
+
+        if ($this->resolver instanceof SourceFetcherInterface) {
+            return $this->resolver->fetch($urlOrPath, $basePath);
+        }
+
+        throw SourceFetchException::noFetcherForScheme($scheme);
+    }
+
     public function resolve(SourceDescription $source, string $basePath = ''): SourceDocument
     {
         $span = $this->runtime->tracer->startSpan('arazzo.source.resolve', [
@@ -185,21 +197,36 @@ final readonly class Sources implements SourcesInterface
 
     private function assertAllowedScheme(SourceDescription $source, string $basePath = ''): void
     {
-        $canonicalTarget = UriReferenceResolver::resolve($source->url, $basePath);
+        $scheme = $this->extractScheme($source->url, $basePath, $source->scheme());
+        $this->assertAllowedSchemeName($scheme, $source->name);
+    }
+
+    private function extractScheme(string $urlOrPath, string $basePath = '', ?string $fallbackScheme = null): string
+    {
+        $canonicalTarget = UriReferenceResolver::resolve($urlOrPath, $basePath);
         if (str_starts_with($canonicalTarget, 'file://')) {
-            $scheme = 'file';
-        } else {
-            $parsed = parse_url($canonicalTarget, PHP_URL_SCHEME);
-            if (is_string($parsed) && strlen($parsed) > 1) {
-                $scheme = strtolower($parsed);
-            } else {
-                $scheme = $source->scheme();
-            }
+            return 'file';
         }
 
+        $parsed = parse_url($canonicalTarget, PHP_URL_SCHEME);
+        if (is_string($parsed) && strlen($parsed) > 1) {
+            return strtolower($parsed);
+        }
+
+        if ($fallbackScheme !== null) {
+            return $fallbackScheme;
+        }
+
+        $rawParsed = parse_url($urlOrPath, PHP_URL_SCHEME);
+
+        return is_string($rawParsed) && strlen($rawParsed) > 1 ? strtolower($rawParsed) : 'file';
+    }
+
+    private function assertAllowedSchemeName(string $scheme, string $sourceLabel): void
+    {
         if (!$this->policy->allowsScheme($scheme)) {
             $this->runtime->logger->warning('Source scheme disallowed by FetchPolicy.', [
-                'source' => $source->name,
+                'source' => $sourceLabel,
                 'scheme' => $scheme,
                 'allowed_schemes' => $this->policy->allowedSchemes,
             ]);

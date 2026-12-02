@@ -16,7 +16,7 @@ Regenerated before every commit.
 
 | Exception | Raised by |
 |---|---|
-| **InvalidArgumentException** | `ValidateConfigLoader` <small>cli:Console</small> |
+| **InvalidArgumentException** | `ValidateConfigLoader` <small>cli:Console</small>, `TransportContext` <small>contracts:Composition</small> |
 | **UnexpectedValueException** | `ValidateConfigLoader` <small>cli:Console</small> |
 | **AmbiguousStepException** | _(never raised in src)_ |
 | **ArazzoException** | _(never raised in src)_ |
@@ -102,7 +102,9 @@ Regenerated before every commit.
 
 | Caught type | Handled by | Flag |
 |---|---|---|
-| `AmbiguousStepException` | `RunPreflight` |  |
+| `ArazzoException` | `DocumentLoader` |  |
+| `ArazzoException` | `RunExecutor` |  |
+| `ArazzoException` | `RunPreflight` |  |
 | `AsyncApiResolutionException` | `AsyncApiStepExecutor` |  |
 | `ClientExceptionInterface` | `RpcOperationExecutor` |  |
 | `ClientExceptionInterface` | `SoapOperationExecutor` |  |
@@ -114,11 +116,10 @@ Regenerated before every commit.
 | `ExpressionSyntaxException` | `EmbeddedExpressionSplitter` |  |
 | `ExpressionSyntaxException` | `Parser` |  |
 | `InvalidArgumentException` | `StepOutputExtractor` |  |
+| `InvalidHttpPolicyException` | `RunExecutor` |  |
 | `JsonException` | `NativeJsonDecoder` |  |
 | `JsonException` | `AsyncApiStepExecutor` |  |
-| `LoaderException` | `RunPreflight` |  |
 | `ParseException` | `SymfonyYamlDecoder` |  |
-| `ParserException` | `RunPreflight` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `SoapOperationExecutor` |  |
 | `SchemaValidationException` | `RunExecutor` |  |
@@ -127,7 +128,7 @@ Regenerated before every commit.
 | `Throwable` | `ValidateCommand` |  |
 | `Throwable` | `CriteriaEvaluator` |  |
 | `Throwable` | `DefaultOpenApiExecutor` |  |
-| `Throwable` | `HttpStepExecutor` |  |
+| `Throwable` | `HttpStepPipeline` |  |
 | `Throwable` | `AsyncApiOperationResolver` |  |
 | `Throwable` | `CorrelationResumer` |  |
 | `Throwable` | `StepExecutionWorker` |  |
@@ -137,7 +138,6 @@ Regenerated before every commit.
 | `Throwable` | `SourceOperationsNormalizer` |  |
 | `Throwable` | `DefaultSourceResolver` |  |
 | `Throwable` | `Sources` |  |
-| `UnknownStepException` | `RunPreflight` |  |
 
 ## Safety interlocks
 

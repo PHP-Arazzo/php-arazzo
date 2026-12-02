@@ -17,24 +17,26 @@ when a boundary consciously moves.
 | Vendor | core refs | laravel refs | Policy in core |
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
-| `GuzzleHttp` | 14 | 0 | **forbidden** ⚠ |
+| `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 7 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 120 | 0 | allowed |
-| `Symfony` | 40 | 0 | **forbidden** ⚠ |
+| `Psr` | 129 | 0 | allowed |
+| `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 30 | 0 | **forbidden** ⚠ |
 
 ## Module detail
 
 | Package | Module | Vendor | References |
 |---|---|---|---:|
-| cli | `cli:Console` | `Psr` | 3 |
-| cli | `cli:Console` | `Symfony` | 37 |
+| cli | `cli:Console` | `Psr` | 1 |
+| cli | `cli:Console` | `Symfony` | 42 |
 | cli | `cli:Generator` | `Psr` | 3 |
 | contracts | `contracts:Clock` | `Psr` | 1 |
+| contracts | `contracts:Composition` | `Psr` | 7 |
 | contracts | `contracts:Discovery` | `Composer` | 1 |
 | contracts | `contracts:Interfaces` | `Psr` | 2 |
-| contracts | `contracts:Support` | `Psr` | 4 |
+| contracts | `contracts:Support` | `Psr` | 7 |
+| core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
 | document | `document:Plugins` | `JsonSchema` | 4 |
 | document | `document:Validator` | `JsonSchema` | 3 |
@@ -45,18 +47,15 @@ when a boundary consciously moves.
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
 | protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 6 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 24 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 31 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
-| protocol-http | `protocol-http:Plugins` | `Psr` | 6 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 7 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
 | protocol-http | `protocol-http:_` | `Psr` | 3 |
-| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 3 |
-| protocol-rpc | `protocol-rpc:Plugins` | `Psr` | 4 |
+| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 7 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
-| protocol-soap | `protocol-soap:Execution` | `Psr` | 3 |
-| protocol-soap | `protocol-soap:Plugins` | `Psr` | 4 |
+| protocol-soap | `protocol-soap:Execution` | `Psr` | 7 |
 | protocol-soap | `protocol-soap:Transfer` | `Psr` | 1 |
 | runner | `runner:Async` | `Psr` | 9 |
 | runner | `runner:Execution` | `Psr` | 7 |
@@ -71,9 +70,10 @@ when a boundary consciously moves.
 | sources | `sources:_` | `GuzzleHttp` | 1 |
 | sources | `sources:_` | `Psr` | 6 |
 
-**14 library boundary violation(s):**
-- `cli:Console` imports `Symfony\*` (37 refs)
+**15 library boundary violation(s):**
+- `cli:Console` imports `Symfony\*` (42 refs)
 - `contracts:Discovery` imports `Composer\*` (1 refs)
+- `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
 - `document:Plugins` imports `JsonSchema\*` (4 refs)
 - `document:Validator` imports `JsonSchema\*` (3 refs)
@@ -116,11 +116,11 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `document` | `AsValidationRulePlugin` | `contracts` | 56 | `StepParameterDuplicateRule` |
 | `document` | `ErrorCollector` | `contracts` | 58 | `StepParameterDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
-| `document` | `KnownOperations` | `contracts` | 3 | `Validator` |
+| `document` | `KnownOperations` | `contracts` | 2 | `Validator` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
-| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Validator` |
+| `document` | `SourceResolutionCollection` | `contracts` | 2 | `Validator` |
 | `document` | `SymbolTable` | `contracts` | 58 | `StepParameterDuplicateRule` |
-| `document` | `ValidationResult` | `contracts` | 3 | `Validator` |
+| `document` | `ValidationResult` | `contracts` | 2 | `Validator` |
 | `document` | `ValidatorPolicy` | `contracts` | 3 | `HttpStepSuccessCriteriaRule` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |
 | `engine` | `SystemClock` | `contracts` | 1 | `RetryPolicy` |
@@ -133,7 +133,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `StepSymbols` | `contracts` | 1 | `ExpressionUnresolvedStepRefRule` |
 | `expression` | `SymbolTable` | `contracts` | 16 | `ExpressionUnresolvedStepRefRule` |
 | `expression` | `WorkflowSymbols` | `contracts` | 5 | `ExpressionSite` |
-| `protocol-http` | `AsOperationExecutorPlugin` | `contracts` | 2 | `HttpStepExecutor` |
+| `protocol-http` | `AsProtocolPlugin` | `contracts` | 1 | `HttpProtocolExtension` |
 | `protocol-http` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
 | `protocol-http` | `Credential` | `contracts` | 1 | `SourcePolicyApplicator` |
 | `protocol-http` | `EvaluationContext` | `expression` | 3 | `StepOutputExtractor` |
@@ -144,6 +144,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `OpenApi31Normalizer` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `OpenApiVersionDetector` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `ParameterSerializer` | `engine` | 1 | `DefaultOpenApiExecutor` |
+| `protocol-http` | `ProtocolContext` | `engine` | 1 | `HttpProtocolExtension` |
 | `protocol-http` | `RequestCompiler` | `engine` | 1 | `HttpStepPipeline` |
 | `protocol-http` | `ReusableParameterResolver` | `engine` | 2 | `AsyncApiStepExecutor` |
 | `protocol-http` | `SchemaCompositionValidator` | `engine` | 2 | `RequestParameterValidator` |
@@ -153,24 +154,25 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `Sources` | `sources` | 3 | `AsyncApiOperationResolver` |
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `StepOutputExtractor` |
-| `protocol-rpc` | `AsOperationExecutorPlugin` | `contracts` | 1 | `RpcOperationExecutor` |
+| `protocol-rpc` | `AsProtocolPlugin` | `contracts` | 1 | `RpcProtocolExtension` |
 | `protocol-rpc` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `ProtoSourceNormalizer` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `NullTracer` | `contracts` | 1 | `RpcOperationExecutor` |
+| `protocol-rpc` | `ProtocolContext` | `engine` | 1 | `RpcProtocolExtension` |
 | `protocol-rpc` | `RequestCompiler` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `ReusableParameterResolver` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `SourcePolicy` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `SymbolTable` | `contracts` | 1 | `RpcStepRule` |
-| `protocol-soap` | `AsOperationExecutorPlugin` | `contracts` | 1 | `SoapOperationExecutor` |
+| `protocol-soap` | `AsProtocolPlugin` | `contracts` | 1 | `SoapProtocolExtension` |
 | `protocol-soap` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `WsdlSourceNormalizer` |
 | `protocol-soap` | `AsValidationRulePlugin` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `NullTracer` | `contracts` | 1 | `SoapOperationExecutor` |
+| `protocol-soap` | `ProtocolContext` | `engine` | 1 | `SoapProtocolExtension` |
 | `protocol-soap` | `RequestCompiler` | `engine` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `SourcePolicy` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `SymbolTable` | `contracts` | 1 | `WsdlStepRule` |
-| `runner` | `AsOperationExecutorPlugin` | `contracts` | 2 | `SubWorkflowStepExecutor` |
 | `runner` | `DependencyAnalyzer` | `contracts` | 1 | `StepOutcomeHandler` |
 | `runner` | `DependencyGraph` | `contracts` | 3 | `StepOutcomeHandler` |
 | `runner` | `ErrorClassifier` | `engine` | 1 | `StepExecutor` |

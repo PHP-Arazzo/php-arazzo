@@ -37,6 +37,7 @@ flowchart TD
     end
     subgraph G_Execution["Execution"]
         Alama_Arazzo_Runner_Execution_SourcePolicyResolver["SourcePolicyResolver"]:::service
+        Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor["SubWorkflowStepExecutor"]:::service
     end
     subgraph G_Execution_Data["Execution/Data"]
         Alama_Arazzo_Runner_Execution_Data_AsyncConfig["AsyncConfig"]:::service
@@ -49,9 +50,6 @@ flowchart TD
     subgraph G_Execution_Defaults["Execution/Defaults"]
         Alama_Arazzo_Runner_Execution_Defaults_EvaluationOutputExtractor["EvaluationOutputExtractor"]:::service
         Alama_Arazzo_Runner_Execution_Defaults_InMemoryLockManager["InMemoryLockManager"]:::service
-    end
-    subgraph G_Plugins_OperationExecutor["Plugins/OperationExecutor"]
-        Alama_Arazzo_Runner_Plugins_OperationExecutor_SubWorkflowStepExecutor["SubWorkflowStepExecutor"]:::service
     end
     subgraph G_Policy["Policy"]
         Alama_Arazzo_Runner_Policy_ExecutionBudgets["ExecutionBudgets"]:::service
@@ -89,7 +87,7 @@ flowchart TD
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_Data_AsyncConfig
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_Data_RunControlFlow
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_SourcePolicyResolver
-    Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Plugins_OperationExecutor_SubWorkflowStepExecutor
+    Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Preflight_OperationResolvers
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Preflight_Preflight
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Sync_StepExecutor
@@ -134,11 +132,11 @@ flowchart TD
     Alama_Arazzo_Runner_Execution_Data_RunControlFlow --> Alama_Arazzo_Runner_Sync_WorkflowEngine
     Alama_Arazzo_Runner_Execution_Data_RunnerOptions --> Alama_Arazzo_Runner_Execution_Data_ObservabilityContext
     Alama_Arazzo_Runner_Execution_Data_RunnerOptions --> Alama_Arazzo_Runner_Policy_ExecutionPolicy
-    Alama_Arazzo_Runner_Plugins_OperationExecutor_SubWorkflowStepExecutor --> Alama_Arazzo_Runner_Sync_WorkflowExecutor
+    Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor --> Alama_Arazzo_Runner_Sync_WorkflowExecutor
     Alama_Arazzo_Runner_Policy_ExecutionPolicy --> Alama_Arazzo_Runner_Policy_ExecutionBudgets
     Alama_Arazzo_Runner_Preflight_Preflight --> Alama_Arazzo_Runner_Preflight_OperationResolvers
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Execution_Data_RunnerOptions
-    Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Plugins_OperationExecutor_SubWorkflowStepExecutor
+    Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Preflight_OperationResolvers
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Preflight_Preflight
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Sync_StepExecutor

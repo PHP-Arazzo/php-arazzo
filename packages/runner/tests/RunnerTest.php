@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\Credential;
@@ -10,6 +11,7 @@ use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -21,7 +23,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
@@ -80,6 +81,11 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
         public function priority(): int
         {
             return 0;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -292,6 +298,11 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
         public function priority(): int
         {
             return 0;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

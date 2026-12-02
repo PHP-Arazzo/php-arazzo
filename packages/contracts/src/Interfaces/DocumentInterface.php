@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Document;
+namespace Alama\Arazzo\Contracts\Interfaces;
 
 use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Data\SourceResolutionCollection;
-use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use Alama\Arazzo\Document\Parser\Exceptions\LoaderException;
-use Alama\Arazzo\Document\Parser\Exceptions\ParserException;
 
 /**
- * Entry-point seam for the document package.
+ * Entry-point port for the document package.
  *
  * Exposes loading, static document validation and workflow input validation.
  */
@@ -22,24 +20,21 @@ interface DocumentInterface
     /**
      * Load and parse an Arazzo document from a YAML/JSON file path.
      *
-     * @throws LoaderException
-     * @throws ParserException
+     * @throws ArazzoException
      */
     public function load(string $path): ArazzoDocument;
 
     /**
      * Load and parse an Arazzo document directly from a YAML string.
      *
-     * @throws LoaderException
-     * @throws ParserException
+     * @throws ArazzoException
      */
     public function loadFromYaml(string $content, string $virtualPath = 'inline.yaml'): ArazzoDocument;
 
     /**
      * Load and parse an Arazzo document directly from a JSON string.
      *
-     * @throws LoaderException
-     * @throws ParserException
+     * @throws ArazzoException
      */
     public function loadFromJson(string $content, string $virtualPath = 'inline.json'): ArazzoDocument;
 

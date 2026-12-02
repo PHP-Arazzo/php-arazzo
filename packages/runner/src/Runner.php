@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
 use Alama\Arazzo\Contracts\Validation\Warning;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;

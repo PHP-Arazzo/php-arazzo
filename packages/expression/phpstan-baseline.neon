@@ -13,6 +13,12 @@ parameters:
 			path: src/Exceptions/ExpressionSyntaxException.php
 
 		-
+			message: '#^Class Expression has too many methods \(23\)\. Maximum allowed is 20\.$#'
+			identifier: arazzo.custom.maxMethodCount
+			count: 1
+			path: src/Expression.php
+
+		-
 			message: '#^Method Alama\\Arazzo\\Expression\\JsonPath\\JsonPathFunctions\:\:evaluateExists\(\) has parameter \$expression with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

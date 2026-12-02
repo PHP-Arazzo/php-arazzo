@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Clock\SystemClock;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -24,7 +26,6 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
@@ -34,7 +35,7 @@ use Alama\Arazzo\Runner\Execution\Defaults\EvaluationOutputExtractor;
 use Alama\Arazzo\Runner\Execution\Defaults\ExecutionStoreCorrelationBridge;
 use Alama\Arazzo\Runner\Execution\Defaults\InMemoryLockManager;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Policy\ExecutionBudgets;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
@@ -282,6 +283,11 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
             public function priority(): int
             {
                 return 0;
+            }
+
+            public function protocol(): ?OperationProtocol
+            {
+                return null;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool

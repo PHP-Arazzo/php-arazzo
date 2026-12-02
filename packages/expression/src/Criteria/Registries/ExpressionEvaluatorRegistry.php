@@ -14,7 +14,7 @@ use Alama\Arazzo\Expression\ExpressionInterface;
 use ReflectionClass;
 
 /**
- * Registry for expression evaluator plugins.
+ * Per-instance registry for expression evaluator plugins.
  *
  * Keyed by {@see ExpressionType} (via `#[AsExpressionPlugin]`) or plugin name;
  * last-registered wins when overriding a type. Auto-discovers
@@ -23,13 +23,18 @@ use ReflectionClass;
  */
 final class ExpressionEvaluatorRegistry
 {
-    private static ?self $instance = null;
-
     /** @var array<string, ExpressionEvaluatorPluginInterface> */
     private array $plugins = [];
 
-    private function __construct(ExpressionInterface $expression)
+    /** @var list<ExpressionEvaluatorPluginInterface> */
+    private array $explicitPlugins = [];
+
+    private function __construct(?ExpressionInterface $expression)
     {
+        if ($expression === null) {
+            return;
+        }
+
         foreach (PluginDiscovery::instantiate(AsExpressionPlugin::class, [$expression]) as $plugin) {
             if ($plugin instanceof ExpressionEvaluatorPluginInterface) {
                 $this->register($plugin);
@@ -39,19 +44,35 @@ final class ExpressionEvaluatorRegistry
 
     public static function create(?ExpressionInterface $expression = null): self
     {
-        if (self::$instance === null) {
-            if ($expression === null) {
-                throw RegistryInitializationException::missingExpression('ExpressionEvaluatorRegistry');
-            }
-            self::$instance = new self($expression);
+        if ($expression === null) {
+            throw RegistryInitializationException::missingExpression('ExpressionEvaluatorRegistry');
         }
 
-        return self::$instance;
+        return new self($expression);
     }
 
-    public static function reset(): void
+    public function snapshot(): self
     {
-        self::$instance = null;
+        $copy = new self(null);
+        $copy->plugins = $this->plugins;
+        $copy->explicitPlugins = $this->explicitPlugins;
+
+        return $copy;
+    }
+
+    public function withPlugin(ExpressionEvaluatorPluginInterface $plugin): self
+    {
+        $copy = $this->snapshot();
+        $copy->explicitPlugins[] = $plugin;
+        $copy->register($plugin);
+
+        return $copy;
+    }
+
+    /** @return list<ExpressionEvaluatorPluginInterface> */
+    public function explicitPlugins(): array
+    {
+        return $this->explicitPlugins;
     }
 
     public function register(ExpressionEvaluatorPluginInterface $plugin): void

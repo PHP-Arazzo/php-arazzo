@@ -13,15 +13,15 @@ compliance — not an inverted pyramid of end-to-end tests.
 
 ```mermaid
 pie showData
-    title Contracts — 48 test files
-    "Module-scoped": 45
+    title Contracts — 49 test files
+    "Module-scoped": 46
     "Unit": 2
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 45 | 94% |
+| Module-scoped | 46 | 94% |
 | Unit | 2 | 4% |
 | Root | 1 | 2% |
 
@@ -29,17 +29,17 @@ pie showData
 
 ```mermaid
 pie showData
-    title Expression — 52 test files
+    title Expression — 53 test files
     "Module-scoped": 46
     "Conformance": 4
-    "Root": 2
+    "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 46 | 88% |
+| Module-scoped | 46 | 87% |
 | Conformance | 4 | 8% |
-| Root | 2 | 4% |
+| Root | 3 | 6% |
 
 ## Document package
 
@@ -161,23 +161,23 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core — 41 test files
+    title Core — 42 test files
     "Module-scoped": 22
     "Feature": 7
     "Conformance": 4
     "Unit": 4
-    "Root": 2
+    "Root": 3
     "Architecture": 1
     "Property": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 54% |
+| Module-scoped | 22 | 52% |
 | Feature | 7 | 17% |
 | Conformance | 4 | 10% |
 | Unit | 4 | 10% |
-| Root | 2 | 5% |
+| Root | 3 | 7% |
 | Architecture | 1 | 2% |
 | Property | 1 | 2% |
 
@@ -185,23 +185,23 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core (integration) — 41 test files
+    title Core (integration) — 42 test files
     "Module-scoped": 22
     "Feature": 7
     "Conformance": 4
     "Unit": 4
-    "Root": 2
+    "Root": 3
     "Architecture": 1
     "Property": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 54% |
+| Module-scoped | 22 | 52% |
 | Feature | 7 | 17% |
 | Conformance | 4 | 10% |
 | Unit | 4 | 10% |
-| Root | 2 | 5% |
+| Root | 3 | 7% |
 | Architecture | 1 | 2% |
 | Property | 1 | 2% |
 

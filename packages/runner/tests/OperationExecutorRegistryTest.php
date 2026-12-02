@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\PluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -17,9 +16,13 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 
-#[AsOperationExecutorPlugin(OperationProtocol::SubWorkflow)]
 class SubWorkflowProtocolPlugin implements OperationExecutorPluginInterface, PluginInterface
 {
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::SubWorkflow;
+    }
+
     public function name(): string
     {
         return 'sub-workflow';
@@ -41,9 +44,13 @@ class SubWorkflowProtocolPlugin implements OperationExecutorPluginInterface, Plu
     }
 }
 
-#[AsOperationExecutorPlugin(OperationProtocol::Http)]
 class HttpProtocolPlugin implements OperationExecutorPluginInterface, PluginInterface
 {
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::Http;
+    }
+
     public function name(): string
     {
         return 'http';
@@ -65,9 +72,13 @@ class HttpProtocolPlugin implements OperationExecutorPluginInterface, PluginInte
     }
 }
 
-#[AsOperationExecutorPlugin(OperationProtocol::Http)]
 class CustomHttpOverridePlugin implements OperationExecutorPluginInterface, PluginInterface
 {
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::Http;
+    }
+
     public function name(): string
     {
         return 'custom-http';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -31,6 +32,11 @@ function assemblerStubPlugin(string $pluginName): OperationExecutorPluginInterfa
         public function priority(): int
         {
             return 0;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

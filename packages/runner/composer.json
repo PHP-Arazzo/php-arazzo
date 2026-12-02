@@ -38,12 +38,5 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true,
-    "extra": {
-        "arazzo": {
-            "plugins": [
-                "src/Plugins/OperationExecutor"
-            ]
-        }
-    }
+    "prefer-stable": true
 }

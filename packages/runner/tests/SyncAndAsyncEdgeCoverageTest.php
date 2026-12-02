@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Spec\Action\SuccessGotoAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
+use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
@@ -81,6 +82,11 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
             public function priority(): int
             {
                 return 0;
+            }
+
+            public function protocol(): ?OperationProtocol
+            {
+                return null;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool
@@ -235,6 +241,11 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
         public function priority(): int
         {
             return 0;
+        }
+
+        public function protocol(): ?OperationProtocol
+        {
+            return null;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool

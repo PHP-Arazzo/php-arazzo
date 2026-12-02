@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor;
+namespace Alama\Arazzo\Protocol\Http\Execution;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\RequestValidatorInterface;
@@ -16,15 +15,12 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\ExpressionInterface;
-use Alama\Arazzo\Protocol\Http\Execution\HttpStepPipeline;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Psr\Http\Message\RequestInterface;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsOperationExecutorPlugin(OperationProtocol::Http)]
 final class HttpStepExecutor implements OperationExecutorPluginInterface
 {
     /**
@@ -46,6 +42,11 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
         private ?RequestValidatorInterface $requestValidator = null,
     ) {
         $this->pipeline = new HttpStepPipeline($this->expression);
+    }
+
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::Http;
     }
 
     public function withPipeline(HttpStepPipeline $pipeline): self
@@ -80,44 +81,30 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
         $sourcePolicy = $context->getActiveSourcePolicy();
         $timeoutSeconds = $step->flow->timeoutSeconds() ?? $sourcePolicy?->timeoutSeconds();
         $strict = $this->pipeline->shouldValidateSchema($step, $sourceName, $sourcePolicy?->strictValidation(), $this->strictDefault);
-        $activeInjector = $this->pipeline->resolveIdempotencyInjector($sourceName, $this->injector);
 
         if ($this->requestValidator !== null && $strict) {
             $this->requestValidator->validateRequest($step, $resolved, $payload, $document);
         }
 
-        /** @var RequestInterface|null $capturedRequest */
-        $capturedRequest = null;
-        try {
-            $response = $this->openApiExecutor->execute(
+        $dispatched = $this->pipeline->dispatch(
+            fn (callable $interceptor) => $this->openApiExecutor->execute(
                 $resolved,
                 $payload,
-                function ($request) use ($context, $step, &$capturedRequest, $activeInjector) {
-                    /** @var RequestInterface $request */
-                    $capturedRequest = $request;
-
-                    if ($activeInjector !== null) {
-                        return $activeInjector->inject($request, $step, $context)->request;
-                    }
-
-                    return $request;
-                },
+                $interceptor,
                 $timeoutSeconds,
                 $sourcePolicy,
-            );
-        } catch (\Throwable $e) {
-            return StepExecutionOutcome::failed(
-                exception: $e,
-                failureCategory: 'transport',
-                request: $capturedRequest !== null ? [
-                    'method' => $capturedRequest->getMethod(),
-                    'url' => (string) $capturedRequest->getUri(),
-                    'headers' => $capturedRequest->getHeaders(),
-                ] : null,
-            );
+            ),
+            $step,
+            $context,
+            $sourceName,
+            $this->injector,
+        );
+
+        if ($dispatched instanceof StepExecutionOutcome) {
+            return $dispatched;
         }
 
-        $decoded = $this->pipeline->decodeResponse($response);
+        $decoded = $this->pipeline->decodeResponse($dispatched->response);
 
         if ($strict) {
             $this->schemaValidator->validateResponseSchema(
@@ -129,7 +116,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             );
         }
 
-        $requestRecord = $this->pipeline->requestRecord($capturedRequest, $payload);
+        $requestRecord = $this->pipeline->requestRecord($dispatched->request, $payload);
 
         $contextWithResponse = $context
             ->withStepRequest($step->stepId, $requestRecord)

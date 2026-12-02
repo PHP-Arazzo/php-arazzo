@@ -46,6 +46,8 @@ mindmap
       JsonPathExpressionPlugin
     ExpressionInterface
       Expression
+    HttpClientInterface
+      PsrHttpClient
     LockManagerInterface
       InMemoryLockManager
     LockStrategyInterface
@@ -76,6 +78,10 @@ mindmap
       Parser
     PendingCorrelationRegistryInterface
       ExecutionStoreCorrelationBridge
+    ProtocolExtensionInterface
+      HttpProtocolExtension
+      RpcProtocolExtension
+      SoapProtocolExtension
     QueueDriverInterface
       SyncQueueDriver
     ReplacementTargetResolverInterface
@@ -95,6 +101,8 @@ mindmap
       JsonPathSelectorPlugin
       JsonPointerSelectorPlugin
       XpathSelectorPlugin
+    SourceFetcherInterface
+      DefaultSourceResolver
     SourceNormalizerInterface
       AsyncApiSourceNormalizer
       OpenApiSourceNormalizer
@@ -206,6 +214,7 @@ mindmap
 | `ExecutionStoreInterface` | no | `InMemoryExecutionStore` <small>core</small>, `CliExecutionStore` <small>core</small> |
 | `ExpressionEvaluatorPluginInterface` | no | `JsonPathExpressionPlugin` <small>core</small> |
 | `ExpressionInterface` | no | `Expression` <small>core</small> |
+| `HttpClientInterface` | no | `PsrHttpClient` <small>core</small> |
 | `LockManagerInterface` | no | `InMemoryLockManager` <small>core</small> |
 | `LockStrategyInterface` | no | `FileLockStrategy` <small>core</small>, `NullLockStrategy` <small>core</small>, `PessimisticLockStrategy` <small>core</small> |
 | `OpenApiExecutorInterface` | no | `DefaultOpenApiExecutor` <small>core</small> |
@@ -215,6 +224,7 @@ mindmap
 | `OutputExtractorInterface` | no | `StepOutputExtractor` <small>core</small>, `EvaluationOutputExtractor` <small>core</small> |
 | `ParserInterface` | no | `CachedParser` <small>core</small>, `Parser` <small>core</small>, `Parser` <small>core</small> |
 | `PendingCorrelationRegistryInterface` | no | `ExecutionStoreCorrelationBridge` <small>core</small> |
+| `ProtocolExtensionInterface` | no | `HttpProtocolExtension` <small>core</small>, `RpcProtocolExtension` <small>core</small>, `SoapProtocolExtension` <small>core</small> |
 | `QueueDriverInterface` | no | `SyncQueueDriver` <small>core</small> |
 | `ReplacementTargetResolverInterface` | no | `XPathReplacementTargetResolver` <small>core</small> |
 | `RequestValidatorInterface` | no | `RequestSchemaValidator` <small>core</small> |
@@ -222,6 +232,7 @@ mindmap
 | `ResponseValidatorInterface` | no | `ResponseSchemaValidator` <small>core</small>, `XsdResponseValidator` <small>core</small> |
 | `RunnerInterface` | no | `Runner` <small>core</small> |
 | `SelectorPluginInterface` | no | `JsonPathSelectorPlugin` <small>core</small>, `JsonPointerSelectorPlugin` <small>core</small>, `XpathSelectorPlugin` <small>core</small> |
+| `SourceFetcherInterface` | no | `DefaultSourceResolver` <small>core</small> |
 | `SourceNormalizerInterface` | no | `AsyncApiSourceNormalizer` <small>core</small>, `OpenApiSourceNormalizer` <small>core</small>, `ProtoSourceNormalizer` <small>core</small>, `WsdlSourceNormalizer` <small>core</small> |
 | `SourcesInterface` | no | `Sources` <small>core</small> |
 | `SpanInterface` | no | `NullSpan` <small>core</small>, `OtelSpan` <small>core</small> |
@@ -237,9 +248,7 @@ Declared but nothing in src implements them — candidates for removal or for a 
 
 - `DefinitionRegistryInterface` <small>Runtime/State/Interfaces</small>
 - `ExecutionRegistryInterface` <small>Runtime/State/Interfaces</small>
-- `HttpClientInterface` <small>Interfaces</small>
 - `PluginInterface` <small>Interfaces</small>
-- `SourceFetcherInterface` <small>Interfaces</small>
 - `SourceResolverInterface` <small>Interfaces</small>
 - `WorkflowEngineInterface` <small></small>
 - `WritableDefinitionRegistryInterface` <small>Runtime/State/Interfaces</small>

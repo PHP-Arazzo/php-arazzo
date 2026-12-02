@@ -7,8 +7,12 @@ namespace Alama\Arazzo\Contracts\Attributes;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Attribute;
 
+/**
+ * Declares a protocol plugin class discoverable by the composition root
+ * for registering protocol executors and operation resolvers.
+ */
 #[Attribute(Attribute::TARGET_CLASS)]
-final readonly class AsOperationExecutorPlugin
+final readonly class AsProtocolPlugin
 {
     public function __construct(
         public OperationProtocol $protocol,

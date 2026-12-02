@@ -114,6 +114,9 @@ public contract between packages.
   - `public function evaluateRawSelector(ExpressionType $type, string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
   - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed;`
   - `public function supportedSelectorVersions(ExpressionType $type): array;`
+  - `public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static;`
+  - `public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static;`
+  - `public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static;`
 
 ### Cross-boundary value types
 
@@ -200,13 +203,7 @@ public contract between packages.
 
 ### Public entry surface
 
-- `DocumentInterface` (`interface`)
-  - `public function load(string $path): ArazzoDocument;`
-  - `public function loadFromYaml(string $content, string $virtualPath = 'inline.yaml'): ArazzoDocument;`
-  - `public function loadFromJson(string $content, string $virtualPath = 'inline.json'): ArazzoDocument;`
-  - `public function withRule(ValidationRuleInterface $rule): static;`
-  - `public function validate(ArazzoDocument $document, ?KnownOperations $operations = null, ?SourceResolutionCollection $sourceResolutions = null, ): ValidationResult;`
-  - `public function validateInputs(ArazzoDocument $document, string $workflowId, array $inputs): ValidationResult;`
+- `DocumentInterface` — _not found in scan_
 
 ### Cross-boundary value types
 
@@ -302,14 +299,18 @@ _None — the entry surface exchanges plain arrays._
 ### Public entry surface
 
 - `Application` (`class`)
-  - `public function __construct()`
+  - `public function __construct(?Arazzo $arazzo = null)`
+  - `public function doRun(InputInterface $input, OutputInterface $output): int`
 - `RunCommand` (`class`)
-  - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly RunnerFactory $runnerFactory = new RunnerFactory(), private readonly RunExecutor $executor = new RunExecutor())`
+  - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?Arazzo $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 - `ValidateCommand` (`class`)
-  - `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader())`
+  - `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?Arazzo $arazzo = null)`
 - `ListWorkflowsCommand` (`class`)
+  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
 - `ExplainCommand` (`class`)
+  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
 - `RenderCommand` (`class`)
+  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
 
 ### Cross-boundary value types
 
@@ -320,7 +321,7 @@ _None — the entry surface exchanges plain arrays._
 - `ArazzoGenerator` — `@internal`: yes
 - `OpenAiClient` — `@internal`: yes
 - `Renderer` — `@internal`: yes
-- `DocumentLoader` — _not found in scan_
+- `DocumentLoader` — `@internal`: yes
 - `CliRunner` — `@internal`: yes
 - `CliRunResult` — `@internal`: yes
 - `NullEventLedger` — _not found in scan_

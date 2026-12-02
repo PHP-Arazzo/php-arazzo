@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Cli\Console\DocumentLoader;
 use Alama\Arazzo\Cli\Renderer\Renderer;
-use Alama\Arazzo\Document\Document;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -16,6 +17,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'render', description: 'Render an Arazzo document as Markdown docs or a Mermaid flowchart')]
 final class RenderCommand extends Command
 {
+    public function __construct(
+        private readonly ?Arazzo $arazzo = null,
+    ) {
+        parent::__construct();
+    }
+
     protected function configure(): void
     {
         $this
@@ -29,7 +36,11 @@ final class RenderCommand extends Command
     {
         /** @var string $file */
         $file = $input->getArgument('file');
-        $document = Document::create()->load($file);
+
+        $document = DocumentLoader::load($this->arazzo, $file, $output);
+        if ($document === null) {
+            return Command::FAILURE;
+        }
 
         $format = strtolower(is_string($input->getOption('format')) ? $input->getOption('format') : 'markdown');
 

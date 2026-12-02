@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor;
+namespace Alama\Arazzo\Protocol\Http\Execution;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
@@ -33,7 +32,6 @@ use Psr\Http\Message\UriInterface;
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsOperationExecutorPlugin(OperationProtocol::AsyncApi)]
 final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 {
     /**
@@ -52,6 +50,11 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         private ?UriFactoryInterface $uriFactory = null,
         private ?AsyncApiOperationResolver $operationResolver = null,
     ) {}
+
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::AsyncApi;
+    }
 
     public function name(): string
     {
@@ -124,7 +127,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         $headers = [];
         $parameters = new ReusableParameterResolver()->resolve($step->io->parameters, $document);
         foreach ($parameters as $parameter) {
-            $value = $parameter->value instanceof Expression
+            $value = $parameter->value instanceof SpecExpression
                 ? $this->expression->evaluate($parameter->value, $evaluationContext)
                 : $parameter->value;
 
@@ -216,7 +219,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
             ? $this->expression->replacePayload(
                 $step,
                 $requestBody->payload,
-                fn (PayloadReplacement $replacement) => $replacement->value instanceof Expression
+                fn (PayloadReplacement $replacement) => $replacement->value instanceof SpecExpression
                     ? $this->expression->evaluate($replacement->value, $context)
                     : $replacement->value,
             )

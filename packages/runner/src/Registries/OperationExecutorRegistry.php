@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Registries;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Step;
-use ReflectionClass;
 
 /**
- * Concrete singleton registry of operation executor plugins.
+ * Concrete registry of operation executor plugins.
  *
- * Plugins decorated with `#[AsOperationExecutorPlugin(OperationProtocol::...)]` are
- * keyed by their {@see OperationProtocol} enum (last-registered wins) and
- * dispatched in canonical protocol order (`SubWorkflow`, `Soap`, `Rpc`,
- * `AsyncApi`, `Http`). Unattributed custom executors are checked first in
- * reverse registration order so explicit overrides win without numeric priority.
+ * Executors returning a canonical {@see OperationProtocol} from
+ * {@see OperationExecutorPluginInterface::protocol()} are keyed by protocol
+ * (last-registered wins) and dispatched in canonical protocol order
+ * (`SubWorkflow`, `Soap`, `Rpc`, `AsyncApi`, `Http`). Custom executors
+ * returning `null` are checked first in reverse registration order so explicit
+ * overrides win without numeric priority.
  */
 final class OperationExecutorRegistry
 {
@@ -44,14 +43,14 @@ final class OperationExecutorRegistry
 
     public function register(OperationExecutorPluginInterface $plugin): void
     {
-        $protocol = self::protocolOf($plugin);
+        $protocol = $plugin->protocol();
         if ($protocol !== null) {
             $this->byProtocol[$protocol->value] = $plugin;
 
             return;
         }
 
-        // Unattributed custom executors: move to end so last-registered wins.
+        // Custom unpinned executors: move to end so last-registered wins.
         unset($this->custom[$plugin->name()]);
         $this->custom[$plugin->name()] = $plugin;
     }
@@ -113,7 +112,7 @@ final class OperationExecutorRegistry
         $custom = $this->custom;
 
         foreach ($overrides as $plugin) {
-            $protocol = self::protocolOf($plugin);
+            $protocol = $plugin->protocol();
             if ($protocol !== null) {
                 $byProtocol[$protocol->value] = $plugin;
 
@@ -133,18 +132,5 @@ final class OperationExecutorRegistry
         }
 
         return $ordered;
-    }
-
-    private static function protocolOf(OperationExecutorPluginInterface $plugin): ?OperationProtocol
-    {
-        $attrs = (new ReflectionClass($plugin))->getAttributes(AsOperationExecutorPlugin::class);
-        if ($attrs === []) {
-            return null;
-        }
-
-        /** @var AsOperationExecutorPlugin $attr */
-        $attr = $attrs[0]->newInstance();
-
-        return $attr->protocol;
     }
 }

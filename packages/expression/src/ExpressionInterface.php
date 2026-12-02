@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
+use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -21,6 +23,7 @@ use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 /**
@@ -168,4 +171,19 @@ interface ExpressionInterface
      * @return list<string> Supported version tokens for the given type, or [] if no plugin is registered.
      */
     public function supportedSelectorVersions(ExpressionType $type): array;
+
+    /**
+     * Immutably register or override a selector plugin on this instance.
+     */
+    public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static;
+
+    /**
+     * Immutably register or override an expression evaluator plugin on this instance.
+     */
+    public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static;
+
+    /**
+     * Immutably register or override a criterion evaluator plugin on this instance.
+     */
+    public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static;
 }

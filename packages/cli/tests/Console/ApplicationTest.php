@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Console;
 
 use Alama\Arazzo\Cli\Console\Application;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\Process\Process;
 
@@ -34,6 +36,86 @@ it('adds the working-dir global option', function (): void {
 
     expect($def->hasOption('working-dir'))->toBeTrue()
         ->and($def->getOption('working-dir')->getShortcut())->toBe('d');
+});
+
+it('changes the working directory when --working-dir is set', function (): void {
+    $app = new Application();
+    $app->setAutoExit(false);
+
+    $dir = sys_get_temp_dir().'/arazzo-cli-wd-'.uniqid();
+    mkdir($dir, 0777, true);
+    $dir = realpath($dir);
+
+    $originalDir = getcwd();
+
+    try {
+        $input = new ArrayInput(['--working-dir' => $dir]);
+        $output = new BufferedOutput();
+
+        try {
+            $app->doRun($input, $output);
+        } catch (\Throwable) {
+            // Command execution may fail (no file argument), but chdir() already happened.
+        }
+
+        expect(getcwd())->toBe($dir);
+    } finally {
+        chdir($originalDir);
+        @rmdir($dir);
+    }
+});
+
+it('honors global --working-dir when running a validate command on a relative path', function (): void {
+    $dir = sys_get_temp_dir().'/arazzo-cli-rel-'.uniqid();
+    mkdir($dir, 0777, true);
+    $dir = (string) realpath($dir);
+
+    file_put_contents($dir.'/doc.yaml', <<<'YAML'
+        arazzo: "1.0.0"
+        info:
+          title: Working Dir Test
+          version: "1"
+        sourceDescriptions:
+          - name: api
+            url: https://example.test/openapi.json
+            type: openapi
+        workflows:
+          - workflowId: w1
+            steps:
+              - stepId: s1
+                operationId: ping
+        YAML);
+
+    $originalDir = (string) getcwd();
+
+    try {
+        $app = new Application();
+        $app->setAutoExit(false);
+
+        $tester = new ApplicationTester($app);
+        $tester->run(['command' => 'validate', 'file' => 'doc.yaml', '--working-dir' => $dir], ['interactive' => false]);
+
+        expect($tester->getStatusCode())->toBe(0);
+    } finally {
+        chdir($originalDir);
+        @unlink($dir.'/doc.yaml');
+        @rmdir($dir);
+    }
+});
+
+it('rejects a non-existent working-dir with a clean error and exit 1', function (): void {
+    $app = new Application();
+    $app->setAutoExit(false);
+
+    $missing = sys_get_temp_dir().'/arazzo-no-such-dir-'.uniqid();
+
+    $tester = new ApplicationTester($app);
+    $tester->run(['--working-dir' => $missing], ['interactive' => false]);
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('Working directory not found')
+        ->and($tester->getDisplay())->not->toContain('Stack trace')
+        ->and($tester->getDisplay())->not->toContain('Throwable');
 });
 
 it('ships an arazzo binary declared in composer.json', function (): void {

@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Runner\Plugins\OperationExecutor;
+namespace Alama\Arazzo\Runner\Execution;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
@@ -25,13 +24,17 @@ use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsOperationExecutorPlugin(OperationProtocol::SubWorkflow)]
 final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
 {
     public function __construct(
         private WorkflowExecutor $executor,
         private ExpressionInterface $expression,
     ) {}
+
+    public function protocol(): OperationProtocol
+    {
+        return OperationProtocol::SubWorkflow;
+    }
 
     public function name(): string
     {

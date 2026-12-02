@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Contracts\Tests\Attributes;
 
 use Alama\Arazzo\Contracts\Attributes\AsCriterionPlugin;
 use Alama\Arazzo\Contracts\Attributes\AsExpressionPlugin;
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
+use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
@@ -20,8 +20,8 @@ it('instantiates AsSourceNormalizerPlugin attribute with SourceType enum', funct
     expect($attr->type)->toBe(SourceType::Openapi);
 });
 
-it('instantiates AsOperationExecutorPlugin attribute with OperationProtocol enum', function (): void {
-    $attr = new AsOperationExecutorPlugin(OperationProtocol::Soap);
+it('instantiates AsProtocolPlugin attribute with OperationProtocol enum', function (): void {
+    $attr = new AsProtocolPlugin(OperationProtocol::Soap);
     expect($attr->protocol)->toBe(OperationProtocol::Soap);
 });
 

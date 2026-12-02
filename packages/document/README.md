@@ -132,7 +132,7 @@ ValidationRuleRegistry::create()->register($customRule);
 The `Document` class implements `DocumentInterface` and has a fully autowirable constructor with zero expression-engine coupling, making it ready for Laravel, Symfony, Drupal, Spryker, and WordPress service containers:
 
 ```php
-use Alama\Arazzo\Document\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Document\Document;
 
 // Symfony / Laravel service definition:

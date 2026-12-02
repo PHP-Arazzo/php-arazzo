@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Document;
+namespace Alama\Arazzo\Contracts\Interfaces;
 
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -19,9 +19,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
  *
  * supportsStep() is the side-effect-free source grammar (it never hits the
  * wire); resolve() additionally fetches and normalises the described source,
- * so it may perform I/O. Lives in document (next to ResolvedOperation itself)
- * because the return type is a document type: contracts cannot reference it
- * without inverting the contracts <- document dependency.
+ * so it may perform I/O.
  */
 interface OperationResolverInterface
 {

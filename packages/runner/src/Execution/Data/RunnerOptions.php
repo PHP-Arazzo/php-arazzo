@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Execution\Data;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Runner;

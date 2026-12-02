@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
+use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Config\ValidateConfigLoader;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
 use Alama\Arazzo\Contracts\Validation\Warning;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use Alama\Arazzo\Sources\Sources;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -24,6 +24,7 @@ final class ValidateCommand extends Command
 {
     public function __construct(
         private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(),
+        private readonly ?Arazzo $arazzo = null,
     ) {
         parent::__construct();
     }
@@ -87,8 +88,10 @@ final class ValidateCommand extends Command
         /** @var string $file */
         $file = $input->getArgument('file');
 
+        $app = $this->arazzo ?? Arazzo::create();
+
         try {
-            $document = Document::create()->load($file);
+            $document = $app->document()->load($file);
         } catch (Throwable $e) {
             $output->writeln('<error>PARSE ERROR</error> '.$e->getMessage());
 
@@ -106,7 +109,7 @@ final class ValidateCommand extends Command
 
         if ($resolveSources) {
             try {
-                $inspection = Sources::create()->inspectSources($document, (string) dirname($file));
+                $inspection = $app->sources()->inspectSources($document, (string) dirname($file));
                 $knownOperations = $inspection->knownOperations;
                 $sourceResolutions = $inspection->resolutions;
             } catch (Throwable) {
@@ -115,13 +118,14 @@ final class ValidateCommand extends Command
         } else {
             try {
                 $offlinePolicy = FetchPolicy::default()->withAllowedSchemes(['file']);
-                $knownOperations = Sources::create()->withPolicy($offlinePolicy)->knownOperations($document, (string) dirname($file));
+                $knownOperations = $app->sources()->withPolicy($offlinePolicy)->knownOperations($document, (string) dirname($file));
             } catch (Throwable) {
                 // Degrade gracefully
             }
         }
 
-        $result = Document::create()
+        $docFacade = $app->document();
+        $result = ($docFacade instanceof Document ? $docFacade : Document::create())
             ->withValidatorPolicy($policyOrExit)
             ->validate($document, $knownOperations, $sourceResolutions);
 

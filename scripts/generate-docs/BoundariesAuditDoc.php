@@ -48,6 +48,7 @@ const VENDOR_ROOTS = ['Psr', 'Illuminate', 'Symfony', 'GuzzleHttp', 'OpenApi', '
  * @var list<string>
  */
 const FACADE_ALLOW_NAMESPACES = [
+    'Alama\\Arazzo\\Contracts\\Composition\\',
     'Alama\\Arazzo\\Contracts\\Spec\\',
     'Alama\\Arazzo\\Contracts\\State\\',
     'Alama\\Arazzo\\Contracts\\Support\\',
@@ -55,13 +56,14 @@ const FACADE_ALLOW_NAMESPACES = [
 
 /**
  * Packages allowed to reference concrete classes across boundaries by
- * design: `laravel` wires each `*Interface` to its facade in service
- * providers, and `cli` assembles the execution graph in `RunCommand`.
- * The four library layers below them have no such licence.
+ * design: `core` hosts the single `Arazzo` composition root, `laravel`
+ * wires each `*Interface` to its facade in service providers, and `cli`
+ * hosts the console application. The library layers below them have no
+ * such licence.
  *
  * @var list<string>
  */
-const SEAM_EXEMPT_PACKAGES = ['laravel', 'cli'];
+const SEAM_EXEMPT_PACKAGES = ['laravel', 'cli', 'core'];
 
 /**
  * @param  array<string, array<string, list<ScannedFile>>>  $scans  package slug => (module => files)

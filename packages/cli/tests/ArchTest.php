@@ -16,12 +16,12 @@ arch('cli composes only through the runner facade (F2.2)')
     ->expect('Alama\Arazzo\Cli')
     ->not->toUse([
         'Alama\Arazzo\Runner\Sync\StepExecutor',
-        'Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor',
+        'Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor',
         'Alama\Arazzo\Runner\Async\StepExecutionWorker',
         'Alama\Arazzo\Runner\Async\StepOutcomeHandler',
         'Alama\Arazzo\Runner\Async\CorrelationResumer',
-        'Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor',
-        'Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor',
+        'Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor',
+        'Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor',
     ]);
 
 arch('console command namespace contains only Symfony AsCommand classes')

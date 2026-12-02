@@ -75,7 +75,7 @@
             "plugins": [
                 "src/Plugins/SourceNormalizer",
                 "src/Plugins/ValidationRule",
-                "src/Plugins/OperationExecutor"
+                "src/Plugins/Protocol"
             ]
         }
     }

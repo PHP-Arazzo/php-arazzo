@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Support;
 
+use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -18,6 +20,7 @@ use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Interfaces\EvaluationInputInterface;
+use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 class TestExpression implements ExpressionInterface
@@ -131,5 +134,20 @@ class TestExpression implements ExpressionInterface
     public function supportedSelectorVersions(ExpressionType $type): array
     {
         return [];
+    }
+
+    public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static
+    {
+        return $this;
+    }
+
+    public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static
+    {
+        return $this;
+    }
+
+    public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static
+    {
+        return $this;
     }
 }
