@@ -1273,8 +1273,6 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `HttpProtocolExtension` class
 - `public function __construct(private ?HttpPolicy $policy = null)`
-- `public function consume(string $correlationId): void`
-- `public function create(string $correlationId, string $executionId, string $stepId, string $channelPath, ?int $timeoutSeconds = null): void`
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
 
 ### `Alama\Arazzo\Protocol\Http\Policy`

@@ -22,14 +22,14 @@ targets. Regenerated before every commit.
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 5 | 1 | 0.17 |  |
 | `contracts:Exceptions` | 12 | 503 | 19 | 1 | 0.05 |  |
-| `contracts:Interfaces` | 24 | 711 | 39 | 7 | 0.15 |  |
+| `contracts:Interfaces` | 24 | 711 | 38 | 7 | 0.16 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
 | `contracts:Spec` | 61 | 2934 | 48 | 2 | 0.04 |  |
 | `contracts:State` | 4 | 1238 | 16 | 2 | 0.11 |  |
 | `contracts:Support` | 5 | 180 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
-| `(core root)` | 5 | 430 | 1 | 8 | 0.89 |  |
+| `(core root)` | 4 | 401 | 1 | 8 | 0.89 |  |
 | `document:Parser` | 31 | 2451 | 4 | 2 | 0.33 |  |
 | `document:Plugins` | 55 | 3399 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
@@ -56,8 +56,8 @@ targets. Regenerated before every commit.
 | `(expression root)` | 9 | 1013 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 19 | 2654 | 3 | 14 | 0.82 | ⚠ unstable hub |
-| `protocol-http:Plugins` | 1 | 93 | 0 | 8 | 1.00 |  |
+| `protocol-http:Execution` | 18 | 2637 | 3 | 14 | 0.82 | ⚠ unstable hub |
+| `protocol-http:Plugins` | 1 | 71 | 0 | 7 | 1.00 |  |
 | `protocol-http:Policy` | 7 | 674 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 6 | 610 | 3 | 11 | 0.79 |  |
 | `(protocol-http root)` | 1 | 157 | 1 | 8 | 0.89 |  |
@@ -81,7 +81,7 @@ targets. Regenerated before every commit.
 | `runner:Policy` | 2 | 175 | 6 | 3 | 0.33 |  |
 | `runner:Preflight` | 3 | 301 | 5 | 5 | 0.50 |  |
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
-| `runner:Registries` | 1 | 128 | 2 | 2 | 0.50 |  |
+| `runner:Registries` | 1 | 119 | 2 | 2 | 0.50 |  |
 | `runner:Store` | 2 | 136 | 2 | 3 | 0.60 |  |
 | `runner:Sync` | 8 | 1496 | 3 | 18 | 0.86 | ⚠ unstable hub |
 | `(runner root)` | 6 | 646 | 6 | 14 | 0.70 |  |
@@ -94,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 908 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 367 | 5 | 11 | 0.69 |  |
 
-Total cross-module edges: **1961**
+Total cross-module edges: **1958**
 
 ## Most entangled module pairs
 

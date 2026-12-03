@@ -135,7 +135,6 @@ Where async suspend/resume bookkeeping happens:
 | `CliExecutionStore` <small>core</small> | consumes correlation, creates pending correlation |
 | `PendingCorrelationRegistryInterface` <small>core</small> | consumes correlation, reads pending state |
 | `WorkflowContext` <small>core</small> | resumes from webhook |
-| `HttpProtocolExtension` <small>core</small> | consumes correlation, reads pending state |
 | `AsyncRunner` <small>core</small> | resumes from webhook |
 | `AsyncRunnerInterface` <small>core</small> | resumes from webhook |
 | `AsyncExecutionGraphAssembler` <small>core</small> | resumes from webhook |

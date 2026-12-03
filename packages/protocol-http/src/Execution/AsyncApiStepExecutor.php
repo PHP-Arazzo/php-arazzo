@@ -35,7 +35,7 @@ use Psr\Http\Message\UriInterface;
 final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 {
     public function __construct(
-        private PendingCorrelationRegistryInterface $pendingCorrelations,
+        private ?PendingCorrelationRegistryInterface $pendingCorrelations,
         private ExpressionInterface $expression,
         private ClientInterface $httpClient,
         private ?RequestFactoryInterface $requestFactory = null,
@@ -92,7 +92,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 
         $resolvedChannel = $this->resolveReceiveChannelTarget($step, $context, $document);
 
-        $this->pendingCorrelations->create($correlationId, $executionId, $step->stepId, $resolvedChannel, $step->flow->timeout);
+        $this->pendingCorrelations?->create($correlationId, $executionId, $step->stepId, $resolvedChannel, $step->flow->timeout);
 
         return StepExecutionOutcome::suspended();
     }

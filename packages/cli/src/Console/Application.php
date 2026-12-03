@@ -43,14 +43,18 @@ final class Application extends SymfonyApplication
     {
         $workingDir = $input->getParameterOption(['--working-dir', '-d'], null, true);
 
-        if (is_string($workingDir) && $workingDir !== '') {
-            if (!is_dir($workingDir)) {
+        if (is_string($workingDir)) {
+            if ($workingDir === '' || !is_dir($workingDir)) {
                 $output->writeln('<error>Working directory not found: '.$workingDir.'</error>');
 
                 return Command::FAILURE;
             }
 
-            chdir($workingDir);
+            if (!@chdir($workingDir)) {
+                $output->writeln('<error>Unable to change working directory to: '.$workingDir.'</error>');
+
+                return Command::FAILURE;
+            }
         }
 
         return parent::doRun($input, $output);

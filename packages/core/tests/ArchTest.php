@@ -11,7 +11,6 @@ use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
 use Alama\Arazzo\Protocol\Soap\Plugins\Protocol\SoapProtocolExtension;
-use Alama\Arazzo\ProtocolExtensionDiscovery;
 
 arch('it will not use debugging functions')
     ->expect(['dd', 'dump', 'ray'])
@@ -60,6 +59,5 @@ arch('core composition root does not import concrete protocol packages')
         ArazzoRuntime::class,
         ArazzoCoreFactory::class,
         ArazzoRunnerBuilder::class,
-        ProtocolExtensionDiscovery::class,
     ])
     ->not->toUse('Alama\Arazzo\Protocol');

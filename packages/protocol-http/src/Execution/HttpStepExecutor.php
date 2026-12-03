@@ -98,7 +98,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             return $dispatched;
         }
 
-        $decoded = $this->pipeline->compiler->decodeResponse($dispatched->response);
+        $decoded = $this->pipeline->compiler->decodeResponse($dispatched['response']);
 
         if ($strict) {
             $this->schemaValidator->validateResponseSchema(
@@ -110,7 +110,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             );
         }
 
-        $requestRecord = $this->pipeline->compiler->requestRecord($dispatched->request, $payload);
+        $requestRecord = $this->pipeline->compiler->requestRecord($dispatched['request'], $payload);
 
         $contextWithResponse = $context
             ->withStepRequest($step->stepId, $requestRecord)

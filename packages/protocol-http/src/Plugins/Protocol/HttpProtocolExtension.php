@@ -8,9 +8,7 @@ use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
-use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -55,7 +53,7 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
 
         $asyncResolver = AsyncApiOperationResolver::create($context->sources->resolver);
         $asyncExecutor = new AsyncApiStepExecutor(
-            pendingCorrelations: $context->transport->correlations ?? self::nullCorrelations(),
+            pendingCorrelations: $context->transport->correlations,
             expression: $context->expression,
             httpClient: $context->transport->httpClient,
             requestFactory: $context->transport->requestFactory,
@@ -69,25 +67,5 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
             ->withResolver($protocol->resolver())
             ->withExecutor($asyncExecutor)
             ->withResolver($asyncResolver);
-    }
-
-    private static function nullCorrelations(): PendingCorrelationRegistryInterface
-    {
-        return new class() implements PendingCorrelationRegistryInterface
-        {
-            public function create(string $correlationId, string $executionId, string $stepId, string $channelPath, ?int $timeoutSeconds = null): void {}
-
-            public function findByCorrelationId(string $correlationId): ?PendingCorrelation
-            {
-                return null;
-            }
-
-            public function consume(string $correlationId): void {}
-
-            public function existsForExecution(string $executionId): bool
-            {
-                return false;
-            }
-        };
     }
 }

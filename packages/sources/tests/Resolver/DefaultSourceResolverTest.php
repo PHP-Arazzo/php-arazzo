@@ -363,3 +363,20 @@ it('keeps retrieval base without self (S6)', function (): void {
         ->and($result->canonicalUri)->toBe('file:///workspace/specs/api.json')
         ->and($result->baseUri())->toBe('file:///workspace/specs/api.json');
 });
+
+it('fetches raw content via configured scheme fetcher and rejects unknown schemes', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            return '<definitions name="Billing"/>';
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['file' => $fetcher]);
+
+    expect($resolver->fetch('./billing.wsdl', '/workspace'))->toBe('<definitions name="Billing"/>');
+
+    expect(fn () => $resolver->fetch('ftp://example.test/billing.wsdl', ''))
+        ->toThrow(SourceFetchException::class);
+});

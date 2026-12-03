@@ -20,7 +20,7 @@ when a boundary consciously moves.
 | `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 7 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 127 | 0 | allowed |
+| `Psr` | 125 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 30 | 0 | **forbidden** ⚠ |
 
@@ -46,7 +46,7 @@ when a boundary consciously moves.
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
 | protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 6 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 32 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 30 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 7 |

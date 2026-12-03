@@ -109,20 +109,11 @@ final class OperationExecutorRegistry
     private function ordered(array $overrides = []): array
     {
         $registry = $overrides === [] ? $this : $this->snapshot($overrides);
-        $ordered = [];
 
-        if ($registry->subWorkflow !== null) {
-            $ordered[] = $registry->subWorkflow;
-        }
-
-        foreach (array_reverse($registry->specific) as $plugin) {
-            $ordered[] = $plugin;
-        }
-
-        foreach (array_reverse($registry->fallback) as $plugin) {
-            $ordered[] = $plugin;
-        }
-
-        return $ordered;
+        return [
+            ...($registry->subWorkflow !== null ? [$registry->subWorkflow] : []),
+            ...array_reverse(array_values($registry->specific)),
+            ...array_reverse(array_values($registry->fallback)),
+        ];
     }
 }

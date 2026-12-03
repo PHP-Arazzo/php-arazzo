@@ -505,3 +505,26 @@ it('preserves custom http fetcher across subsequent withPolicy/withLogger/withTr
     );
     expect(count(Sources::create()->normalizeSources($arazzoOnly)))->toBe(0);
 });
+
+it('fetches raw source content relative to basePath and enforces FetchPolicy allowedSchemes', function (): void {
+    $sources = Sources::create();
+    $raw = $sources->fetch('fixtures/document/openapi30.yaml', __DIR__);
+
+    expect($raw)->toContain('openapi:');
+
+    $offlineOnly = $sources->withPolicy(FetchPolicy::default()->withAllowedSchemes(['file']));
+
+    expect(fn () => $offlineOnly->fetch('https://example.test/service.wsdl'))
+        ->toThrow(SourceFetchException::class, "Scheme 'https' is disallowed by FetchPolicy.");
+
+    $nonFetcherResolver = new class() implements SourceResolverInterface
+    {
+        public function resolve(SourceDescription $source, string $basePath): SourceDocument
+        {
+            return new SourceDocument($source->name, SourceType::Openapi, $source->url, []);
+        }
+    };
+
+    expect(fn () => (new Sources($nonFetcherResolver))->fetch('https://example.test/service.wsdl'))
+        ->toThrow(SourceFetchException::class);
+});

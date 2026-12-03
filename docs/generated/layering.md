@@ -311,7 +311,6 @@ flowchart TB
     M_protocol_http_Execution --> M_protocol_http_Resolver
     M_protocol_http_Plugins --> M_contracts_Attributes
     M_protocol_http_Plugins --> M_contracts_Composition
-    M_protocol_http_Plugins --> M_contracts_Interfaces
     M_protocol_http_Plugins --> M_contracts_Spec
     M_protocol_http_Plugins --> M_protocol_http_Execution
     M_protocol_http_Plugins --> M_protocol_http_Policy
@@ -540,7 +539,7 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `core` | `contracts` | 26 |
+| `core` | `contracts` | 25 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
 | `core` | `runner` | 8 |
@@ -549,7 +548,7 @@ flowchart TB
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 261 |
-| `protocol-http` | `contracts` | 107 |
+| `protocol-http` | `contracts` | 105 |
 | `protocol-http` | `engine` | 20 |
 | `protocol-http` | `expression` | 2 |
 | `protocol-http` | `sources` | 10 |

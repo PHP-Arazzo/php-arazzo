@@ -61,7 +61,7 @@ contracts-State,contracts-Spec,3
 contracts-Validation,contracts-Data,2
 contracts-Validation,contracts-Spec,4
 core-root,contracts-Attributes,1
-core-root,contracts-Composition,17
+core-root,contracts-Composition,16
 core-root,contracts-Discovery,1
 core-root,contracts-Interfaces,7
 core-root,document-root,1
@@ -198,8 +198,7 @@ protocol-http-Execution,protocol-http-Policy,11
 protocol-http-Execution,protocol-http-Resolver,11
 protocol-http-Plugins,contracts-Attributes,1
 protocol-http-Plugins,contracts-Composition,3
-protocol-http-Plugins,contracts-Interfaces,1
-protocol-http-Plugins,contracts-Spec,2
+protocol-http-Plugins,contracts-Spec,1
 protocol-http-Plugins,protocol-http-Execution,1
 protocol-http-Plugins,protocol-http-Policy,1
 protocol-http-Plugins,protocol-http-Resolver,1

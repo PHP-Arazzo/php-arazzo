@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Clock\SystemClock;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
@@ -20,7 +22,6 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Plugins\Protocol\SoapProtocolExtension;
-use Alama\Arazzo\ProtocolExtensionDiscovery;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\Sources;
@@ -33,10 +34,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Log\NullLogger;
 
 it('auto-discovers installed protocol extensions via AsProtocolPlugin', function (): void {
-    $classes = array_map(
-        static fn (ProtocolExtensionInterface $ext): string => $ext::class,
-        ProtocolExtensionDiscovery::discover(),
-    );
+    $classes = PluginDiscovery::classesWith(AsProtocolPlugin::class);
 
     expect($classes)->toContain(HttpProtocolExtension::class)
         ->and($classes)->toContain(SoapProtocolExtension::class)

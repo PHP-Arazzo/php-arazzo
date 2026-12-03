@@ -29,9 +29,9 @@ use RuntimeException;
  * Operation protocol plugin executing steps bound to a WSDL-described SOAP
  * operation (plan F4.2).
  *
- * Registered first (priority 50, below HttpStepExecutor's 100) so a WSDL step
- * is claimed here rather than falling through to the generic HTTP executor;
- * supports() only claims steps that resolve to a WSDL source.
+ * Dispatched as a specific protocol executor (`isFallback() === false`) ahead
+ * of the generic HTTP fallback executor; supports() only claims steps that
+ * resolve to a WSDL source.
  *
  * Outcome mapping (plan F4.2): SOAP faults (HTTP 200 with a fault envelope)
  * and transport failures become failed StepExecutionOutcomes carrying

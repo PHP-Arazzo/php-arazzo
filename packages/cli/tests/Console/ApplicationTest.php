@@ -118,6 +118,17 @@ it('rejects a non-existent working-dir with a clean error and exit 1', function 
         ->and($tester->getDisplay())->not->toContain('Throwable');
 });
 
+it('rejects an empty working-dir value with a clean error and exit 1', function (): void {
+    $app = new Application();
+    $app->setAutoExit(false);
+
+    $tester = new ApplicationTester($app);
+    $tester->run(['--working-dir' => ''], ['interactive' => false]);
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('Working directory not found');
+});
+
 it('ships an arazzo binary declared in composer.json', function (): void {
     $composer = json_decode((string) file_get_contents(CLI_PACKAGE_DIR.'composer.json'), true);
 

@@ -70,10 +70,6 @@ final readonly class RunHttpPolicyBuilder
 
     private function isDefaultPolicy(RateLimitPolicy $policy): bool
     {
-        return $policy->requestsPerSecond === null
-            && $policy->burst === RateLimitPolicy::DEFAULT_BURST
-            && $policy->maxConcurrent === RateLimitPolicy::DEFAULT_MAX_CONCURRENT
-            && $policy->scope === RateLimitPolicy::DEFAULT_SCOPE
-            && $policy->failFast === RateLimitPolicy::DEFAULT_FAIL_FAST;
+        return $policy == RateLimitPolicy::default();
     }
 }

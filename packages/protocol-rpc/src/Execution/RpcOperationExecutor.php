@@ -30,9 +30,9 @@ use RuntimeException;
  * Operation protocol plugin executing steps bound to a protobuf-described RPC
  * method (plan F5.1).
  *
- * Registered at priority 50 (below HttpStepExecutor's 100) so an RPC step is
- * claimed here rather than falling through to the generic HTTP executor;
- * supports() only claims steps that resolve to a protobuf source.
+ * Dispatched as a specific protocol executor (`isFallback() === false`) ahead
+ * of the generic HTTP fallback executor; supports() only claims steps that
+ * resolve to a protobuf source.
  *
  * Outcome mapping (plan F5.1): RPC errors (grpc-status / X-Twirp-Error /
  * Connect-Error-Code) and transport failures become failed StepExecutionOutcomes

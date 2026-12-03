@@ -67,8 +67,8 @@ flowchart LR
         S_expression_Xpath["expression:Xpath<br/><small>173 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
         S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>318 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2673 LOC</small>"]:::unknownDomain
-        S_protocol_http_Plugins["protocol-http:Plugins<br/><small>94 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>2655 LOC</small>"]:::unknownDomain
+        S_protocol_http_Plugins["protocol-http:Plugins<br/><small>72 LOC</small>"]:::unknownDomain
         S_protocol_http_Policy["protocol-http:Policy<br/><small>681 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>375 LOC</small>"]:::unknownDomain
@@ -87,7 +87,7 @@ flowchart LR
         S_runner_Execution["runner:Execution<br/><small>812 LOC</small>"]:::unknownDomain
         S_runner_Policy["runner:Policy<br/><small>177 LOC</small>"]:::unknownDomain
         S_runner_Preflight["runner:Preflight<br/><small>304 LOC</small>"]:::unknownDomain
-        S_runner_Registries["runner:Registries<br/><small>129 LOC</small>"]:::unknownDomain
+        S_runner_Registries["runner:Registries<br/><small>120 LOC</small>"]:::unknownDomain
         S_runner_Store["runner:Store<br/><small>138 LOC</small>"]:::unknownDomain
         S_runner_Sync["runner:Sync<br/><small>1504 LOC</small>"]:::unknownDomain
         S_sources_Exceptions["sources:Exceptions<br/><small>287 LOC</small>"]:::unknownDomain
@@ -108,7 +108,7 @@ flowchart LR
 | Core domain | 1 | 2,995 | 0 | 7% |
 | Supporting | 8 | 6,812 | 0 | 15% |
 | Generic subdomain | 5 | 1,978 | 0 | 4% |
-| Unclassified | 61 | 33,678 | 0 | 74% |
+| Unclassified | 61 | 33,629 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

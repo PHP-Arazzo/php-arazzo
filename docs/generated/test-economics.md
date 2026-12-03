@@ -9,5 +9,5 @@ test-method density, and the last measured suite cost. Cross-reference with
 
 | Package | Src LOC | Test LOC | Test/Src | Test files | Test methods | Methods/file |
 |---|---:|---:|---:|---:|---:|---:|
-| core | 48,454 | 53,836 | 111% | 437 | 2295 | 5.3 |
+| core | 48,375 | 53,879 | 111% | 437 | 2298 | 5.3 |
 | laravel | 0 | 0 | 0% | 0 | 0 | 0.0 |

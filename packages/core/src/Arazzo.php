@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo;
 
+use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -39,7 +41,10 @@ final class Arazzo
             transport: null,
             observability: ObservabilityContext::create(),
             customSources: null,
-            extensions: ProtocolExtensionDiscovery::discover(),
+            extensions: array_values(array_filter(
+                PluginDiscovery::instantiate(AsProtocolPlugin::class),
+                static fn (object $plugin): bool => $plugin instanceof ProtocolExtensionInterface,
+            )),
             policies: ProtocolPolicies::empty(),
         );
     }

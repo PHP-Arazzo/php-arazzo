@@ -280,7 +280,6 @@ flowchart LR
     protocol_http_Execution --> protocol_http_Resolver
     protocol_http_Plugins --> contracts_Attributes
     protocol_http_Plugins --> contracts_Composition
-    protocol_http_Plugins --> contracts_Interfaces
     protocol_http_Plugins --> contracts_Spec
     protocol_http_Plugins --> protocol_http_Execution
     protocol_http_Plugins --> protocol_http_Policy

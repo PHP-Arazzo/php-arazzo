@@ -21,11 +21,11 @@ Where mutable state lives, and which of it crosses process boundaries:
 | sources | 8 | 30 | 21% |
 | document | 9 | 86 | 9% |
 | engine | 10 | 29 | 26% |
-| protocol-http | 17 | 22 | 44% |
+| protocol-http | 16 | 22 | 42% |
 | protocol-rpc | 6 | 16 | 27% |
 | protocol-soap | 2 | 17 | 11% |
 | runner | 29 | 34 | 46% |
-| core | 3 | 2 | 60% |
+| core | 2 | 2 | 50% |
 | cli | 3 | 20 | 13% |
 
 ## Mutable clusters

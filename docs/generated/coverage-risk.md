@@ -31,7 +31,7 @@ quadrantChart
     contracts/Dependency: [0.286, 1]
     contracts/Discovery: [0.167, 1]
     contracts/Exceptions: [0.05, 1]
-    contracts/Interfaces: [0.152, 1]
+    contracts/Interfaces: [0.156, 1]
     contracts/Observability: [0, 1]
     contracts/Policy: [0, 1]
     contracts/Spec: [0.04, 1]
@@ -108,9 +108,9 @@ quadrantChart
 | `contracts/Composition` | 0.33 | 18 | 7 | 100% |
 | `contracts/Data` | 0.04 | 52 | 14 | 100% |
 | `contracts/Dependency` | 0.29 | 6 | 3 | 100% |
-| `contracts/Discovery` | 0.17 | 4 | 3 | 100% |
+| `contracts/Discovery` | 0.17 | 6 | 3 | 100% |
 | `contracts/Exceptions` | 0.05 | 34 | 12 | 100% |
-| `contracts/Interfaces` | 0.15 | 81 | 24 | 100% |
+| `contracts/Interfaces` | 0.16 | 81 | 24 | 100% |
 | `contracts/Observability` | 0.00 | 14 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 17 | 6 | 100% |
 | `contracts/Spec` | 0.04 | 328 | 61 | 100% |
@@ -140,7 +140,7 @@ quadrantChart
 | `expression/Xpath` | 0.50 | 2 | 3 | 67% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 7 | 6 | 100% |
-| `protocol-http/Execution` | 0.82 | 39 | 19 | 100% |
+| `protocol-http/Execution` | 0.82 | 39 | 18 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
 | `protocol-http/Policy` | 0.38 | 6 | 7 | 86% |
 | `protocol-http/Resolver` | 0.79 | 25 | 6 | 100% |

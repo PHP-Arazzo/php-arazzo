@@ -75,6 +75,7 @@ final readonly class HttpStepPipeline
 
     /**
      * @param  callable(callable(RequestInterface): RequestInterface): ResponseInterface  $sender
+     * @return array{response: ResponseInterface, request: ?RequestInterface}|StepExecutionOutcome
      */
     public function dispatch(
         callable $sender,
@@ -82,7 +83,7 @@ final readonly class HttpStepPipeline
         WorkflowContext $context,
         string $sourceName,
         ?IdempotencyKeyInjector $explicitInjector,
-    ): DispatchedHttpRequest|StepExecutionOutcome {
+    ): array|StepExecutionOutcome {
         /** @var RequestInterface|null $capturedRequest */
         $capturedRequest = null;
         $activeInjector = $this->resolveIdempotencyInjector($sourceName, $explicitInjector);
@@ -111,6 +112,9 @@ final readonly class HttpStepPipeline
             );
         }
 
-        return new DispatchedHttpRequest($response, $capturedRequest);
+        return [
+            'response' => $response,
+            'request' => $capturedRequest,
+        ];
     }
 }
