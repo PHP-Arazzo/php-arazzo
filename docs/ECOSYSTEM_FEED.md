@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-02T02:16:04+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-03T07:08:03+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,21 +23,27 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-_No peer releases in this window._
+<details>
+<summary><code>Specmatic/specmatic</code> — 1</summary>
+
+- `2026-12-02` [2.58.0](https://github.com/specmatic/specmatic/releases/tag/2.58.0) — version → `2.58.0`
+
+</details>
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 3 collapsed
+## Watch — 4 collapsed
 
 <details>
-<summary>3 topic-matched items — click to expand</summary>
+<summary>4 topic-matched items — click to expand</summary>
 
-- `2026-12-01` [Add support for transforming AsyncAPI documents](https://github.com/OAI/Overlay-Specification/issues/430) — `OAI/Overlay-Specification` · `entity.created` · state → `open`
-- `2026-12-01` [define branch ruleset for v1.x-dev branches](https://github.com/OAI/Overlay-Specification/issues/427) — `OAI/Overlay-Specification` · `issue.state_changed` · state `open` → `closed`
-- `2026-12-02` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-02` [runner: validate workflow inputs against the inputs schema and apply defaults before a run](https://github.com/usearazzo/arazzo-toolkit/issues/97) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `criterion-regex`, `json-schema`, `runner` → `plan:expression-evaluation-parity-hardening`, `plan:phase-e-runner-oms`, `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-02` [feat(runner): apply the defaults of a workflow's inputs schema](https://github.com/usearazzo/arazzo-toolkit/pull/402) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `json-schema`, `runner` → `plan:phase-e-runner-oms`, `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-02` [2.58.0](https://github.com/specmatic/specmatic/releases/tag/2.58.0) — `Specmatic/specmatic` · `release.published` · version → `2.58.0`
+- `2026-12-03` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 9 bot PRs
+suppressed: 5 bot PRs
