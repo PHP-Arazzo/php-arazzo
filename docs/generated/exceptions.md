@@ -46,6 +46,8 @@ classDiagram
     class E_InvalidSpecVersionException["InvalidSpecVersionException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_InvalidStepTargetException["InvalidStepTargetException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_InvalidWsdlDocumentException["InvalidWsdlDocumentException<br/><small>protocol-soap:Exceptions</small>"]:::domain
+    class E_JsonPathFilterSyntaxException["JsonPathFilterSyntaxException<br/><small>expression:Exceptions</small>"]:::domain
+    class E_JsonPathLexicalException["JsonPathLexicalException<br/><small>expression:Exceptions</small>"]:::domain
     class E_JsonPathSyntaxException["JsonPathSyntaxException<br/><small>expression:Exceptions</small>"]:::domain
     class E_LoaderException["LoaderException<br/><small>document:Parser</small>"]:::domain
     class E_LockException["LockException<br/><small>engine:Exceptions</small>"]:::domain
@@ -124,6 +126,8 @@ classDiagram
     E_InvalidArgumentException <|-- E_InvalidSpecVersionException
     E_InvalidArgumentException <|-- E_InvalidStepTargetException
     E_InvalidArgumentException <|-- E_InvalidWsdlDocumentException
+    E_JsonPathSyntaxException <|-- E_JsonPathFilterSyntaxException
+    E_JsonPathSyntaxException <|-- E_JsonPathLexicalException
     E_ArazzoException <|-- E_JsonPathSyntaxException
     E_ArazzoException <|-- E_LoaderException
     E_EngineException <|-- E_LockException
@@ -208,6 +212,8 @@ classDiagram
 | `InvalidSpecVersionException` | `InvalidArgumentException` | contracts:Exceptions |
 | `InvalidStepTargetException` | `InvalidArgumentException` | contracts:Exceptions |
 | `InvalidWsdlDocumentException` | `InvalidArgumentException` | protocol-soap:Exceptions |
+| `JsonPathFilterSyntaxException` | `JsonPathSyntaxException` | expression:Exceptions |
+| `JsonPathLexicalException` | `JsonPathSyntaxException` | expression:Exceptions |
 | `JsonPathSyntaxException` | `ArazzoException` | expression:Exceptions |
 | `LoaderException` | `ArazzoException` | document:Parser |
 | `LockException` | `EngineException` | engine:Exceptions |

@@ -58,7 +58,7 @@ quadrantChart
     expression/Exceptions: [0.091, 0]
     expression/Interfaces: [0.556, 1]
     expression/Internal: [0.778, 0]
-    expression/JsonPath: [0.667, 0.111]
+    expression/JsonPath: [0.667, 0.063]
     expression/Plugins: [1, 0]
     expression/Policy: [0, 0]
     expression/Registries: [0.625, 0]
