@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Spec\Action\SubWorkflowSuccessAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
@@ -36,7 +35,6 @@ use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\Defaults\InMemoryLockManager;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
@@ -101,13 +99,11 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         ->toThrow(LogicException::class);
 
     // 6. Preflight failure on fresh run throws PreflightFailureException with authoring category.
-    $failingResolver = Mockery::mock(OperationResolverInterface::class);
-    $failingResolver->shouldReceive('supportsStep')->andReturn(false);
     $preflightFlow = new RunControlFlow(
         new WorkflowEngine($engine),
         $queue,
         $obs,
-        preflight: new Preflight(new OperationResolvers([$failingResolver])),
+        preflight: new Preflight(OperationExecutorRegistry::create()),
     );
     $preflightWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::create(), $preflightFlow);
     expect(fn () => $preflightWorker->handle(new ExecuteStepJob($step, new WorkflowContext($defId, [], [], [], 'wf1', 'e_preflight'))))
@@ -117,14 +113,9 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
     $schemaThrowingRegistry = OperationExecutorRegistry::create()->snapshot([
         new class() implements OperationExecutorPluginInterface
         {
-            public function name(): string
-            {
-                return 'schema-boom';
-            }
-
             public function protocol(): string
             {
-                return $this->name();
+                return 'schema-boom';
             }
 
             public function isFallback(): bool
@@ -136,6 +127,8 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
             {
                 return true;
             }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
 
             public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
             {

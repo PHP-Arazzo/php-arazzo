@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Protocol\Rpc\Plugins\ValidationRule;
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
+use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 
@@ -17,6 +17,7 @@ use Alama\Arazzo\Contracts\Validation\SymbolTable;
  *  - the named source must exist in the document
  *  - rpcProtocol must be set whenever rpcMethod is set
  *  - request content-type must be allowed for the declared protocol
+ *  - when source operations are resolved, rpcMethod must exist in the protobuf source
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -42,37 +43,48 @@ final class RpcStepRule implements ValidationRuleInterface
     {
         foreach ($doc->workflows as $i => $w) {
             foreach ($w->steps as $j => $s) {
-                if ($s->target->rpcMethod === null) {
-                    continue;
-                }
-
-                $path = "/workflows/{$i}/steps/{$j}";
-
-                if (preg_match(self::RPC_METHOD_PATTERN, $s->target->rpcMethod) !== 1) {
-                    $errors->error(
-                        'step.rpc_step',
-                        "Step '{$s->stepId}' rpcMethod must be source-qualified as "
-                        .'$sourceDescriptions.<name>.<service>/<method>.',
-                        $path,
-                    );
-
-                    continue;
-                }
-
-                $sourceName = explode('.', $s->target->rpcMethod)[1];
-                if ($s->target->rpcProtocol === null) {
-                    $errors->error('step.rpc_step', "Step '{$s->stepId}' rpcMethod requires rpcProtocol to be set.", $path);
-                } elseif (!isset($symbols->sourceDescriptions[$sourceName])) {
-                    $errors->error('step.rpc_step', "Step '{$s->stepId}' rpcMethod references unknown source '{$sourceName}'.", $path);
-                } elseif (($type = $s->io->requestBody?->contentType) !== null
-                    && !in_array($type, self::CONTENT_TYPES[$s->target->rpcProtocol->value], true)) {
-                    $errors->error(
-                        'step.rpc_step',
-                        "Step '{$s->stepId}' content type '{$type}' is not allowed for {$s->target->rpcProtocol->value} RPC.",
-                        $path,
-                    );
+                if ($s->target->rpcMethod !== null) {
+                    $this->checkStep($s, "/workflows/{$i}/steps/{$j}", $symbols, $errors);
                 }
             }
+        }
+    }
+
+    private function checkStep(Step $step, string $path, SymbolTable $symbols, ErrorCollector $errors): void
+    {
+        /** @var string $rpcMethod */
+        $rpcMethod = $step->target->rpcMethod;
+
+        if (preg_match(self::RPC_METHOD_PATTERN, $rpcMethod) !== 1) {
+            $errors->error(
+                'step.rpc_step',
+                "Step '{$step->stepId}' rpcMethod must be source-qualified as "
+                .'$sourceDescriptions.<name>.<service>/<method>.',
+                $path,
+            );
+
+            return;
+        }
+
+        $sourceName = explode('.', $rpcMethod)[1];
+        if ($step->target->rpcProtocol === null) {
+            $errors->error('step.rpc_step', "Step '{$step->stepId}' rpcMethod requires rpcProtocol to be set.", $path);
+        } elseif (!isset($symbols->sourceDescriptions[$sourceName])) {
+            $errors->error('step.rpc_step', "Step '{$step->stepId}' rpcMethod references unknown source '{$sourceName}'.", $path);
+        } elseif (($type = $step->io->requestBody?->contentType) !== null
+            && !in_array($type, self::CONTENT_TYPES[$step->target->rpcProtocol->value], true)) {
+            $errors->error(
+                'step.rpc_step',
+                "Step '{$step->stepId}' content type '{$type}' is not allowed for {$step->target->rpcProtocol->value} RPC.",
+                $path,
+            );
+        } elseif ($symbols->knownOperations->covers($sourceName)
+            && !$symbols->knownOperations->has($sourceName, $rpcMethod)) {
+            $errors->error(
+                'step.rpc_step',
+                "Step '{$step->stepId}' uses unresolved rpcMethod '{$rpcMethod}' in protobuf source '{$sourceName}'.",
+                $path.'/rpcMethod',
+            );
         }
     }
 }

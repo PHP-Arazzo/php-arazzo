@@ -69,14 +69,9 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
     $registry = OperationExecutorRegistry::create()->snapshot([
         new class() implements OperationExecutorPluginInterface
         {
-            public function name(): string
-            {
-                return 'ok';
-            }
-
             public function protocol(): string
             {
-                return $this->name();
+                return 'ok';
             }
 
             public function isFallback(): bool
@@ -88,6 +83,8 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
             {
                 return true;
             }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
 
             public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
             {
@@ -228,14 +225,9 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
     {
         public int $calls = 0;
 
-        public function name(): string
-        {
-            return 'counter';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'counter';
         }
 
         public function isFallback(): bool
@@ -247,6 +239,8 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

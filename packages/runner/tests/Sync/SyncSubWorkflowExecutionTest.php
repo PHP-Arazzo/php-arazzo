@@ -120,8 +120,7 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
     );
 
     $options = (new RunnerOptions())
-        ->withExecutor($httpPlugin)
-        ->withOperationResolver($resolver);
+        ->withExecutor($httpPlugin);
 
     return (new ExecutionGraphFactory($documents, $evaluation, $options))
         ->createWorkflowExecutor($registry);

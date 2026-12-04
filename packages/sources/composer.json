@@ -46,12 +46,5 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true,
-    "extra": {
-        "arazzo": {
-            "plugins": [
-                "src/Plugins/SourceNormalizer"
-            ]
-        }
-    }
+    "prefer-stable": true
 }

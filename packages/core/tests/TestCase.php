@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Tests;
 
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Document\Registries\ValidationRuleRegistry;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -27,9 +26,6 @@ abstract class TestCase extends BaseTestCase
     {
         if (class_exists(PluginDiscovery::class)) {
             PluginDiscovery::reset();
-        }
-        if (class_exists(SourceNormalizerRegistry::class)) {
-            SourceNormalizerRegistry::reset();
         }
         if (class_exists(ValidationRuleRegistry::class)) {
             ValidationRuleRegistry::reset();

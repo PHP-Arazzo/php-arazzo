@@ -75,14 +75,9 @@ it('throws ExecutionException when no OperationExecutorPluginInterface supports 
 it('throws ExecutionException when a plugin returns a suspended outcome in sync mode', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
-        {
-            return 'suspending';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'suspending';
         }
 
         public function isFallback(): bool
@@ -94,6 +89,8 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -110,14 +107,9 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
 it('evaluates declared step outputs when a custom plugin returns only a response body', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
-        {
-            return 'body-only';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'body-only';
         }
 
         public function isFallback(): bool
@@ -129,6 +121,8 @@ it('evaluates declared step outputs when a custom plugin returns only a response
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

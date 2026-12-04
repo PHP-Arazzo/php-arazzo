@@ -36,7 +36,7 @@ Evans' first question: does the code speak one language?
 ### fetch vs resolve vs retrieve
 
 - **Fetcher**: `CachedFetcher`, `DefaultFetchers`, `HttpFetcher`, `LocalFetcher` + 2 more (6 types)
-- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 17 more (21 types)
+- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 15 more (19 types)
 
 ### state vs status
 
@@ -45,7 +45,7 @@ Evans' first question: does the code speak one language?
 
 ### registry vs store vs repository
 
-- **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 8 more (12 types)
+- **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 7 more (11 types)
 - **Repository**: `StoredWorkflowStateRepository`, `WorkflowStateRepositoryInterface` (2 types)
 - **Store**: `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge`, `ExecutionStoreInterface` + 7 more (11 types)
 

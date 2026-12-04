@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
@@ -47,7 +46,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     private TracerInterface $tracer;
 
     public function __construct(
-        private OperationResolverInterface $operationResolver,
+        private WsdlOperationResolver $operationResolver,
         private SoapRequestBuilder $requestBuilder,
         private ClientInterface $httpClient,
         private SoapResponseTransferMapper $responseMapper,
@@ -67,14 +66,14 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'soap';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return !$step->hasAction() && $this->operationResolver->supportsStep($step, $document);
+    }
+
+    public function preflight(Step $step, ArazzoDocument $document): void
+    {
+        $this->resolve($step, $document);
     }
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome

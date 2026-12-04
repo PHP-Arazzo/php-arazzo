@@ -17,12 +17,13 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Info;
+use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
+use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
 use GuzzleHttp\Client;
@@ -145,19 +146,9 @@ it('supports immutable addition of custom source normalizers', function (): void
 
     $customNormalizer = new class() implements SourceNormalizerInterface
     {
-        public function name(): string
+        public function sourceType(): SourceType
         {
-            return 'custom-norm';
-        }
-
-        public function priority(): int
-        {
-            return 50;
-        }
-
-        public function supports(SourceType $type): bool
-        {
-            return false;
+            return SourceType::Graphql;
         }
 
         public function normalize(SourceDescription $source, string $rawContent, ?ArazzoDocument $document = null): array
@@ -168,7 +159,9 @@ it('supports immutable addition of custom source normalizers', function (): void
 
     $withNorm = $sources->withNormalizer($customNormalizer);
     expect($withNorm)->not->toBe($sources)
-        ->and($withNorm)->toBeInstanceOf(Sources::class);
+        ->and($withNorm)->toBeInstanceOf(Sources::class)
+        ->and($sources->findNormalizer(SourceType::Graphql))->toBeNull()
+        ->and($withNorm->findNormalizer(SourceType::Graphql))->toBe($customNormalizer);
 });
 
 it('skips unresolvable sources gracefully in normalizeSources per R5', function (): void {
@@ -258,73 +251,43 @@ it('uses document $self as base URI when normalizing sources (S4)', function ():
         ->and($operations->has('listPets'))->toBeTrue();
 });
 
-afterEach(function (): void {
-    SourceNormalizerRegistry::reset();
-});
-
-it('resolves normalizers from SourceNormalizerRegistry by default and lets withNormalizer() override per instance', function (): void {
-    $globalCalled = false;
-    $globalNormalizer = new class($globalCalled) implements SourceNormalizerInterface
+it('normalizes raw non-JSON/YAML protocol sources via Sources::fetch() and per-instance withNormalizer() without global leakage', function (): void {
+    $seenRaw = null;
+    $wsdlNormalizer = new class($seenRaw) implements SourceNormalizerInterface
     {
-        public function __construct(public bool &$called) {}
+        public function __construct(public ?string &$seenRaw) {}
 
-        public function name(): string
+        public function sourceType(): SourceType
         {
-            return 'global-wsdl';
-        }
-
-        public function priority(): int
-        {
-            return 100;
-        }
-
-        public function supports(SourceType $type): bool
-        {
-            return $type === SourceType::Wsdl;
+            return SourceType::Wsdl;
         }
 
         public function normalize(SourceDescription $source, string $rawContent, ?ArazzoDocument $document = null): array
         {
-            $this->called = true;
+            $this->seenRaw = $rawContent;
+            $op = new ResolvedOperation($source, new NormalizedOpenApiOperation('/soap', 'POST'), operationName: 'Add');
 
-            return [];
+            return [
+                'Add' => $op,
+                '$sourceDescriptions.'.$source->name.'.Add' => $op,
+            ];
         }
     };
 
-    $localCalled = false;
-    $localNormalizer = new class($localCalled) implements SourceNormalizerInterface
+    $rawXml = '<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" name="Calc"/>';
+    $fetcher = new class($rawXml) implements SourceFetcherInterface
     {
-        public function __construct(public bool &$called) {}
+        public function __construct(private readonly string $xml) {}
 
-        public function name(): string
+        public function fetch(string $urlOrPath, string $basePath): string
         {
-            return 'local-wsdl';
-        }
-
-        public function priority(): int
-        {
-            return 0;
-        }
-
-        public function supports(SourceType $type): bool
-        {
-            return $type === SourceType::Wsdl;
-        }
-
-        public function normalize(SourceDescription $source, string $rawContent, ?ArazzoDocument $document = null): array
-        {
-            $this->called = true;
-
-            return [];
+            return $this->xml;
         }
     };
-
-    SourceNormalizerRegistry::create()->register($globalNormalizer);
 
     $source = new SourceDescription('soap', 'https://soap.test/service.wsdl', SourceType::Wsdl);
-    $seeded = new SourceDocument('soap', SourceType::Wsdl, 'https://soap.test/service.wsdl', ['wsdl' => true]);
     $arazzoDoc = new ArazzoDocument(
-        arazzo: '1.0.1',
+        arazzo: '1.1.0',
         info: new Info('Test', null, null, '1.0.0'),
         sourceDescriptions: [$source],
         workflows: [],
@@ -332,18 +295,16 @@ it('resolves normalizers from SourceNormalizerRegistry by default and lets withN
         specificationExtensions: [],
     );
 
-    // Default Sources picks up the globally registered normalizer
-    $defaultSources = Sources::create()->withDocument($seeded);
-    $defaultSources->normalizeSources($arazzoDoc);
-    expect($globalCalled)->toBeTrue()
-        ->and($localCalled)->toBeFalse();
+    $baseSources = Sources::create()->withFetcher('https', $fetcher);
+    expect(count($baseSources->normalizeSources($arazzoDoc)))->toBe(0);
 
-    // Instance override via withNormalizer() takes precedence without mutating the registry
-    $globalCalled = false;
-    $overridden = $defaultSources->withNormalizer($localNormalizer);
-    $overridden->normalizeSources($arazzoDoc);
-    expect($localCalled)->toBeTrue()
-        ->and($globalCalled)->toBeFalse();
+    $withWsdl = $baseSources->withNormalizer($wsdlNormalizer);
+    $ops = $withWsdl->normalizeSources($arazzoDoc);
+
+    expect($seenRaw)->toBe($rawXml)
+        ->and($ops->has('Add'))->toBeTrue()
+        ->and($withWsdl->knownOperations($arazzoDoc)->has('soap', 'Add'))->toBeTrue()
+        ->and($baseSources->findNormalizer(SourceType::Wsdl))->toBeNull();
 });
 
 it('enforces FetchPolicy allowedSchemes, maxBytes, and strictReachability while emitting logs and spans', function (): void {

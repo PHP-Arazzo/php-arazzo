@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Sources\Plugins\SourceNormalizer;
+namespace Alama\Arazzo\Sources\Normalizer;
 
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -12,9 +11,6 @@ use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Exceptions\InvalidAsyncApiSourceException;
-use Alama\Arazzo\Sources\Normalizer\AsyncApi20Normalizer;
-use Alama\Arazzo\Sources\Normalizer\AsyncApi30Normalizer;
-use Alama\Arazzo\Sources\Normalizer\AsyncApiVersionDetector;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -22,7 +18,6 @@ use Symfony\Component\Yaml\Yaml;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsSourceNormalizerPlugin(SourceType::Asyncapi)]
 final class AsyncApiSourceNormalizer implements SourceNormalizerInterface
 {
     public function __construct(
@@ -31,19 +26,9 @@ final class AsyncApiSourceNormalizer implements SourceNormalizerInterface
         private readonly AsyncApi30Normalizer $normalizer30 = new AsyncApi30Normalizer(),
     ) {}
 
-    public function name(): string
+    public function sourceType(): SourceType
     {
-        return 'asyncapi';
-    }
-
-    public function priority(): int
-    {
-        return 0;
-    }
-
-    public function supports(SourceType $type): bool
-    {
-        return $type === SourceType::Asyncapi;
+        return SourceType::Asyncapi;
     }
 
     /**

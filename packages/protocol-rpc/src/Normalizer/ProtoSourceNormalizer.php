@@ -2,20 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Rpc\Plugins\SourceNormalizer;
+namespace Alama\Arazzo\Protocol\Rpc\Normalizer;
 
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
-use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoDocument;
-use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoField;
-use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoMethod;
-use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoParser;
-use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoService;
 
 /**
  * Port (D2): the RPC sibling of OpenApiSourceNormalizer and
@@ -35,22 +29,11 @@ use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoService;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsSourceNormalizerPlugin(SourceType::Protobuf)]
 final class ProtoSourceNormalizer implements SourceNormalizerInterface
 {
-    public function name(): string
+    public function sourceType(): SourceType
     {
-        return 'protobuf';
-    }
-
-    public function priority(): int
-    {
-        return 0;
-    }
-
-    public function supports(SourceType $type): bool
-    {
-        return $type === SourceType::Protobuf;
+        return SourceType::Protobuf;
     }
 
     /**

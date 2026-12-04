@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Rpc\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
@@ -16,6 +15,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
@@ -48,7 +48,7 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
     private TracerInterface $tracer;
 
     public function __construct(
-        private OperationResolverInterface $operationResolver,
+        private ProtobufOperationResolver $operationResolver,
         private RpcRequestBuilder $requestBuilder,
         private ClientInterface $httpClient,
         private RpcResponseTransferMapper $responseMapper,
@@ -68,14 +68,17 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'rpc';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return !$step->hasAction() && $this->operationResolver->supportsStep($step, $document);
+    }
+
+    public function preflight(Step $step, ArazzoDocument $document): void
+    {
+        $resolved = $this->resolve($step, $document);
+        if ($resolved->rpcProtocol === null) {
+            throw RpcExecutionException::protocolMissing($step->stepId);
+        }
     }
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome

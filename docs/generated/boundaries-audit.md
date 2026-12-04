@@ -63,7 +63,7 @@ when a boundary consciously moves.
 | runner | `runner:_` | `Psr` | 12 |
 | sources | `sources:Inspection` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Psr` | 1 |
-| sources | `sources:Plugins` | `Symfony` | 1 |
+| sources | `sources:Normalizer` | `Symfony` | 1 |
 | sources | `sources:Resolver` | `GuzzleHttp` | 5 |
 | sources | `sources:Resolver` | `Psr` | 10 |
 | sources | `sources:_` | `GuzzleHttp` | 1 |
@@ -82,7 +82,7 @@ when a boundary consciously moves.
 - `protocol-http:Execution` imports `cebe\*` (19 refs)
 - `protocol-http:Resolver` imports `cebe\*` (7 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
-- `sources:Plugins` imports `Symfony\*` (1 refs)
+- `sources:Normalizer` imports `Symfony\*` (1 refs)
 - `sources:Resolver` imports `GuzzleHttp\*` (5 refs)
 - `sources:_` imports `GuzzleHttp\*` (1 refs)
 
@@ -160,7 +160,6 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `DefaultOpenApiExecutor` |
 | `protocol-rpc` | `AsProtocolPlugin` | `contracts` | 1 | `RpcProtocolExtension` |
-| `protocol-rpc` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `ProtoSourceNormalizer` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `EvaluationContext` | `contracts` | 1 | `RpcRequestBuilder` |
@@ -170,7 +169,6 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-rpc` | `SourcePolicy` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `SymbolTable` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-soap` | `AsProtocolPlugin` | `contracts` | 1 | `SoapProtocolExtension` |
-| `protocol-soap` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `WsdlSourceNormalizer` |
 | `protocol-soap` | `AsValidationRulePlugin` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `EvaluationContext` | `contracts` | 1 | `SoapRequestBuilder` |
@@ -192,13 +190,11 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `runner` | `SystemClock` | `contracts` | 2 | `ObservabilityContext` |
 | `runner` | `ValidationResult` | `contracts` | 6 | `AsyncExecutionGraphAssembler` |
 | `runner` | `Warning` | `contracts` | 1 | `Runner` |
-| `sources` | `AsSourceNormalizerPlugin` | `contracts` | 3 | `AsyncApiSourceNormalizer` |
 | `sources` | `DecodePolicy` | `document` | 2 | `DefaultSourceResolver` |
 | `sources` | `Decoders` | `document` | 1 | `DefaultSourceResolver` |
-| `sources` | `KnownOperations` | `contracts` | 2 | `Sources` |
+| `sources` | `KnownOperations` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `NullTracer` | `contracts` | 2 | `HttpFetcher` |
-| `sources` | `PluginDiscovery` | `contracts` | 1 | `SourceNormalizerRegistry` |
-| `sources` | `ResolvedOperationCollection` | `contracts` | 4 | `SourceInspector` |
+| `sources` | `ResolvedOperationCollection` | `contracts` | 3 | `SourceOperationsNormalizer` |
 | `sources` | `SourceInspectionResult` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `SourceResolution` | `contracts` | 1 | `SourceInspector` |
 | `sources` | `SourceResolutionCollection` | `contracts` | 1 | `SourceInspector` |

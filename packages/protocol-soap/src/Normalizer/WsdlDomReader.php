@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer;
+namespace Alama\Arazzo\Protocol\Soap\Normalizer;
 
 use Alama\Arazzo\Protocol\Soap\Exceptions\InvalidWsdlDocumentException;
 use DOMDocument;

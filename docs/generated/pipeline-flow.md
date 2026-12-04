@@ -56,7 +56,6 @@ flowchart TD
         Alama_Arazzo_Runner_Policy_ExecutionPolicy["ExecutionPolicy"]:::service
     end
     subgraph G_Preflight["Preflight"]
-        Alama_Arazzo_Runner_Preflight_OperationResolvers["OperationResolvers"]:::service
         Alama_Arazzo_Runner_Preflight_Preflight["Preflight"]:::service
     end
     subgraph G_Queue["Queue"]
@@ -88,7 +87,6 @@ flowchart TD
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_Data_RunControlFlow
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_SourcePolicyResolver
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor
-    Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Preflight_OperationResolvers
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Preflight_Preflight
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Sync_StepExecutor
     Alama_Arazzo_Runner_Async_AsyncExecutionGraphAssembler --> Alama_Arazzo_Runner_Sync_WorkflowEngine
@@ -134,10 +132,9 @@ flowchart TD
     Alama_Arazzo_Runner_Execution_Data_RunnerOptions --> Alama_Arazzo_Runner_Policy_ExecutionPolicy
     Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor --> Alama_Arazzo_Runner_Sync_WorkflowExecutor
     Alama_Arazzo_Runner_Policy_ExecutionPolicy --> Alama_Arazzo_Runner_Policy_ExecutionBudgets
-    Alama_Arazzo_Runner_Preflight_Preflight --> Alama_Arazzo_Runner_Preflight_OperationResolvers
+    Alama_Arazzo_Runner_Preflight_Preflight --> Alama_Arazzo_Runner_Registries_OperationExecutorRegistry
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Execution_Data_RunnerOptions
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Execution_SubWorkflowStepExecutor
-    Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Preflight_OperationResolvers
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Preflight_Preflight
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Sync_StepExecutor
     Alama_Arazzo_Runner_Sync_ExecutionGraphFactory --> Alama_Arazzo_Runner_Sync_WorkflowEngine
@@ -170,7 +167,7 @@ flowchart TD
 
 | Service | Package | Depends on | Used by | Dispatches |
 |---|---|---|---|---|
-| **AsyncExecutionGraphAssembler** | runner | `CorrelationResumer`, `StepExecutionWorker`, `StepOutcomeHandler`, `SubWorkflowInvoker`, `ExecuteStepJob`, `AsyncConfig`, `RunControlFlow`, `SourcePolicyResolver`, `SubWorkflowStepExecutor`, `OperationResolvers`, `Preflight`, `StepExecutor`, `WorkflowEngine`, `WorkflowExecutor` | — | — |
+| **AsyncExecutionGraphAssembler** | runner | `CorrelationResumer`, `StepExecutionWorker`, `StepOutcomeHandler`, `SubWorkflowInvoker`, `ExecuteStepJob`, `AsyncConfig`, `RunControlFlow`, `SourcePolicyResolver`, `SubWorkflowStepExecutor`, `Preflight`, `StepExecutor`, `WorkflowEngine`, `WorkflowExecutor` | — | — |
 | **CorrelationResumer** | runner | `StepOutcomeHandler`, `CorrelationResumedEvent`, `ObservabilityContext`, `EvaluationOutputExtractor` | `AsyncExecutionGraphAssembler` | `CorrelationResumedEvent` |
 | **StepExecutionWorker** | runner | `WorkerStateSynchronizer`, `ExecuteStepJob`, `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepExecutedEvent`, `StepFailedEvent`, `StepStartedEvent`, `SourcePolicyResolver`, `ExecutionPolicy`, `Preflight`, `OperationExecutorRegistry`, `WorkflowEngine` | `AsyncExecutionGraphAssembler` | `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepExecutedEvent`, `StepFailedEvent`, `StepStartedEvent` |
 | **StepOutcomeHandler** | runner | `SubWorkflowInvoker`, `ExecuteStepJob`, `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepRetriedEvent`, `ExecutionPolicy`, `WorkflowEngine` | `AsyncExecutionGraphAssembler`, `CorrelationResumer` | `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepRetriedEvent` |
@@ -200,13 +197,12 @@ flowchart TD
 | **SubWorkflowStepExecutor** | runner | `WorkflowExecutor` | `AsyncExecutionGraphAssembler`, `ExecutionGraphFactory` | — |
 | **ExecutionBudgets** | runner | — | `ExecutionPolicy` | — |
 | **ExecutionPolicy** | runner | `ExecutionBudgets` | `StepExecutionWorker`, `StepOutcomeHandler`, `RunControlFlow`, `RunnerOptions`, `StepExecutor` | — |
-| **OperationResolvers** | runner | — | `AsyncExecutionGraphAssembler`, `Preflight`, `ExecutionGraphFactory` | — |
-| **Preflight** | runner | `OperationResolvers` | `AsyncExecutionGraphAssembler`, `StepExecutionWorker`, `RunControlFlow`, `ExecutionGraphFactory`, `WorkflowPreflightRunner` | — |
+| **Preflight** | runner | `OperationExecutorRegistry` | `AsyncExecutionGraphAssembler`, `StepExecutionWorker`, `RunControlFlow`, `ExecutionGraphFactory`, `WorkflowPreflightRunner` | — |
 | **SyncQueueDriver** | runner | — | `AsyncConfig` | — |
-| **OperationExecutorRegistry** | runner | — | `StepExecutionWorker`, `StepExecutor` | — |
+| **OperationExecutorRegistry** | runner | — | `StepExecutionWorker`, `Preflight`, `StepExecutor` | — |
 | **InMemoryDefinitionStore** | runner | — | `AsyncConfig` | — |
 | **InMemoryExecutionStore** | runner | — | `AsyncConfig` | — |
-| **ExecutionGraphFactory** | runner | `RunnerOptions`, `SubWorkflowStepExecutor`, `OperationResolvers`, `Preflight`, `StepExecutor`, `WorkflowEngine`, `WorkflowExecutor` | — | — |
+| **ExecutionGraphFactory** | runner | `RunnerOptions`, `SubWorkflowStepExecutor`, `Preflight`, `StepExecutor`, `WorkflowEngine`, `WorkflowExecutor` | — | — |
 | **SingleStepSequenceResolver** | runner | — | `WorkflowExecutor` | — |
 | **StepExecutor** | runner | `EvaluationOutputExtractor`, `SourcePolicyResolver`, `ExecutionPolicy`, `OperationExecutorRegistry` | `AsyncExecutionGraphAssembler`, `ExecutionGraphFactory`, `WorkflowExecutor` | — |
 | **WorkflowDependencyResolver** | runner | — | `WorkflowExecutor` | — |

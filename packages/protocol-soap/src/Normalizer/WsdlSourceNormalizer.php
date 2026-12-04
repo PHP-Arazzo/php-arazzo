@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer;
+namespace Alama\Arazzo\Protocol\Soap\Normalizer;
 
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -25,7 +24,6 @@ use DOMElement;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsSourceNormalizerPlugin(SourceType::Wsdl)]
 final class WsdlSourceNormalizer implements SourceNormalizerInterface
 {
     private const WSDL_NS = 'http://schemas.xmlsoap.org/wsdl/';
@@ -46,19 +44,9 @@ final class WsdlSourceNormalizer implements SourceNormalizerInterface
         $this->collector = $collector ?? new WsdlComponentCollector($this->dom);
     }
 
-    public function name(): string
+    public function sourceType(): SourceType
     {
-        return 'wsdl';
-    }
-
-    public function priority(): int
-    {
-        return 0;
-    }
-
-    public function supports(SourceType $type): bool
-    {
-        return $type === SourceType::Wsdl;
+        return SourceType::Wsdl;
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Runner;
 
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -75,8 +74,6 @@ interface AsyncRunnerInterface
     public function withPolicy(ExecutionPolicy $policy): static;
 
     public function withExecutor(OperationExecutorPluginInterface $executor): static;
-
-    public function withOperationResolver(OperationResolverInterface $resolver): static;
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static;
 

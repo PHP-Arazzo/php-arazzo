@@ -53,14 +53,9 @@ function makeStaticPlugin(int $statusCode = 200): OperationExecutorPluginInterfa
     {
         public function __construct(private readonly int $statusCode) {}
 
-        public function name(): string
-        {
-            return 'static-test';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'static-test';
         }
 
         public function isFallback(): bool
@@ -72,6 +67,8 @@ function makeStaticPlugin(int $statusCode = 200): OperationExecutorPluginInterfa
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

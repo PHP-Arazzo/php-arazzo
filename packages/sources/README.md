@@ -104,19 +104,14 @@ $sources = Sources::create()
 ```
 
 ### 4. Registering Custom Normalizers
-Need to normalize non-standard formats into Arazzo? Register a normalizer implementing `SourceNormalizerInterface` either per-instance via `withNormalizer()` or globally via `SourceNormalizerRegistry::create()` (with optional `#[AsSourceNormalizerPlugin]` metadata):
+`Sources::create()` seeds OpenAPI and AsyncAPI normalizers out of the box. Protocol extensions (`#[AsProtocolPlugin]`) register additional format normalizers (`WsdlSourceNormalizer`, `ProtoSourceNormalizer`, or custom protocols like GraphQL) via `ProtocolBindings::withSourceNormalizer()`, or you can attach a `SourceNormalizerInterface` directly per `Sources` instance via `withNormalizer()`:
 
 ```php
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use Alama\Arazzo\Sources\Sources;
 
-// Per-instance override (takes precedence over global registry):
 $sources = Sources::create()
     ->withNormalizer($customNormalizer);
-
-// Or register globally for all Sources instances:
-SourceNormalizerRegistry::create()->register($customNormalizer);
 ```
 
 ### 5. Seeding In-Memory Source Documents

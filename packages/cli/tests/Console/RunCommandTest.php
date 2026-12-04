@@ -151,8 +151,7 @@ it('exposes the facade result shape the CLI output rendering depends on', functi
     $document = Document::create()->load($doc);
     $http = HttpProtocol::create($client, $factory, $sources);
     $runner = Runner::create()
-        ->withExecutor($http->executor())
-        ->withOperationResolver($http->resolver());
+        ->withExecutor($http->executor());
 
     unlink($doc);
 

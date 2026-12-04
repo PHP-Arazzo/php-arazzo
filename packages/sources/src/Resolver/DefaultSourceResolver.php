@@ -37,6 +37,9 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
     /** @var array<string, SourceDocument> */
     private array $cache = [];
 
+    /** @var array<string, string> */
+    private array $rawCache = [];
+
     /** @var array<string, true> */
     private array $resolving = [];
 
@@ -179,6 +182,10 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
     public function fetch(string $urlOrPath, string $basePath): string
     {
         $canonicalUri = SourceIdentityCollection::resolveUri($urlOrPath, $basePath);
+        if (isset($this->rawCache[$canonicalUri])) {
+            return $this->rawCache[$canonicalUri];
+        }
+
         $scheme = self::resolveScheme($canonicalUri, $urlOrPath);
 
         $fetcher = $this->fetchers[$scheme] ?? null;
@@ -186,7 +193,7 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
             throw SourceFetchException::noFetcherForScheme($scheme);
         }
 
-        return $fetcher->fetch($urlOrPath, $basePath);
+        return $this->rawCache[$canonicalUri] = $fetcher->fetch($urlOrPath, $basePath);
     }
 
     private function fetchAndDecode(SourceDescription $source, string $basePath, string $canonicalUri): SourceDocument

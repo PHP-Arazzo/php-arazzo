@@ -54,10 +54,6 @@ final readonly class ArazzoRunnerBuilder
             $runner = $runner->withExecutor($executor);
         }
 
-        foreach ($bindings->resolvers as $resolver) {
-            $runner = $runner->withOperationResolver($resolver);
-        }
-
         if ($observability->logger !== null) {
             $runner = $runner->withLogger($observability->logger);
         }

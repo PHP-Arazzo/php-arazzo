@@ -56,14 +56,20 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
         return $copy;
     }
 
-    public function name(): string
-    {
-        return 'http';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
-        return !$step->hasAction();
+        return !$step->hasAction()
+            && !$step->target->isWsdl()
+            && !$step->target->isRpc()
+            && !$step->target->isGraphql()
+            && !$step->target->isInteraction();
+    }
+
+    public function preflight(Step $step, ArazzoDocument $document): void
+    {
+        if ($step->target->isHttp()) {
+            $this->operationResolver->resolve($step, $document);
+        }
     }
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome

@@ -29,14 +29,9 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
     {
         public function __construct(private array &$executedSteps) {}
 
-        public function name(): string
-        {
-            return 'single-step-test-executor';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'single-step-test-executor';
         }
 
         public function isFallback(): bool
@@ -48,6 +43,8 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

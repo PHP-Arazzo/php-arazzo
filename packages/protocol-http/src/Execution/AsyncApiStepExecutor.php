@@ -54,14 +54,22 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'asyncapi';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return $step->isAsyncAction();
+    }
+
+    public function preflight(Step $step, ArazzoDocument $document): void
+    {
+        if ($document->specVersion === SpecVersion::V1_0) {
+            throw AsyncApiStepException::unsupportedSpecVersion($step->stepId);
+        }
+
+        if ($step->isReceiveAction() && $step->target->correlationId === null) {
+            throw AsyncApiStepException::missingCorrelationId($step->stepId);
+        }
+
+        $this->operationResolver?->resolve($step, $document);
     }
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome

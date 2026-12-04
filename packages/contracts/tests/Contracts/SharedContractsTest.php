@@ -21,11 +21,13 @@ it('declares the shared contracts consumers rely on')
     ->and(interface_exists(QueueDriverInterface::class))
     ->toBeTrue();
 
-it('declares the plugin base faces')
-    ->expect(interface_exists(PluginInterface::class))
-    ->toBeTrue()
-    ->and(interface_exists(OperationExecutorPluginInterface::class))
-    ->toBeTrue();
+it('declares the plugin base faces', function (): void {
+    expect(interface_exists(PluginInterface::class))->toBeTrue()
+        ->and(interface_exists(OperationExecutorPluginInterface::class))->toBeTrue()
+        ->and(method_exists(OperationExecutorPluginInterface::class, 'preflight'))->toBeTrue()
+        ->and(method_exists(OperationExecutorPluginInterface::class, 'name'))->toBeFalse()
+        ->and(interface_exists('Alama\\Arazzo\\Contracts\\Interfaces\\OperationResolverInterface'))->toBeFalse();
+});
 
 it('declares the evaluator and replacer plugin faces')
     ->expect(interface_exists(CriterionEvaluatorPluginInterface::class))
@@ -41,11 +43,12 @@ it('declares the evaluator and replacer plugin faces')
     ->and(is_subclass_of(ReplacementTargetResolverInterface::class, PluginInterface::class))
     ->toBeTrue();
 
-it('declares the source normalizer faces')
-    ->expect(interface_exists(SourceNormalizerInterface::class))
-    ->toBeTrue()
-    ->and(is_subclass_of(SourceNormalizerInterface::class, PluginInterface::class))
-    ->toBeTrue();
+it('declares the source normalizer face with sourceType and normalize', function (): void {
+    expect(interface_exists(SourceNormalizerInterface::class))->toBeTrue()
+        ->and(is_subclass_of(SourceNormalizerInterface::class, PluginInterface::class))->toBeFalse()
+        ->and(method_exists(SourceNormalizerInterface::class, 'sourceType'))->toBeTrue()
+        ->and(method_exists(SourceNormalizerInterface::class, 'normalize'))->toBeTrue();
+});
 
 it('declares the response transfer seam')
     ->expect(interface_exists(ResponseTransferInterface::class))

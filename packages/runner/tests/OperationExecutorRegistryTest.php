@@ -27,15 +27,12 @@ class SubWorkflowProtocolPlugin implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'sub-workflow';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return str_contains($step->stepId, 'sub');
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -55,15 +52,12 @@ class GraphQlThirdPartyPlugin implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'graphql';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -83,15 +77,12 @@ class HttpProtocolPlugin implements OperationExecutorPluginInterface
         return true;
     }
 
-    public function name(): string
-    {
-        return 'http';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -111,15 +102,12 @@ class CustomHttpOverridePlugin implements OperationExecutorPluginInterface
         return true;
     }
 
-    public function name(): string
-    {
-        return 'custom-http';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -152,9 +140,9 @@ it('dispatches runner-intrinsic sub-workflow first, then specific protocols, the
     $subStep = new Step('sub-step', null, new StepTarget(), new StepFlow(), new StepIo());
     $graphqlStep = new Step('query-step', null, new StepTarget(), new StepFlow(), new StepIo());
 
-    expect($registry->resolve($subStep, registryDocument())?->name())->toBe('sub-workflow')
-        ->and($registry->resolve($graphqlStep, registryDocument())?->name())->toBe('graphql')
-        ->and(array_map(static fn (OperationExecutorPluginInterface $p): string => $p->name(), $registry->all()))
+    expect($registry->resolve($subStep, registryDocument())?->protocol())->toBe('sub-workflow')
+        ->and($registry->resolve($graphqlStep, registryDocument())?->protocol())->toBe('graphql')
+        ->and(array_map(static fn (OperationExecutorPluginInterface $p): string => $p->protocol(), $registry->all()))
         ->toBe(['sub-workflow', 'graphql', 'http']);
 });
 

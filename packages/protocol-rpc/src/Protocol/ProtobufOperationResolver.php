@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Protocol;
 
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\ProtobufResolutionException;
-use Alama\Arazzo\Protocol\Rpc\Plugins\SourceNormalizer\ProtoSourceNormalizer;
+use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 
 /**
- * OperationResolverInterface over a described protobuf source (plan F5.1).
+ * Resolves Protobuf/RPC steps against a described protobuf source (plan F5.1).
  *
  * RPC step references are always source-qualified — the spec PR #556 pattern
  * mandates the `$sourceDescriptions.<name>.<Service>/<Method>` form — so
@@ -28,7 +27,7 @@ use Alama\Arazzo\Protocol\Rpc\Plugins\SourceNormalizer\ProtoSourceNormalizer;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-final class ProtobufOperationResolver implements OperationResolverInterface
+class ProtobufOperationResolver
 {
     private const DOTTED_REFERENCE = '/^\$sourceDescriptions\.([A-Za-z0-9_-]+)\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\/([A-Za-z_][A-Za-z0-9_]*)$/';
 

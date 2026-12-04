@@ -40,14 +40,17 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
         return false;
     }
 
-    public function name(): string
-    {
-        return 'subworkflow';
-    }
-
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return $step->isSubWorkflow();
+    }
+
+    public function preflight(Step $step, ArazzoDocument $document): void
+    {
+        $workflowId = (string) $step->target->workflowId;
+        if ($workflowId === '' || $document->findWorkflow($workflowId) === null) {
+            throw ExecutionException::subWorkflowNotFound($workflowId);
+        }
     }
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome

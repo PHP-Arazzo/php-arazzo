@@ -4,52 +4,63 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Tests\Preflight;
 
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
+use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
-use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
 use Alama\Arazzo\Contracts\Spec\Info;
-use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
-use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Selector;
-use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
+use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Runner\Preflight\Preflight;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
+use RuntimeException;
 
-it('validates steps using registered operation resolvers', function (): void {
-    $resolver = new class() implements OperationResolverInterface
+it('validates targeted steps across protocols through OperationExecutorRegistry', function (): void {
+    $soapExecutor = new class() implements OperationExecutorPluginInterface
     {
-        public function supportsStep(Step $step, ArazzoDocument $document): bool
+        public function protocol(): string
         {
-            return $step->target->operationId === 'validOp';
+            return 'soap';
         }
 
-        public function resolve(Step $step, ArazzoDocument $document): ResolvedOperation
+        public function isFallback(): bool
         {
-            return new ResolvedOperation(
-                source: new SourceDescription('src', 'http://example.com', SourceType::Openapi),
-                normalized: new NormalizedOpenApiOperation(path: '/test', method: 'get'),
-                rpcProtocol: null,
-                operationName: null,
-                rpcMethod: null,
-                graphqlOperation: null,
-                interaction: null,
-            );
+            return false;
+        }
+
+        public function supports(Step $step, ArazzoDocument $document): bool
+        {
+            return $step->target->isWsdl();
+        }
+
+        public function preflight(Step $step, ArazzoDocument $document): void
+        {
+            if ($step->target->operationName === 'BrokenOp') {
+                throw new RuntimeException('WSDL operation BrokenOp not found');
+            }
+        }
+
+        public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+        {
+            return StepExecutionOutcome::resolved(200, [], []);
         }
     };
 
-    $preflight = new Preflight(new OperationResolvers([$resolver]));
+    $registry = OperationExecutorRegistry::create();
+    $registry->register($soapExecutor);
+    $preflight = new Preflight($registry);
 
     $doc = new ArazzoDocument(
-        arazzo: '1.0.0',
+        arazzo: '1.1.0',
         info: new Info('Test', null, null, '1.0'),
         sourceDescriptions: [],
         workflows: [
@@ -60,8 +71,9 @@ it('validates steps using registered operation resolvers', function (): void {
                 inputs: null,
                 dependsOn: [],
                 steps: [
-                    new Step('s1', null, new StepTarget(operationId: 'validOp'), new StepFlow(), new StepIo()),
-                    new Step('s2', null, new StepTarget(operationId: 'unsupportedOp'), new StepFlow(), new StepIo()),
+                    new Step('ok-soap', null, StepTarget::wsdl('Add'), new StepFlow(), new StepIo()),
+                    new Step('bad-soap', null, StepTarget::wsdl('BrokenOp'), new StepFlow(), new StepIo()),
+                    new Step('missing-rpc', null, StepTarget::rpc('$sourceDescriptions.calc.Svc/Add', RpcProtocol::Twirp), new StepFlow(), new StepIo()),
                 ],
                 successActions: [],
                 failureActions: [],
@@ -75,13 +87,14 @@ it('validates steps using registered operation resolvers', function (): void {
 
     $result = $preflight->validate($doc);
     expect($result->isValid())->toBeFalse()
-        ->and($result->errors)->toHaveCount(1)
-        ->and($result->errors[0]->code)->toBe('preflight.no_resolver');
+        ->and($result->errors)->toHaveCount(2)
+        ->and($result->errors[0]->code)->toBe('preflight.operation_unresolvable')
+        ->and($result->errors[0]->message)->toContain('WSDL operation BrokenOp not found')
+        ->and($result->errors[1]->code)->toBe('preflight.no_executor');
 });
 
-it('rejects unsupported XPath selector versions on parameters and outputs, and throws on empty OperationResolvers::resolve()', function (): void {
-    $resolvers = new OperationResolvers([]);
-    $preflight = new Preflight($resolvers);
+it('rejects unsupported XPath selector versions on parameters and outputs', function (): void {
+    $preflight = new Preflight(OperationExecutorRegistry::create());
 
     $step = new Step(
         's1',
@@ -110,6 +123,4 @@ it('rejects unsupported XPath selector versions on parameters and outputs, and t
     expect($result->isValid())->toBeFalse()
         ->and($result->errors)->toHaveCount(2)
         ->and($result->errors[0]->code)->toBe('preflight.unsupported_selector_version');
-
-    expect(fn () => $resolvers->resolve($step, $doc))->toThrow(\RuntimeException::class);
 });

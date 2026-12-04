@@ -6,18 +6,21 @@ use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
-use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
+use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Sources;
+use GuzzleHttp\Psr7\HttpFactory;
+use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 const INPUTS_SCHEMA_DOC = __DIR__.'/../fixtures/inputs-schema/workflow.arazzo.yaml';
 
@@ -62,15 +65,22 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
 
     $engine = Expression::create();
     $documents = Document::create();
-    $operations = OpenApiOperationResolver::create(new Sources(new DefaultSourceResolver([])));
-    $outputExtractor = new StepOutputExtractor($operations, $engine);
-    $schemaValidator = new ResponseSchemaValidator($operations);
+    $sources = new Sources(new DefaultSourceResolver([]));
+    $client = new class() implements ClientInterface
+    {
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            return new Response(200);
+        }
+    };
+    $registry = OperationExecutorRegistry::create();
+    $registry->register(HttpProtocol::create($client, new HttpFactory(), $sources)->executor());
 
     $executor = new WorkflowExecutor(
-        new StepExecutor($engine),
+        new StepExecutor($engine, $registry),
         workflowEngine: new WorkflowEngine($engine),
         events: $events,
-        preflight: new Preflight(new OperationResolvers([$operations])),
+        preflight: new Preflight($registry),
         document: $documents,
     );
 

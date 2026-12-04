@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Protocol\Http;
 
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -140,11 +139,6 @@ final readonly class HttpProtocol
             injector: $idempotencyInjector,
             requestValidator: new RequestSchemaValidator($this->operationResolver),
         ))->withPipeline(new HttpStepPipeline($this->runtime->expression, $policy));
-    }
-
-    public function resolver(): OperationResolverInterface
-    {
-        return $this->operationResolver;
     }
 
     public function outputExtractor(): OutputExtractorInterface

@@ -18,9 +18,9 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Parser\DecodePolicy;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Inspection\SourceInspector;
+use Alama\Arazzo\Sources\Normalizer\DefaultNormalizers;
 use Alama\Arazzo\Sources\Normalizer\SourceOperationsNormalizer;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
 use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
@@ -61,7 +61,7 @@ final readonly class Sources implements SourcesInterface
         $this->resolver = $resolver ?? DefaultSourceResolver::withDefaults(
             DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
         );
-        $this->normalizers = $normalizers;
+        $this->normalizers = $normalizers !== [] ? $normalizers : DefaultNormalizers::create();
         $this->documents = $documents;
     }
 
@@ -177,8 +177,7 @@ final readonly class Sources implements SourcesInterface
     public function withNormalizer(SourceNormalizerInterface $normalizer): static
     {
         $normalizers = $this->normalizers;
-        unset($normalizers[$normalizer->name()]);
-        $normalizers[$normalizer->name()] = $normalizer;
+        $normalizers[$normalizer->sourceType()->value] = $normalizer;
 
         return new self($this->resolver, $normalizers, $this->documents, $this->policy, $this->runtime);
     }
@@ -263,12 +262,6 @@ final readonly class Sources implements SourcesInterface
 
     public function findNormalizer(SourceType $type): ?SourceNormalizerInterface
     {
-        foreach (array_reverse($this->normalizers) as $normalizer) {
-            if ($normalizer->supports($type)) {
-                return $normalizer;
-            }
-        }
-
-        return SourceNormalizerRegistry::create()->get($type);
+        return $this->normalizers[$type->value] ?? null;
     }
 }

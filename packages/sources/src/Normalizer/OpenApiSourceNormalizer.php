@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Sources\Plugins\SourceNormalizer;
+namespace Alama\Arazzo\Sources\Normalizer;
 
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -12,19 +11,15 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Exceptions\InvalidOpenApiSourceException;
 use Alama\Arazzo\Sources\Normalizer\Interfaces\OpenApiNormalizerInterface;
-use Alama\Arazzo\Sources\Normalizer\OpenApi30Normalizer;
-use Alama\Arazzo\Sources\Normalizer\OpenApi31Normalizer;
-use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
 use Alama\Arazzo\Sources\Resolver\Exceptions\UnsupportedSourceVersionException;
 
 /**
- * Port (D2): turns a described source + raw content into an operation index.
+ * Port (D2): turns a described OpenAPI source + raw content into an operation index.
  *
  * Pure array, zero vendor.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-#[AsSourceNormalizerPlugin(SourceType::Openapi)]
 final class OpenApiSourceNormalizer implements SourceNormalizerInterface
 {
     private const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
@@ -35,19 +30,9 @@ final class OpenApiSourceNormalizer implements SourceNormalizerInterface
         private readonly OpenApi31Normalizer $normalizer31 = new OpenApi31Normalizer(),
     ) {}
 
-    public function name(): string
+    public function sourceType(): SourceType
     {
-        return 'openapi';
-    }
-
-    public function priority(): int
-    {
-        return 0;
-    }
-
-    public function supports(SourceType $type): bool
-    {
-        return $type === SourceType::Openapi;
+        return SourceType::Openapi;
     }
 
     /**
@@ -113,11 +98,6 @@ final class OpenApiSourceNormalizer implements SourceNormalizerInterface
                 $resolved = new ResolvedOperation(
                     source: $source,
                     normalized: $normalized,
-                    rpcProtocol: null,
-                    operationName: null,
-                    rpcMethod: null,
-                    graphqlOperation: null,
-                    interaction: null,
                 );
 
                 if ($operationId !== null && is_string($operationId)) {

@@ -40,23 +40,28 @@ final class WsdlStepRule implements ValidationRuleInterface
     {
         foreach ($doc->workflows as $wfIndex => $wf) {
             foreach ($wf->steps as $stepIndex => $step) {
-                $this->checkStep($step, $wfIndex, $stepIndex, $doc, $errors);
+                $pointer = "/workflows/{$wfIndex}/steps/{$stepIndex}";
+                $this->checkStep($step, $pointer, $doc, $symbols, $errors);
             }
         }
     }
 
-    private function checkStep(Step $step, int $wfIndex, int $stepIndex, ArazzoDocument $doc, ErrorCollector $errors): void
-    {
+    private function checkStep(
+        Step $step,
+        string $pointer,
+        ArazzoDocument $doc,
+        SymbolTable $symbols,
+        ErrorCollector $errors,
+    ): void {
         if ($step->operationReference() === null) {
             return;
         }
 
         $target = $step->target;
         $source = $this->resolveSource($target, $doc);
-        $pointer = "/workflows/{$wfIndex}/steps/{$stepIndex}";
 
         if ($target->operationName !== null) {
-            $this->checkOperationName($step, $target, $source, $pointer, $errors);
+            $this->checkOperationName($step, $source, $pointer, $symbols, $errors);
 
             return;
         }
@@ -66,16 +71,26 @@ final class WsdlStepRule implements ValidationRuleInterface
 
     private function checkOperationName(
         Step $step,
-        StepTarget $target,
         ?SourceDescription $source,
         string $pointer,
+        SymbolTable $symbols,
         ErrorCollector $errors,
     ): void {
+        $target = $step->target;
+
         if ($source !== null && !$source->isWsdl()) {
             $errors->error(
                 $this->code(),
                 "Step '{$step->stepId}' uses operationName (wsdl) but references source '{$source->name}' of type ".($source->type === null ? 'unknown' : $source->type->value).'. wsdl steps require a wsdl source.',
                 $pointer,
+            );
+        } elseif ($source !== null && $target->operationName !== null
+            && $symbols->knownOperations->covers($source->name)
+            && !$symbols->knownOperations->has($source->name, $target->operationName)) {
+            $errors->error(
+                $this->code(),
+                "Step '{$step->stepId}' uses unresolved operationName '{$target->operationName}' in wsdl source '{$source->name}'.",
+                $pointer.'/operationName',
             );
         }
 

@@ -92,8 +92,7 @@ function confExecutor(array $workflows, array $responses = []): array
     );
 
     $options = (new RunnerOptions())
-        ->withExecutor($httpPlugin)
-        ->withOperationResolver($resolver);
+        ->withExecutor($httpPlugin);
 
     $executor = (new ExecutionGraphFactory($documents, $engine, $options))->createWorkflowExecutor();
 

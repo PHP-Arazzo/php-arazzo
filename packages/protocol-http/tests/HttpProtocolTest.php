@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -32,12 +31,12 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
 
-it('wires executor, resolver, and outputExtractor through HttpProtocol::create()', function (): void {
+it('wires executor and outputExtractor through HttpProtocol::create() without separate resolver()', function (): void {
     $http = HttpProtocol::create();
 
     expect($http->executor())->toBeInstanceOf(OperationExecutorPluginInterface::class)
         ->and($http->executor(strictValidation: false))->toBeInstanceOf(OperationExecutorPluginInterface::class)
-        ->and($http->resolver())->toBeInstanceOf(OperationResolverInterface::class)
+        ->and(method_exists($http, 'resolver'))->toBeFalse()
         ->and($http->outputExtractor())->toBeInstanceOf(OutputExtractorInterface::class);
 });
 

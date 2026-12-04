@@ -19,7 +19,6 @@ use Alama\Arazzo\Runner\Execution\Data\AsyncConfig;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
 use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
@@ -209,11 +208,11 @@ final class AsyncExecutionGraphAssembler
 
     private function preflight(): ?Preflight
     {
-        if (!$this->config->options->policy->preflight || $this->config->options->operationResolvers === []) {
+        if (!$this->config->options->policy->preflight || $this->config->options->executors === []) {
             return null;
         }
 
-        return new Preflight(new OperationResolvers($this->config->options->operationResolvers));
+        return new Preflight($this->executorRegistry($this->workflowEngine(), null));
     }
 
     private function executorRegistry(WorkflowEngine $workflowEngine, ?Preflight $preflight): OperationExecutorRegistry

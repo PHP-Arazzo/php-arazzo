@@ -13,20 +13,21 @@ use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
-use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 
 /**
- * Registers SOAP/WSDL operation executor and operation resolver.
+ * Registers SOAP/WSDL operation executor and source normalizer.
  */
 #[AsProtocolPlugin(OperationProtocol::Soap)]
 final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
 {
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
+        $normalizer = new WsdlSourceNormalizer();
         $resolver = new WsdlOperationResolver(
             $context->sources->fetcher,
-            new WsdlSourceNormalizer(),
+            $normalizer,
         );
 
         $executor = new SoapOperationExecutor(
@@ -51,6 +52,6 @@ final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
 
         return $bindings
             ->withExecutor($executor)
-            ->withResolver($resolver);
+            ->withSourceNormalizer($normalizer);
     }
 }

@@ -122,14 +122,9 @@ class WorkerHandoffDefinitionStore implements DefinitionStoreInterface
 
 class WorkerHandoffSuspendingExecutor implements OperationExecutorPluginInterface
 {
-    public function name(): string
-    {
-        return 'handoff';
-    }
-
     public function protocol(): string
     {
-        return $this->name();
+        return 'handoff';
     }
 
     public function isFallback(): bool
@@ -141,6 +136,8 @@ class WorkerHandoffSuspendingExecutor implements OperationExecutorPluginInterfac
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {

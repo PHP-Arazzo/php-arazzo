@@ -43,6 +43,8 @@ function assemblerStubPlugin(string $pluginName): OperationExecutorPluginInterfa
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             throw new LogicException('stub protocol plugin is never executed');

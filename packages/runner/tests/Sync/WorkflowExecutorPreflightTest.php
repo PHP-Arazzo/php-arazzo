@@ -16,11 +16,10 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -59,10 +58,7 @@ it('guards the synchronous adapter before any side effect or event fires', funct
         specificationExtensions: [],
     );
 
-    $resolver = \Mockery::mock(OpenApiOperationResolver::class);
-    $resolver->shouldReceive('supportsStep')->andReturn(false);
-
-    $preflight = new Preflight(new OperationResolvers([$resolver]));
+    $preflight = new Preflight(OperationExecutorRegistry::create());
     $engine = Expression::create();
 
     $executor = new WorkflowExecutor(
@@ -77,6 +73,6 @@ it('guards the synchronous adapter before any side effect or event fires', funct
         $this->fail('expected PreflightFailureException');
     } catch (PreflightFailureException $e) {
         expect($e->result->errors)->not->toBeEmpty()
-            ->and($e->result->errors[0]->code)->toBe('preflight.no_resolver');
+            ->and($e->result->errors[0]->code)->toBe('preflight.no_executor');
     }
 });

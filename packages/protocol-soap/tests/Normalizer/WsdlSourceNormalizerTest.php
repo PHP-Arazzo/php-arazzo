@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Protocol\Soap\Exceptions\UnsupportedSourceVersionException;
-use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -27,15 +27,10 @@ function wsdlFixture(string $filename): string
     return $content;
 }
 
-it('advertises WSDL support only for the wsdl source type', function (): void {
+it('reports SourceType::Wsdl as its sourceType', function (): void {
     $normalizer = makeWsdlSourceNormalizer();
 
-    expect($normalizer->name())->toBe('wsdl');
-    expect($normalizer->priority())->toBe(0);
-    expect($normalizer->supports(SourceType::Wsdl))->toBeTrue();
-    expect($normalizer->supports(SourceType::Openapi))->toBeFalse();
-    expect($normalizer->supports(SourceType::Asyncapi))->toBeFalse();
-    expect($normalizer->supports(SourceType::Graphql))->toBeFalse();
+    expect($normalizer->sourceType())->toBe(SourceType::Wsdl);
 });
 
 it('builds a ResolvedOperation index for a WSDL 1.1 document', function (): void {

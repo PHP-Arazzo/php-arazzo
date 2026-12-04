@@ -112,6 +112,17 @@ final readonly class StepTarget
         return $this->interaction !== null;
     }
 
+    public function hasTarget(): bool
+    {
+        return $this->isHttp()
+            || $this->isWorkflow()
+            || $this->isAsync()
+            || $this->isWsdl()
+            || $this->isRpc()
+            || $this->isGraphql()
+            || $this->isInteraction();
+    }
+
     public function operationReference(): ?string
     {
         return $this->operationName

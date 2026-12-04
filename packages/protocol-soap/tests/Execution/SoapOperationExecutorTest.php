@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -33,7 +32,7 @@ use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
-use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
@@ -56,7 +55,7 @@ class SoapExecutorMockEngine extends TestExpression
     }
 }
 
-class SoapExecutorFakeResolver implements OperationResolverInterface
+class SoapExecutorFakeResolver extends WsdlOperationResolver
 {
     public function __construct(private ResolvedOperation $resolved) {}
 
@@ -130,7 +129,7 @@ function soapExecutorResolvedOperation(string $soapVersion = '1.1'): ResolvedOpe
     );
 }
 
-function soapExecutor(SoapExecutorFakeClient $client, OperationResolverInterface $resolver): SoapOperationExecutor
+function soapExecutor(SoapExecutorFakeClient $client, WsdlOperationResolver $resolver): SoapOperationExecutor
 {
     $psr17 = new HttpFactory();
 
@@ -171,7 +170,6 @@ it('supports WSDL steps and rejects non-SOAP steps', function (): void {
     );
 
     $document = soapExecutorDocument();
-    expect($executor->name())->toBe('soap');
     expect($executor->protocol())->toBe('soap')
         ->and($executor->isFallback())->toBeFalse();
     expect($executor->supports(soapExecutorStep(), $document))->toBeTrue();
@@ -338,9 +336,11 @@ it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C tracepare
         ->and($logs)->toContain('Executed SOAP operation.');
 });
 
-it('wraps resolver RuntimeException as ExecutionException', function (): void {
-    $failingResolver = new class() implements OperationResolverInterface
+it('wraps resolver RuntimeException as ExecutionException on execute and preflight', function (): void {
+    $failingResolver = new class() extends WsdlOperationResolver
     {
+        public function __construct() {}
+
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
             return true;
@@ -354,6 +354,8 @@ it('wraps resolver RuntimeException as ExecutionException', function (): void {
 
     $executor = soapExecutor(new SoapExecutorFakeClient(new Response(200)), $failingResolver);
 
+    expect(fn () => $executor->preflight(soapExecutorStep(), soapExecutorDocument()))
+        ->toThrow(ExecutionException::class, 'SOAP resolution failed');
     expect(fn () => $executor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'SOAP resolution failed');
 });

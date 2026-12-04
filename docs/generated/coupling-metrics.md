@@ -15,21 +15,21 @@ targets. Regenerated before every commit.
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
-| `contracts:Attributes` | 6 | 111 | 11 | 2 | 0.15 |  |
+| `contracts:Attributes` | 5 | 95 | 9 | 2 | 0.18 |  |
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 288 | 4 | 2 | 0.33 |  |
 | `contracts:Data` | 14 | 793 | 21 | 1 | 0.05 |  |
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
-| `contracts:Discovery` | 3 | 413 | 5 | 1 | 0.17 |  |
+| `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 503 | 19 | 1 | 0.05 |  |
-| `contracts:Interfaces` | 24 | 711 | 38 | 7 | 0.16 |  |
+| `contracts:Interfaces` | 23 | 689 | 38 | 7 | 0.16 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
-| `contracts:Spec` | 61 | 2934 | 48 | 2 | 0.04 |  |
+| `contracts:Spec` | 61 | 2953 | 48 | 2 | 0.04 |  |
 | `contracts:State` | 4 | 1238 | 16 | 2 | 0.11 |  |
 | `contracts:Support` | 5 | 180 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
-| `(core root)` | 4 | 401 | 1 | 8 | 0.89 |  |
+| `(core root)` | 4 | 413 | 1 | 8 | 0.89 |  |
 | `document:Parser` | 31 | 2451 | 4 | 2 | 0.33 |  |
 | `document:Plugins` | 55 | 3399 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
@@ -56,45 +56,44 @@ targets. Regenerated before every commit.
 | `(expression root)` | 9 | 1013 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 18 | 2637 | 3 | 14 | 0.82 | ⚠ unstable hub |
-| `protocol-http:Plugins` | 1 | 71 | 0 | 7 | 1.00 |  |
+| `protocol-http:Execution` | 18 | 2651 | 3 | 14 | 0.82 | ⚠ unstable hub |
+| `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
 | `protocol-http:Policy` | 7 | 674 | 5 | 3 | 0.38 |  |
-| `protocol-http:Resolver` | 6 | 610 | 3 | 11 | 0.79 |  |
-| `(protocol-http root)` | 1 | 157 | 1 | 8 | 0.89 |  |
+| `protocol-http:Resolver` | 6 | 608 | 3 | 10 | 0.77 |  |
+| `(protocol-http root)` | 1 | 151 | 1 | 8 | 0.89 |  |
 | `protocol-rpc:Exceptions` | 4 | 183 | 3 | 1 | 0.25 |  |
-| `protocol-rpc:Execution` | 3 | 372 | 1 | 10 | 0.91 |  |
-| `protocol-rpc:Normalizer` | 7 | 597 | 1 | 1 | 0.50 |  |
-| `protocol-rpc:Plugins` | 3 | 246 | 1 | 9 | 0.90 |  |
-| `protocol-rpc:Protocol` | 4 | 497 | 3 | 4 | 0.57 |  |
+| `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
+| `protocol-rpc:Normalizer` | 8 | 689 | 2 | 3 | 0.60 |  |
+| `protocol-rpc:Plugins` | 2 | 150 | 0 | 9 | 1.00 |  |
+| `protocol-rpc:Protocol` | 4 | 496 | 3 | 4 | 0.57 |  |
 | `protocol-rpc:Transfer` | 2 | 241 | 2 | 3 | 0.60 |  |
 | `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
-| `protocol-soap:Execution` | 5 | 627 | 2 | 10 | 0.83 |  |
-| `protocol-soap:Plugins` | 5 | 723 | 1 | 9 | 0.90 |  |
+| `protocol-soap:Execution` | 5 | 625 | 2 | 10 | 0.83 |  |
+| `protocol-soap:Normalizer` | 3 | 468 | 2 | 3 | 0.60 |  |
+| `protocol-soap:Plugins` | 2 | 259 | 0 | 9 | 1.00 |  |
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Validation` | 1 | 138 | 0 | 4 | 1.00 |  |
-| `runner:Async` | 6 | 1447 | 1 | 19 | 0.95 |  |
+| `runner:Async` | 6 | 1446 | 1 | 19 | 0.95 |  |
 | `runner:Data` | 4 | 276 | 4 | 3 | 0.43 |  |
 | `runner:Events` | 9 | 178 | 2 | 0 | 0.00 |  |
 | `runner:Exceptions` | 14 | 363 | 6 | 3 | 0.33 |  |
-| `runner:Execution` | 13 | 799 | 3 | 18 | 0.86 | ⚠ unstable hub |
+| `runner:Execution` | 13 | 783 | 3 | 18 | 0.86 | ⚠ unstable hub |
 | `runner:Policy` | 2 | 175 | 6 | 3 | 0.33 |  |
-| `runner:Preflight` | 3 | 301 | 5 | 5 | 0.50 |  |
+| `runner:Preflight` | 2 | 254 | 5 | 5 | 0.50 |  |
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
-| `runner:Registries` | 1 | 119 | 2 | 2 | 0.50 |  |
+| `runner:Registries` | 1 | 119 | 3 | 2 | 0.40 |  |
 | `runner:Store` | 2 | 136 | 2 | 3 | 0.60 |  |
-| `runner:Sync` | 8 | 1496 | 3 | 18 | 0.86 | ⚠ unstable hub |
-| `(runner root)` | 6 | 646 | 6 | 14 | 0.70 |  |
-| `sources:Exceptions` | 9 | 278 | 6 | 0 | 0.00 |  |
-| `sources:Inspection` | 1 | 102 | 1 | 5 | 0.83 |  |
-| `sources:Normalizer` | 12 | 938 | 3 | 6 | 0.67 |  |
-| `sources:Plugins` | 2 | 375 | 1 | 6 | 0.86 |  |
+| `runner:Sync` | 8 | 1509 | 3 | 18 | 0.86 | ⚠ unstable hub |
+| `(runner root)` | 6 | 626 | 6 | 14 | 0.70 |  |
+| `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
+| `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
+| `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
 | `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
-| `sources:Registries` | 1 | 80 | 1 | 4 | 0.80 |  |
-| `sources:Resolver` | 15 | 908 | 5 | 6 | 0.55 |  |
-| `(sources root)` | 2 | 367 | 5 | 11 | 0.69 |  |
+| `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
+| `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1958**
+Total cross-module edges: **1921**
 
 ## Most entangled module pairs
 
@@ -105,7 +104,7 @@ Total cross-module edges: **1958**
 | `document:Parser` → `contracts:Spec` | 58 |
 | `document:Plugins` → `contracts:Attributes` | 55 |
 | `document:Plugins` → `contracts:Interfaces` | 55 |
-| `contracts:Interfaces` → `contracts:Spec` | 39 |
+| `contracts:Interfaces` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Validation` | 34 |
 | `runner:Sync` → `contracts:Spec` | 34 |

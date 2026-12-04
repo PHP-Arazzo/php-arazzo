@@ -68,9 +68,7 @@ flowchart TB
         M_sources_Exceptions["sources:Exceptions"]:::node
         M_sources_Inspection["sources:Inspection"]:::node
         M_sources_Normalizer["sources:Normalizer"]:::node
-        M_sources_Plugins["sources:Plugins"]:::node
         M_sources_Policy["sources:Policy"]:::node
-        M_sources_Registries["sources:Registries"]:::node
         M_sources_Resolver["sources:Resolver"]:::node
         M_sources__["(sources package root)"]:::node
     end
@@ -85,6 +83,7 @@ flowchart TB
     subgraph PKG_M_protocol_soap["protocol-soap"]
         M_protocol_soap_Exceptions["protocol-soap:Exceptions"]:::node
         M_protocol_soap_Execution["protocol-soap:Execution"]:::node
+        M_protocol_soap_Normalizer["protocol-soap:Normalizer"]:::node
         M_protocol_soap_Plugins["protocol-soap:Plugins"]:::node
         M_protocol_soap_Resolver["protocol-soap:Resolver"]:::node
         M_protocol_soap_Transfer["protocol-soap:Transfer"]:::node
@@ -327,7 +326,6 @@ flowchart TB
     M_protocol_http_Resolver --> M_expression__
     M_protocol_http_Resolver --> M_protocol_http_Exceptions
     M_protocol_http_Resolver --> M_sources_Normalizer
-    M_protocol_http_Resolver --> M_sources_Plugins
     M_protocol_http_Resolver --> M_sources_Resolver
     M_protocol_http_Resolver --> M_sources__
     M_protocol_http__ --> M_contracts_Interfaces
@@ -349,6 +347,8 @@ flowchart TB
     M_protocol_rpc_Execution --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Execution --> M_protocol_rpc_Protocol
     M_protocol_rpc_Execution --> M_protocol_rpc_Transfer
+    M_protocol_rpc_Normalizer --> M_contracts_Interfaces
+    M_protocol_rpc_Normalizer --> M_contracts_Spec
     M_protocol_rpc_Normalizer --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Plugins --> M_contracts_Attributes
     M_protocol_rpc_Plugins --> M_contracts_Composition
@@ -362,7 +362,7 @@ flowchart TB
     M_protocol_rpc_Protocol --> M_contracts_Interfaces
     M_protocol_rpc_Protocol --> M_contracts_Spec
     M_protocol_rpc_Protocol --> M_protocol_rpc_Exceptions
-    M_protocol_rpc_Protocol --> M_protocol_rpc_Plugins
+    M_protocol_rpc_Protocol --> M_protocol_rpc_Normalizer
     M_protocol_rpc_Transfer --> M_contracts_Interfaces
     M_protocol_rpc_Transfer --> M_contracts_Spec
     M_protocol_rpc_Transfer --> M_protocol_rpc_Protocol
@@ -375,16 +375,19 @@ flowchart TB
     M_protocol_soap_Execution --> M_contracts_State
     M_protocol_soap_Execution --> M_engine_Execution
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
-    M_protocol_soap_Execution --> M_protocol_soap_Plugins
+    M_protocol_soap_Execution --> M_protocol_soap_Normalizer
     M_protocol_soap_Execution --> M_protocol_soap_Transfer
+    M_protocol_soap_Normalizer --> M_contracts_Interfaces
+    M_protocol_soap_Normalizer --> M_contracts_Spec
+    M_protocol_soap_Normalizer --> M_protocol_soap_Exceptions
     M_protocol_soap_Plugins --> M_contracts_Attributes
     M_protocol_soap_Plugins --> M_contracts_Composition
     M_protocol_soap_Plugins --> M_contracts_Exceptions
     M_protocol_soap_Plugins --> M_contracts_Interfaces
     M_protocol_soap_Plugins --> M_contracts_Spec
     M_protocol_soap_Plugins --> M_contracts_Validation
-    M_protocol_soap_Plugins --> M_protocol_soap_Exceptions
     M_protocol_soap_Plugins --> M_protocol_soap_Execution
+    M_protocol_soap_Plugins --> M_protocol_soap_Normalizer
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
     M_protocol_soap_Resolver --> M_contracts_Interfaces
     M_protocol_soap_Transfer --> M_contracts_Interfaces
@@ -439,10 +442,10 @@ flowchart TB
     M_runner_Policy --> M_engine_Runtime
     M_runner_Policy --> M_runner_Exceptions
     M_runner_Preflight --> M_contracts_Dependency
-    M_runner_Preflight --> M_contracts_Interfaces
     M_runner_Preflight --> M_contracts_Spec
     M_runner_Preflight --> M_contracts_Validation
     M_runner_Preflight --> M_runner_Exceptions
+    M_runner_Preflight --> M_runner_Registries
     M_runner_Queue --> M_contracts_Interfaces
     M_runner_Registries --> M_contracts_Interfaces
     M_runner_Registries --> M_contracts_Spec
@@ -487,22 +490,13 @@ flowchart TB
     M_sources_Inspection --> M_sources_Resolver
     M_sources_Inspection --> M_sources__
     M_sources_Normalizer --> M_contracts_Data
+    M_sources_Normalizer --> M_contracts_Interfaces
     M_sources_Normalizer --> M_contracts_Spec
     M_sources_Normalizer --> M_sources_Exceptions
     M_sources_Normalizer --> M_sources_Policy
     M_sources_Normalizer --> M_sources_Resolver
     M_sources_Normalizer --> M_sources__
-    M_sources_Plugins --> M_contracts_Attributes
-    M_sources_Plugins --> M_contracts_Interfaces
-    M_sources_Plugins --> M_contracts_Spec
-    M_sources_Plugins --> M_sources_Exceptions
-    M_sources_Plugins --> M_sources_Normalizer
-    M_sources_Plugins --> M_sources_Resolver
     M_sources_Policy --> M_sources_Exceptions
-    M_sources_Registries --> M_contracts_Attributes
-    M_sources_Registries --> M_contracts_Discovery
-    M_sources_Registries --> M_contracts_Interfaces
-    M_sources_Registries --> M_contracts_Spec
     M_sources_Resolver --> M_contracts_Interfaces
     M_sources_Resolver --> M_contracts_Observability
     M_sources_Resolver --> M_contracts_Spec
@@ -518,7 +512,6 @@ flowchart TB
     M_sources__ --> M_sources_Inspection
     M_sources__ --> M_sources_Normalizer
     M_sources__ --> M_sources_Policy
-    M_sources__ --> M_sources_Registries
     M_sources__ --> M_sources_Resolver
     classDef node fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a;
     classDef laravelNode fill:#fef7e0,stroke:#f9ab00,color:#1a1a1a;
@@ -548,19 +541,19 @@ flowchart TB
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 261 |
-| `protocol-http` | `contracts` | 105 |
+| `protocol-http` | `contracts` | 102 |
 | `protocol-http` | `engine` | 20 |
 | `protocol-http` | `expression` | 2 |
 | `protocol-http` | `sources` | 10 |
-| `protocol-rpc` | `contracts` | 45 |
+| `protocol-rpc` | `contracts` | 42 |
 | `protocol-rpc` | `engine` | 5 |
-| `protocol-soap` | `contracts` | 54 |
+| `protocol-soap` | `contracts` | 51 |
 | `protocol-soap` | `engine` | 4 |
-| `runner` | `contracts` | 214 |
+| `runner` | `contracts` | 205 |
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |
 | `runner` | `expression` | 2 |
-| `sources` | `contracts` | 74 |
+| `sources` | `contracts` | 70 |
 | `sources` | `document` | 3 |
 
 ## Module-level detail

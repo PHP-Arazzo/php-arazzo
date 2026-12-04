@@ -67,7 +67,8 @@ flowchart LR
     protocol_rpc_Transfer["Alama\Arazzo\Protocol\Rpc\Transfer"]:::coreNode
     protocol_soap_Exceptions["Alama\Arazzo\Protocol\Soap\Exceptions"]:::coreNode
     protocol_soap_Execution["Alama\Arazzo\Protocol\Soap\Execution"]:::coreNode
-    protocol_soap_Plugins["Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer"]:::coreNode
+    protocol_soap_Normalizer["Alama\Arazzo\Protocol\Soap\Normalizer"]:::coreNode
+    protocol_soap_Plugins["Alama\Arazzo\Protocol\Soap\Plugins\Protocol"]:::coreNode
     protocol_soap_Resolver["Alama\Arazzo\Protocol\Soap\Resolver"]:::coreNode
     protocol_soap_Transfer["Alama\Arazzo\Protocol\Soap\Transfer"]:::coreNode
     protocol_soap_Validation["Alama\Arazzo\Protocol\Soap\Validation"]:::coreNode
@@ -86,9 +87,7 @@ flowchart LR
     sources_Exceptions["Alama\Arazzo\Sources\Exceptions"]:::coreNode
     sources_Inspection["Alama\Arazzo\Sources\Inspection"]:::coreNode
     sources_Normalizer["Alama\Arazzo\Sources\Normalizer"]:::coreNode
-    sources_Plugins["Alama\Arazzo\Sources\Plugins\SourceNormalizer"]:::coreNode
     sources_Policy["Alama\Arazzo\Sources\Policy"]:::coreNode
-    sources_Registries["Alama\Arazzo\Sources\Registries"]:::coreNode
     sources_Resolver["Alama\Arazzo\Sources\Resolver\Exceptions"]:::coreNode
     sources__["(sources package root)"]:::coreNode
     cli_Console --> cli_Exceptions
@@ -296,7 +295,6 @@ flowchart LR
     protocol_http_Resolver --> expression__
     protocol_http_Resolver --> protocol_http_Exceptions
     protocol_http_Resolver --> sources_Normalizer
-    protocol_http_Resolver --> sources_Plugins
     protocol_http_Resolver --> sources_Resolver
     protocol_http_Resolver --> sources__
     protocol_http__ --> contracts_Interfaces
@@ -318,6 +316,8 @@ flowchart LR
     protocol_rpc_Execution --> protocol_rpc_Exceptions
     protocol_rpc_Execution --> protocol_rpc_Protocol
     protocol_rpc_Execution --> protocol_rpc_Transfer
+    protocol_rpc_Normalizer --> contracts_Interfaces
+    protocol_rpc_Normalizer --> contracts_Spec
     protocol_rpc_Normalizer --> protocol_rpc_Exceptions
     protocol_rpc_Plugins --> contracts_Attributes
     protocol_rpc_Plugins --> contracts_Composition
@@ -331,7 +331,7 @@ flowchart LR
     protocol_rpc_Protocol --> contracts_Interfaces
     protocol_rpc_Protocol --> contracts_Spec
     protocol_rpc_Protocol --> protocol_rpc_Exceptions
-    protocol_rpc_Protocol --> protocol_rpc_Plugins
+    protocol_rpc_Protocol --> protocol_rpc_Normalizer
     protocol_rpc_Transfer --> contracts_Interfaces
     protocol_rpc_Transfer --> contracts_Spec
     protocol_rpc_Transfer --> protocol_rpc_Protocol
@@ -344,16 +344,19 @@ flowchart LR
     protocol_soap_Execution --> contracts_State
     protocol_soap_Execution --> engine_Execution
     protocol_soap_Execution --> protocol_soap_Exceptions
-    protocol_soap_Execution --> protocol_soap_Plugins
+    protocol_soap_Execution --> protocol_soap_Normalizer
     protocol_soap_Execution --> protocol_soap_Transfer
+    protocol_soap_Normalizer --> contracts_Interfaces
+    protocol_soap_Normalizer --> contracts_Spec
+    protocol_soap_Normalizer --> protocol_soap_Exceptions
     protocol_soap_Plugins --> contracts_Attributes
     protocol_soap_Plugins --> contracts_Composition
     protocol_soap_Plugins --> contracts_Exceptions
     protocol_soap_Plugins --> contracts_Interfaces
     protocol_soap_Plugins --> contracts_Spec
     protocol_soap_Plugins --> contracts_Validation
-    protocol_soap_Plugins --> protocol_soap_Exceptions
     protocol_soap_Plugins --> protocol_soap_Execution
+    protocol_soap_Plugins --> protocol_soap_Normalizer
     protocol_soap_Plugins --> protocol_soap_Transfer
     protocol_soap_Resolver --> contracts_Interfaces
     protocol_soap_Transfer --> contracts_Interfaces
@@ -408,10 +411,10 @@ flowchart LR
     runner_Policy --> engine_Runtime
     runner_Policy --> runner_Exceptions
     runner_Preflight --> contracts_Dependency
-    runner_Preflight --> contracts_Interfaces
     runner_Preflight --> contracts_Spec
     runner_Preflight --> contracts_Validation
     runner_Preflight --> runner_Exceptions
+    runner_Preflight --> runner_Registries
     runner_Queue --> contracts_Interfaces
     runner_Registries --> contracts_Interfaces
     runner_Registries --> contracts_Spec
@@ -456,22 +459,13 @@ flowchart LR
     sources_Inspection --> sources_Resolver
     sources_Inspection --> sources__
     sources_Normalizer --> contracts_Data
+    sources_Normalizer --> contracts_Interfaces
     sources_Normalizer --> contracts_Spec
     sources_Normalizer --> sources_Exceptions
     sources_Normalizer --> sources_Policy
     sources_Normalizer --> sources_Resolver
     sources_Normalizer --> sources__
-    sources_Plugins --> contracts_Attributes
-    sources_Plugins --> contracts_Interfaces
-    sources_Plugins --> contracts_Spec
-    sources_Plugins --> sources_Exceptions
-    sources_Plugins --> sources_Normalizer
-    sources_Plugins --> sources_Resolver
     sources_Policy --> sources_Exceptions
-    sources_Registries --> contracts_Attributes
-    sources_Registries --> contracts_Discovery
-    sources_Registries --> contracts_Interfaces
-    sources_Registries --> contracts_Spec
     sources_Resolver --> contracts_Interfaces
     sources_Resolver --> contracts_Observability
     sources_Resolver --> contracts_Spec
@@ -487,7 +481,6 @@ flowchart LR
     sources__ --> sources_Inspection
     sources__ --> sources_Normalizer
     sources__ --> sources_Policy
-    sources__ --> sources_Registries
     sources__ --> sources_Resolver
     classDef coreNode fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a;
     classDef laravelNode fill:#fef7e0,stroke:#f9ab00,color:#1a1a1a;

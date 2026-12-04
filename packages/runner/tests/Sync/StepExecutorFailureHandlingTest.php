@@ -32,14 +32,9 @@ use Mockery;
 it('bypasses criteria evaluation and records null statusCode on transport failure outcome', function (): void {
     $failingPlugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
-        {
-            return 'failing';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'failing';
         }
 
         public function isFallback(): bool
@@ -51,6 +46,8 @@ it('bypasses criteria evaluation and records null statusCode on transport failur
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -84,14 +81,9 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
     {
         public function __construct(private TransportException $error) {}
 
-        public function name(): string
-        {
-            return 'failing';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'failing';
         }
 
         public function isFallback(): bool
@@ -103,6 +95,8 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -154,14 +148,9 @@ it('honours onFailure retry on transport failure before failing', function (): v
     {
         public function __construct(public int &$attempts, private TransportException $error) {}
 
-        public function name(): string
-        {
-            return 'retrying';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'retrying';
         }
 
         public function isFallback(): bool
@@ -173,6 +162,8 @@ it('honours onFailure retry on transport failure before failing', function (): v
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

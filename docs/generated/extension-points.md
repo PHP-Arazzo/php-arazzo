@@ -60,11 +60,6 @@ mindmap
       RpcOperationExecutor
       SoapOperationExecutor
       SubWorkflowStepExecutor
-    OperationResolverInterface
-      AsyncApiOperationResolver
-      OpenApiOperationResolver
-      ProtobufOperationResolver
-      WsdlOperationResolver
     OutputExtractorInterface
       StepOutputExtractor
       EvaluationOutputExtractor
@@ -214,7 +209,6 @@ mindmap
 | `OpenApiExecutorInterface` | no | `DefaultOpenApiExecutor` <small>core</small> |
 | `OpenApiNormalizerInterface` | no | `OpenApi30Normalizer` <small>core</small> |
 | `OperationExecutorPluginInterface` | no | `AsyncApiStepExecutor` <small>core</small>, `HttpStepExecutor` <small>core</small>, `RpcOperationExecutor` <small>core</small>, `SoapOperationExecutor` <small>core</small>, `SubWorkflowStepExecutor` <small>core</small> |
-| `OperationResolverInterface` | no | `AsyncApiOperationResolver` <small>core</small>, `OpenApiOperationResolver` <small>core</small>, `ProtobufOperationResolver` <small>core</small>, `WsdlOperationResolver` <small>core</small> |
 | `OutputExtractorInterface` | no | `StepOutputExtractor` <small>core</small>, `EvaluationOutputExtractor` <small>core</small> |
 | `ParserInterface` | no | `CachedParser` <small>core</small>, `Parser` <small>core</small>, `Parser` <small>core</small> |
 | `PendingCorrelationRegistryInterface` | no | `ExecutionStoreCorrelationBridge` <small>core</small> |

@@ -7,7 +7,6 @@ namespace Alama\Arazzo\Runner;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Validation\Error;
@@ -20,7 +19,6 @@ use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Preflight\StepPreflightValidator;
 use Alama\Arazzo\Runner\Sync\ExecutionGraphFactory;
@@ -112,8 +110,8 @@ final readonly class Runner implements RunnerInterface
             $inputs = $this->validateWorkflowInputs($document, $workflowId, $inputs, $errors, $warnings);
         }
 
-        if ($this->options->operationResolvers !== []) {
-            $this->validateResolvers($document, $errors, $warnings);
+        if ($this->options->executors !== []) {
+            $this->validateExecutors($document, $errors, $warnings);
         }
 
         return new ValidationResult($document, $errors, $warnings, $inputs);
@@ -148,9 +146,11 @@ final readonly class Runner implements RunnerInterface
      * @param  list<Error>  $errors
      * @param  list<Warning>  $warnings
      */
-    private function validateResolvers(ArazzoDocument $document, array &$errors, array &$warnings): void
+    private function validateExecutors(ArazzoDocument $document, array &$errors, array &$warnings): void
     {
-        $preflight = new Preflight(new OperationResolvers($this->options->operationResolvers));
+        $registry = (new ExecutionGraphFactory($this->document, $this->expression, $this->options))
+            ->createExecutorRegistry();
+        $preflight = new Preflight($registry);
         $stepResult = $preflight->validate($document);
         $errors = [...$errors, ...$stepResult->errors];
         $warnings = [...$warnings, ...$stepResult->warnings];
@@ -164,11 +164,6 @@ final readonly class Runner implements RunnerInterface
     public function withExecutor(OperationExecutorPluginInterface $executor): static
     {
         return new self($this->document, $this->expression, $this->options->withExecutor($executor));
-    }
-
-    public function withOperationResolver(OperationResolverInterface $resolver): static
-    {
-        return new self($this->document, $this->expression, $this->options->withOperationResolver($resolver));
     }
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static

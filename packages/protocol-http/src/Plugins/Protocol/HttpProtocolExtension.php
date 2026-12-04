@@ -64,8 +64,6 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
 
         return $bindings
             ->withExecutor($protocol->executor())
-            ->withResolver($protocol->resolver())
-            ->withExecutor($asyncExecutor)
-            ->withResolver($asyncResolver);
+            ->withExecutor($asyncExecutor);
     }
 }

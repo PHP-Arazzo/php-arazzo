@@ -65,14 +65,9 @@ function slowStepPlugin(ClockInterface $clock, int $secondsPerStep, array &$exec
             private readonly bool $failSteps,
         ) {}
 
-        public function name(): string
-        {
-            return 'slow-http';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'slow-http';
         }
 
         public function isFallback(): bool
@@ -84,6 +79,8 @@ function slowStepPlugin(ClockInterface $clock, int $secondsPerStep, array &$exec
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

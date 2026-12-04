@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Resolver;
 
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -13,7 +12,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
-use Alama\Arazzo\Sources\Plugins\SourceNormalizer\AsyncApiSourceNormalizer;
+use Alama\Arazzo\Sources\Normalizer\AsyncApiSourceNormalizer;
 use Alama\Arazzo\Sources\Sources;
 use Throwable;
 
@@ -22,7 +21,7 @@ use Throwable;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-class AsyncApiOperationResolver implements OperationResolverInterface
+class AsyncApiOperationResolver
 {
     private readonly AsyncApiPathInterpolator $interpolator;
 

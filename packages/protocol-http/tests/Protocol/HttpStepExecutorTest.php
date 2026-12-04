@@ -317,7 +317,6 @@ it('forwards active SourcePolicy timeout and strictValidation override to execut
     expect($outcome->statusCode)->toBe(200)
         ->and($capturedTimeout)->toBe(9.5)
         ->and($capturedPolicy)->toBe($sourcePolicy)
-        ->and($executor->name())->toBe('http')
         ->and($executor->protocol())->toBe('http')
         ->and($executor->isFallback())->toBeTrue();
 

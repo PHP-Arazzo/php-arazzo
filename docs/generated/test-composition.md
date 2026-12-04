@@ -59,15 +59,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Sources — 18 test files
-    "Module-scoped": 15
+    title Sources — 17 test files
+    "Module-scoped": 14
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 15 | 83% |
-| Root | 3 | 17% |
+| Module-scoped | 14 | 82% |
+| Root | 3 | 18% |
 
 ## Engine package
 

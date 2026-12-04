@@ -30,7 +30,6 @@ flowchart LR
     I_OpenApiExecutorInterface["OpenApiExecutorInterface<br/><small>protocol-http:Execution</small>"]:::contract
     I_OpenApiNormalizerInterface["OpenApiNormalizerInterface<br/><small>sources:Normalizer</small>"]:::contract
     I_OperationExecutorPluginInterface["OperationExecutorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_OperationResolverInterface["OperationResolverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_OutputExtractorInterface["OutputExtractorInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ParserInterface["ParserInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_PendingCorrelationRegistryInterface["PendingCorrelationRegistryInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -273,16 +272,16 @@ flowchart LR
     C_sources_sources_Normalizer_AsyncApi20Normalizer -.->|implements| I_AsyncApiNormalizerInterface
     C_sources_sources_Normalizer_AsyncApi30Normalizer["AsyncApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_AsyncApi30Normalizer -.->|implements| I_AsyncApiNormalizerInterface
+    C_sources_sources_Normalizer_AsyncApiSourceNormalizer["AsyncApiSourceNormalizer<br/><small>sources:Normalizer</small>"]:::implCore
+    C_sources_sources_Normalizer_AsyncApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_sources_sources_Normalizer_OpenApiSourceNormalizer["OpenApiSourceNormalizer<br/><small>sources:Normalizer</small>"]:::implCore
+    C_sources_sources_Normalizer_OpenApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_protocol_rpc_protocol_rpc_Normalizer_ProtoSourceNormalizer["ProtoSourceNormalizer<br/><small>protocol-rpc:Normalizer</small>"]:::implCore
+    C_protocol_rpc_protocol_rpc_Normalizer_ProtoSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_protocol_soap_protocol_soap_Normalizer_WsdlSourceNormalizer["WsdlSourceNormalizer<br/><small>protocol-soap:Normalizer</small>"]:::implCore
+    C_protocol_soap_protocol_soap_Normalizer_WsdlSourceNormalizer -.->|implements| I_SourceNormalizerInterface
     C_sources_sources_Normalizer_OpenApi30Normalizer["OpenApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_OpenApi30Normalizer -.->|implements| I_OpenApiNormalizerInterface
-    C_sources_sources_Plugins_AsyncApiSourceNormalizer["AsyncApiSourceNormalizer<br/><small>sources:Plugins</small>"]:::implCore
-    C_sources_sources_Plugins_AsyncApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_sources_sources_Plugins_OpenApiSourceNormalizer["OpenApiSourceNormalizer<br/><small>sources:Plugins</small>"]:::implCore
-    C_sources_sources_Plugins_OpenApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_protocol_rpc_protocol_rpc_Plugins_ProtoSourceNormalizer["ProtoSourceNormalizer<br/><small>protocol-rpc:Plugins</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Plugins_ProtoSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_protocol_soap_protocol_soap_Plugins_WsdlSourceNormalizer["WsdlSourceNormalizer<br/><small>protocol-soap:Plugins</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Plugins_WsdlSourceNormalizer -.->|implements| I_SourceNormalizerInterface
     C_sources_sources_Resolver_DefaultSourceResolver["DefaultSourceResolver<br/><small>sources:Resolver</small>"]:::implCore
     C_sources_sources_Resolver_DefaultSourceResolver -.->|implements| I_SourceFetcherInterface
     C_sources_sources_Resolver_DefaultSourceResolver["DefaultSourceResolver<br/><small>sources:Resolver</small>"]:::implCore
@@ -343,14 +342,6 @@ flowchart LR
     C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension -.->|implements| I_ProtocolExtensionInterface
     C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension["SoapProtocolExtension<br/><small>protocol-soap:Plugins</small>"]:::implCore
     C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension -.->|implements| I_ProtocolExtensionInterface
-    C_protocol_http_protocol_http_Resolver_AsyncApiOperationResolver["AsyncApiOperationResolver<br/><small>protocol-http:Resolver</small>"]:::implCore
-    C_protocol_http_protocol_http_Resolver_AsyncApiOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_http_protocol_http_Resolver_OpenApiOperationResolver["OpenApiOperationResolver<br/><small>protocol-http:Resolver</small>"]:::implCore
-    C_protocol_http_protocol_http_Resolver_OpenApiOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_rpc_protocol_rpc_Protocol_ProtobufOperationResolver["ProtobufOperationResolver<br/><small>protocol-rpc:Protocol</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Protocol_ProtobufOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_soap_protocol_soap_Execution_WsdlOperationResolver["WsdlOperationResolver<br/><small>protocol-soap:Execution</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Execution_WsdlOperationResolver -.->|implements| I_OperationResolverInterface
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver["XPathReplacementTargetResolver<br/><small>protocol-soap:Resolver</small>"]:::implCore
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver -.->|implements| I_ReplacementTargetResolverInterface
     C_runner_runner___AsyncRunner["AsyncRunner<br/><small>(runner root)</small>"]:::implCore

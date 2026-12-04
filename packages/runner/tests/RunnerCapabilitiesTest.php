@@ -35,8 +35,7 @@ function runnerWithHttpFake(): RunnerInterface
     $http = HttpProtocol::create($client, new HttpFactory());
 
     return Runner::create()
-        ->withExecutor($http->executor(strictValidation: false))
-        ->withOperationResolver($http->resolver());
+        ->withExecutor($http->executor(strictValidation: false));
 }
 
 function runnerFixtureDocument(): ArazzoDocument

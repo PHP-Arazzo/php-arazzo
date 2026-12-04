@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Contracts\Discovery;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
@@ -43,13 +42,12 @@ afterEach(function (): void {
 });
 
 it('discovers plugins declared in installed packages composer.json plugin directories', function (): void {
-    $normalizers = PluginDiscovery::classesWith(AsSourceNormalizerPlugin::class);
     $rules = PluginDiscovery::classesWith(AsValidationRulePlugin::class);
     $protocols = PluginDiscovery::classesWith(AsProtocolPlugin::class);
 
-    expect($normalizers)->not->toBeEmpty()
-        ->and($rules)->not->toBeEmpty()
-        ->and($protocols)->not->toBeEmpty();
+    expect($rules)->not->toBeEmpty()
+        ->and($protocols)->not->toBeEmpty()
+        ->and(class_exists('Alama\\Arazzo\\Contracts\\Attributes\\AsSourceNormalizerPlugin'))->toBeFalse();
 });
 
 it('filters override classes by attribute and instantiates stateless plugins via new or static create()', function (): void {

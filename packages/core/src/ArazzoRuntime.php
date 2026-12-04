@@ -31,6 +31,8 @@ final class ArazzoRuntime
 
     private ?TransportContext $resolvedTransport = null;
 
+    private ?SourcesInterface $baseSources = null;
+
     private ?SourcesInterface $sources = null;
 
     private ?ProtocolBindings $bindings = null;
@@ -67,10 +69,16 @@ final class ArazzoRuntime
 
     public function sources(): SourcesInterface
     {
-        return $this->sources ??= ($this->customSources ?? ArazzoCoreFactory::sources(
-            $this->transport(),
-            $this->observability,
-        ));
+        if ($this->sources !== null) {
+            return $this->sources;
+        }
+
+        $sources = $this->baseSources();
+        foreach ($this->bindings()->normalizers as $normalizer) {
+            $sources = $sources->withNormalizer($normalizer);
+        }
+
+        return $this->sources = $sources;
     }
 
     public function bindings(): ProtocolBindings
@@ -79,7 +87,7 @@ final class ArazzoRuntime
             return $this->bindings;
         }
 
-        $sources = $this->sources();
+        $sources = $this->baseSources();
         $context = new ProtocolContext(
             expression: $this->expression(),
             sources: new SourceContext(
@@ -97,6 +105,14 @@ final class ArazzoRuntime
         }
 
         return $this->bindings = $bindings;
+    }
+
+    private function baseSources(): SourcesInterface
+    {
+        return $this->baseSources ??= ($this->customSources ?? ArazzoCoreFactory::sources(
+            $this->transport(),
+            $this->observability,
+        ));
     }
 
     public function runner(): RunnerInterface

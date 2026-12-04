@@ -94,8 +94,7 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
     $ctx = new WorkflowContext('def', ['arr' => ['nested' => 1]], [], [], 'wf', 'exec-1');
 
     $noFactoryExecutor = new AsyncApiStepExecutor($registry, $eval, $http);
-    expect($noFactoryExecutor->name())->toBe('asyncapi')
-        ->and($noFactoryExecutor->protocol())->toBe('asyncapi')
+    expect($noFactoryExecutor->protocol())->toBe('asyncapi')
         ->and($noFactoryExecutor->isFallback())->toBeFalse();
 
     $unsupportedAction = new Step('s-bad-action', null, StepTarget::async('publish', 'https://broker.test/ch'), new StepFlow(), new StepIo());

@@ -13,14 +13,19 @@ use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
+use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\SourceDescription;
+use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
+use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Plugins\Protocol\SoapProtocolExtension;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -89,12 +94,14 @@ it('wires all facades, protocols, transport, observability, and policies through
 
     expect($capturedBindings)->toBeInstanceOf(ProtocolBindings::class);
     $executorClasses = array_map(static fn (object $e): string => $e::class, $capturedBindings->executors);
+    $normalizerClasses = array_map(static fn (object $n): string => $n::class, $capturedBindings->normalizers);
 
     expect($executorClasses)->toContain(HttpStepExecutor::class)
         ->and($executorClasses)->toContain(AsyncApiStepExecutor::class)
         ->and($executorClasses)->toContain(SoapOperationExecutor::class)
         ->and($executorClasses)->toContain(RpcOperationExecutor::class)
-        ->and($capturedBindings->resolvers)->toHaveCount(4);
+        ->and($normalizerClasses)->toContain(WsdlSourceNormalizer::class)
+        ->and($normalizerClasses)->toContain(ProtoSourceNormalizer::class);
 
     // Execute an AsyncAPI send workflow through the composed runner to verify end-to-end wiring.
     $doc = $configured->document()->loadFromYaml(<<<'YAML'
@@ -120,9 +127,22 @@ it('wires all facades, protocols, transport, observability, and policies through
         ->and((string) $client->lastRequest?->getUri())->toBe('https://broker.test/events');
 });
 
-it('supports custom Sources via Arazzo::withSources()', function (): void {
-    $customSources = Sources::create();
+it('supports custom Sources via Arazzo::withSources() while layering protocol source normalizers', function (): void {
+    $seeded = new SourceDocument(
+        'seeded',
+        SourceType::Openapi,
+        'https://seeded.test/openapi.json',
+        ['openapi' => '3.0.3', 'info' => ['title' => 'T', 'version' => '1'], 'paths' => []],
+    );
+    $customSources = Sources::create()->withDocument($seeded);
     $arazzo = Arazzo::create()->withSources($customSources);
 
-    expect($arazzo->sources())->toBe($customSources);
+    $resolved = $arazzo->sources()->resolve(
+        new SourceDescription('seeded', 'https://seeded.test/openapi.json', SourceType::Openapi),
+    );
+
+    expect($resolved)->toBe($seeded)
+        ->and($arazzo->sources())->toBeInstanceOf(Sources::class)
+        ->and($arazzo->sources()->findNormalizer(SourceType::Wsdl))->toBeInstanceOf(WsdlSourceNormalizer::class)
+        ->and($arazzo->sources()->findNormalizer(SourceType::Protobuf))->toBeInstanceOf(ProtoSourceNormalizer::class);
 });

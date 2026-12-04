@@ -43,14 +43,9 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
 {
     return new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
-        {
-            return 'async-stub';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'async-stub';
         }
 
         public function isFallback(): bool
@@ -62,6 +57,8 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

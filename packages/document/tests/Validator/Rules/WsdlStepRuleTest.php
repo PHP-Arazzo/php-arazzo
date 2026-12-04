@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Validation\Rules;
 
+use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -170,4 +171,23 @@ it('returns null from findSource for unknown qualified source name', function ()
     (new WsdlStepRule(Expression::create()))->check($document, SymbolTable::build($document), $ec);
 
     expect($ec->errors())->toBeEmpty();
+});
+
+it('rejects unresolved operationName when knownOperations covers the wsdl source', function (): void {
+    $document = Fx::doc(
+        workflows: [Fx::wf('w', [
+            Fx::step('ok', operationName: '$sourceDescriptions.soap.Add'),
+            Fx::step('bad', operationName: '$sourceDescriptions.soap.MissingOp'),
+        ])],
+        sources: [new SourceDescription('soap', '/service.wsdl', SourceType::Wsdl)],
+    );
+    $known = KnownOperations::none()
+        ->withSource('soap', ['Add', '$sourceDescriptions.soap.Add']);
+    $ec = new ErrorCollector();
+    (new WsdlStepRule(Expression::create()))->check($document, SymbolTable::build($document, $known), $ec);
+
+    expect($ec->errors())->toHaveCount(1)
+        ->and($ec->errors()[0]->code)->toBe('step.wsdl_step')
+        ->and($ec->errors()[0]->path)->toBe('/workflows/0/steps/1/operationName')
+        ->and($ec->errors()[0]->message)->toContain('MissingOp');
 });

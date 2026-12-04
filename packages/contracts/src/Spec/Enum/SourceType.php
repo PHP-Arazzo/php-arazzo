@@ -12,4 +12,12 @@ enum SourceType: string
     case Wsdl = 'wsdl';
     case Protobuf = 'protobuf';
     case Graphql = 'graphql';
+
+    public function isJsonOrYaml(): bool
+    {
+        return match ($this) {
+            self::Openapi, self::Arazzo, self::Asyncapi => true,
+            self::Wsdl, self::Protobuf, self::Graphql => false,
+        };
+    }
 }

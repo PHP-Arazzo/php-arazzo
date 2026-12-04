@@ -8,7 +8,6 @@ use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -112,11 +111,6 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
     public function withExecutor(OperationExecutorPluginInterface $executor): static
     {
         return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withExecutor($executor)));
-    }
-
-    public function withOperationResolver(OperationResolverInterface $resolver): static
-    {
-        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withOperationResolver($resolver)));
     }
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static

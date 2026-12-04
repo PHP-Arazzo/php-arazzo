@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Resolver;
 
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -23,7 +22,7 @@ use cebe\openapi\spec\Operation;
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-class OpenApiOperationResolver implements OperationResolverInterface
+class OpenApiOperationResolver
 {
     private OpenApiVersionDetector $versionDetector;
 

@@ -12,22 +12,23 @@ use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
-use Alama\Arazzo\Protocol\Rpc\Plugins\SourceNormalizer\ProtoSourceNormalizer;
+use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
 
 /**
- * Registers Protobuf/RPC operation executor and operation resolver.
+ * Registers Protobuf/RPC operation executor and source normalizer.
  */
 #[AsProtocolPlugin(OperationProtocol::Rpc)]
 final readonly class RpcProtocolExtension implements ProtocolExtensionInterface
 {
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
+        $normalizer = new ProtoSourceNormalizer();
         $resolver = new ProtobufOperationResolver(
             $context->sources->fetcher,
-            new ProtoSourceNormalizer(),
+            $normalizer,
         );
         $codec = new RpcMessageCodec();
 
@@ -54,6 +55,6 @@ final readonly class RpcProtocolExtension implements ProtocolExtensionInterface
 
         return $bindings
             ->withExecutor($executor)
-            ->withResolver($resolver);
+            ->withSourceNormalizer($normalizer);
     }
 }

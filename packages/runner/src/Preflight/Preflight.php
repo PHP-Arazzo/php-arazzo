@@ -11,6 +11,8 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\Severity;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
+use Throwable;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
@@ -21,7 +23,7 @@ final readonly class Preflight
      * @param  list<string>  $supportedXPath
      */
     public function __construct(
-        private OperationResolvers $resolvers,
+        private OperationExecutorRegistry $executors,
         private array $supportedXPath = ['xpath-10'],
     ) {}
 
@@ -45,13 +47,13 @@ final readonly class Preflight
     {
         $base = '/workflows/'.$workflow->workflowId.'/steps/'.$step->stepId;
 
-        // 1. If step targets an operation, check resolution through registered resolvers
-        if ($step->target->operationId !== null || $step->target->operationPath !== null) {
-            if (!$this->resolvers->supports($step, $document)) {
+        if ($step->target->hasTarget()) {
+            $executor = $this->executors->resolve($step, $document);
+            if ($executor === null) {
                 $errors[] = new Error(
-                    'preflight.no_resolver',
-                    "No registered operation resolver supports step '{$step->stepId}'.",
-                    $base.'/operationPath',
+                    'preflight.no_executor',
+                    "No registered operation executor supports step '{$step->stepId}'.",
+                    $base,
                     severity: Severity::Error,
                 );
 
@@ -59,12 +61,12 @@ final readonly class Preflight
             }
 
             try {
-                $this->resolvers->resolve($step, $document);
-            } catch (\Throwable $e) {
+                $executor->preflight($step, $document);
+            } catch (Throwable $e) {
                 $errors[] = new Error(
                     'preflight.operation_unresolvable',
                     "Step '{$step->stepId}' operation resolution failed: {$e->getMessage()}",
-                    $base.'/operationPath',
+                    $base,
                     severity: Severity::Error,
                 );
 
@@ -72,18 +74,15 @@ final readonly class Preflight
             }
         }
 
-        // 2. Validate selector XPath versions
         foreach ($this->selectorsOf($step) as $selector) {
             $version = $selector->version ?? null;
-            if ($version !== null && $selector->type->value === 'xpath') {
-                if (!in_array($version, $this->supportedXPath, true)) {
-                    $errors[] = new Error(
-                        'preflight.unsupported_selector_version',
-                        "Selector requests XPath version '{$version}'; evaluator supports: ".implode(', ', $this->supportedXPath).'.',
-                        $base.'/parameters',
-                        severity: Severity::Error,
-                    );
-                }
+            if ($version !== null && $selector->type->value === 'xpath' && !in_array($version, $this->supportedXPath, true)) {
+                $errors[] = new Error(
+                    'preflight.unsupported_selector_version',
+                    "Selector requests XPath version '{$version}'; evaluator supports: ".implode(', ', $this->supportedXPath).'.',
+                    $base.'/parameters',
+                    severity: Severity::Error,
+                );
             }
         }
     }

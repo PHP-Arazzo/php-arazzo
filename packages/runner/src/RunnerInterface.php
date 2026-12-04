@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Runner;
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
@@ -87,14 +86,9 @@ interface RunnerInterface
     public function withPolicy(ExecutionPolicy $policy): static;
 
     /**
-     * Immutably register a per-instance operation executor plugin (overrides global registry).
+     * Immutably register a per-instance operation executor plugin.
      */
     public function withExecutor(OperationExecutorPluginInterface $executor): static;
-
-    /**
-     * Immutably register an operation resolver used during preflight validation.
-     */
-    public function withOperationResolver(OperationResolverInterface $resolver): static;
 
     /**
      * Immutably attach a PSR-14 event dispatcher for workflow lifecycle events.

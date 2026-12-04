@@ -32,8 +32,8 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withTracer(TracerInterface $tracer): self`
 
 #### `ProtocolBindings` class
-- `public function __construct(public array $executors = [], public array $resolvers = [])`
-- `public function withResolver(OperationResolverInterface $resolver): self`
+- `public function __construct(public array $executors = [], public array $normalizers = [])`
+- `public function withSourceNormalizer(SourceNormalizerInterface $normalizer): self`
 
 #### `ProtocolContext` class
 - `public function __construct(public ExpressionInterface $expression, public SourceContext $sources, public TransportContext $transport, public ObservabilityContext $observability, public ProtocolPolicies $policies = new ProtocolPolicies())`
@@ -253,13 +253,9 @@ this file on a commit is a public API change — review it deliberately.
 #### `OperationExecutorPluginInterface` interface
 - `public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome;`
 - `public function isFallback(): bool;`
-- `public function name(): string;`
+- `public function preflight(Step $step, ArazzoDocument $document): void;`
 - `public function protocol(): string;`
 - `public function supports(Step $step, ArazzoDocument $document): bool;`
-
-#### `OperationResolverInterface` interface
-- `public function resolve(Step $step, ArazzoDocument $document): ResolvedOperation;`
-- `public function supportsStep(Step $step, ArazzoDocument $document): bool;`
 
 #### `PluginInterface` interface
 - `public function name(): string;`
@@ -296,7 +292,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `SourceNormalizerInterface` interface
 - `public function normalize(SourceDescription $source, string $rawContent, ?ArazzoDocument $document = null): array;`
-- `public function supports(SourceType $type): bool;`
+- `public function sourceType(): SourceType;`
 
 #### `SourceResolverInterface` interface
 - `public function resolve(SourceDescription $source, string $basePath): SourceDocument;`
@@ -584,6 +580,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `StepTarget` class
 - `public function __construct(public ?string $operationId = null, public ?string $operationPath = null, public ?string $workflowId = null, public ?string $action = null, public ?string $channelPath = null, public ?Expression $correlationId = null, public ?string $operationName = null, public ?string $rpcMethod = null, public ?RpcProtocol $rpcProtocol = null, public ?GraphQlOperation $graphqlOperation = null, public ?Interaction $interaction = null)`
+- `public function hasTarget(): bool`
 - `public function isAsync(): bool`
 - `public function isGraphql(): bool`
 - `public function isHttp(): bool`
@@ -715,6 +712,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `SourceType` enum
 - Cases: `Arazzo`, `Asyncapi`, `Graphql`, `Openapi`, `Protobuf`, `Wsdl`
+- `public function isJsonOrYaml(): bool`
 
 #### `SpecVersion` enum
 - Cases: `V1_0`, `V1_1`, `V1_2`
@@ -1107,14 +1105,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withTimeout(float $seconds): self`
 - `public static function default(): self`
 
-### `Alama\Arazzo\Sources\Registries`
-
-#### `SourceNormalizerRegistry` class
-- `public function get(SourceType $type): ?SourceNormalizerInterface`
-- `public function register(SourceNormalizerInterface $normalizer): void`
-- `public static function create(): self`
-- `public static function reset(): void`
-
 ## document
 
 ### `Alama\Arazzo\Document`
@@ -1237,7 +1227,6 @@ this file on a commit is a public API change — review it deliberately.
 #### `HttpProtocol` class
 - `public function executor(?bool $strictValidation = null, ?IdempotencyKeyInjector $idempotencyInjector = null, ): OperationExecutorPluginInterface`
 - `public function outputExtractor(): OutputExtractorInterface`
-- `public function resolver(): OperationResolverInterface`
 - `public function withLogger(LoggerInterface $logger): self`
 - `public function withPolicy(HttpPolicy $policy): self`
 - `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
@@ -1380,7 +1369,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withExecutor(OperationExecutorPluginInterface $executor): static`
 - `public function withLockManager(LockManagerInterface $lockManager): static`
 - `public function withLogger(LoggerInterface $logger): static`
-- `public function withOperationResolver(OperationResolverInterface $resolver): static`
 - `public function withOutputExtractor(OutputExtractorInterface $outputExtractor): static`
 - `public function withPolicy(ExecutionPolicy $policy): static`
 - `public function withQueueDriver(QueueDriverInterface $queueDriver): static`
@@ -1399,7 +1387,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withExecutor(OperationExecutorPluginInterface $executor): static;`
 - `public function withLockManager(LockManagerInterface $lockManager): static;`
 - `public function withLogger(LoggerInterface $logger): static;`
-- `public function withOperationResolver(OperationResolverInterface $resolver): static;`
 - `public function withOutputExtractor(OutputExtractorInterface $outputExtractor): static;`
 - `public function withPolicy(ExecutionPolicy $policy): static;`
 - `public function withQueueDriver(QueueDriverInterface $queueDriver): static;`
@@ -1430,7 +1417,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withEventDispatcher(EventDispatcherInterface $dispatcher): static`
 - `public function withExecutor(OperationExecutorPluginInterface $executor): static`
 - `public function withLogger(LoggerInterface $logger): static`
-- `public function withOperationResolver(OperationResolverInterface $resolver): static`
 - `public function withPolicy(ExecutionPolicy $policy): static`
 - `public function withTracer(TracerInterface $tracer): static`
 - `public static function create(): self`
@@ -1443,7 +1429,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withEventDispatcher(EventDispatcherInterface $dispatcher): static;`
 - `public function withExecutor(OperationExecutorPluginInterface $executor): static;`
 - `public function withLogger(LoggerInterface $logger): static;`
-- `public function withOperationResolver(OperationResolverInterface $resolver): static;`
 - `public function withPolicy(ExecutionPolicy $policy): static;`
 - `public function withTracer(TracerInterface $tracer): static;`
 

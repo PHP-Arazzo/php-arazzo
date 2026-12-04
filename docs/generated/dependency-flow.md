@@ -39,7 +39,7 @@ cli-Exceptions,engine-Exceptions,1
 cli-Generator,cli-Exceptions,1
 cli-Generator,contracts-Interfaces,2
 cli-Renderer,contracts-Spec,13
-contracts-Attributes,contracts-Spec,5
+contracts-Attributes,contracts-Spec,4
 contracts-Attributes,contracts-Validation,1
 contracts-Composition,contracts-Interfaces,6
 contracts-Composition,contracts-Observability,1
@@ -51,7 +51,7 @@ contracts-Exceptions,contracts-Support,4
 contracts-Interfaces,contracts-Data,6
 contracts-Interfaces,contracts-Exceptions,4
 contracts-Interfaces,contracts-Policy,1
-contracts-Interfaces,contracts-Spec,39
+contracts-Interfaces,contracts-Spec,37
 contracts-Interfaces,contracts-State,2
 contracts-Interfaces,contracts-Support,1
 contracts-Interfaces,contracts-Validation,4
@@ -206,17 +206,16 @@ protocol-http-Plugins,protocol-http-root,1
 protocol-http-Policy,protocol-http-Enum,1
 protocol-http-Policy,protocol-http-Exceptions,6
 protocol-http-Resolver,contracts-Data,1
-protocol-http-Resolver,contracts-Interfaces,6
+protocol-http-Resolver,contracts-Interfaces,4
 protocol-http-Resolver,contracts-Spec,18
 protocol-http-Resolver,contracts-State,2
 protocol-http-Resolver,engine-Execution,1
 protocol-http-Resolver,expression-root,1
 protocol-http-Resolver,protocol-http-Exceptions,3
-protocol-http-Resolver,sources-Normalizer,4
-protocol-http-Resolver,sources-Plugins,1
+protocol-http-Resolver,sources-Normalizer,5
 protocol-http-Resolver,sources-Resolver,1
 protocol-http-Resolver,sources-root,2
-protocol-http-root,contracts-Interfaces,5
+protocol-http-root,contracts-Interfaces,4
 protocol-http-root,contracts-Observability,1
 protocol-http-root,engine-Execution,1
 protocol-http-root,expression-root,1
@@ -226,49 +225,56 @@ protocol-http-root,protocol-http-Resolver,1
 protocol-http-root,sources-root,2
 protocol-rpc-Exceptions,engine-Exceptions,3
 protocol-rpc-Execution,contracts-Data,1
-protocol-rpc-Execution,contracts-Interfaces,3
+protocol-rpc-Execution,contracts-Interfaces,2
 protocol-rpc-Execution,contracts-Observability,2
 protocol-rpc-Execution,contracts-Policy,1
 protocol-rpc-Execution,contracts-Spec,10
 protocol-rpc-Execution,contracts-State,2
 protocol-rpc-Execution,engine-Execution,2
 protocol-rpc-Execution,protocol-rpc-Exceptions,2
-protocol-rpc-Execution,protocol-rpc-Protocol,4
+protocol-rpc-Execution,protocol-rpc-Protocol,5
 protocol-rpc-Execution,protocol-rpc-Transfer,3
+protocol-rpc-Normalizer,contracts-Interfaces,1
+protocol-rpc-Normalizer,contracts-Spec,5
 protocol-rpc-Normalizer,protocol-rpc-Exceptions,2
-protocol-rpc-Plugins,contracts-Attributes,3
+protocol-rpc-Plugins,contracts-Attributes,2
 protocol-rpc-Plugins,contracts-Composition,3
-protocol-rpc-Plugins,contracts-Interfaces,2
-protocol-rpc-Plugins,contracts-Spec,8
+protocol-rpc-Plugins,contracts-Interfaces,1
+protocol-rpc-Plugins,contracts-Spec,3
 protocol-rpc-Plugins,contracts-Validation,2
 protocol-rpc-Plugins,protocol-rpc-Execution,3
-protocol-rpc-Plugins,protocol-rpc-Normalizer,5
+protocol-rpc-Plugins,protocol-rpc-Normalizer,1
 protocol-rpc-Plugins,protocol-rpc-Protocol,2
 protocol-rpc-Plugins,protocol-rpc-Transfer,1
-protocol-rpc-Protocol,contracts-Interfaces,2
+protocol-rpc-Protocol,contracts-Interfaces,1
 protocol-rpc-Protocol,contracts-Spec,4
 protocol-rpc-Protocol,protocol-rpc-Exceptions,2
+protocol-rpc-Protocol,protocol-rpc-Normalizer,1
 protocol-rpc-Transfer,contracts-Interfaces,1
 protocol-rpc-Transfer,contracts-Spec,1
 protocol-rpc-Transfer,protocol-rpc-Protocol,2
 protocol-soap-Exceptions,engine-Exceptions,3
 protocol-soap-Execution,contracts-Data,1
-protocol-soap-Execution,contracts-Interfaces,6
+protocol-soap-Execution,contracts-Interfaces,4
 protocol-soap-Execution,contracts-Observability,2
 protocol-soap-Execution,contracts-Policy,1
 protocol-soap-Execution,contracts-Spec,12
 protocol-soap-Execution,contracts-State,2
 protocol-soap-Execution,engine-Execution,1
 protocol-soap-Execution,protocol-soap-Exceptions,4
+protocol-soap-Execution,protocol-soap-Normalizer,1
 protocol-soap-Execution,protocol-soap-Transfer,3
-protocol-soap-Plugins,contracts-Attributes,3
+protocol-soap-Normalizer,contracts-Interfaces,1
+protocol-soap-Normalizer,contracts-Spec,5
+protocol-soap-Normalizer,protocol-soap-Exceptions,3
+protocol-soap-Plugins,contracts-Attributes,2
 protocol-soap-Plugins,contracts-Composition,3
 protocol-soap-Plugins,contracts-Exceptions,1
-protocol-soap-Plugins,contracts-Interfaces,3
-protocol-soap-Plugins,contracts-Spec,11
+protocol-soap-Plugins,contracts-Interfaces,2
+protocol-soap-Plugins,contracts-Spec,6
 protocol-soap-Plugins,contracts-Validation,2
-protocol-soap-Plugins,protocol-soap-Exceptions,3
 protocol-soap-Plugins,protocol-soap-Execution,4
+protocol-soap-Plugins,protocol-soap-Normalizer,1
 protocol-soap-Plugins,protocol-soap-Transfer,1
 protocol-soap-Resolver,contracts-Interfaces,2
 protocol-soap-Transfer,contracts-Interfaces,1
@@ -291,7 +297,7 @@ runner-Async,runner-Events,11
 runner-Async,runner-Exceptions,7
 runner-Async,runner-Execution,15
 runner-Async,runner-Policy,3
-runner-Async,runner-Preflight,3
+runner-Async,runner-Preflight,2
 runner-Async,runner-Registries,2
 runner-Async,runner-Sync,6
 runner-Async,runner-root,7
@@ -302,7 +308,7 @@ runner-Exceptions,contracts-Validation,1
 runner-Exceptions,runner-Policy,2
 runner-Execution,contracts-Clock,1
 runner-Execution,contracts-Data,2
-runner-Execution,contracts-Interfaces,12
+runner-Execution,contracts-Interfaces,11
 runner-Execution,contracts-Observability,3
 runner-Execution,contracts-Policy,1
 runner-Execution,contracts-Spec,14
@@ -320,10 +326,10 @@ runner-Execution,runner-root,7
 runner-Policy,contracts-Policy,1
 runner-Policy,engine-Runtime,1
 runner-Preflight,contracts-Dependency,1
-runner-Preflight,contracts-Interfaces,1
-runner-Preflight,contracts-Spec,9
+runner-Preflight,contracts-Spec,6
 runner-Preflight,contracts-Validation,4
-runner-Preflight,runner-Exceptions,4
+runner-Preflight,runner-Exceptions,3
+runner-Preflight,runner-Registries,1
 runner-Queue,contracts-Interfaces,1
 runner-Registries,contracts-Interfaces,1
 runner-Registries,contracts-Spec,2
@@ -346,10 +352,10 @@ runner-Sync,runner-Events,7
 runner-Sync,runner-Exceptions,13
 runner-Sync,runner-Execution,8
 runner-Sync,runner-Policy,3
-runner-Sync,runner-Preflight,4
+runner-Sync,runner-Preflight,3
 runner-Sync,runner-Registries,2
 runner-root,contracts-Exceptions,1
-runner-root,contracts-Interfaces,18
+runner-root,contracts-Interfaces,14
 runner-root,contracts-Observability,4
 runner-root,contracts-Spec,7
 runner-root,contracts-Validation,4
@@ -358,29 +364,19 @@ runner-root,expression-root,2
 runner-root,runner-Data,4
 runner-root,runner-Exceptions,11
 runner-root,runner-Policy,4
-runner-root,runner-Preflight,3
+runner-root,runner-Preflight,2
 sources-Inspection,contracts-Data,4
 sources-Inspection,contracts-Spec,3
 sources-Inspection,sources-Exceptions,1
 sources-Inspection,sources-Resolver,1
 sources-Inspection,sources-root,1
 sources-Normalizer,contracts-Data,1
-sources-Normalizer,contracts-Spec,13
-sources-Normalizer,sources-Exceptions,5
+sources-Normalizer,contracts-Interfaces,3
+sources-Normalizer,contracts-Spec,23
+sources-Normalizer,sources-Exceptions,7
 sources-Normalizer,sources-Policy,1
-sources-Normalizer,sources-Resolver,1
-sources-Normalizer,sources-root,1
-sources-Plugins,contracts-Attributes,2
-sources-Plugins,contracts-Interfaces,2
-sources-Plugins,contracts-Spec,9
-sources-Plugins,sources-Exceptions,2
-sources-Plugins,sources-Normalizer,7
-sources-Plugins,sources-Resolver,1
+sources-Normalizer,sources-Resolver,2
 sources-Policy,sources-Exceptions,1
-sources-Registries,contracts-Attributes,1
-sources-Registries,contracts-Discovery,1
-sources-Registries,contracts-Interfaces,1
-sources-Registries,contracts-Spec,1
 sources-Resolver,contracts-Interfaces,4
 sources-Resolver,contracts-Observability,4
 sources-Resolver,contracts-Spec,7
@@ -393,8 +389,8 @@ sources-root,contracts-Observability,2
 sources-root,contracts-Spec,7
 sources-root,document-Parser,1
 sources-root,sources-Exceptions,2
+sources-root,sources-Normalizer,2
 sources-root,sources-Policy,2
-sources-root,sources-Registries,1
 sources-root,sources-Resolver,4
 ```
 
@@ -410,13 +406,11 @@ These references exist in the code but are not drawn: drawing them would close a
 | `expression-Internal` | `expression-root` | 2 |
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |
 | `protocol-http-Policy` | `protocol-http-Execution` | 1 |
-| `protocol-rpc-Protocol` | `protocol-rpc-Plugins` | 1 |
-| `protocol-soap-Execution` | `protocol-soap-Plugins` | 1 |
 | `runner-Data` | `runner-root` | 1 |
 | `runner-Execution` | `runner-Sync` | 2 |
 | `runner-Policy` | `runner-Exceptions` | 1 |
 | `runner-root` | `runner-Async` | 1 |
 | `runner-root` | `runner-Execution` | 3 |
 | `runner-root` | `runner-Sync` | 1 |
+| `sources-Normalizer` | `sources-root` | 1 |
 | `sources-root` | `sources-Inspection` | 1 |
-| `sources-root` | `sources-Normalizer` | 1 |

@@ -23,14 +23,9 @@ class CliFakeExecutor implements OperationExecutorPluginInterface
 {
     public function __construct(private readonly int $statusCode = 200) {}
 
-    public function name(): string
-    {
-        return 'cli-fake';
-    }
-
     public function protocol(): string
     {
-        return $this->name();
+        return 'cli-fake';
     }
 
     public function isFallback(): bool
@@ -42,6 +37,8 @@ class CliFakeExecutor implements OperationExecutorPluginInterface
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {

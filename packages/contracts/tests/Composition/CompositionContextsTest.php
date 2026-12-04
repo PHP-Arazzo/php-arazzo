@@ -12,9 +12,9 @@ use Alama\Arazzo\Contracts\Composition\SourceContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
+use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
@@ -78,18 +78,18 @@ it('builds immutable ObservabilityContext with fluent withers', function (): voi
         ->and($full->clock)->toBe($clock);
 });
 
-it('accumulates executors and resolvers immutably on ProtocolBindings and constructs AsProtocolPlugin', function (): void {
+it('accumulates executors and source normalizers immutably on ProtocolBindings and constructs AsProtocolPlugin', function (): void {
     $executor = Mockery::mock(OperationExecutorPluginInterface::class);
-    $resolver = Mockery::mock(OperationResolverInterface::class);
+    $normalizer = Mockery::mock(SourceNormalizerInterface::class);
     $attr = new AsProtocolPlugin(OperationProtocol::Http);
 
     $empty = new ProtocolBindings();
-    $populated = $empty->withExecutor($executor)->withResolver($resolver);
+    $populated = $empty->withExecutor($executor)->withSourceNormalizer($normalizer);
 
     expect($empty->executors)->toBe([])
-        ->and($empty->resolvers)->toBe([])
+        ->and($empty->normalizers)->toBe([])
         ->and($populated->executors)->toBe([$executor])
-        ->and($populated->resolvers)->toBe([$resolver])
+        ->and($populated->normalizers)->toBe([$normalizer])
         ->and($attr->protocol)->toBe(OperationProtocol::Http)
         ->and($attr->key())->toBe('http')
         ->and((new AsProtocolPlugin('graphql'))->key())->toBe('graphql');

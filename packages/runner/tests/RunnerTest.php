@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
-use Alama\Arazzo\Contracts\Interfaces\OperationResolverInterface;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\Credential;
@@ -72,14 +71,9 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
             private readonly array $outputs,
         ) {}
 
-        public function name(): string
-        {
-            return 'stub-executor';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'stub-executor';
         }
 
         public function isFallback(): bool
@@ -91,6 +85,8 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -161,16 +157,39 @@ it('skips preflight when disabled via ExecutionPolicy::default()->withPreflight(
     expect($result->isSucceeded())->toBeTrue();
 });
 
-it('runs operation resolution preflight when operation resolvers are registered', function (): void {
-    $resolver = Mockery::mock(OperationResolverInterface::class);
-    $resolver->shouldReceive('supportsStep')->andReturn(false);
+it('runs executor preflight when executors are registered', function (): void {
+    $unsupportedExecutor = new class() implements OperationExecutorPluginInterface
+    {
+        public function protocol(): string
+        {
+            return 'custom';
+        }
+
+        public function isFallback(): bool
+        {
+            return false;
+        }
+
+        public function supports(Step $step, ArazzoDocument $document): bool
+        {
+            return false;
+        }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
+        public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+        {
+            return StepExecutionOutcome::resolved(200, [], []);
+        }
+    };
 
     $validation = Runner::create()
-        ->withOperationResolver($resolver)
+        ->withExecutor($unsupportedExecutor)
         ->preflight(runnerTestDocument());
 
     expect($validation->isValid())->toBeFalse()
-        ->and($validation->errors[0]->code)->toBe('preflight.no_resolver');
+        ->and($validation->errors[0]->code)->toBe('preflight.no_executor')
+        ->and(method_exists(RunnerInterface::class, 'withOperationResolver'))->toBeFalse();
 });
 
 it('emits public PSR-14 lifecycle events with injected PSR-20 clock timestamps, traces spans, and logs', function (): void {
@@ -285,14 +304,9 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
         /** @param array<string, ?SourcePolicy> $seen */
         public function __construct(private array &$seen) {}
 
-        public function name(): string
-        {
-            return 'inspect';
-        }
-
         public function protocol(): string
         {
-            return $this->name();
+            return 'inspect';
         }
 
         public function isFallback(): bool
@@ -304,6 +318,8 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
