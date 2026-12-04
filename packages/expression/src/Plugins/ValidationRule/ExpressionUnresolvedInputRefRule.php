@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\ValidationRule;
 
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
 use Alama\Arazzo\Expression\Parser;
 use Alama\Arazzo\Expression\Support\ExpressionWalker;

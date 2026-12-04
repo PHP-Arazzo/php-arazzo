@@ -20,22 +20,21 @@ flowchart LR
     I_DecoderInterface["DecoderInterface<br/><small>document:Parser</small>"]:::contract
     I_DefinitionRegistryInterface["DefinitionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_DefinitionStoreInterface["DefinitionStoreInterface<br/><small>(runner root)</small>"]:::contract
-    I_DocumentInterface["DocumentInterface<br/><small>(document root)</small>"]:::contract
+    I_DocumentInterface["DocumentInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ExecutionRegistryInterface["ExecutionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_ExecutionStoreInterface["ExecutionStoreInterface<br/><small>(runner root)</small>"]:::contract
     I_ExpressionEvaluatorPluginInterface["ExpressionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_ExpressionInterface["ExpressionInterface<br/><small>(expression root)</small>"]:::contract
-    I_HttpClientInterface["HttpClientInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_ExpressionInterface["ExpressionInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockManagerInterface["LockManagerInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockStrategyInterface["LockStrategyInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_OpenApiExecutorInterface["OpenApiExecutorInterface<br/><small>protocol-http:Execution</small>"]:::contract
     I_OpenApiNormalizerInterface["OpenApiNormalizerInterface<br/><small>sources:Normalizer</small>"]:::contract
     I_OperationExecutorPluginInterface["OperationExecutorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
-    I_OperationResolverInterface["OperationResolverInterface<br/><small>(document root)</small>"]:::contract
     I_OutputExtractorInterface["OutputExtractorInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ParserInterface["ParserInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_PendingCorrelationRegistryInterface["PendingCorrelationRegistryInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_PluginInterface["PluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_ProtocolExtensionInterface["ProtocolExtensionInterface<br/><small>contracts:Composition</small>"]:::contract
     I_QueueDriverInterface["QueueDriverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ReplacementTargetResolverInterface["ReplacementTargetResolverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_RequestValidatorInterface["RequestValidatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -43,7 +42,7 @@ flowchart LR
     I_ResponseValidatorInterface["ResponseValidatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_RunnerInterface["RunnerInterface<br/><small>(runner root)</small>"]:::contract
     I_SelectorContext["SelectorContext<br/><small>expression:JsonPath</small>"]:::contract
-    I_SelectorPluginInterface["SelectorPluginInterface<br/><small>expression:Interfaces</small>"]:::contract
+    I_SelectorPluginInterface["SelectorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_SourceFetcher["SourceFetcher<br/><small>sources:Resolver</small>"]:::contract
     I_SourceFetcherInterface["SourceFetcherInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_SourceNormalizerInterface["SourceNormalizerInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -273,16 +272,18 @@ flowchart LR
     C_sources_sources_Normalizer_AsyncApi20Normalizer -.->|implements| I_AsyncApiNormalizerInterface
     C_sources_sources_Normalizer_AsyncApi30Normalizer["AsyncApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_AsyncApi30Normalizer -.->|implements| I_AsyncApiNormalizerInterface
+    C_sources_sources_Normalizer_AsyncApiSourceNormalizer["AsyncApiSourceNormalizer<br/><small>sources:Normalizer</small>"]:::implCore
+    C_sources_sources_Normalizer_AsyncApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_sources_sources_Normalizer_OpenApiSourceNormalizer["OpenApiSourceNormalizer<br/><small>sources:Normalizer</small>"]:::implCore
+    C_sources_sources_Normalizer_OpenApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_protocol_rpc_protocol_rpc_Normalizer_ProtoSourceNormalizer["ProtoSourceNormalizer<br/><small>protocol-rpc:Normalizer</small>"]:::implCore
+    C_protocol_rpc_protocol_rpc_Normalizer_ProtoSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_protocol_soap_protocol_soap_Normalizer_WsdlSourceNormalizer["WsdlSourceNormalizer<br/><small>protocol-soap:Normalizer</small>"]:::implCore
+    C_protocol_soap_protocol_soap_Normalizer_WsdlSourceNormalizer -.->|implements| I_SourceNormalizerInterface
     C_sources_sources_Normalizer_OpenApi30Normalizer["OpenApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_OpenApi30Normalizer -.->|implements| I_OpenApiNormalizerInterface
-    C_sources_sources_Plugins_AsyncApiSourceNormalizer["AsyncApiSourceNormalizer<br/><small>sources:Plugins</small>"]:::implCore
-    C_sources_sources_Plugins_AsyncApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_sources_sources_Plugins_OpenApiSourceNormalizer["OpenApiSourceNormalizer<br/><small>sources:Plugins</small>"]:::implCore
-    C_sources_sources_Plugins_OpenApiSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_protocol_rpc_protocol_rpc_Plugins_ProtoSourceNormalizer["ProtoSourceNormalizer<br/><small>protocol-rpc:Plugins</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Plugins_ProtoSourceNormalizer -.->|implements| I_SourceNormalizerInterface
-    C_protocol_soap_protocol_soap_Plugins_WsdlSourceNormalizer["WsdlSourceNormalizer<br/><small>protocol-soap:Plugins</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Plugins_WsdlSourceNormalizer -.->|implements| I_SourceNormalizerInterface
+    C_sources_sources_Resolver_DefaultSourceResolver["DefaultSourceResolver<br/><small>sources:Resolver</small>"]:::implCore
+    C_sources_sources_Resolver_DefaultSourceResolver -.->|implements| I_SourceFetcherInterface
     C_sources_sources_Resolver_DefaultSourceResolver["DefaultSourceResolver<br/><small>sources:Resolver</small>"]:::implCore
     C_sources_sources_Resolver_DefaultSourceResolver -.->|implements| I_SourceResolver
     C_sources_sources_Resolver_CachedFetcher["CachedFetcher<br/><small>sources:Resolver</small>"]:::implCore
@@ -313,6 +314,16 @@ flowchart LR
     C_engine_engine_Runtime_InMemoryStateStore -.->|implements| I_StateStoreInterface
     C_engine_engine_Runtime_StoredWorkflowStateRepository["StoredWorkflowStateRepository<br/><small>engine:Runtime</small>"]:::implCore
     C_engine_engine_Runtime_StoredWorkflowStateRepository -.->|implements| I_WorkflowStateRepositoryInterface
+    C_protocol_http_protocol_http_Execution_AsyncApiStepExecutor["AsyncApiStepExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
+    C_protocol_http_protocol_http_Execution_AsyncApiStepExecutor -.->|implements| I_OperationExecutorPluginInterface
+    C_protocol_http_protocol_http_Execution_HttpStepExecutor["HttpStepExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
+    C_protocol_http_protocol_http_Execution_HttpStepExecutor -.->|implements| I_OperationExecutorPluginInterface
+    C_protocol_rpc_protocol_rpc_Execution_RpcOperationExecutor["RpcOperationExecutor<br/><small>protocol-rpc:Execution</small>"]:::implCore
+    C_protocol_rpc_protocol_rpc_Execution_RpcOperationExecutor -.->|implements| I_OperationExecutorPluginInterface
+    C_protocol_soap_protocol_soap_Execution_SoapOperationExecutor["SoapOperationExecutor<br/><small>protocol-soap:Execution</small>"]:::implCore
+    C_protocol_soap_protocol_soap_Execution_SoapOperationExecutor -.->|implements| I_OperationExecutorPluginInterface
+    C_runner_runner_Execution_SubWorkflowStepExecutor["SubWorkflowStepExecutor<br/><small>runner:Execution</small>"]:::implCore
+    C_runner_runner_Execution_SubWorkflowStepExecutor -.->|implements| I_OperationExecutorPluginInterface
     C_protocol_http_protocol_http_Execution_DefaultOpenApiExecutor["DefaultOpenApiExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
     C_protocol_http_protocol_http_Execution_DefaultOpenApiExecutor -.->|implements| I_OpenApiExecutorInterface
     C_protocol_http_protocol_http_Execution_RequestSchemaValidator["RequestSchemaValidator<br/><small>protocol-http:Execution</small>"]:::implCore
@@ -325,24 +336,12 @@ flowchart LR
     C_protocol_http_protocol_http_Execution_StepOutputExtractor -.->|implements| I_OutputExtractorInterface
     C_runner_runner_Execution_EvaluationOutputExtractor["EvaluationOutputExtractor<br/><small>runner:Execution</small>"]:::implCore
     C_runner_runner_Execution_EvaluationOutputExtractor -.->|implements| I_OutputExtractorInterface
-    C_protocol_http_protocol_http_Plugins_AsyncApiStepExecutor["AsyncApiStepExecutor<br/><small>protocol-http:Plugins</small>"]:::implCore
-    C_protocol_http_protocol_http_Plugins_AsyncApiStepExecutor -.->|implements| I_OperationExecutorPluginInterface
-    C_protocol_http_protocol_http_Plugins_HttpStepExecutor["HttpStepExecutor<br/><small>protocol-http:Plugins</small>"]:::implCore
-    C_protocol_http_protocol_http_Plugins_HttpStepExecutor -.->|implements| I_OperationExecutorPluginInterface
-    C_protocol_rpc_protocol_rpc_Plugins_RpcOperationExecutor["RpcOperationExecutor<br/><small>protocol-rpc:Plugins</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Plugins_RpcOperationExecutor -.->|implements| I_OperationExecutorPluginInterface
-    C_protocol_soap_protocol_soap_Plugins_SoapOperationExecutor["SoapOperationExecutor<br/><small>protocol-soap:Plugins</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Plugins_SoapOperationExecutor -.->|implements| I_OperationExecutorPluginInterface
-    C_runner_runner_Plugins_SubWorkflowStepExecutor["SubWorkflowStepExecutor<br/><small>runner:Plugins</small>"]:::implCore
-    C_runner_runner_Plugins_SubWorkflowStepExecutor -.->|implements| I_OperationExecutorPluginInterface
-    C_protocol_http_protocol_http_Resolver_AsyncApiOperationResolver["AsyncApiOperationResolver<br/><small>protocol-http:Resolver</small>"]:::implCore
-    C_protocol_http_protocol_http_Resolver_AsyncApiOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_http_protocol_http_Resolver_OpenApiOperationResolver["OpenApiOperationResolver<br/><small>protocol-http:Resolver</small>"]:::implCore
-    C_protocol_http_protocol_http_Resolver_OpenApiOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_rpc_protocol_rpc_Protocol_ProtobufOperationResolver["ProtobufOperationResolver<br/><small>protocol-rpc:Protocol</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Protocol_ProtobufOperationResolver -.->|implements| I_OperationResolverInterface
-    C_protocol_soap_protocol_soap_Execution_WsdlOperationResolver["WsdlOperationResolver<br/><small>protocol-soap:Execution</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Execution_WsdlOperationResolver -.->|implements| I_OperationResolverInterface
+    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension["HttpProtocolExtension<br/><small>protocol-http:Plugins</small>"]:::implCore
+    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension["RpcProtocolExtension<br/><small>protocol-rpc:Plugins</small>"]:::implCore
+    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension["SoapProtocolExtension<br/><small>protocol-soap:Plugins</small>"]:::implCore
+    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension -.->|implements| I_ProtocolExtensionInterface
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver["XPathReplacementTargetResolver<br/><small>protocol-soap:Resolver</small>"]:::implCore
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver -.->|implements| I_ReplacementTargetResolverInterface
     C_runner_runner___AsyncRunner["AsyncRunner<br/><small>(runner root)</small>"]:::implCore
@@ -365,9 +364,7 @@ flowchart LR
     C_cli_cli_Generator_OpenAiClient -.->|implements| I_AiClientInterface
     N_DefinitionRegistryInterface["no implementation found"]:::orphan --> I_DefinitionRegistryInterface
     N_ExecutionRegistryInterface["no implementation found"]:::orphan --> I_ExecutionRegistryInterface
-    N_HttpClientInterface["no implementation found"]:::orphan --> I_HttpClientInterface
     N_PluginInterface["no implementation found"]:::orphan --> I_PluginInterface
-    N_SourceFetcherInterface["no implementation found"]:::orphan --> I_SourceFetcherInterface
     N_SourceResolverInterface["no implementation found"]:::orphan --> I_SourceResolverInterface
     N_WorkflowEngineInterface["no implementation found"]:::orphan --> I_WorkflowEngineInterface
     N_WritableDefinitionRegistryInterface["no implementation found"]:::orphan --> I_WritableDefinitionRegistryInterface

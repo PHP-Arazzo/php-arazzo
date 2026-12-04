@@ -6,10 +6,13 @@ namespace Alama\Arazzo\Tests;
 
 use Alama\Arazzo\Contracts\Data\SourceInspectionResult;
 use Alama\Arazzo\Contracts\Data\SourceResolutionStatus;
+use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Info;
+use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
+use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Sources;
 
@@ -153,4 +156,56 @@ it('inspects multiple sources with mixed outcomes without aborting', function ()
         ->and($result->knownOperations->covers('good'))->toBeTrue()
         ->and($result->knownOperations->covers('missing'))->toBeFalse()
         ->and($result->knownOperations->covers('mismatched'))->toBeFalse();
+});
+
+it('inspects raw non-JSON/YAML protocol sources (wsdl/protobuf/graphql) for ok, unreadable, and unparseable outcomes', function (): void {
+    $tempDir = sys_get_temp_dir().'/arazzo_raw_inspect_'.uniqid();
+    mkdir($tempDir);
+    $goodProto = $tempDir.'/good.proto';
+    $badProto = $tempDir.'/bad.proto';
+    file_put_contents($goodProto, 'syntax = "proto3"; service Calc { rpc Add (Req) returns (Res); }');
+    file_put_contents($badProto, '<<<corrupt proto>>>');
+
+    $protoNormalizer = new class() implements SourceNormalizerInterface
+    {
+        public function sourceType(): SourceType
+        {
+            return SourceType::Protobuf;
+        }
+
+        public function normalize(SourceDescription $source, string $rawContent, ?ArazzoDocument $document = null): array
+        {
+            if (str_contains($rawContent, 'corrupt')) {
+                throw new \RuntimeException('Invalid proto syntax');
+            }
+
+            $op = new ResolvedOperation($source, new NormalizedOpenApiOperation('Calc/Add', 'POST'), rpcMethod: 'Calc/Add');
+
+            return [
+                'Calc/Add' => $op,
+                '$sourceDescriptions.'.$source->name.'.Calc/Add' => $op,
+            ];
+        }
+    };
+
+    try {
+        $doc = makeTestDoc([
+            new SourceDescription('goodProto', $goodProto, SourceType::Protobuf),
+            new SourceDescription('badProto', $badProto, SourceType::Protobuf),
+            new SourceDescription('missingProto', $tempDir.'/missing.proto', SourceType::Protobuf),
+        ]);
+
+        $result = Sources::create()->withNormalizer($protoNormalizer)->inspectSources($doc, $tempDir);
+
+        expect($result->resolutions->get('goodProto')->isOk())->toBeTrue()
+            ->and($result->resolutions->get('goodProto')->detectedType)->toBe(SourceType::Protobuf)
+            ->and($result->knownOperations->has('goodProto', 'Calc/Add'))->toBeTrue()
+            ->and($result->resolutions->get('badProto')->isUnparseable())->toBeTrue()
+            ->and($result->resolutions->get('badProto')->errorMessage)->toContain('Invalid proto syntax')
+            ->and($result->resolutions->get('missingProto')->isUnreadable())->toBeTrue();
+    } finally {
+        @unlink($goodProto);
+        @unlink($badProto);
+        @rmdir($tempDir);
+    }
 });

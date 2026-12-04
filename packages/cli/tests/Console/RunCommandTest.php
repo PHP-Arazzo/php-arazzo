@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
-use Alama\Arazzo\Cli\Console\RunnerFactory;
+use Alama\Arazzo\Cli\Console\Run\RunHttpPolicyBuilder;
+use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Protocol\Http\Enum\RateLimitScope;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
-use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\Sources;
@@ -22,6 +22,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Tester\CommandTester;
 
 const PETSTORE_MINI = [
@@ -66,6 +67,18 @@ function createTestSources(ClientInterface $client, RequestFactoryInterface $fac
         ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.test/openapi.json', $openApi));
 }
 
+function createTestArazzo(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): Arazzo
+{
+    return Arazzo::create()
+        ->withTransport(TransportContext::fromPsrClient($client, $factory))
+        ->withSources($sources);
+}
+
+function createTestRunner(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): RunnerInterface
+{
+    return createTestArazzo($client, $factory, $sources)->runner();
+}
+
 it('runs a workflow end-to-end through the CLI', function (): void {
     // PSR-18 client that answers every request with 200 {}
     $client = new class() implements ClientInterface
@@ -79,7 +92,7 @@ it('runs a workflow end-to-end through the CLI', function (): void {
 
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-run-'.uniqid().'.yaml';
@@ -106,7 +119,7 @@ it('fails with a clear message for an unknown workflow id', function (): void {
 
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-unknown-'.uniqid().'.yaml';
@@ -138,8 +151,7 @@ it('exposes the facade result shape the CLI output rendering depends on', functi
     $document = Document::create()->load($doc);
     $http = HttpProtocol::create($client, $factory, $sources);
     $runner = Runner::create()
-        ->withExecutor($http->executor())
-        ->withOperationResolver($http->resolver());
+        ->withExecutor($http->executor());
 
     unlink($doc);
 
@@ -194,7 +206,7 @@ YAML);
 
 function cliCommand(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): RunCommand
 {
-    $runner = RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources);
+    $runner = createTestRunner($client, $factory, $sources);
 
     return new RunCommand($runner);
 }
@@ -476,7 +488,7 @@ it('sends the real request through the injected HTTP client (method, URL, path, 
                   - condition: $statusCode == 200
         YAML);
 
-    $tester = new CommandTester(new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: realHttpRegistry($client, $factory))));
+    $tester = new CommandTester(new RunCommand(createTestRunner($client, $factory, realHttpRegistry($client, $factory))));
     $tester->execute(['file' => $doc]);
 
     unlink($doc);
@@ -531,7 +543,7 @@ it('exposes step outputs to downstream steps and workflow outputs', function ():
                   - condition: $statusCode == 200
         YAML);
 
-    $tester = new CommandTester(new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: realHttpRegistry($client, $factory))));
+    $tester = new CommandTester(new RunCommand(createTestRunner($client, $factory, realHttpRegistry($client, $factory))));
     $tester->execute(['file' => $doc]);
 
     unlink($doc);
@@ -573,7 +585,7 @@ it('fails the run and renders the violation when a response breaks its schema', 
                   - condition: $statusCode == 200
         YAML);
 
-    $tester = new CommandTester(new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: realHttpRegistry($client, $factory))));
+    $tester = new CommandTester(new RunCommand(createTestRunner($client, $factory, realHttpRegistry($client, $factory))));
     $tester->execute(['file' => $doc]);
 
     unlink($doc);
@@ -612,7 +624,7 @@ it('fails the run when success criteria are not met', function (): void {
                   - condition: $statusCode == 200
         YAML);
 
-    $tester = new CommandTester(new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: realHttpRegistry($client, $factory))));
+    $tester = new CommandTester(new RunCommand(createTestRunner($client, $factory, realHttpRegistry($client, $factory))));
     $tester->execute(['file' => $doc]);
 
     unlink($doc);
@@ -688,50 +700,52 @@ it('accepts rate limiting and concurrency CLI flags', function (): void {
     $doc = sys_get_temp_dir().'/arazzo-cli-ratelimit-'.uniqid().'.yaml';
     arazzoDoc($doc);
 
-    $spy = new class()
-    {
-        public ?HttpPolicy $policy = null;
-    };
-    $runnerFactory = new readonly class($client, $factory, $sources, $spy) extends RunnerFactory
-    {
-        public function __construct(
-            ClientInterface $client,
-            RequestFactoryInterface $factory,
-            SourcesInterface $sources,
-            private object $spy,
-        ) {
-            parent::__construct($client, $factory, $sources);
-        }
-
-        public function createRunner(?DocumentInterface $document = null, ?HttpPolicy $httpPolicy = null): RunnerInterface
-        {
-            $this->spy->policy = $httpPolicy;
-
-            return parent::createRunner($document, $httpPolicy);
-        }
-    };
-
-    $command = new RunCommand(runnerFactory: $runnerFactory);
-    $tester = new CommandTester($command);
-    $tester->execute([
+    $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
+    $flags = [
         'file' => $doc,
         '--rate-limit' => '10',
         '--rate-burst' => '2',
         '--max-concurrency' => '8',
         '--rate-limit-scope' => 'run',
         '--rate-limit-fail-fast' => true,
-    ]);
+    ];
+
+    $policy = (new RunHttpPolicyBuilder())->build(new ArrayInput($flags, $command->getDefinition()));
+
+    $tester = new CommandTester($command);
+    $tester->execute($flags);
 
     unlink($doc);
 
     expect($tester->getStatusCode())->toBe(0)
         ->and($tester->getDisplay())->toContain('workflow pingFlow: succeeded')
-        ->and($spy->policy)->not->toBeNull()
-        ->and($spy->policy?->rateLimit->requestsPerSecond)->toBe(10.0)
-        ->and($spy->policy?->rateLimit->burst)->toBe(2)
-        ->and($spy->policy?->rateLimit->maxConcurrent)->toBe(8)
-        ->and($spy->policy?->rateLimit->scope)->toBe(RateLimitScope::Run)
-        ->and($spy->policy?->rateLimit->failFast)->toBeTrue();
+        ->and($policy)->not->toBeNull()
+        ->and($policy?->rateLimit->requestsPerSecond)->toBe(10.0)
+        ->and($policy?->rateLimit->burst)->toBe(2)
+        ->and($policy?->rateLimit->maxConcurrent)->toBe(8)
+        ->and($policy?->rateLimit->scope)->toBe(RateLimitScope::Run)
+        ->and($policy?->rateLimit->failFast)->toBeTrue();
+});
+
+it('formats invalid rate-limit policy errors cleanly and exits 1', function (): void {
+    $client = okClient();
+    $factory = new HttpFactory();
+    $sources = createTestSources($client, $factory);
+
+    $doc = sys_get_temp_dir().'/arazzo-cli-bad-ratelimit-'.uniqid().'.yaml';
+    arazzoDoc($doc);
+
+    $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
+    $tester = new CommandTester($command);
+    $tester->execute([
+        'file' => $doc,
+        '--rate-limit' => '-1',
+    ]);
+
+    unlink($doc);
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->not->toContain('Stack trace');
 });
 
 function multiWorkflowDoc(string $tmp): void
@@ -840,7 +854,7 @@ it('fails fast when --no-deps is passed without --step', function (): void {
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-no-deps-guard-'.uniqid().'.yaml';
@@ -859,7 +873,7 @@ it('executes target step and upstream dependencies and marks roles (S1, S7)', fu
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-step-deps-'.uniqid().'.yaml';
@@ -883,7 +897,7 @@ it('executes only up to target step (S2)', function (): void {
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-upto-target-'.uniqid().'.yaml';
@@ -917,7 +931,7 @@ it('fails before requests when --no-deps has missing upstream output (S4)', func
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-missing-dep-'.uniqid().'.yaml';
@@ -938,7 +952,7 @@ it('executes only target when --no-deps and output supplied via --input (S3)', f
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-nodeps-input-'.uniqid().'.yaml';
@@ -975,7 +989,7 @@ it('fails before requests when step id is unknown and lists valid ids (S5)', fun
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-unknown-step-'.uniqid().'.yaml';
@@ -1009,7 +1023,7 @@ it('fails before requests when step is ambiguous across workflows without --work
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-ambiguous-'.uniqid().'.yaml';
@@ -1036,7 +1050,7 @@ it('reports sequential fallback notice when --step and --parallel are combined (
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-parallel-fallback-'.uniqid().'.yaml';
@@ -1075,7 +1089,7 @@ it('halts single-step execution when a sub-workflow dependency without successCr
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
 
-    $command = new RunCommand(RunnerFactory::create(httpClient: $client, httpFactory: $factory, sources: $sources));
+    $command = new RunCommand(createTestRunner($client, $factory, $sources));
     $tester = new CommandTester($command);
 
     $doc = sys_get_temp_dir().'/arazzo-cli-subwf-dep-fail-'.uniqid().'.yaml';
@@ -1116,4 +1130,176 @@ it('halts single-step execution when a sub-workflow dependency without successCr
         ->and($tester->getDisplay())->toContain('workflow mainFlow: failed')
         ->and($tester->getDisplay())->toContain('✘ runAuth (dependency)')
         ->and($tester->getDisplay())->not->toContain('createOrder');
+});
+
+it('formats unknown workflow errors cleanly when --step is combined with an unknown --workflow', function (): void {
+    $client = okClient();
+    $factory = new HttpFactory();
+    $sources = createTestSources($client, $factory);
+
+    $doc = sys_get_temp_dir().'/arazzo-cli-step-unknown-wf-'.uniqid().'.yaml';
+    arazzoDoc($doc);
+
+    $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
+    $tester = new CommandTester($command);
+    $tester->execute(['file' => $doc, '--step' => 'ping', '--workflow' => 'nope']);
+
+    unlink($doc);
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain("Unknown workflow 'nope'")
+        ->and($tester->getDisplay())->not->toContain('Stack trace');
+});
+
+it('formats invalid --rate-limit-scope values cleanly without throwing ValueError', function (): void {
+    $client = okClient();
+    $factory = new HttpFactory();
+    $sources = createTestSources($client, $factory);
+
+    $doc = sys_get_temp_dir().'/arazzo-cli-bad-scope-'.uniqid().'.yaml';
+    arazzoDoc($doc);
+
+    $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
+    $tester = new CommandTester($command);
+    $tester->execute(['file' => $doc, '--rate-limit-scope' => 'invalid-scope']);
+
+    unlink($doc);
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('invalid-scope')
+        ->and($tester->getDisplay())->not->toContain('Stack trace');
+});
+
+it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered protocol plugins (S1)', function (): void {
+    $factory = new HttpFactory();
+    $dir = sys_get_temp_dir().'/arazzo-cli-protocols-'.uniqid();
+    mkdir($dir, 0o777, true);
+
+    $previousCwd = getcwd() ?: '.';
+
+    try {
+        // 1. AsyncAPI send workflow
+        $asyncClient = new CliRecordingHttpClient([
+            new Response(202, ['Content-Type' => 'application/json'], '{}'),
+        ]);
+        $asyncDoc = $dir.'/async.yaml';
+        file_put_contents($asyncDoc, <<<'YAML'
+            arazzo: "1.1.0"
+            info:
+              title: CLI AsyncAPI
+              version: "1"
+            sourceDescriptions: []
+            workflows:
+              - workflowId: publishEvent
+                steps:
+                  - stepId: publish
+                    action: send
+                    channelPath: https://broker.test/events
+                    successCriteria:
+                      - condition: "$statusCode == 202"
+            YAML);
+
+        $asyncTester = new CommandTester(new RunCommand(
+            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($asyncClient, $factory)),
+        ));
+        $asyncTester->execute(['file' => $asyncDoc]);
+
+        expect($asyncTester->getStatusCode())->toBe(0)
+            ->and($asyncTester->getDisplay())->toContain('publishEvent: succeeded')
+            ->and($asyncClient->requests)->toHaveCount(1)
+            ->and((string) $asyncClient->requests[0]->getUri())->toBe('https://broker.test/events');
+
+        // 2. SOAP workflow via local WSDL
+        $soapClient = new CliRecordingHttpClient([
+            new Response(
+                200,
+                ['Content-Type' => 'text/xml; charset=utf-8'],
+                '<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><AddResponse xmlns="urn:calculator"><result>5</result></AddResponse></soap:Body></soap:Envelope>',
+            ),
+        ]);
+        $wsdlPath = $dir.'/calculator.wsdl';
+        copy(__DIR__.'/../../../protocol-soap/tests/fixtures/calculator.wsdl', $wsdlPath);
+
+        $soapDoc = $dir.'/soap.yaml';
+        file_put_contents($soapDoc, <<<YAML
+            arazzo: "1.1.0"
+            info:
+              title: CLI SOAP
+              version: "1"
+            sourceDescriptions:
+              - name: calc
+                url: {$wsdlPath}
+                type: wsdl
+            workflows:
+              - workflowId: addSoap
+                steps:
+                  - stepId: add
+                    operationName: "\$sourceDescriptions.calc.Add"
+                    parameters:
+                      - name: a
+                        value: 2
+                      - name: b
+                        value: 3
+                    successCriteria:
+                      - condition: "\$statusCode == 200"
+            YAML);
+
+        $soapTester = new CommandTester(new RunCommand(
+            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($soapClient, $factory)),
+        ));
+        $soapTester->execute(['file' => $soapDoc]);
+
+        expect($soapTester->getStatusCode())->toBe(0)
+            ->and($soapTester->getDisplay())->toContain('addSoap: succeeded')
+            ->and($soapClient->requests)->toHaveCount(1)
+            ->and((string) $soapClient->requests[0]->getUri())->toBe('http://localhost:8080/soap/calculator');
+
+        // 3. RPC workflow via local Protobuf
+        $rpcClient = new CliRecordingHttpClient([
+            new Response(200, ['Content-Type' => 'application/protobuf'], "\x08\x05"),
+        ]);
+        $protoPath = $dir.'/calculator.proto';
+        copy(__DIR__.'/../../../protocol-rpc/tests/Fixtures/calculator.proto', $protoPath);
+
+        $rpcDoc = $dir.'/rpc.yaml';
+        file_put_contents($rpcDoc, <<<YAML
+            arazzo: "1.1.0"
+            info:
+              title: CLI RPC
+              version: "1"
+            sourceDescriptions:
+              - name: calc
+                url: {$protoPath}
+                type: protobuf
+            workflows:
+              - workflowId: addRpc
+                steps:
+                  - stepId: add
+                    rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
+                    rpcProtocol: twirp
+                    parameters:
+                      - name: endpoint
+                        value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
+                      - name: a
+                        value: 2
+                      - name: b
+                        value: 3
+                    successCriteria:
+                      - condition: "\$statusCode == 200"
+            YAML);
+
+        $rpcTester = new CommandTester(new RunCommand(
+            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($rpcClient, $factory)),
+        ));
+        $rpcTester->execute(['file' => $rpcDoc]);
+
+        expect($rpcTester->getStatusCode())->toBe(0)
+            ->and($rpcTester->getDisplay())->toContain('addRpc: succeeded')
+            ->and($rpcClient->requests)->toHaveCount(1)
+            ->and((string) $rpcClient->requests[0]->getUri())->toBe('https://rpc.test/twirp/demo.calculator.CalculatorService/Add');
+    } finally {
+        chdir($previousCwd);
+        array_map('unlink', glob($dir.'/*') ?: []);
+        @rmdir($dir);
+    }
 });

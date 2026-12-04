@@ -4,61 +4,59 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Registries;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Step;
-use ReflectionClass;
 
 /**
- * Concrete singleton registry of operation executor plugins.
+ * Per-instance registry of operation executor plugins.
  *
- * Plugins decorated with `#[AsOperationExecutorPlugin(OperationProtocol::...)]` are
- * keyed by their {@see OperationProtocol} enum (last-registered wins) and
- * dispatched in canonical protocol order (`SubWorkflow`, `Soap`, `Rpc`,
- * `AsyncApi`, `Http`). Unattributed custom executors are checked first in
- * reverse registration order so explicit overrides win without numeric priority.
+ * Dispatch order is deterministic and open to third-party protocols:
+ * 1. Runner-intrinsic sub-workflow executor (when set via {@see setSubWorkflow()}).
+ * 2. Specific protocol executors (`isFallback() === false`), keyed by open
+ *    {@see OperationExecutorPluginInterface::protocol()} string (last-registered wins).
+ * 3. Fallback protocol executors (`isFallback() === true`, e.g. generic HTTP),
+ *    keyed by `protocol()` (last-registered wins).
  */
 final class OperationExecutorRegistry
 {
-    private static ?self $instance = null;
+    private ?OperationExecutorPluginInterface $subWorkflow = null;
 
     /** @var array<string, OperationExecutorPluginInterface> */
-    private array $byProtocol = [];
+    private array $specific = [];
 
     /** @var array<string, OperationExecutorPluginInterface> */
-    private array $custom = [];
+    private array $fallback = [];
 
     private function __construct() {}
 
     public static function create(): self
     {
-        return self::$instance ??= new self();
+        return new self();
     }
 
-    public static function reset(): void
+    public function setSubWorkflow(OperationExecutorPluginInterface $executor): void
     {
-        self::$instance = null;
+        $this->subWorkflow = $executor;
     }
 
     public function register(OperationExecutorPluginInterface $plugin): void
     {
-        $protocol = self::protocolOf($plugin);
-        if ($protocol !== null) {
-            $this->byProtocol[$protocol->value] = $plugin;
+        $key = $plugin->protocol();
+        unset($this->specific[$key], $this->fallback[$key]);
+
+        if ($plugin->isFallback()) {
+            $this->fallback[$key] = $plugin;
 
             return;
         }
 
-        // Unattributed custom executors: move to end so last-registered wins.
-        unset($this->custom[$plugin->name()]);
-        $this->custom[$plugin->name()] = $plugin;
+        $this->specific[$key] = $plugin;
     }
 
     /**
      * Resolve the highest-precedence executor supporting the step, optionally
-     * layering per-instance overrides without mutating the shared registry.
+     * layering per-instance overrides without mutating this registry.
      *
      * @param  list<OperationExecutorPluginInterface>  $overrides
      */
@@ -93,8 +91,9 @@ final class OperationExecutorRegistry
     public function snapshot(array $overrides = []): self
     {
         $copy = new self();
-        $copy->byProtocol = $this->byProtocol;
-        $copy->custom = $this->custom;
+        $copy->subWorkflow = $this->subWorkflow;
+        $copy->specific = $this->specific;
+        $copy->fallback = $this->fallback;
 
         foreach ($overrides as $plugin) {
             $copy->register($plugin);
@@ -109,42 +108,12 @@ final class OperationExecutorRegistry
      */
     private function ordered(array $overrides = []): array
     {
-        $byProtocol = $this->byProtocol;
-        $custom = $this->custom;
+        $registry = $overrides === [] ? $this : $this->snapshot($overrides);
 
-        foreach ($overrides as $plugin) {
-            $protocol = self::protocolOf($plugin);
-            if ($protocol !== null) {
-                $byProtocol[$protocol->value] = $plugin;
-
-                continue;
-            }
-
-            unset($custom[$plugin->name()]);
-            $custom[$plugin->name()] = $plugin;
-        }
-
-        $ordered = array_values(array_reverse($custom));
-
-        foreach (OperationProtocol::cases() as $protocol) {
-            if (isset($byProtocol[$protocol->value])) {
-                $ordered[] = $byProtocol[$protocol->value];
-            }
-        }
-
-        return $ordered;
-    }
-
-    private static function protocolOf(OperationExecutorPluginInterface $plugin): ?OperationProtocol
-    {
-        $attrs = (new ReflectionClass($plugin))->getAttributes(AsOperationExecutorPlugin::class);
-        if ($attrs === []) {
-            return null;
-        }
-
-        /** @var AsOperationExecutorPlugin $attr */
-        $attr = $attrs[0]->newInstance();
-
-        return $attr->protocol;
+        return [
+            ...($registry->subWorkflow !== null ? [$registry->subWorkflow] : []),
+            ...array_reverse(array_values($registry->specific)),
+            ...array_reverse(array_values($registry->fallback)),
+        ];
     }
 }

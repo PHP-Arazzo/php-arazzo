@@ -83,6 +83,7 @@
     },
     "autoload": {
         "psr-4": {
+            "Alama\\Arazzo\\": "packages/core/src/",
             "Alama\\Arazzo\\Document\\": "packages/document/src/",
             "Alama\\Arazzo\\Expression\\": "packages/expression/src/",
             "Alama\\Arazzo\\Contracts\\": "packages/contracts/src/",

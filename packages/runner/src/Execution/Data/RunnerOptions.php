@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Runner\Execution\Data;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Runner;
@@ -24,11 +23,9 @@ final readonly class RunnerOptions
 {
     /**
      * @param  list<OperationExecutorPluginInterface>  $executors
-     * @param  list<OperationResolverInterface>  $operationResolvers
      */
     public function __construct(
         public array $executors = [],
-        public array $operationResolvers = [],
         public ExecutionPolicy $policy = new ExecutionPolicy(),
         public ObservabilityContext $observability = new ObservabilityContext(),
     ) {}
@@ -37,17 +34,6 @@ final readonly class RunnerOptions
     {
         return new self(
             [...$this->executors, $executor],
-            $this->operationResolvers,
-            $this->policy,
-            $this->observability,
-        );
-    }
-
-    public function withOperationResolver(OperationResolverInterface $resolver): self
-    {
-        return new self(
-            $this->executors,
-            [...$this->operationResolvers, $resolver],
             $this->policy,
             $this->observability,
         );
@@ -57,7 +43,6 @@ final readonly class RunnerOptions
     {
         return new self(
             $this->executors,
-            $this->operationResolvers,
             $policy,
             $this->observability,
         );
@@ -67,7 +52,6 @@ final readonly class RunnerOptions
     {
         return new self(
             $this->executors,
-            $this->operationResolvers,
             $this->policy,
             $this->observability->withEvents($dispatcher),
         );
@@ -77,7 +61,6 @@ final readonly class RunnerOptions
     {
         return new self(
             $this->executors,
-            $this->operationResolvers,
             $this->policy,
             $this->observability->withLogger($logger),
         );
@@ -87,7 +70,6 @@ final readonly class RunnerOptions
     {
         return new self(
             $this->executors,
-            $this->operationResolvers,
             $this->policy,
             $this->observability->withTracer($tracer),
         );
@@ -97,7 +79,6 @@ final readonly class RunnerOptions
     {
         return new self(
             $this->executors,
-            $this->operationResolvers,
             $this->policy,
             $this->observability->withClock($clock),
         );

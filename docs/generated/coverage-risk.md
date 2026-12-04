@@ -20,161 +20,157 @@ quadrantChart
     quadrant-2 Solid & stable
     quadrant-3 Stable but untested
     quadrant-4 Untested churn
-    cli/Console: [1, 0.714]
+    cli/Console: [1, 0.667]
     cli/Exceptions: [0.333, 0.333]
     cli/Generator: [1, 1]
     cli/Renderer: [0.5, 1]
-    contracts/Attributes: [0.143, 1]
+    contracts/Attributes: [0.182, 1]
     contracts/Clock: [0, 1]
-    contracts/Data: [0.143, 1]
+    contracts/Composition: [0.333, 1]
+    contracts/Data: [0.045, 1]
     contracts/Dependency: [0.286, 1]
     contracts/Discovery: [0.2, 1]
-    contracts/Exceptions: [0.091, 1]
-    contracts/Interfaces: [0.108, 1]
+    contracts/Exceptions: [0.05, 1]
+    contracts/Interfaces: [0.156, 1]
     contracts/Observability: [0, 1]
     contracts/Policy: [0, 1]
-    contracts/Spec: [0.038, 1]
-    contracts/State: [0.091, 1]
+    contracts/Spec: [0.04, 1]
+    contracts/State: [0.111, 1]
     contracts/Support: [0, 1]
     contracts/Validation: [0.105, 1]
-    document/Parser: [0.286, 1]
+    document/Parser: [0.333, 1]
     document/Plugins: [0.875, 1]
     document/Registries: [0.8, 1]
     document/Validator: [0.75, 1]
     engine/Data: [0.75, 1]
     engine/Enum: [0, 1]
     engine/Exceptions: [0.091, 1]
-    engine/Execution: [0.438, 1]
+    engine/Execution: [0.467, 1]
     engine/Runtime: [0.6, 1]
-    expression/Ast: [0.333, 0.8]
+    expression/Ast: [0.2, 0.8]
     expression/Criteria: [0.9, 1]
-    expression/Data: [0.182, 1]
+    expression/Data: [0.444, 1]
     expression/Enum: [0, 1]
-    expression/Exceptions: [0.091, 1]
-    expression/Interfaces: [0.556, 1]
-    expression/Internal: [0.778, 0.167]
-    expression/JsonPath: [0.667, 1]
+    expression/Exceptions: [0.333, 1]
+    expression/Interfaces: [0.5, 1]
+    expression/Internal: [0.8, 0.167]
+    expression/JsonPath: [0.75, 1]
     expression/Plugins: [1, 1]
-    expression/Policy: [0, 1]
-    expression/Registries: [0.625, 1]
+    expression/Registries: [0.714, 1]
     expression/Support: [0.714, 1]
     expression/Xpath: [0.5, 0.667]
     protocol-http/Enum: [0, 1]
     protocol-http/Exceptions: [0.333, 1]
-    protocol-http/Execution: [0.842, 1]
-    protocol-http/Plugins: [0.846, 1]
-    protocol-http/Policy: [0.429, 0.714]
-    protocol-http/Resolver: [0.8, 1]
-    protocol-rpc/Exceptions: [0.2, 0.25]
-    protocol-rpc/Execution: [0.889, 1]
-    protocol-rpc/Normalizer: [0.5, 0.286]
-    protocol-rpc/Plugins: [0.929, 1]
-    protocol-rpc/Protocol: [0.625, 1]
+    protocol-http/Execution: [0.824, 1]
+    protocol-http/Plugins: [1, 1]
+    protocol-http/Policy: [0.375, 0.857]
+    protocol-http/Resolver: [0.769, 1]
+    protocol-rpc/Exceptions: [0.25, 0.25]
+    protocol-rpc/Execution: [0.909, 1]
+    protocol-rpc/Normalizer: [0.6, 0.75]
+    protocol-rpc/Plugins: [1, 1]
+    protocol-rpc/Protocol: [0.571, 1]
     protocol-rpc/Transfer: [0.6, 1]
     protocol-soap/Exceptions: [0.333, 0.8]
     protocol-soap/Execution: [0.833, 1]
-    protocol-soap/Plugins: [0.929, 1]
+    protocol-soap/Normalizer: [0.6, 1]
+    protocol-soap/Plugins: [1, 1]
     protocol-soap/Resolver: [1, 1]
     protocol-soap/Transfer: [0.333, 1]
     protocol-soap/Validation: [1, 1]
-    runner/Async: [0.957, 1]
+    runner/Async: [0.95, 1]
     runner/Data: [0.429, 1]
     runner/Events: [0, 1]
-    runner/Exceptions: [0.3, 1]
+    runner/Exceptions: [0.333, 1]
     runner/Execution: [0.857, 1]
-    runner/Plugins: [0.818, 1]
     runner/Policy: [0.333, 1]
     runner/Preflight: [0.5, 1]
     runner/Queue: [0.333, 1]
-    runner/Registries: [0.6, 1]
+    runner/Registries: [0.4, 1]
     runner/Store: [0.6, 1]
-    runner/Sync: [0.84, 1]
+    runner/Sync: [0.857, 1]
     sources/Exceptions: [0, 1]
     sources/Inspection: [0.833, 0]
-    sources/Normalizer: [0.667, 0.583]
-    sources/Plugins: [0.857, 1]
+    sources/Normalizer: [0.778, 0.533]
     sources/Policy: [0.2, 1]
-    sources/Registries: [0.8, 1]
-    sources/Resolver: [0.545, 1]
+    sources/Resolver: [0.6, 1]
 ```
 
 | Module | Instability | Test files | Src files | Density |
 |---|---:|---:|---:|---:|
-| `cli/Console` | 1.00 | 10 | 14 | 71% |
+| `cli/Console` | 1.00 | 10 | 15 | 67% |
 | `cli/Exceptions` | 0.33 | 1 | 3 | 33% |
 | `cli/Generator` | 1.00 | 2 | 2 | 100% |
 | `cli/Renderer` | 0.50 | 6 | 3 | 100% |
-| `contracts/Attributes` | 0.14 | 10 | 6 | 100% |
-| `contracts/Clock` | 0.00 | 2 | 1 | 100% |
-| `contracts/Data` | 0.14 | 9 | 6 | 100% |
+| `contracts/Attributes` | 0.18 | 13 | 5 | 100% |
+| `contracts/Clock` | 0.00 | 5 | 1 | 100% |
+| `contracts/Composition` | 0.33 | 18 | 7 | 100% |
+| `contracts/Data` | 0.04 | 54 | 14 | 100% |
 | `contracts/Dependency` | 0.29 | 6 | 3 | 100% |
-| `contracts/Discovery` | 0.20 | 4 | 3 | 100% |
-| `contracts/Exceptions` | 0.09 | 12 | 10 | 100% |
-| `contracts/Interfaces` | 0.11 | 56 | 21 | 100% |
-| `contracts/Observability` | 0.00 | 11 | 4 | 100% |
-| `contracts/Policy` | 0.00 | 13 | 5 | 100% |
-| `contracts/Spec` | 0.04 | 331 | 61 | 100% |
-| `contracts/State` | 0.09 | 96 | 4 | 100% |
-| `contracts/Support` | 0.00 | 13 | 5 | 100% |
+| `contracts/Discovery` | 0.20 | 6 | 3 | 100% |
+| `contracts/Exceptions` | 0.05 | 34 | 12 | 100% |
+| `contracts/Interfaces` | 0.16 | 80 | 23 | 100% |
+| `contracts/Observability` | 0.00 | 14 | 4 | 100% |
+| `contracts/Policy` | 0.00 | 17 | 6 | 100% |
+| `contracts/Spec` | 0.04 | 329 | 61 | 100% |
+| `contracts/State` | 0.11 | 98 | 4 | 100% |
+| `contracts/Support` | 0.00 | 16 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
-| `document/Parser` | 0.29 | 65 | 31 | 100% |
+| `document/Parser` | 0.33 | 65 | 31 | 100% |
 | `document/Plugins` | 0.88 | 55 | 55 | 100% |
 | `document/Registries` | 0.80 | 3 | 1 | 100% |
 | `document/Validator` | 0.75 | 28 | 6 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
-| `engine/Exceptions` | 0.09 | 14 | 8 | 100% |
-| `engine/Execution` | 0.44 | 16 | 11 | 100% |
+| `engine/Exceptions` | 0.09 | 15 | 8 | 100% |
+| `engine/Execution` | 0.47 | 16 | 11 | 100% |
 | `engine/Runtime` | 0.60 | 24 | 21 | 100% |
-| `expression/Ast` | 0.33 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.90 | 99 | 36 | 100% |
-| `expression/Data` | 0.18 | 41 | 6 | 100% |
-| `expression/Enum` | 0.00 | 11 | 3 | 100% |
-| `expression/Exceptions` | 0.09 | 22 | 4 | 100% |
-| `expression/Interfaces` | 0.56 | 9 | 2 | 100% |
-| `expression/Internal` | 0.78 | 1 | 6 | 17% |
-| `expression/JsonPath` | 0.67 | 66 | 9 | 100% |
+| `expression/Ast` | 0.20 | 12 | 15 | 80% |
+| `expression/Criteria` | 0.90 | 92 | 32 | 100% |
+| `expression/Data` | 0.44 | 7 | 3 | 100% |
+| `expression/Enum` | 0.00 | 4 | 2 | 100% |
+| `expression/Exceptions` | 0.33 | 2 | 2 | 100% |
+| `expression/Interfaces` | 0.50 | 7 | 1 | 100% |
+| `expression/Internal` | 0.80 | 1 | 6 | 17% |
+| `expression/JsonPath` | 0.75 | 66 | 9 | 100% |
 | `expression/Plugins` | 1.00 | 28 | 20 | 100% |
-| `expression/Policy` | 0.00 | 4 | 1 | 100% |
-| `expression/Registries` | 0.62 | 5 | 1 | 100% |
+| `expression/Registries` | 0.71 | 3 | 1 | 100% |
 | `expression/Support` | 0.71 | 5 | 3 | 100% |
 | `expression/Xpath` | 0.50 | 2 | 3 | 67% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 7 | 6 | 100% |
-| `protocol-http/Execution` | 0.84 | 31 | 16 | 100% |
-| `protocol-http/Plugins` | 0.85 | 21 | 2 | 100% |
-| `protocol-http/Policy` | 0.43 | 5 | 7 | 71% |
-| `protocol-http/Resolver` | 0.80 | 25 | 6 | 100% |
-| `protocol-rpc/Exceptions` | 0.20 | 1 | 4 | 25% |
-| `protocol-rpc/Execution` | 0.89 | 3 | 2 | 100% |
-| `protocol-rpc/Normalizer` | 0.50 | 2 | 7 | 29% |
-| `protocol-rpc/Plugins` | 0.93 | 6 | 3 | 100% |
-| `protocol-rpc/Protocol` | 0.62 | 6 | 4 | 100% |
+| `protocol-http/Execution` | 0.82 | 37 | 18 | 100% |
+| `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
+| `protocol-http/Policy` | 0.38 | 6 | 7 | 86% |
+| `protocol-http/Resolver` | 0.77 | 22 | 6 | 100% |
+| `protocol-rpc/Exceptions` | 0.25 | 1 | 4 | 25% |
+| `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
+| `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |
+| `protocol-rpc/Plugins` | 1.00 | 7 | 2 | 100% |
+| `protocol-rpc/Protocol` | 0.57 | 6 | 4 | 100% |
 | `protocol-rpc/Transfer` | 0.60 | 4 | 2 | 100% |
 | `protocol-soap/Exceptions` | 0.33 | 4 | 5 | 80% |
-| `protocol-soap/Execution` | 0.83 | 6 | 4 | 100% |
-| `protocol-soap/Plugins` | 0.93 | 7 | 5 | 100% |
+| `protocol-soap/Execution` | 0.83 | 8 | 5 | 100% |
+| `protocol-soap/Normalizer` | 0.60 | 6 | 3 | 100% |
+| `protocol-soap/Plugins` | 1.00 | 7 | 2 | 100% |
 | `protocol-soap/Resolver` | 1.00 | 2 | 1 | 100% |
 | `protocol-soap/Transfer` | 0.33 | 6 | 2 | 100% |
 | `protocol-soap/Validation` | 1.00 | 1 | 1 | 100% |
-| `runner/Async` | 0.96 | 17 | 6 | 100% |
+| `runner/Async` | 0.95 | 17 | 6 | 100% |
 | `runner/Data` | 0.43 | 18 | 4 | 100% |
 | `runner/Events` | 0.00 | 20 | 9 | 100% |
-| `runner/Exceptions` | 0.30 | 15 | 14 | 100% |
-| `runner/Execution` | 0.86 | 27 | 12 | 100% |
-| `runner/Plugins` | 0.82 | 6 | 1 | 100% |
+| `runner/Exceptions` | 0.33 | 15 | 14 | 100% |
+| `runner/Execution` | 0.86 | 32 | 13 | 100% |
 | `runner/Policy` | 0.33 | 8 | 2 | 100% |
-| `runner/Preflight` | 0.50 | 7 | 3 | 100% |
+| `runner/Preflight` | 0.50 | 7 | 2 | 100% |
 | `runner/Queue` | 0.33 | 13 | 1 | 100% |
-| `runner/Registries` | 0.60 | 23 | 1 | 100% |
+| `runner/Registries` | 0.40 | 18 | 1 | 100% |
 | `runner/Store` | 0.60 | 18 | 2 | 100% |
-| `runner/Sync` | 0.84 | 40 | 8 | 100% |
+| `runner/Sync` | 0.86 | 40 | 8 | 100% |
 | `sources/Exceptions` | 0.00 | 12 | 9 | 100% |
 | `sources/Inspection` | 0.83 | 0 | 1 | 0% |
-| `sources/Normalizer` | 0.67 | 7 | 12 | 58% |
-| `sources/Plugins` | 0.86 | 4 | 2 | 100% |
+| `sources/Normalizer` | 0.78 | 8 | 15 | 53% |
 | `sources/Policy` | 0.20 | 3 | 1 | 100% |
-| `sources/Registries` | 0.80 | 6 | 1 | 100% |
-| `sources/Resolver` | 0.55 | 28 | 15 | 100% |
+| `sources/Resolver` | 0.60 | 28 | 15 | 100% |
 
-**Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`, `protocol-rpc/Normalizer`
+**Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`

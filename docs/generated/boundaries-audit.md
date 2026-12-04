@@ -17,24 +17,25 @@ when a boundary consciously moves.
 | Vendor | core refs | laravel refs | Policy in core |
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
-| `GuzzleHttp` | 14 | 0 | **forbidden** ⚠ |
+| `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 7 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 120 | 0 | allowed |
-| `Symfony` | 40 | 0 | **forbidden** ⚠ |
+| `Psr` | 125 | 0 | allowed |
+| `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 30 | 0 | **forbidden** ⚠ |
 
 ## Module detail
 
 | Package | Module | Vendor | References |
 |---|---|---|---:|
-| cli | `cli:Console` | `Psr` | 3 |
-| cli | `cli:Console` | `Symfony` | 37 |
+| cli | `cli:Console` | `Psr` | 1 |
+| cli | `cli:Console` | `Symfony` | 42 |
 | cli | `cli:Generator` | `Psr` | 3 |
 | contracts | `contracts:Clock` | `Psr` | 1 |
+| contracts | `contracts:Composition` | `Psr` | 7 |
 | contracts | `contracts:Discovery` | `Composer` | 1 |
-| contracts | `contracts:Interfaces` | `Psr` | 2 |
 | contracts | `contracts:Support` | `Psr` | 4 |
+| core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
 | document | `document:Plugins` | `JsonSchema` | 4 |
 | document | `document:Validator` | `JsonSchema` | 3 |
@@ -45,18 +46,15 @@ when a boundary consciously moves.
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
 | protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 6 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 24 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 30 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
-| protocol-http | `protocol-http:Plugins` | `Psr` | 6 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 7 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
 | protocol-http | `protocol-http:_` | `Psr` | 3 |
-| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 3 |
-| protocol-rpc | `protocol-rpc:Plugins` | `Psr` | 4 |
+| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 8 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
-| protocol-soap | `protocol-soap:Execution` | `Psr` | 3 |
-| protocol-soap | `protocol-soap:Plugins` | `Psr` | 4 |
+| protocol-soap | `protocol-soap:Execution` | `Psr` | 8 |
 | protocol-soap | `protocol-soap:Transfer` | `Psr` | 1 |
 | runner | `runner:Async` | `Psr` | 9 |
 | runner | `runner:Execution` | `Psr` | 7 |
@@ -65,15 +63,16 @@ when a boundary consciously moves.
 | runner | `runner:_` | `Psr` | 12 |
 | sources | `sources:Inspection` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Psr` | 1 |
-| sources | `sources:Plugins` | `Symfony` | 1 |
+| sources | `sources:Normalizer` | `Symfony` | 1 |
 | sources | `sources:Resolver` | `GuzzleHttp` | 5 |
 | sources | `sources:Resolver` | `Psr` | 10 |
 | sources | `sources:_` | `GuzzleHttp` | 1 |
 | sources | `sources:_` | `Psr` | 6 |
 
-**14 library boundary violation(s):**
-- `cli:Console` imports `Symfony\*` (37 refs)
+**15 library boundary violation(s):**
+- `cli:Console` imports `Symfony\*` (42 refs)
 - `contracts:Discovery` imports `Composer\*` (1 refs)
+- `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
 - `document:Plugins` imports `JsonSchema\*` (4 refs)
 - `document:Validator` imports `JsonSchema\*` (3 refs)
@@ -83,7 +82,7 @@ when a boundary consciously moves.
 - `protocol-http:Execution` imports `cebe\*` (19 refs)
 - `protocol-http:Resolver` imports `cebe\*` (7 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
-- `sources:Plugins` imports `Symfony\*` (1 refs)
+- `sources:Normalizer` imports `Symfony\*` (1 refs)
 - `sources:Resolver` imports `GuzzleHttp\*` (5 refs)
 - `sources:_` imports `GuzzleHttp\*` (1 refs)
 
@@ -116,30 +115,36 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `document` | `AsValidationRulePlugin` | `contracts` | 56 | `ActionDuplicateRule` |
 | `document` | `ErrorCollector` | `contracts` | 58 | `ActionDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
-| `document` | `KnownOperations` | `contracts` | 3 | `Document` |
+| `document` | `KnownOperations` | `contracts` | 2 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
-| `document` | `SourceResolutionCollection` | `contracts` | 3 | `Document` |
+| `document` | `SourceResolutionCollection` | `contracts` | 2 | `Document` |
 | `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
-| `document` | `ValidationResult` | `contracts` | 3 | `Document` |
+| `document` | `ValidationResult` | `contracts` | 2 | `Document` |
 | `document` | `ValidatorPolicy` | `contracts` | 3 | `Document` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |
-| `engine` | `EvaluationContext` | `expression` | 1 | `RequestCompiler` |
+| `engine` | `EvaluationContext` | `contracts` | 1 | `RequestCompiler` |
 | `engine` | `SystemClock` | `contracts` | 1 | `RetryPolicy` |
 | `expression` | `AsCriterionPlugin` | `contracts` | 2 | `CriterionEvaluatorRegistry` |
 | `expression` | `AsExpressionPlugin` | `contracts` | 2 | `ExpressionEvaluatorRegistry` |
 | `expression` | `AsSelectorPlugin` | `contracts` | 4 | `JsonPathSelectorPlugin` |
 | `expression` | `AsValidationRulePlugin` | `contracts` | 15 | `ActionOutputTargetExclusivityRule` |
+| `expression` | `CriterionResult` | `contracts` | 2 | `CriteriaEvaluator` |
+| `expression` | `CriterionResultCollection` | `contracts` | 3 | `CriteriaEvaluator` |
+| `expression` | `EmbeddedSegment` | `contracts` | 2 | `Expression` |
 | `expression` | `ErrorCollector` | `contracts` | 15 | `ActionOutputTargetExclusivityRule` |
+| `expression` | `EvaluationContext` | `contracts` | 8 | `BuiltInCriterionEvaluator` |
+| `expression` | `ExpressionReference` | `contracts` | 14 | `ComponentRef` |
+| `expression` | `InterpolationPolicy` | `contracts` | 2 | `Expression` |
 | `expression` | `PluginDiscovery` | `contracts` | 3 | `CriterionEvaluatorRegistry` |
 | `expression` | `StepSymbols` | `contracts` | 1 | `ExpressionUnresolvedStepRefRule` |
 | `expression` | `SymbolTable` | `contracts` | 16 | `ActionOutputTargetExclusivityRule` |
 | `expression` | `WorkflowSymbols` | `contracts` | 5 | `ExpressionSite` |
-| `protocol-http` | `AsOperationExecutorPlugin` | `contracts` | 2 | `AsyncApiStepExecutor` |
+| `protocol-http` | `AsProtocolPlugin` | `contracts` | 1 | `HttpProtocolExtension` |
 | `protocol-http` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
 | `protocol-http` | `Credential` | `contracts` | 1 | `SourcePolicyApplicator` |
-| `protocol-http` | `EvaluationContext` | `expression` | 4 | `HttpStepPipeline` |
+| `protocol-http` | `EvaluationContext` | `contracts` | 4 | `AsyncApiStepExecutor` |
 | `protocol-http` | `ExpressionEvaluator` | `expression` | 1 | `AsyncApiPathInterpolator` |
-| `protocol-http` | `IdempotencyKeyInjector` | `engine` | 3 | `HttpStepPipeline` |
+| `protocol-http` | `IdempotencyKeyInjector` | `engine` | 3 | `HttpStepExecutor` |
 | `protocol-http` | `NullTracer` | `contracts` | 2 | `DefaultOpenApiExecutor` |
 | `protocol-http` | `OpenApi30Normalizer` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `OpenApi31Normalizer` | `sources` | 1 | `OpenApiOperationResolver` |
@@ -154,30 +159,27 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `Sources` | `sources` | 3 | `HttpProtocol` |
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `DefaultOpenApiExecutor` |
-| `protocol-rpc` | `AsOperationExecutorPlugin` | `contracts` | 1 | `RpcOperationExecutor` |
-| `protocol-rpc` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `ProtoSourceNormalizer` |
+| `protocol-rpc` | `AsProtocolPlugin` | `contracts` | 1 | `RpcProtocolExtension` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
-| `protocol-rpc` | `EvaluationContext` | `expression` | 1 | `RpcRequestBuilder` |
+| `protocol-rpc` | `EvaluationContext` | `contracts` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `NullTracer` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `RequestCompiler` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `ReusableParameterResolver` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `SourcePolicy` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `SymbolTable` | `contracts` | 1 | `RpcStepRule` |
-| `protocol-soap` | `AsOperationExecutorPlugin` | `contracts` | 1 | `SoapOperationExecutor` |
-| `protocol-soap` | `AsSourceNormalizerPlugin` | `contracts` | 1 | `WsdlSourceNormalizer` |
+| `protocol-soap` | `AsProtocolPlugin` | `contracts` | 1 | `SoapProtocolExtension` |
 | `protocol-soap` | `AsValidationRulePlugin` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
-| `protocol-soap` | `EvaluationContext` | `expression` | 1 | `SoapRequestBuilder` |
+| `protocol-soap` | `EvaluationContext` | `contracts` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `NullTracer` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `RequestCompiler` | `engine` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `SourcePolicy` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `SymbolTable` | `contracts` | 1 | `WsdlStepRule` |
-| `runner` | `AsOperationExecutorPlugin` | `contracts` | 2 | `SubWorkflowStepExecutor` |
 | `runner` | `DependencyAnalyzer` | `contracts` | 1 | `StepOutcomeHandler` |
 | `runner` | `DependencyGraph` | `contracts` | 3 | `StepOutcomeHandler` |
 | `runner` | `ErrorClassifier` | `engine` | 1 | `StepExecutor` |
-| `runner` | `EvaluationContext` | `expression` | 6 | `StepExecutionWorker` |
+| `runner` | `EvaluationContext` | `contracts` | 6 | `StepExecutionWorker` |
 | `runner` | `ExecutionContext` | `engine` | 2 | `Transition` |
 | `runner` | `ImplicitDependencies` | `contracts` | 2 | `StepPreflightValidator` |
 | `runner` | `NullTracer` | `contracts` | 1 | `ObservabilityContext` |
@@ -188,13 +190,11 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `runner` | `SystemClock` | `contracts` | 2 | `ObservabilityContext` |
 | `runner` | `ValidationResult` | `contracts` | 6 | `AsyncExecutionGraphAssembler` |
 | `runner` | `Warning` | `contracts` | 1 | `Runner` |
-| `sources` | `AsSourceNormalizerPlugin` | `contracts` | 3 | `AsyncApiSourceNormalizer` |
 | `sources` | `DecodePolicy` | `document` | 2 | `DefaultSourceResolver` |
 | `sources` | `Decoders` | `document` | 1 | `DefaultSourceResolver` |
-| `sources` | `KnownOperations` | `contracts` | 2 | `Sources` |
+| `sources` | `KnownOperations` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `NullTracer` | `contracts` | 2 | `HttpFetcher` |
-| `sources` | `PluginDiscovery` | `contracts` | 1 | `SourceNormalizerRegistry` |
-| `sources` | `ResolvedOperationCollection` | `contracts` | 4 | `SourceInspector` |
+| `sources` | `ResolvedOperationCollection` | `contracts` | 3 | `SourceOperationsNormalizer` |
 | `sources` | `SourceInspectionResult` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `SourceResolution` | `contracts` | 1 | `SourceInspector` |
 | `sources` | `SourceResolutionCollection` | `contracts` | 1 | `SourceInspector` |

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Sources\Inspection;
 
-use Alama\Arazzo\Contracts\Data\ResolvedOperationCollection;
+use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Data\SourceInspectionResult;
 use Alama\Arazzo\Contracts\Data\SourceResolution;
 use Alama\Arazzo\Contracts\Data\SourceResolutionCollection;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
@@ -32,44 +32,99 @@ final readonly class SourceInspector
         }
 
         $resolutions = [];
-        /** @var array<string, ResolvedOperation> $operations */
-        $operations = [];
+        $knownOperations = KnownOperations::none();
 
         foreach ($document->sourceDescriptions as $source) {
-            $resolution = $this->inspectSingleSource($source, $effectiveBasePath);
-            $resolutions[$source->name] = $resolution;
+            if ($source->type !== null && !$source->type->isJsonOrYaml()) {
+                [$resolution, $operationKeys] = $this->inspectRawSource($source, $document, $effectiveBasePath);
+            } else {
+                $resolution = $this->inspectStructuredSource($source, $effectiveBasePath);
+                $operationKeys = $this->extractStructuredOperations($source, $resolution, $document);
+            }
 
-            if ($resolution->isOk() && $resolution->document !== null) {
-                $type = $resolution->detectedType ?? $source->type;
-                if ($type !== null) {
-                    $normalizer = $this->sources->findNormalizer($type);
-                    if ($normalizer !== null) {
-                        try {
-                            $rawContent = json_encode($resolution->document->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-                            $effectiveSource = $source->type === null
-                                ? new SourceDescription($source->name, $source->url, $type)
-                                : $source;
-                            /** @var array<string, ResolvedOperation> $normalized */
-                            $normalized = $normalizer->normalize($effectiveSource, $rawContent, $document);
-                            $operations += $normalized;
-                        } catch (Throwable $e) {
-                            $this->logger->warning('Failed to normalize source operations during inspection.', [
-                                'source' => $source->name,
-                                'error' => $e->getMessage(),
-                            ]);
-                        }
-                    }
-                }
+            $resolutions[$source->name] = $resolution;
+            if ($operationKeys !== null) {
+                $knownOperations = $knownOperations->withSource($source->name, $operationKeys);
             }
         }
 
         return new SourceInspectionResult(
             SourceResolutionCollection::fromArray($resolutions, isResolved: true),
-            ResolvedOperationCollection::fromArray($operations)->toKnownOperations(),
+            $knownOperations,
         );
     }
 
-    private function inspectSingleSource(SourceDescription $source, string $basePath): SourceResolution
+    /**
+     * @return array{0: SourceResolution, 1: ?list<string>}
+     */
+    private function inspectRawSource(
+        SourceDescription $source,
+        ArazzoDocument $document,
+        string $basePath,
+    ): array {
+        /** @var SourceType $type */
+        $type = $source->type;
+
+        try {
+            $rawContent = $this->sources->fetch($source->url, $basePath);
+        } catch (Throwable $e) {
+            return [SourceResolution::unreadable($source->name, $source->url, $e->getMessage()), null];
+        }
+
+        $normalizer = $this->sources->findNormalizer($type);
+        if ($normalizer === null) {
+            return [SourceResolution::valid($source->name, $source->url, $type), null];
+        }
+
+        try {
+            $normalized = $normalizer->normalize($source, $rawContent, $document);
+        } catch (Throwable $e) {
+            return [SourceResolution::unparseable($source->name, $source->url, $e->getMessage()), null];
+        }
+
+        return [SourceResolution::valid($source->name, $source->url, $type), array_keys($normalized)];
+    }
+
+    /**
+     * @return ?list<string>
+     */
+    private function extractStructuredOperations(
+        SourceDescription $source,
+        SourceResolution $resolution,
+        ArazzoDocument $document,
+    ): ?array {
+        if (!$resolution->isOk() || $resolution->document === null) {
+            return null;
+        }
+
+        $type = $resolution->detectedType ?? $source->type;
+        if ($type === null) {
+            return null;
+        }
+
+        $normalizer = $this->sources->findNormalizer($type);
+        if ($normalizer === null) {
+            return null;
+        }
+
+        try {
+            $rawContent = json_encode($resolution->document->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+            $effectiveSource = $source->type === null
+                ? new SourceDescription($source->name, $source->url, $type)
+                : $source;
+
+            return array_keys($normalizer->normalize($effectiveSource, $rawContent, $document));
+        } catch (Throwable $e) {
+            $this->logger->warning('Failed to normalize source operations during inspection.', [
+                'source' => $source->name,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    private function inspectStructuredSource(SourceDescription $source, string $basePath): SourceResolution
     {
         try {
             $resolvedDoc = $this->sources->resolve($source, $basePath);

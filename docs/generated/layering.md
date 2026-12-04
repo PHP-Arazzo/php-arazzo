@@ -21,6 +21,7 @@ flowchart TB
     subgraph PKG_M_contracts["contracts"]
         M_contracts_Attributes["contracts:Attributes"]:::node
         M_contracts_Clock["contracts:Clock"]:::node
+        M_contracts_Composition["contracts:Composition"]:::node
         M_contracts_Data["contracts:Data"]:::node
         M_contracts_Dependency["contracts:Dependency"]:::node
         M_contracts_Discovery["contracts:Discovery"]:::node
@@ -43,7 +44,6 @@ flowchart TB
         M_expression_Internal["expression:Internal"]:::node
         M_expression_JsonPath["expression:JsonPath"]:::node
         M_expression_Plugins["expression:Plugins"]:::node
-        M_expression_Policy["expression:Policy"]:::node
         M_expression_Registries["expression:Registries"]:::node
         M_expression_Support["expression:Support"]:::node
         M_expression_Xpath["expression:Xpath"]:::node
@@ -68,11 +68,26 @@ flowchart TB
         M_sources_Exceptions["sources:Exceptions"]:::node
         M_sources_Inspection["sources:Inspection"]:::node
         M_sources_Normalizer["sources:Normalizer"]:::node
-        M_sources_Plugins["sources:Plugins"]:::node
         M_sources_Policy["sources:Policy"]:::node
-        M_sources_Registries["sources:Registries"]:::node
         M_sources_Resolver["sources:Resolver"]:::node
         M_sources__["(sources package root)"]:::node
+    end
+    subgraph PKG_M_protocol_rpc["protocol-rpc"]
+        M_protocol_rpc_Exceptions["protocol-rpc:Exceptions"]:::node
+        M_protocol_rpc_Execution["protocol-rpc:Execution"]:::node
+        M_protocol_rpc_Normalizer["protocol-rpc:Normalizer"]:::node
+        M_protocol_rpc_Plugins["protocol-rpc:Plugins"]:::node
+        M_protocol_rpc_Protocol["protocol-rpc:Protocol"]:::node
+        M_protocol_rpc_Transfer["protocol-rpc:Transfer"]:::node
+    end
+    subgraph PKG_M_protocol_soap["protocol-soap"]
+        M_protocol_soap_Exceptions["protocol-soap:Exceptions"]:::node
+        M_protocol_soap_Execution["protocol-soap:Execution"]:::node
+        M_protocol_soap_Normalizer["protocol-soap:Normalizer"]:::node
+        M_protocol_soap_Plugins["protocol-soap:Plugins"]:::node
+        M_protocol_soap_Resolver["protocol-soap:Resolver"]:::node
+        M_protocol_soap_Transfer["protocol-soap:Transfer"]:::node
+        M_protocol_soap_Validation["protocol-soap:Validation"]:::node
     end
     subgraph PKG_M_runner["runner"]
         M_runner_Async["runner:Async"]:::node
@@ -80,7 +95,6 @@ flowchart TB
         M_runner_Events["runner:Events"]:::node
         M_runner_Exceptions["runner:Exceptions"]:::node
         M_runner_Execution["runner:Execution"]:::node
-        M_runner_Plugins["runner:Plugins"]:::node
         M_runner_Policy["runner:Policy"]:::node
         M_runner_Preflight["runner:Preflight"]:::node
         M_runner_Queue["runner:Queue"]:::node
@@ -98,21 +112,8 @@ flowchart TB
         M_protocol_http_Resolver["protocol-http:Resolver"]:::node
         M_protocol_http__["(protocol-http package root)"]:::node
     end
-    subgraph PKG_M_protocol_rpc["protocol-rpc"]
-        M_protocol_rpc_Exceptions["protocol-rpc:Exceptions"]:::node
-        M_protocol_rpc_Execution["protocol-rpc:Execution"]:::node
-        M_protocol_rpc_Normalizer["protocol-rpc:Normalizer"]:::node
-        M_protocol_rpc_Plugins["protocol-rpc:Plugins"]:::node
-        M_protocol_rpc_Protocol["protocol-rpc:Protocol"]:::node
-        M_protocol_rpc_Transfer["protocol-rpc:Transfer"]:::node
-    end
-    subgraph PKG_M_protocol_soap["protocol-soap"]
-        M_protocol_soap_Exceptions["protocol-soap:Exceptions"]:::node
-        M_protocol_soap_Execution["protocol-soap:Execution"]:::node
-        M_protocol_soap_Plugins["protocol-soap:Plugins"]:::node
-        M_protocol_soap_Resolver["protocol-soap:Resolver"]:::node
-        M_protocol_soap_Transfer["protocol-soap:Transfer"]:::node
-        M_protocol_soap_Validation["protocol-soap:Validation"]:::node
+    subgraph PKG_M_core["core"]
+        M_core__["(core package root)"]:::node
     end
     subgraph PKG_M_cli["cli"]
         M_cli_Console["cli:Console"]:::node
@@ -128,36 +129,38 @@ flowchart TB
     M_cli_Console --> M_contracts_Interfaces
     M_cli_Console --> M_contracts_Observability
     M_cli_Console --> M_contracts_Spec
+    M_cli_Console --> M_contracts_Support
     M_cli_Console --> M_contracts_Validation
-    M_cli_Console --> M_document_Parser
-    M_cli_Console --> M_document__
+    M_cli_Console --> M_core__
     M_cli_Console --> M_engine_Runtime
-    M_cli_Console --> M_expression__
+    M_cli_Console --> M_protocol_http_Exceptions
     M_cli_Console --> M_protocol_http_Policy
-    M_cli_Console --> M_protocol_http__
     M_cli_Console --> M_runner_Data
-    M_cli_Console --> M_runner_Exceptions
     M_cli_Console --> M_runner_Policy
     M_cli_Console --> M_runner_Preflight
     M_cli_Console --> M_runner_Queue
     M_cli_Console --> M_runner_Store
     M_cli_Console --> M_runner__
     M_cli_Console --> M_sources_Policy
-    M_cli_Console --> M_sources__
     M_cli_Exceptions --> M_engine_Exceptions
     M_cli_Generator --> M_cli_Exceptions
     M_cli_Generator --> M_contracts_Interfaces
     M_cli_Renderer --> M_contracts_Spec
     M_contracts_Attributes --> M_contracts_Spec
     M_contracts_Attributes --> M_contracts_Validation
+    M_contracts_Composition --> M_contracts_Interfaces
+    M_contracts_Composition --> M_contracts_Observability
     M_contracts_Data --> M_contracts_Spec
     M_contracts_Dependency --> M_contracts_Spec
     M_contracts_Dependency --> M_contracts_State
     M_contracts_Discovery --> M_contracts_Exceptions
     M_contracts_Exceptions --> M_contracts_Support
+    M_contracts_Interfaces --> M_contracts_Data
     M_contracts_Interfaces --> M_contracts_Exceptions
+    M_contracts_Interfaces --> M_contracts_Policy
     M_contracts_Interfaces --> M_contracts_Spec
     M_contracts_Interfaces --> M_contracts_State
+    M_contracts_Interfaces --> M_contracts_Support
     M_contracts_Interfaces --> M_contracts_Validation
     M_contracts_Spec --> M_contracts_Exceptions
     M_contracts_Spec --> M_contracts_Interfaces
@@ -165,6 +168,14 @@ flowchart TB
     M_contracts_State --> M_contracts_Spec
     M_contracts_Validation --> M_contracts_Data
     M_contracts_Validation --> M_contracts_Spec
+    M_core__ --> M_contracts_Attributes
+    M_core__ --> M_contracts_Composition
+    M_core__ --> M_contracts_Discovery
+    M_core__ --> M_contracts_Interfaces
+    M_core__ --> M_document__
+    M_core__ --> M_expression__
+    M_core__ --> M_runner__
+    M_core__ --> M_sources__
     M_document_Parser --> M_contracts_Spec
     M_document_Parser --> M_contracts_Support
     M_document_Plugins --> M_contracts_Attributes
@@ -194,13 +205,13 @@ flowchart TB
     M_engine_Data --> M_contracts_State
     M_engine_Data --> M_engine_Enum
     M_engine_Exceptions --> M_contracts_Support
+    M_engine_Execution --> M_contracts_Data
     M_engine_Execution --> M_contracts_Exceptions
+    M_engine_Execution --> M_contracts_Interfaces
     M_engine_Execution --> M_contracts_Spec
     M_engine_Execution --> M_contracts_State
     M_engine_Execution --> M_document_Parser
     M_engine_Execution --> M_engine_Exceptions
-    M_engine_Execution --> M_expression_Data
-    M_engine_Execution --> M_expression__
     M_engine_Runtime --> M_contracts_Clock
     M_engine_Runtime --> M_contracts_Interfaces
     M_engine_Runtime --> M_contracts_Observability
@@ -210,43 +221,42 @@ flowchart TB
     M_engine__ --> M_contracts_Spec
     M_engine__ --> M_contracts_State
     M_engine__ --> M_engine_Data
-    M_expression_Ast --> M_expression_Data
-    M_expression_Ast --> M_expression_Enum
+    M_expression_Ast --> M_contracts_Data
     M_expression_Criteria --> M_contracts_Attributes
+    M_expression_Criteria --> M_contracts_Data
     M_expression_Criteria --> M_contracts_Discovery
+    M_expression_Criteria --> M_contracts_Exceptions
     M_expression_Criteria --> M_contracts_Interfaces
     M_expression_Criteria --> M_contracts_Spec
     M_expression_Criteria --> M_contracts_State
     M_expression_Criteria --> M_contracts_Support
-    M_expression_Criteria --> M_expression_Data
-    M_expression_Criteria --> M_expression_Exceptions
     M_expression_Criteria --> M_expression__
+    M_expression_Data --> M_contracts_Exceptions
     M_expression_Data --> M_contracts_Spec
     M_expression_Data --> M_contracts_Validation
     M_expression_Data --> M_expression_Enum
-    M_expression_Data --> M_expression_Exceptions
     M_expression_Exceptions --> M_contracts_Support
-    M_expression_Interfaces --> M_contracts_Spec
+    M_expression_Interfaces --> M_contracts_Data
+    M_expression_Interfaces --> M_contracts_Exceptions
     M_expression_Interfaces --> M_expression_Ast
-    M_expression_Interfaces --> M_expression_Data
-    M_expression_Interfaces --> M_expression_Exceptions
-    M_expression_Interfaces --> M_expression_Registries
+    M_expression_Internal --> M_contracts_Data
+    M_expression_Internal --> M_contracts_Exceptions
     M_expression_Internal --> M_contracts_Spec
     M_expression_Internal --> M_expression_Ast
     M_expression_Internal --> M_expression_Data
     M_expression_Internal --> M_expression_Enum
-    M_expression_Internal --> M_expression_Exceptions
     M_expression_Internal --> M_expression_Interfaces
     M_expression_Internal --> M_expression__
+    M_expression_JsonPath --> M_contracts_Exceptions
     M_expression_JsonPath --> M_expression_Data
     M_expression_JsonPath --> M_expression_Exceptions
     M_expression_Plugins --> M_contracts_Attributes
+    M_expression_Plugins --> M_contracts_Data
+    M_expression_Plugins --> M_contracts_Exceptions
     M_expression_Plugins --> M_contracts_Interfaces
     M_expression_Plugins --> M_contracts_Spec
     M_expression_Plugins --> M_contracts_Validation
     M_expression_Plugins --> M_expression_Data
-    M_expression_Plugins --> M_expression_Enum
-    M_expression_Plugins --> M_expression_Exceptions
     M_expression_Plugins --> M_expression_Interfaces
     M_expression_Plugins --> M_expression_Internal
     M_expression_Plugins --> M_expression_Registries
@@ -255,16 +265,20 @@ flowchart TB
     M_expression_Plugins --> M_expression__
     M_expression_Registries --> M_contracts_Attributes
     M_expression_Registries --> M_contracts_Discovery
+    M_expression_Registries --> M_contracts_Interfaces
     M_expression_Registries --> M_contracts_Spec
     M_expression_Registries --> M_expression_Exceptions
-    M_expression_Registries --> M_expression_Interfaces
     M_expression_Support --> M_contracts_Spec
     M_expression_Support --> M_contracts_Validation
     M_expression_Support --> M_expression_Ast
     M_expression_Support --> M_expression_Data
     M_expression_Support --> M_expression_Enum
+    M_expression_Xpath --> M_contracts_Exceptions
     M_expression_Xpath --> M_contracts_Spec
-    M_expression_Xpath --> M_expression_Exceptions
+    M_expression__ --> M_contracts_Data
+    M_expression__ --> M_contracts_Exceptions
+    M_expression__ --> M_contracts_Interfaces
+    M_expression__ --> M_contracts_Policy
     M_expression__ --> M_contracts_Spec
     M_expression__ --> M_contracts_State
     M_expression__ --> M_contracts_Support
@@ -272,122 +286,108 @@ flowchart TB
     M_expression__ --> M_expression_Criteria
     M_expression__ --> M_expression_Data
     M_expression__ --> M_expression_Enum
-    M_expression__ --> M_expression_Exceptions
     M_expression__ --> M_expression_Interfaces
     M_expression__ --> M_expression_Internal
     M_expression__ --> M_expression_JsonPath
-    M_expression__ --> M_expression_Policy
     M_expression__ --> M_expression_Registries
     M_expression__ --> M_expression_Support
     M_expression__ --> M_expression_Xpath
     M_protocol_http_Exceptions --> M_engine_Exceptions
     M_protocol_http_Exceptions --> M_protocol_http_Policy
     M_protocol_http_Execution --> M_contracts_Clock
+    M_protocol_http_Execution --> M_contracts_Data
     M_protocol_http_Execution --> M_contracts_Exceptions
     M_protocol_http_Execution --> M_contracts_Interfaces
     M_protocol_http_Execution --> M_contracts_Observability
     M_protocol_http_Execution --> M_contracts_Policy
     M_protocol_http_Execution --> M_contracts_Spec
     M_protocol_http_Execution --> M_contracts_State
+    M_protocol_http_Execution --> M_engine_Exceptions
     M_protocol_http_Execution --> M_engine_Execution
-    M_protocol_http_Execution --> M_expression_Data
-    M_protocol_http_Execution --> M_expression_Enum
-    M_protocol_http_Execution --> M_expression__
     M_protocol_http_Execution --> M_protocol_http_Enum
     M_protocol_http_Execution --> M_protocol_http_Exceptions
-    M_protocol_http_Execution --> M_protocol_http_Plugins
     M_protocol_http_Execution --> M_protocol_http_Policy
     M_protocol_http_Execution --> M_protocol_http_Resolver
     M_protocol_http_Plugins --> M_contracts_Attributes
-    M_protocol_http_Plugins --> M_contracts_Interfaces
+    M_protocol_http_Plugins --> M_contracts_Composition
     M_protocol_http_Plugins --> M_contracts_Spec
-    M_protocol_http_Plugins --> M_contracts_State
-    M_protocol_http_Plugins --> M_engine_Exceptions
-    M_protocol_http_Plugins --> M_engine_Execution
-    M_protocol_http_Plugins --> M_expression_Data
-    M_protocol_http_Plugins --> M_expression__
-    M_protocol_http_Plugins --> M_protocol_http_Exceptions
     M_protocol_http_Plugins --> M_protocol_http_Execution
+    M_protocol_http_Plugins --> M_protocol_http_Policy
     M_protocol_http_Plugins --> M_protocol_http_Resolver
+    M_protocol_http_Plugins --> M_protocol_http__
     M_protocol_http_Policy --> M_protocol_http_Enum
     M_protocol_http_Policy --> M_protocol_http_Exceptions
     M_protocol_http_Policy --> M_protocol_http_Execution
+    M_protocol_http_Resolver --> M_contracts_Data
     M_protocol_http_Resolver --> M_contracts_Interfaces
     M_protocol_http_Resolver --> M_contracts_Spec
     M_protocol_http_Resolver --> M_contracts_State
-    M_protocol_http_Resolver --> M_document__
     M_protocol_http_Resolver --> M_engine_Execution
-    M_protocol_http_Resolver --> M_expression_Data
     M_protocol_http_Resolver --> M_expression__
     M_protocol_http_Resolver --> M_protocol_http_Exceptions
     M_protocol_http_Resolver --> M_sources_Normalizer
-    M_protocol_http_Resolver --> M_sources_Plugins
     M_protocol_http_Resolver --> M_sources_Resolver
     M_protocol_http_Resolver --> M_sources__
     M_protocol_http__ --> M_contracts_Interfaces
     M_protocol_http__ --> M_contracts_Observability
-    M_protocol_http__ --> M_document__
     M_protocol_http__ --> M_engine_Execution
     M_protocol_http__ --> M_expression__
     M_protocol_http__ --> M_protocol_http_Execution
-    M_protocol_http__ --> M_protocol_http_Plugins
     M_protocol_http__ --> M_protocol_http_Policy
     M_protocol_http__ --> M_protocol_http_Resolver
     M_protocol_http__ --> M_sources__
     M_protocol_rpc_Exceptions --> M_engine_Exceptions
+    M_protocol_rpc_Execution --> M_contracts_Data
+    M_protocol_rpc_Execution --> M_contracts_Interfaces
+    M_protocol_rpc_Execution --> M_contracts_Observability
+    M_protocol_rpc_Execution --> M_contracts_Policy
     M_protocol_rpc_Execution --> M_contracts_Spec
     M_protocol_rpc_Execution --> M_contracts_State
     M_protocol_rpc_Execution --> M_engine_Execution
-    M_protocol_rpc_Execution --> M_expression_Data
-    M_protocol_rpc_Execution --> M_expression__
     M_protocol_rpc_Execution --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Execution --> M_protocol_rpc_Protocol
     M_protocol_rpc_Execution --> M_protocol_rpc_Transfer
+    M_protocol_rpc_Normalizer --> M_contracts_Interfaces
+    M_protocol_rpc_Normalizer --> M_contracts_Spec
     M_protocol_rpc_Normalizer --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Plugins --> M_contracts_Attributes
+    M_protocol_rpc_Plugins --> M_contracts_Composition
     M_protocol_rpc_Plugins --> M_contracts_Interfaces
-    M_protocol_rpc_Plugins --> M_contracts_Observability
-    M_protocol_rpc_Plugins --> M_contracts_Policy
     M_protocol_rpc_Plugins --> M_contracts_Spec
-    M_protocol_rpc_Plugins --> M_contracts_State
     M_protocol_rpc_Plugins --> M_contracts_Validation
-    M_protocol_rpc_Plugins --> M_document__
-    M_protocol_rpc_Plugins --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Plugins --> M_protocol_rpc_Execution
     M_protocol_rpc_Plugins --> M_protocol_rpc_Normalizer
     M_protocol_rpc_Plugins --> M_protocol_rpc_Protocol
     M_protocol_rpc_Plugins --> M_protocol_rpc_Transfer
     M_protocol_rpc_Protocol --> M_contracts_Interfaces
     M_protocol_rpc_Protocol --> M_contracts_Spec
-    M_protocol_rpc_Protocol --> M_document__
     M_protocol_rpc_Protocol --> M_protocol_rpc_Exceptions
-    M_protocol_rpc_Protocol --> M_protocol_rpc_Plugins
+    M_protocol_rpc_Protocol --> M_protocol_rpc_Normalizer
     M_protocol_rpc_Transfer --> M_contracts_Interfaces
     M_protocol_rpc_Transfer --> M_contracts_Spec
     M_protocol_rpc_Transfer --> M_protocol_rpc_Protocol
     M_protocol_soap_Exceptions --> M_engine_Exceptions
+    M_protocol_soap_Execution --> M_contracts_Data
     M_protocol_soap_Execution --> M_contracts_Interfaces
+    M_protocol_soap_Execution --> M_contracts_Observability
+    M_protocol_soap_Execution --> M_contracts_Policy
     M_protocol_soap_Execution --> M_contracts_Spec
     M_protocol_soap_Execution --> M_contracts_State
-    M_protocol_soap_Execution --> M_document__
     M_protocol_soap_Execution --> M_engine_Execution
-    M_protocol_soap_Execution --> M_expression_Data
-    M_protocol_soap_Execution --> M_expression__
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
-    M_protocol_soap_Execution --> M_protocol_soap_Plugins
+    M_protocol_soap_Execution --> M_protocol_soap_Normalizer
     M_protocol_soap_Execution --> M_protocol_soap_Transfer
+    M_protocol_soap_Normalizer --> M_contracts_Interfaces
+    M_protocol_soap_Normalizer --> M_contracts_Spec
+    M_protocol_soap_Normalizer --> M_protocol_soap_Exceptions
     M_protocol_soap_Plugins --> M_contracts_Attributes
+    M_protocol_soap_Plugins --> M_contracts_Composition
+    M_protocol_soap_Plugins --> M_contracts_Exceptions
     M_protocol_soap_Plugins --> M_contracts_Interfaces
-    M_protocol_soap_Plugins --> M_contracts_Observability
-    M_protocol_soap_Plugins --> M_contracts_Policy
     M_protocol_soap_Plugins --> M_contracts_Spec
-    M_protocol_soap_Plugins --> M_contracts_State
     M_protocol_soap_Plugins --> M_contracts_Validation
-    M_protocol_soap_Plugins --> M_document__
-    M_protocol_soap_Plugins --> M_expression_Exceptions
-    M_protocol_soap_Plugins --> M_expression__
-    M_protocol_soap_Plugins --> M_protocol_soap_Exceptions
     M_protocol_soap_Plugins --> M_protocol_soap_Execution
+    M_protocol_soap_Plugins --> M_protocol_soap_Normalizer
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
     M_protocol_soap_Resolver --> M_contracts_Interfaces
     M_protocol_soap_Transfer --> M_contracts_Interfaces
@@ -395,6 +395,7 @@ flowchart TB
     M_protocol_soap_Validation --> M_contracts_Interfaces
     M_protocol_soap_Validation --> M_contracts_Spec
     M_protocol_soap_Validation --> M_protocol_soap_Execution
+    M_runner_Async --> M_contracts_Data
     M_runner_Async --> M_contracts_Dependency
     M_runner_Async --> M_contracts_Exceptions
     M_runner_Async --> M_contracts_Interfaces
@@ -402,16 +403,12 @@ flowchart TB
     M_runner_Async --> M_contracts_Spec
     M_runner_Async --> M_contracts_State
     M_runner_Async --> M_contracts_Validation
-    M_runner_Async --> M_document__
     M_runner_Async --> M_engine_Exceptions
     M_runner_Async --> M_engine_Execution
-    M_runner_Async --> M_expression_Data
-    M_runner_Async --> M_expression__
     M_runner_Async --> M_runner_Data
     M_runner_Async --> M_runner_Events
     M_runner_Async --> M_runner_Exceptions
     M_runner_Async --> M_runner_Execution
-    M_runner_Async --> M_runner_Plugins
     M_runner_Async --> M_runner_Policy
     M_runner_Async --> M_runner_Preflight
     M_runner_Async --> M_runner_Registries
@@ -424,16 +421,16 @@ flowchart TB
     M_runner_Exceptions --> M_contracts_Validation
     M_runner_Exceptions --> M_runner_Policy
     M_runner_Execution --> M_contracts_Clock
+    M_runner_Execution --> M_contracts_Data
     M_runner_Execution --> M_contracts_Interfaces
     M_runner_Execution --> M_contracts_Observability
     M_runner_Execution --> M_contracts_Policy
     M_runner_Execution --> M_contracts_Spec
     M_runner_Execution --> M_contracts_State
     M_runner_Execution --> M_contracts_Support
-    M_runner_Execution --> M_document__
+    M_runner_Execution --> M_engine_Exceptions
+    M_runner_Execution --> M_engine_Execution
     M_runner_Execution --> M_engine_Runtime
-    M_runner_Execution --> M_expression_Data
-    M_runner_Execution --> M_expression__
     M_runner_Execution --> M_runner_Exceptions
     M_runner_Execution --> M_runner_Policy
     M_runner_Execution --> M_runner_Preflight
@@ -441,30 +438,21 @@ flowchart TB
     M_runner_Execution --> M_runner_Store
     M_runner_Execution --> M_runner_Sync
     M_runner_Execution --> M_runner__
-    M_runner_Plugins --> M_contracts_Attributes
-    M_runner_Plugins --> M_contracts_Interfaces
-    M_runner_Plugins --> M_contracts_Spec
-    M_runner_Plugins --> M_contracts_State
-    M_runner_Plugins --> M_engine_Exceptions
-    M_runner_Plugins --> M_engine_Execution
-    M_runner_Plugins --> M_expression_Data
-    M_runner_Plugins --> M_expression__
-    M_runner_Plugins --> M_runner_Sync
     M_runner_Policy --> M_contracts_Policy
     M_runner_Policy --> M_engine_Runtime
     M_runner_Policy --> M_runner_Exceptions
     M_runner_Preflight --> M_contracts_Dependency
     M_runner_Preflight --> M_contracts_Spec
     M_runner_Preflight --> M_contracts_Validation
-    M_runner_Preflight --> M_document__
     M_runner_Preflight --> M_runner_Exceptions
+    M_runner_Preflight --> M_runner_Registries
     M_runner_Queue --> M_contracts_Interfaces
-    M_runner_Registries --> M_contracts_Attributes
     M_runner_Registries --> M_contracts_Interfaces
     M_runner_Registries --> M_contracts_Spec
     M_runner_Store --> M_contracts_Clock
     M_runner_Store --> M_contracts_Spec
     M_runner_Store --> M_runner__
+    M_runner_Sync --> M_contracts_Data
     M_runner_Sync --> M_contracts_Dependency
     M_runner_Sync --> M_contracts_Exceptions
     M_runner_Sync --> M_contracts_Interfaces
@@ -472,17 +460,13 @@ flowchart TB
     M_runner_Sync --> M_contracts_Spec
     M_runner_Sync --> M_contracts_State
     M_runner_Sync --> M_contracts_Validation
-    M_runner_Sync --> M_document__
     M_runner_Sync --> M_engine_Exceptions
     M_runner_Sync --> M_engine_Execution
     M_runner_Sync --> M_engine_Runtime
-    M_runner_Sync --> M_expression_Data
-    M_runner_Sync --> M_expression__
     M_runner_Sync --> M_runner_Data
     M_runner_Sync --> M_runner_Events
     M_runner_Sync --> M_runner_Exceptions
     M_runner_Sync --> M_runner_Execution
-    M_runner_Sync --> M_runner_Plugins
     M_runner_Sync --> M_runner_Policy
     M_runner_Sync --> M_runner_Preflight
     M_runner_Sync --> M_runner_Registries
@@ -506,22 +490,13 @@ flowchart TB
     M_sources_Inspection --> M_sources_Resolver
     M_sources_Inspection --> M_sources__
     M_sources_Normalizer --> M_contracts_Data
+    M_sources_Normalizer --> M_contracts_Interfaces
     M_sources_Normalizer --> M_contracts_Spec
     M_sources_Normalizer --> M_sources_Exceptions
     M_sources_Normalizer --> M_sources_Policy
     M_sources_Normalizer --> M_sources_Resolver
     M_sources_Normalizer --> M_sources__
-    M_sources_Plugins --> M_contracts_Attributes
-    M_sources_Plugins --> M_contracts_Interfaces
-    M_sources_Plugins --> M_contracts_Spec
-    M_sources_Plugins --> M_sources_Exceptions
-    M_sources_Plugins --> M_sources_Normalizer
-    M_sources_Plugins --> M_sources_Resolver
     M_sources_Policy --> M_sources_Exceptions
-    M_sources_Registries --> M_contracts_Attributes
-    M_sources_Registries --> M_contracts_Discovery
-    M_sources_Registries --> M_contracts_Interfaces
-    M_sources_Registries --> M_contracts_Spec
     M_sources_Resolver --> M_contracts_Interfaces
     M_sources_Resolver --> M_contracts_Observability
     M_sources_Resolver --> M_contracts_Spec
@@ -537,7 +512,6 @@ flowchart TB
     M_sources__ --> M_sources_Inspection
     M_sources__ --> M_sources_Normalizer
     M_sources__ --> M_sources_Policy
-    M_sources__ --> M_sources_Registries
     M_sources__ --> M_sources_Resolver
     classDef node fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a;
     classDef laravelNode fill:#fef7e0,stroke:#f9ab00,color:#1a1a1a;
@@ -552,36 +526,34 @@ flowchart TB
 
 | From package | To package | Refs |
 |---|---|---:|
-| `cli` | `contracts` | 33 |
-| `cli` | `document` | 11 |
+| `cli` | `contracts` | 41 |
+| `cli` | `core` | 9 |
 | `cli` | `engine` | 3 |
-| `cli` | `expression` | 1 |
-| `cli` | `protocol-http` | 4 |
-| `cli` | `runner` | 19 |
-| `cli` | `sources` | 4 |
-| `document` | `contracts` | 431 |
-| `engine` | `contracts` | 56 |
+| `cli` | `protocol-http` | 3 |
+| `cli` | `runner` | 15 |
+| `cli` | `sources` | 1 |
+| `core` | `contracts` | 25 |
+| `core` | `document` | 1 |
+| `core` | `expression` | 1 |
+| `core` | `runner` | 8 |
+| `core` | `sources` | 4 |
+| `document` | `contracts` | 424 |
+| `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
-| `engine` | `expression` | 2 |
-| `expression` | `contracts` | 190 |
-| `protocol-http` | `contracts` | 85 |
-| `protocol-http` | `document` | 3 |
+| `expression` | `contracts` | 261 |
+| `protocol-http` | `contracts` | 102 |
 | `protocol-http` | `engine` | 20 |
-| `protocol-http` | `expression` | 14 |
-| `protocol-http` | `sources` | 11 |
-| `protocol-rpc` | `contracts` | 38 |
-| `protocol-rpc` | `document` | 2 |
+| `protocol-http` | `expression` | 2 |
+| `protocol-http` | `sources` | 10 |
+| `protocol-rpc` | `contracts` | 42 |
 | `protocol-rpc` | `engine` | 5 |
-| `protocol-rpc` | `expression` | 2 |
-| `protocol-soap` | `contracts` | 45 |
-| `protocol-soap` | `document` | 2 |
+| `protocol-soap` | `contracts` | 51 |
 | `protocol-soap` | `engine` | 4 |
-| `protocol-soap` | `expression` | 4 |
-| `runner` | `contracts` | 189 |
-| `runner` | `document` | 14 |
+| `runner` | `contracts` | 205 |
+| `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |
-| `runner` | `expression` | 20 |
-| `sources` | `contracts` | 74 |
+| `runner` | `expression` | 2 |
+| `sources` | `contracts` | 70 |
 | `sources` | `document` | 3 |
 
 ## Module-level detail

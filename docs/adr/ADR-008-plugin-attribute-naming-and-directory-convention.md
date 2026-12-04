@@ -31,14 +31,13 @@ Every concrete class annotated with `#[As<Name>Plugin]` MUST live in `src/Plugin
 
 ### 3. Canonical Plugin Taxonomy
 
-| Attribute (`Alama\Arazzo\Contracts\Attributes\*`) | Typed Enum Key | Plugin Directory | Current Package Owners | Registry / Consumer |
+| Attribute (`Alama\Arazzo\Contracts\Attributes\*`) | Key / Scope | Plugin Directory | Current Package Owners | Registry / Consumer |
 |---|---|---|---|---|
 | `#[AsSelectorPlugin]` | `ExpressionType` | `src/Plugins/Selector` | `expression` | `SelectorPluginRegistry` (`@internal`) |
 | `#[AsExpressionPlugin]` | `ExpressionType` | `src/Plugins/Expression` | `evaluation` | `ExpressionEvaluatorRegistry` |
 | `#[AsCriterionPlugin]` | `CriterionType` | `src/Plugins/Criterion` | `evaluation` | `CriterionEvaluatorRegistry` |
-| `#[AsSourceNormalizerPlugin]` | `SourceType` | `src/Plugins/SourceNormalizer` | `sources`, `protocol-soap`, `protocol-rpc` | `SourceNormalizerRegistry` |
-| `#[AsValidationRulePlugin]` | `ValidationPhase` | `src/Plugins/ValidationRule` | `document`, `expression`, `protocol-soap`, `protocol-rpc` | `ValidationRuleRegistry` |
-| `#[AsOperationExecutorPlugin]` | `OperationProtocol` | `src/Plugins/OperationExecutor` | `protocol-http`, `protocol-soap`, `protocol-rpc`, `runner` | `OperationExecutorRegistry` / DI bridges |
+| `#[AsValidationRulePlugin]` | Rule `code()` | `src/Plugins/ValidationRule` | `document`, `expression`, `protocol-soap`, `protocol-rpc` | `ValidationRuleRegistry` |
+| `#[AsProtocolPlugin]` | `ProtocolExtensionInterface` | `src/Plugins/Protocol` | `protocol-http`, `protocol-soap`, `protocol-rpc` | `Arazzo` composition root (`ProtocolBindings`: executors + optional `SourceNormalizerInterface`) |
 
 ### 4. Directory-Scoped Composer Manifests (`extra.arazzo.plugins`)
 
@@ -48,9 +47,8 @@ Each package providing plugins MUST list only its `src/Plugins/<Name>` directori
 "extra": {
     "arazzo": {
         "plugins": [
-            "src/Plugins/SourceNormalizer",
             "src/Plugins/ValidationRule",
-            "src/Plugins/OperationExecutor"
+            "src/Plugins/Protocol"
         ]
     }
 }
@@ -72,13 +70,13 @@ Code generators and documentation scripts (such as `scripts/generate-docs/Valida
 
 ### Positive
 
-- **Zero ambiguity**: Reading an attribute (`#[AsOperationExecutorPlugin]`) immediately tells you its directory (`src/Plugins/OperationExecutor/`) and manifest entry (`"src/Plugins/OperationExecutor"`), and vice versa.
+- **Zero ambiguity**: Reading an attribute (`#[AsProtocolPlugin]` or `#[AsValidationRulePlugin]`) immediately tells you its directory (`src/Plugins/Protocol/` or `src/Plugins/ValidationRule/`) and manifest entry, and vice versa.
 - **Minimal scan surface**: `PluginManifestScanner` only visits dedicated plugin subdirectories, never internal domain logic.
 - **Zero-churn plugin additions**: Adding a new rule or plugin to an existing `src/Plugins/<Name>/` directory requires no `composer.json` or `composer.lock` edits.
-- **Consistent third-party DX**: External protocol or rule packages mirror the exact layout used by first-party packages.
+- **Consistent third-party DX**: External protocol or rule packages mirror the exact layout used by first-party packages, with `#[AsProtocolPlugin]` bundling both runtime step execution/preflight (`OperationExecutorPluginInterface`) and optional raw source normalization (`SourceNormalizerInterface`) onto `ProtocolBindings`, while `#[AsValidationRulePlugin]` stays dedicated to offline document validation rules.
 
 ### Trade-offs / Breaking Changes
 
-- Moving existing concrete plugins changes their namespaces (`Alama\Arazzo\<Pkg>\Plugins\<Name>\*`) and renames three attributes (`AsSourceNormalizer` → `AsSourceNormalizerPlugin`, `AsOperationExecutor` → `AsOperationExecutorPlugin`, `AsValidationRule` → `AsValidationRulePlugin`). All moved concrete plugins are `@internal`, while the three renamed attributes are pre-1.0 contract changes.
+- Moving concrete plugins into `src/Plugins/<Name>/` changes their internal namespaces (`Alama\Arazzo\<Pkg>\Plugins\<Name>\*`), while consolidating protocol wiring onto `#[AsProtocolPlugin]` retires `#[AsSourceNormalizerPlugin]`, `#[AsOperationExecutorPlugin]`, and `SourceNormalizerRegistry` as pre-1.0 contract simplifications.
 - Plugins moved out of feature namespaces require explicit `use` imports for internal helpers that remain in those feature namespaces (e.g. `OpenApi30Normalizer`, `SoapRequestBuilder`, `ProtoParser`).
 - Any new plugin kind introduced in the future MUST define a corresponding `As<Name>Plugin` attribute in `packages/contracts/src/Attributes/` and adopt `src/Plugins/<Name>/`.

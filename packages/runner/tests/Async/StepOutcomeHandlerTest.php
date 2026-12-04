@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Execution;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\CriterionReason;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Action\FailureAction;
 use Alama\Arazzo\Contracts\Spec\Action\FailureEndAction;
 use Alama\Arazzo\Contracts\Spec\Action\FailureGotoAction;
@@ -27,12 +33,6 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\StepOutcomeHandler;
 use Alama\Arazzo\Runner\Async\SubWorkflowInvoker;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;

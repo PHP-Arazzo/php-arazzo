@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Contracts\Discovery;
 
-use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
-use Alama\Arazzo\Contracts\Attributes\AsSourceNormalizerPlugin;
+use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
@@ -32,7 +31,7 @@ final class RequiredDependencyPlugin
     public function __construct(public readonly string $required) {}
 }
 
-#[AsOperationExecutorPlugin(OperationProtocol::Http)]
+#[AsProtocolPlugin(OperationProtocol::Http)]
 final class DiBoundExecutorPlugin
 {
     public function __construct(public readonly object $service) {}
@@ -43,13 +42,12 @@ afterEach(function (): void {
 });
 
 it('discovers plugins declared in installed packages composer.json plugin directories', function (): void {
-    $normalizers = PluginDiscovery::classesWith(AsSourceNormalizerPlugin::class);
     $rules = PluginDiscovery::classesWith(AsValidationRulePlugin::class);
-    $executors = PluginDiscovery::classesWith(AsOperationExecutorPlugin::class);
+    $protocols = PluginDiscovery::classesWith(AsProtocolPlugin::class);
 
-    expect($normalizers)->not->toBeEmpty()
-        ->and($rules)->not->toBeEmpty()
-        ->and($executors)->not->toBeEmpty();
+    expect($rules)->not->toBeEmpty()
+        ->and($protocols)->not->toBeEmpty()
+        ->and(class_exists('Alama\\Arazzo\\Contracts\\Attributes\\AsSourceNormalizerPlugin'))->toBeFalse();
 });
 
 it('filters override classes by attribute and instantiates stateless plugins via new or static create()', function (): void {
@@ -61,7 +59,7 @@ it('filters override classes by attribute and instantiates stateless plugins via
 
     expect(PluginDiscovery::classesWith(AsValidationRulePlugin::class))
         ->toBe([ZeroArgPlugin::class, StaticCreatePlugin::class])
-        ->and(PluginDiscovery::classesWith(AsOperationExecutorPlugin::class))
+        ->and(PluginDiscovery::classesWith(AsProtocolPlugin::class))
         ->toBe([DiBoundExecutorPlugin::class]);
 
     $instances = PluginDiscovery::instantiate(AsValidationRulePlugin::class);

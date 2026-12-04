@@ -9,7 +9,6 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Http\Exceptions\OpenApiResolutionException;
 use Alama\Arazzo\Sources\Normalizer\OpenApi30Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApi31Normalizer;
@@ -23,7 +22,7 @@ use cebe\openapi\spec\Operation;
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-class OpenApiOperationResolver implements OperationResolverInterface
+class OpenApiOperationResolver
 {
     private OpenApiVersionDetector $versionDetector;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Xpath;
 
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Xpath\Xpath31Evaluator;
 
 it('advertises xpath-10 and xpath-31', function () {

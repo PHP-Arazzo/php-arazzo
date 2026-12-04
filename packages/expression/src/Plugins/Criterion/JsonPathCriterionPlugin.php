@@ -6,12 +6,12 @@ namespace Alama\Arazzo\Expression\Plugins\Criterion;
 
 use Alama\Arazzo\Contracts\Attributes\AsCriterionPlugin;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 #[AsCriterionPlugin(CriterionType::JsonPath)]
 final readonly class JsonPathCriterionPlugin implements CriterionEvaluatorPluginInterface

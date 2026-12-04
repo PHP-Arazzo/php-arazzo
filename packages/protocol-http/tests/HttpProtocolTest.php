@@ -19,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -32,12 +31,12 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
 
-it('wires executor, resolver, and outputExtractor through HttpProtocol::create()', function (): void {
+it('wires executor and outputExtractor through HttpProtocol::create() without separate resolver()', function (): void {
     $http = HttpProtocol::create();
 
     expect($http->executor())->toBeInstanceOf(OperationExecutorPluginInterface::class)
         ->and($http->executor(strictValidation: false))->toBeInstanceOf(OperationExecutorPluginInterface::class)
-        ->and($http->resolver())->toBeInstanceOf(OperationResolverInterface::class)
+        ->and(method_exists($http, 'resolver'))->toBeFalse()
         ->and($http->outputExtractor())->toBeInstanceOf(OutputExtractorInterface::class);
 });
 

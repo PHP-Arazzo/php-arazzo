@@ -7,24 +7,16 @@ namespace Alama\Arazzo\Tests\Sources\Plugins;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Exceptions\InvalidAsyncApiSourceException;
-use Alama\Arazzo\Sources\Plugins\SourceNormalizer\AsyncApiSourceNormalizer;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
+use Alama\Arazzo\Sources\Normalizer\AsyncApiSourceNormalizer;
+use Alama\Arazzo\Sources\Sources;
 use Symfony\Component\Yaml\Yaml;
 
-it('supports asyncapi source type and identifies as asyncapi', function (): void {
+it('reports SourceType::Asyncapi and is seeded in Sources::create() without a global registry', function (): void {
     $normalizer = new AsyncApiSourceNormalizer();
 
-    expect($normalizer->name())->toBe('asyncapi')
-        ->and($normalizer->supports(SourceType::Asyncapi))->toBeTrue()
-        ->and($normalizer->supports(SourceType::Openapi))->toBeFalse();
-});
-
-it('is registered in SourceNormalizerRegistry for SourceType::Asyncapi', function (): void {
-    SourceNormalizerRegistry::reset();
-    $normalizer = SourceNormalizerRegistry::create()->get(SourceType::Asyncapi);
-
-    expect($normalizer)->not->toBeNull()
-        ->and($normalizer)->toBeInstanceOf(AsyncApiSourceNormalizer::class);
+    expect($normalizer->sourceType())->toBe(SourceType::Asyncapi)
+        ->and(Sources::create()->findNormalizer(SourceType::Asyncapi))->toBeInstanceOf(AsyncApiSourceNormalizer::class)
+        ->and(class_exists('Alama\\Arazzo\\Sources\\Registries\\SourceNormalizerRegistry'))->toBeFalse();
 });
 
 it('normalizes an AsyncAPI 3.0 document with channels, addresses, and operations', function (): void {
@@ -135,8 +127,6 @@ YAML;
 it('throws InvalidAsyncApiSourceException on invalid json or empty channels', function (): void {
     $source = new SourceDescription('bad', 'https://specs.example.com/bad.yaml', SourceType::Asyncapi);
     $normalizer = new AsyncApiSourceNormalizer();
-
-    expect($normalizer->priority())->toBe(0);
 
     expect(fn () => $normalizer->normalize($source, 'invalid json {'))
         ->toThrow(InvalidAsyncApiSourceException::class);

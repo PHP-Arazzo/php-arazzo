@@ -5,19 +5,15 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Expression\Registries;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
-afterEach(function (): void {
-    SelectorPluginRegistry::reset();
-});
-
-it('returns the same singleton instance from create()', function (): void {
+it('returns isolated per-instance registries from create()', function (): void {
     $instance1 = SelectorPluginRegistry::create();
     $instance2 = SelectorPluginRegistry::create();
 
-    expect($instance1)->toBe($instance2);
+    expect($instance1)->not->toBe($instance2);
 });
 
 it('pre-populates default plugins on creation', function (): void {
@@ -28,12 +24,32 @@ it('pre-populates default plugins on creation', function (): void {
         ->and($registry->has(ExpressionType::XPath))->toBeTrue();
 });
 
-it('resets singleton state via reset()', function (): void {
-    $instance1 = SelectorPluginRegistry::create();
-    SelectorPluginRegistry::reset();
-    $instance2 = SelectorPluginRegistry::create();
+it('isolates immutable copies via withPlugin() and snapshot()', function (): void {
+    $base = SelectorPluginRegistry::create();
+    $customPlugin = new class() implements SelectorPluginInterface
+    {
+        public function supports(ExpressionType $type): bool
+        {
+            return $type === ExpressionType::JsonPath;
+        }
 
-    expect($instance1)->not->toBe($instance2);
+        public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
+        {
+            return 'custom';
+        }
+
+        public function supportedVersions(): array
+        {
+            return ['custom-1'];
+        }
+    };
+
+    $derived = $base->withPlugin(ExpressionType::JsonPath, $customPlugin);
+
+    expect($derived)->not->toBe($base)
+        ->and($derived->get(ExpressionType::JsonPath))->toBe($customPlugin)
+        ->and($base->get(ExpressionType::JsonPath))->not->toBe($customPlugin)
+        ->and($base->snapshot())->not->toBe($base);
 });
 
 it('registers custom plugins with explicit ExpressionType (last-registered wins)', function (): void {

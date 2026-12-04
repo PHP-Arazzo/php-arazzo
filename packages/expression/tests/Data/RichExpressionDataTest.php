@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\EmbeddedSegment;
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 use Alama\Arazzo\Contracts\Spec\Expression;
-use Alama\Arazzo\Expression\Data\EmbeddedSegment;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
 use Alama\Arazzo\Expression\Data\ExpressionSite;
 use Alama\Arazzo\Expression\Data\Token;
 use Alama\Arazzo\Expression\Enum\ExpressionContext;
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
 use Alama\Arazzo\Expression\Enum\TokenKind;
 
 test('expression Data objects host domain predicates directly (Tell, Dont Ask)', function (): void {

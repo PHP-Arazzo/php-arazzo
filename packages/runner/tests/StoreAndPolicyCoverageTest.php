@@ -24,7 +24,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Document\OperationResolverInterface;
+use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
@@ -34,21 +34,16 @@ use Alama\Arazzo\Runner\Execution\Defaults\EvaluationOutputExtractor;
 use Alama\Arazzo\Runner\Execution\Defaults\ExecutionStoreCorrelationBridge;
 use Alama\Arazzo\Runner\Execution\Defaults\InMemoryLockManager;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Policy\ExecutionBudgets;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('covers InMemoryExecutionStore state, status, and correlation operations end-to-end', function (): void {
     $fixedNow = new DateTimeImmutable('2026-01-01T00:00:00Z');
@@ -259,8 +254,30 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
     $queue = new SyncQueueDriver();
     $engine = Expression::create();
 
-    $resolver = Mockery::mock(OperationResolverInterface::class);
-    $resolver->shouldReceive('supportsStep')->andReturn(false);
+    $failingPreflightExecutor = new class() implements OperationExecutorPluginInterface
+    {
+        public function protocol(): string
+        {
+            return 'noop';
+        }
+
+        public function isFallback(): bool
+        {
+            return false;
+        }
+
+        public function supports(Step $step, ArazzoDocument $document): bool
+        {
+            return false;
+        }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
+        public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+        {
+            return StepExecutionOutcome::resolved(200, [], []);
+        }
+    };
 
     $async = AsyncRunner::create()
         ->withStore($store)
@@ -274,20 +291,22 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
         ->withOutputExtractor(new EvaluationOutputExtractor($engine))
         ->withExecutor(new class() implements OperationExecutorPluginInterface
         {
-            public function name(): string
+            public function protocol(): string
             {
                 return 'noop';
             }
 
-            public function priority(): int
+            public function isFallback(): bool
             {
-                return 0;
+                return false;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool
             {
-                return false;
+                return true;
             }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
 
             public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
             {
@@ -298,8 +317,8 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
     // Missing state on resume throws ExecutionError.
     expect(fn () => $async->resume($doc, 'missing-exec'))->toThrow(ExecutionError::class);
 
-    // Preflight failure on invalid inputs and on unresolved operation resolver.
-    expect(fn () => $async->withOperationResolver($resolver)->start($doc, 'wf', []))->toThrow(PreflightFailureException::class);
+    // Preflight failure on invalid inputs and on unsupported step executor.
+    expect(fn () => $async->withExecutor($failingPreflightExecutor)->start($doc, 'wf', []))->toThrow(PreflightFailureException::class);
 
     // Preflight disabled skips schema validation; explicit pre-saved definitionId is reused.
     $execId = $async->withPolicy(ExecutionPolicy::default()->withPreflight(false))
@@ -325,12 +344,16 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
     expect($store->statusOf('e_corr'))->toBe(ExecutionStatus::Succeeded);
 });
 
-it('exposes SubWorkflowStepExecutor metadata', function (): void {
+it('exposes SubWorkflowStepExecutor metadata and preflights target workflow existence', function (): void {
     $sub = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
         Expression::create(),
     );
 
-    expect($sub->name())->toBe('subworkflow')
-        ->and($sub->priority())->toBe(0);
+    $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [], new Components([], [], [], []), []);
+
+    expect($sub->protocol())->toBe('sub-workflow')
+        ->and($sub->isFallback())->toBeFalse()
+        ->and(fn () => $sub->preflight(new Step('callChild', null, StepTarget::workflow('missingChild'), new StepFlow(), new StepIo()), $doc))
+        ->toThrow(ExecutionException::class);
 });

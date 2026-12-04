@@ -8,12 +8,11 @@ use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Soap\Exceptions\WsdlResolutionException;
-use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 
 /**
- * OperationResolverInterface over a described WSDL source (plan F4.2).
+ * Resolves WSDL steps against a described WSDL source (plan F4.2).
  *
  * A WSDL step references its operation through `operationName` (Arazzo
  * Specification, Step Object: `operationId`/`operationPath` MUST NOT reference
@@ -31,7 +30,7 @@ use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-final class WsdlOperationResolver implements OperationResolverInterface
+class WsdlOperationResolver
 {
     private const SOURCE_PREFIX = '{$sourceDescriptions.';
 

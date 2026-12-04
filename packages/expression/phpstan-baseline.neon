@@ -1,16 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method __construct has too many parameters \(6\)\. Maximum allowed is 5\.$#'
-			identifier: arazzo.custom.maxParameterCount
+			message: '#^Class Expression has too many methods \(23\)\. Maximum allowed is 20\.$#'
+			identifier: arazzo.custom.maxMethodCount
 			count: 1
-			path: src/Data/ExpressionReference.php
-
-		-
-			message: '#^Method __construct has too many parameters \(6\)\. Maximum allowed is 5\.$#'
-			identifier: arazzo.custom.maxParameterCount
-			count: 1
-			path: src/Exceptions/ExpressionSyntaxException.php
+			path: src/Expression.php
 
 		-
 			message: '#^Method Alama\\Arazzo\\Expression\\JsonPath\\JsonPathFunctions\:\:evaluateExists\(\) has parameter \$expression with no value type specified in iterable type array\.$#'

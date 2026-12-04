@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression;
 
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Data\JsonPathBudget;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 use ReflectionMethod;

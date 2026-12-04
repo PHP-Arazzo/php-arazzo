@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Ast\ResponsePart;
 use Alama\Arazzo\Expression\Ast\StepRef;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\JsonPath\Parser as JsonPathParser;
 use Alama\Arazzo\Expression\JsonPath\TokenCursor;
 use Alama\Arazzo\Expression\JsonPath\Tokenizer;

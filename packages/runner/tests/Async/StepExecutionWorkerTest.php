@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
@@ -18,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
@@ -122,20 +122,22 @@ class WorkerHandoffDefinitionStore implements DefinitionStoreInterface
 
 class WorkerHandoffSuspendingExecutor implements OperationExecutorPluginInterface
 {
-    public function name(): string
+    public function protocol(): string
     {
         return 'handoff';
     }
 
-    public function priority(): int
+    public function isFallback(): bool
     {
-        return 100;
+        return false;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -152,7 +154,6 @@ function makeHandoffWorker(ArazzoDocument $document, WorkerHandoffExpressionReso
     $store = new InMemoryExecutionStore();
     $queue = new WorkerMockQueueDriver();
 
-    OperationExecutorRegistry::reset();
     $executors = OperationExecutorRegistry::create();
     $executors->register(new WorkerHandoffSuspendingExecutor());
 
@@ -194,8 +195,4 @@ it('emits an empty correlation id for a receive step whose correlation expressio
     expect($pendingEvents)->toHaveCount(1)
         ->and($pendingEvents[0]->correlationId)->toBe('')
         ->and($pendingEvents[0]->channelPath)->toBe('channels/approvals');
-});
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
 });

@@ -21,7 +21,6 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\CorrelationResumer;
@@ -36,7 +35,6 @@ use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\Defaults\InMemoryLockManager;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
@@ -45,10 +43,6 @@ use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Psr\Log\AbstractLogger;
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('handles missing definition, missing workflow, preflight failures, unresolved executors, and runtime exceptions in StepExecutionWorker', function (): void {
     $logs = [];
@@ -105,13 +99,11 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         ->toThrow(LogicException::class);
 
     // 6. Preflight failure on fresh run throws PreflightFailureException with authoring category.
-    $failingResolver = Mockery::mock(OperationResolverInterface::class);
-    $failingResolver->shouldReceive('supportsStep')->andReturn(false);
     $preflightFlow = new RunControlFlow(
         new WorkflowEngine($engine),
         $queue,
         $obs,
-        preflight: new Preflight(new OperationResolvers([$failingResolver])),
+        preflight: new Preflight(OperationExecutorRegistry::create()),
     );
     $preflightWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::create(), $preflightFlow);
     expect(fn () => $preflightWorker->handle(new ExecuteStepJob($step, new WorkflowContext($defId, [], [], [], 'wf1', 'e_preflight'))))
@@ -121,20 +113,22 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
     $schemaThrowingRegistry = OperationExecutorRegistry::create()->snapshot([
         new class() implements OperationExecutorPluginInterface
         {
-            public function name(): string
+            public function protocol(): string
             {
                 return 'schema-boom';
             }
 
-            public function priority(): int
+            public function isFallback(): bool
             {
-                return 0;
+                return false;
             }
 
             public function supports(Step $step, ArazzoDocument $document): bool
             {
                 return true;
             }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
 
             public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
             {

@@ -19,16 +19,16 @@ The `php-arazzo/arazzo-runner` package (`packages/runner`) is the Arazzo workflo
 ## Decisions
 
 ### 1. Dual Public Facades: `Runner` (Sync) and `AsyncRunner` (Durable/Queue)
-Replace `RunnerFacade` / `RunnerFacadeInterface`, `RunnerGraphBuilder` / `RunnerGraphBuilderInterface`, `AsyncGraphSeams`, and `AsyncExecutionGraph` with two `final readonly` facades following the `Document` / `Sources` / `ExpressionEngine` pattern (`::create()`, public autowirable constructor, immutable `with*()` builders) sharing identical policy, executor, resolver, and observability seams:
+Replace `RunnerFacade` / `RunnerFacadeInterface`, `RunnerGraphBuilder` / `RunnerGraphBuilderInterface`, `AsyncGraphSeams`, and `AsyncExecutionGraph` with two `final readonly` facades following the `Document` / `Sources` / `ExpressionEngine` pattern (`::create()`, public autowirable constructor, immutable `with*()` builders) sharing identical policy, executor, and observability seams:
 
 - **`Alama\Arazzo\Runner\Runner` implements `RunnerInterface`** (synchronous in-process execution):
   - `run(ArazzoDocument $document, string $workflowId, array $inputs = [], ?ExecutionPolicy $policy = null): ExecutionResult`
   - `preflight(ArazzoDocument $document, ?string $workflowId = null, array $inputs = []): ValidationResult`
-  - Shared immutable builders: `withPolicy()`, `withExecutor()`, `withOperationResolver()`, `withEventDispatcher()`, `withLogger()`, `withTracer()`, `withClock()`.
-  - When preflight is enabled, workflow `inputs` JSON Schema validation always runs; step operation-resolution preflight runs whenever at least one `OperationResolverInterface` is registered (skipping silently when none are registered).
+  - Shared immutable builders: `withPolicy()`, `withExecutor()`, `withEventDispatcher()`, `withLogger()`, `withTracer()`, `withClock()`.
+  - When preflight is enabled, workflow `inputs` JSON Schema validation always runs; step operation-resolution preflight runs via `OperationExecutorPluginInterface::preflight()` whenever at least one executor is registered (skipping silently when none are registered).
 - **`Alama\Arazzo\Runner\AsyncRunner` implements `AsyncRunnerInterface`** (durable/queue-driven execution):
   - Ships public in-memory defaults (`InMemoryExecutionStore`, `InMemoryDefinitionStore`, `SyncQueueDriver`) plus internal lock/output-extractor defaults on `AsyncRunner::create()`.
-  - Durable infrastructure builders: `withStore(ExecutionStoreInterface)`, `withDefinitions(DefinitionStoreInterface)`, `withQueueDriver(QueueDriverInterface)`, `withLockManager(LockManagerInterface)`, `withOutputExtractor(OutputExtractorInterface)` — plus the exact same shared policy, executor, resolver, and observability builders as `RunnerInterface`.
+  - Durable infrastructure builders: `withStore(ExecutionStoreInterface)`, `withDefinitions(DefinitionStoreInterface)`, `withQueueDriver(QueueDriverInterface)`, `withLockManager(LockManagerInterface)`, `withOutputExtractor(OutputExtractorInterface)` — plus the exact same shared policy, executor, and observability builders as `RunnerInterface`.
   - Four explicit verbs: `start()`, `resume()`, `handleStep(ExecuteStepJob $job)`, `resumeCorrelation(string $correlationId, array $response)`.
 
 ### 2. Coarse OSS Persistence Ports Owned by `packages/runner`
@@ -45,7 +45,7 @@ Replace `RunnerFacade` / `RunnerFacadeInterface`, `RunnerGraphBuilder` / `Runner
 
 ### 4. 100% Protocol-Agnostic Execution & Typed DTOs
 - `StepExecutor` executes all steps exclusively through `OperationExecutorPluginInterface` (per-instance executors layered over `Registries\OperationExecutorRegistry`, with `SubWorkflowStepExecutor` wired per graph).
-- `packages/protocol-http` exposes `Alama\Arazzo\Protocol\Http\HttpProtocol` (`executor()`, `resolver()`, `outputExtractor()`).
+- `packages/protocol-http` exposes `Alama\Arazzo\Protocol\Http\HttpProtocol` (`executor()`, `outputExtractor()`).
 - Promote `Data\{ExecutionResult, StepResult, ExecuteStepJob}` (`final readonly`), `Queue\SyncQueueDriver`, `Registries\OperationExecutorRegistry`, `Store\{InMemoryExecutionStore, InMemoryDefinitionStore}`, `Policy\{ExecutionPolicy, ExecutionBudgets}`, `Events\*` (single PSR-4 root), and `Exceptions\*` (all extending `RunnerException extends ArazzoException`) to public API.
 
 ### 5. Vendor-Agnostic Observability & Determinism (see ADR-010)

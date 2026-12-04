@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Document;
 
 use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Data\SourceResolutionCollection;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
@@ -84,7 +85,7 @@ final readonly class Document implements DocumentInterface
         );
     }
 
-    public function withValidatorPolicy(ValidatorPolicy $policy): self
+    public function withValidatorPolicy(ValidatorPolicy $policy): static
     {
         return new self(
             loader: $this->loader,

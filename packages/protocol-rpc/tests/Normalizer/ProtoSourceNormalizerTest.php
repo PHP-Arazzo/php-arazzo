@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Tests\Protocol\Rpc\Normalizer;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
-use Alama\Arazzo\Protocol\Rpc\Plugins\SourceNormalizer\ProtoSourceNormalizer;
+use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 use InvalidArgumentException;
 
 if (!\function_exists(__NAMESPACE__.'\\protobufSource')) {
@@ -24,14 +24,10 @@ if (!\function_exists(__NAMESPACE__.'\\calcProtoContent')) {
     }
 }
 
-it('supports only protobuf sources and reports a stable name and priority', function (): void {
+it('reports SourceType::Protobuf as its sourceType', function (): void {
     $normalizer = new ProtoSourceNormalizer();
 
-    expect($normalizer->name())->toBe('protobuf');
-    expect($normalizer->priority())->toBe(0);
-    expect($normalizer->supports(SourceType::Protobuf))->toBeTrue();
-    expect($normalizer->supports(SourceType::Wsdl))->toBeFalse();
-    expect($normalizer->supports(SourceType::Openapi))->toBeFalse();
+    expect($normalizer->sourceType())->toBe(SourceType::Protobuf);
 });
 
 it('normalises a .proto source into an RPC operation index', function (): void {

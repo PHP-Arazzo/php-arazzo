@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Internal;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Ast\ExpressionAst;
 use Alama\Arazzo\Expression\Ast\HttpMetaRef;
 use Alama\Arazzo\Expression\Ast\InputPart;
@@ -14,7 +15,6 @@ use Alama\Arazzo\Expression\Ast\RequestPart;
 use Alama\Arazzo\Expression\Ast\ResponsePart;
 use Alama\Arazzo\Expression\Ast\StepPart;
 use Alama\Arazzo\Expression\Ast\StepRef;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 
 /**
  * Resolves the references that read a step record: `$steps.*`, `$outputs.*`,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Cli\Console\Command\ExplainCommand;
 use Alama\Arazzo\Cli\Console\Command\ListWorkflowsCommand;
+use Alama\Arazzo\Cli\Console\Command\RenderCommand;
 use Alama\Arazzo\Cli\Console\Command\ValidateCommand;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -51,4 +52,52 @@ it('explain prints the topological execution order', function (): void {
     expect($tester->getStatusCode())->toBe(0)
         ->and($tester->getDisplay())->toContain('execution order')
         ->and($tester->getDisplay())->toContain('s1');
+});
+
+it('explain formats a missing-file error cleanly and exits 1', function (): void {
+    $tmp = sys_get_temp_dir().'/arazzo-cli-missing-'.uniqid().'.yaml';
+
+    $tester = commandTester(ExplainCommand::class);
+    $tester->execute(['file' => $tmp]);
+
+    if (file_exists($tmp)) {
+        unlink($tmp);
+    }
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('PARSE ERROR')
+        ->and($tester->getDisplay())->not->toContain('Stack trace')
+        ->and($tester->getDisplay())->not->toContain('Throwable');
+});
+
+it('list-workflows formats a missing-file error cleanly and exits 1', function (): void {
+    $tmp = sys_get_temp_dir().'/arazzo-cli-missing-lw-'.uniqid().'.yaml';
+
+    $tester = commandTester(ListWorkflowsCommand::class);
+    $tester->execute(['file' => $tmp]);
+
+    if (file_exists($tmp)) {
+        unlink($tmp);
+    }
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('PARSE ERROR')
+        ->and($tester->getDisplay())->not->toContain('Stack trace')
+        ->and($tester->getDisplay())->not->toContain('Throwable');
+});
+
+it('render formats a missing-file error cleanly and exits 1', function (): void {
+    $tmp = sys_get_temp_dir().'/arazzo-cli-missing-render-'.uniqid().'.yaml';
+
+    $tester = commandTester(RenderCommand::class);
+    $tester->execute(['file' => $tmp]);
+
+    if (file_exists($tmp)) {
+        unlink($tmp);
+    }
+
+    expect($tester->getStatusCode())->toBe(1)
+        ->and($tester->getDisplay())->toContain('PARSE ERROR')
+        ->and($tester->getDisplay())->not->toContain('Stack trace')
+        ->and($tester->getDisplay())->not->toContain('Throwable');
 });

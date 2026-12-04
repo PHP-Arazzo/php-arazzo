@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria\Condition;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Expression\Criteria\Enum\ComparisonOperator;
 use Alama\Arazzo\Expression\Criteria\Enum\LogicalOperator;
 use Alama\Arazzo\Expression\Criteria\Interfaces\ConditionNode;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface

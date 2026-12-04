@@ -416,3 +416,127 @@ it('stays offline without --resolve-sources even when source file is missing', f
         rmdir($tempDir);
     }
 });
+
+it('validates WSDL and Protobuf sources end-to-end when --resolve-sources is supplied', function (): void {
+    $tempDir = sys_get_temp_dir().'/arazzo_val_protocols_'.uniqid();
+    mkdir($tempDir);
+
+    $wsdlPath = $tempDir.'/calculator.wsdl';
+    copy(__DIR__.'/../../../../protocol-soap/tests/fixtures/calculator.wsdl', $wsdlPath);
+
+    $protoPath = $tempDir.'/calculator.proto';
+    copy(__DIR__.'/../../../../protocol-rpc/tests/Fixtures/calculator.proto', $protoPath);
+
+    $badProtoPath = $tempDir.'/bad.proto';
+    file_put_contents($badProtoPath, '<<<not valid proto3>>>');
+
+    $validWsdlDoc = $tempDir.'/valid-soap.arazzo.yaml';
+    file_put_contents($validWsdlDoc, <<<'YAML'
+arazzo: "1.2.0"
+info:
+  title: Valid SOAP
+  version: "1.0"
+sourceDescriptions:
+  - name: calc
+    url: ./calculator.wsdl
+    type: wsdl
+workflows:
+  - workflowId: addWf
+    steps:
+      - stepId: add
+        operationName: "$sourceDescriptions.calc.Add"
+YAML);
+
+    $unknownWsdlOpDoc = $tempDir.'/bad-op-soap.arazzo.yaml';
+    file_put_contents($unknownWsdlOpDoc, <<<'YAML'
+arazzo: "1.2.0"
+info:
+  title: Unknown SOAP Op
+  version: "1.0"
+sourceDescriptions:
+  - name: calc
+    url: ./calculator.wsdl
+    type: wsdl
+workflows:
+  - workflowId: addWf
+    steps:
+      - stepId: add
+        operationName: "$sourceDescriptions.calc.NonExistentOperation"
+YAML);
+
+    $validProtoDoc = $tempDir.'/valid-proto.arazzo.yaml';
+    file_put_contents($validProtoDoc, <<<'YAML'
+arazzo: "1.2.0"
+info:
+  title: Valid Proto
+  version: "1.0"
+sourceDescriptions:
+  - name: calc
+    url: ./calculator.proto
+    type: protobuf
+workflows:
+  - workflowId: rpcWf
+    steps:
+      - stepId: callRpc
+        rpcMethod: "$sourceDescriptions.calc.CalculatorService/Add"
+        rpcProtocol: twirp
+YAML);
+
+    $unknownProtoOpDoc = $tempDir.'/bad-op-proto.arazzo.yaml';
+    file_put_contents($unknownProtoOpDoc, <<<'YAML'
+arazzo: "1.2.0"
+info:
+  title: Unknown Proto Op
+  version: "1.0"
+sourceDescriptions:
+  - name: calc
+    url: ./calculator.proto
+    type: protobuf
+workflows:
+  - workflowId: rpcWf
+    steps:
+      - stepId: callRpc
+        rpcMethod: "$sourceDescriptions.calc.CalculatorService/NonExistent"
+        rpcProtocol: twirp
+YAML);
+
+    $badProtoDoc = $tempDir.'/bad-proto.arazzo.yaml';
+    file_put_contents($badProtoDoc, <<<'YAML'
+arazzo: "1.2.0"
+info:
+  title: Bad Proto
+  version: "1.0"
+sourceDescriptions:
+  - name: calc
+    url: ./bad.proto
+    type: protobuf
+workflows:
+  - workflowId: rpcWf
+    steps:
+      - stepId: callRpc
+        rpcMethod: "$sourceDescriptions.calc.CalculatorService/Add"
+        rpcProtocol: twirp
+YAML);
+
+    try {
+        $tester = new CommandTester(new ValidateCommand());
+
+        expect($tester->execute(['file' => $validWsdlDoc, '--resolve-sources' => true]))->toBe(Command::SUCCESS)
+            ->and($tester->getDisplay())->toContain('✔ valid');
+
+        expect($tester->execute(['file' => $unknownWsdlOpDoc, '--resolve-sources' => true]))->toBe(Command::FAILURE)
+            ->and($tester->getDisplay())->toContain('step.wsdl_step');
+
+        expect($tester->execute(['file' => $validProtoDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::SUCCESS)
+            ->and($tester->getDisplay())->toContain('✔ valid');
+
+        expect($tester->execute(['file' => $unknownProtoOpDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::FAILURE)
+            ->and($tester->getDisplay())->toContain('step.rpc_step');
+
+        expect($tester->execute(['file' => $badProtoDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::FAILURE)
+            ->and($tester->getDisplay())->toContain('source.unparseable');
+    } finally {
+        array_map('unlink', glob($tempDir.'/*') ?: []);
+        @rmdir($tempDir);
+    }
+});

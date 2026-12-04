@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
+use Alama\Arazzo\Contracts\Data\EmbeddedSegment;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
+use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -14,17 +25,10 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
 use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Criteria\PayloadReplacer;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\StringInterpolator;
-use Alama\Arazzo\Expression\Data\EmbeddedSegment;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -43,6 +47,12 @@ final readonly class Expression implements ExpressionInterface
 
     private ExpressionEvaluatorRegistry $expressionRegistry;
 
+    private CriterionEvaluatorRegistry $criterionRegistry;
+
+    private SelectorPluginRegistry $selectorRegistry;
+
+    private EventDispatcherInterface $eventDispatcher;
+
     private CriteriaEvaluator $criteriaEvaluator;
 
     private StringInterpolator $stringInterpolator;
@@ -51,17 +61,19 @@ final readonly class Expression implements ExpressionInterface
         ?ExpressionEvaluatorRegistry $expressionRegistry = null,
         ?CriterionEvaluatorRegistry $criterionRegistry = null,
         ?EventDispatcherInterface $eventDispatcher = null,
+        ?SelectorPluginRegistry $selectorRegistry = null,
     ) {
-        $this->provider = new ExpressionDependencyProvider();
+        $this->selectorRegistry = $selectorRegistry ?? SelectorPluginRegistry::create();
+        $this->provider = new ExpressionDependencyProvider($this->selectorRegistry);
         $this->expressionRegistry = $expressionRegistry ?? ExpressionEvaluatorRegistry::create($this);
-        $criteriaRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::create($this);
-        $dispatcher = $eventDispatcher ?? new NullEventDispatcher();
+        $this->criterionRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::create($this);
+        $this->eventDispatcher = $eventDispatcher ?? new NullEventDispatcher();
 
         $this->criteriaEvaluator = new CriteriaEvaluator(
             $this,
             null,
-            $criteriaRegistry,
-            $dispatcher,
+            $this->criterionRegistry,
+            $this->eventDispatcher,
         );
         $this->stringInterpolator = new StringInterpolator($this);
     }
@@ -179,7 +191,7 @@ final readonly class Expression implements ExpressionInterface
 
     public function jsonPath(string $expression, array|object $data): mixed
     {
-        return $this->provider->getJsonPathEvaluator()->evaluate($expression, $data);
+        return $this->evaluateRawSelector(ExpressionType::JsonPath, $expression, $data);
     }
 
     public function jsonPointer(array $data, ?string $pointer): mixed
@@ -194,7 +206,7 @@ final readonly class Expression implements ExpressionInterface
         ?string $version = null,
         ?array $namespaces = null,
     ): mixed {
-        $plugin = SelectorPluginRegistry::create()->get($type);
+        $plugin = $this->selectorRegistry->get($type);
 
         if ($plugin === null) {
             throw SelectorEvaluationException::noPluginRegistered($type->value);
@@ -214,6 +226,48 @@ final readonly class Expression implements ExpressionInterface
 
     public function supportedSelectorVersions(ExpressionType $type): array
     {
-        return SelectorPluginRegistry::create()->supportedVersions($type);
+        return $this->selectorRegistry->supportedVersions($type);
+    }
+
+    public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static
+    {
+        $registry = $type !== null
+            ? $this->selectorRegistry->withPlugin($type, $plugin)
+            : $this->selectorRegistry->withPlugin($plugin);
+
+        $rebound = new self(
+            eventDispatcher: $this->eventDispatcher,
+            selectorRegistry: $registry,
+        );
+
+        foreach ($this->expressionRegistry->explicitPlugins() as $expressionPlugin) {
+            $rebound = $rebound->withExpressionPlugin($expressionPlugin);
+        }
+
+        foreach ($this->criterionRegistry->explicitPlugins() as $criterionPlugin) {
+            $rebound = $rebound->withCriterionPlugin($criterionPlugin);
+        }
+
+        return $rebound;
+    }
+
+    public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static
+    {
+        return new self(
+            $this->expressionRegistry->withPlugin($plugin),
+            $this->criterionRegistry,
+            $this->eventDispatcher,
+            $this->selectorRegistry,
+        );
+    }
+
+    public function withCriterionPlugin(CriterionEvaluatorPluginInterface $plugin): static
+    {
+        return new self(
+            $this->expressionRegistry,
+            $this->criterionRegistry->withPlugin($plugin),
+            $this->eventDispatcher,
+            $this->selectorRegistry,
+        );
     }
 }

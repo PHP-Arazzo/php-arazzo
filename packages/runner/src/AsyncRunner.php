@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
@@ -11,10 +13,7 @@ use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Async\AsyncExecutionGraphAssembler;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Execution\Data\AsyncConfig;
@@ -112,11 +111,6 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
     public function withExecutor(OperationExecutorPluginInterface $executor): static
     {
         return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withExecutor($executor)));
-    }
-
-    public function withOperationResolver(OperationResolverInterface $resolver): static
-    {
-        return new self($this->document, $this->expression, $this->config->withOptions($this->config->options->withOperationResolver($resolver)));
     }
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static

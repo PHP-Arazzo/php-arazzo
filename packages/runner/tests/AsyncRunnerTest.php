@@ -19,7 +19,6 @@ use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 
@@ -44,14 +43,14 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
 {
     return new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'async-stub';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -59,16 +58,14 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             return StepExecutionOutcome::resolved(200, ['step' => $step->stepId], ['ok' => true]);
         }
     };
 }
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('creates an immutable AsyncRunner implementing AsyncRunnerInterface with in-memory defaults', function (): void {
     $base = AsyncRunner::create();

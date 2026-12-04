@@ -16,27 +16,27 @@ Evans' first question: does the code speak one language?
 ### run vs execute vs invoke
 
 - **Execute**: `ExecuteStepJob`, `StepExecutedEvent` (2 types)
-- **Executor**: `AsOperationExecutorPlugin`, `AsyncApiStepExecutor`, `DefaultOpenApiExecutor`, `HttpStepExecutor` + 9 more (13 types)
+- **Executor**: `AsyncApiStepExecutor`, `DefaultOpenApiExecutor`, `HttpStepExecutor`, `OpenApiExecutorInterface` + 8 more (12 types)
 - **Invoke**: `SubWorkflowInvokeTargetResolvesRule`, `SubWorkflowInvoker` (2 types)
-- **Run**: `AsyncRunner`, `AsyncRunnerInterface`, `CliRunResult`, `CliRunner` + 17 more (21 types)
-- **Runner**: `AsyncRunner`, `AsyncRunnerInterface`, `CliRunner`, `Runner` + 5 more (9 types)
+- **Run**: `ArazzoRunnerBuilder`, `ArazzoRuntime`, `AsyncRunner`, `AsyncRunnerInterface` + 19 more (23 types)
+- **Runner**: `ArazzoRunnerBuilder`, `AsyncRunner`, `AsyncRunnerInterface`, `CliRunner` + 5 more (9 types)
 
 ### parse vs load vs decode
 
 - **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `NativeJsonDecoder` + 1 more (5 types)
-- **Loader**: `Loader`, `LoaderException`, `OpenApiDocumentLoader`, `ValidateConfigLoader` (4 types)
+- **Loader**: `DocumentLoader`, `Loader`, `LoaderException`, `OpenApiDocumentLoader` + 1 more (5 types)
 - **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 15 more (19 types)
 
 ### document vs definition vs spec
 
 - **Definition**: `DefinitionHydrationException`, `DefinitionRegistryInterface`, `DefinitionStoreInterface`, `InMemoryDefinitionStore` + 1 more (5 types)
-- **Document**: `ArazzoDocument`, `Document`, `DocumentArazzoVersionRule`, `DocumentInfoRequiredRule` + 7 more (11 types)
+- **Document**: `ArazzoDocument`, `Document`, `DocumentArazzoVersionRule`, `DocumentInfoRequiredRule` + 8 more (12 types)
 - **Spec**: `InvalidSpecVersionException`, `SpecVersion` (2 types)
 
 ### fetch vs resolve vs retrieve
 
 - **Fetcher**: `CachedFetcher`, `DefaultFetchers`, `HttpFetcher`, `LocalFetcher` + 2 more (6 types)
-- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 17 more (21 types)
+- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 15 more (19 types)
 
 ### state vs status
 
@@ -45,7 +45,7 @@ Evans' first question: does the code speak one language?
 
 ### registry vs store vs repository
 
-- **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 8 more (12 types)
+- **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 7 more (11 types)
 - **Repository**: `StoredWorkflowStateRepository`, `WorkflowStateRepositoryInterface` (2 types)
 - **Store**: `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge`, `ExecutionStoreInterface` + 7 more (11 types)
 
@@ -66,6 +66,7 @@ Evans' first question: does the code speak one language?
 | `Expression` | `Contracts\Spec\Expression`<br/>`Expression\Expression` | contracts, expression |
 | `Lexer` | `Expression\Criteria\Condition\Lexer`<br/>`Expression\Lexer` | expression |
 | `NormalizedOpenApiOperation` | `Contracts\Spec\NormalizedOpenApiOperation`<br/>`Document\NormalizedOpenApiOperation` | contracts, document |
+| `ObservabilityContext` | `Contracts\Composition\ObservabilityContext`<br/>`Runner\Execution\Data\ObservabilityContext` | contracts, runner |
 | `Parser` | `Expression\Criteria\Condition\Parser`<br/>`Expression\JsonPath\Parser`<br/>`Expression\Parser`<br/>`Document\Parser\Parser` | expression, document |
 | `ParserInterface` | `Expression\Criteria\Condition\ParserInterface`<br/>`Expression\Interfaces\ParserInterface` | expression |
 | `ResolvedOperation` | `Contracts\Spec\ResolvedOperation`<br/>`Document\ResolvedOperation` | contracts, document |

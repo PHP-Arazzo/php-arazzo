@@ -6,13 +6,13 @@ namespace Alama\Arazzo\Expression\Registries;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Expression\Exceptions\InvalidSelectorPluginException;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use ReflectionClass;
 
 /**
- * Internal strategy registry for selector plugins inside `arazzo-expression`.
+ * Per-instance strategy registry for selector plugins inside `arazzo-expression`.
  *
  * Plugins are keyed by {@see ExpressionType}; last-registered wins when a
  * custom implementation replaces a built-in type. Auto-discovers
@@ -23,13 +23,15 @@ use ReflectionClass;
  */
 final class SelectorPluginRegistry
 {
-    private static ?self $instance = null;
-
     /** @var array<string, SelectorPluginInterface> */
     private array $plugins = [];
 
-    private function __construct()
+    private function __construct(bool $discover = true)
     {
+        if (!$discover) {
+            return;
+        }
+
         foreach (PluginDiscovery::instantiate(AsSelectorPlugin::class) as $plugin) {
             if ($plugin instanceof SelectorPluginInterface) {
                 $this->register($plugin);
@@ -39,12 +41,25 @@ final class SelectorPluginRegistry
 
     public static function create(): self
     {
-        return self::$instance ??= new self();
+        return new self();
     }
 
-    public static function reset(): void
+    public function snapshot(): self
     {
-        self::$instance = null;
+        $copy = new self(discover: false);
+        $copy->plugins = $this->plugins;
+
+        return $copy;
+    }
+
+    public function withPlugin(
+        ExpressionType|SelectorPluginInterface $typeOrPlugin,
+        ?SelectorPluginInterface $plugin = null,
+    ): self {
+        $copy = $this->snapshot();
+        $copy->register($typeOrPlugin, $plugin);
+
+        return $copy;
     }
 
     public function register(

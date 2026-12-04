@@ -19,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
@@ -102,12 +101,4 @@ it('sync and queue-driven adapters agree on terminal status and step spend', fun
     expect($syncResult->status)->toBe(ExecutionStatus::Succeeded)
         ->and($cliResult->status)->toBe($syncResult->status->value)
         ->and($syncResult->stepsSpent)->toBeGreaterThanOrEqual(2);
-});
-
-beforeEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
 });

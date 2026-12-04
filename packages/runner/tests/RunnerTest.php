@@ -21,7 +21,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
@@ -72,14 +71,14 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
             private readonly array $outputs,
         ) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'stub-executor';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -87,16 +86,14 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             return StepExecutionOutcome::resolved($this->status, $this->outputs, ['status' => 'ok']);
         }
     };
 }
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
 
 it('creates a protocol-agnostic Runner implementing RunnerInterface via Runner::create()', function (): void {
     $runner = Runner::create();
@@ -160,16 +157,39 @@ it('skips preflight when disabled via ExecutionPolicy::default()->withPreflight(
     expect($result->isSucceeded())->toBeTrue();
 });
 
-it('runs operation resolution preflight when operation resolvers are registered', function (): void {
-    $resolver = Mockery::mock(OperationResolverInterface::class);
-    $resolver->shouldReceive('supportsStep')->andReturn(false);
+it('runs executor preflight when executors are registered', function (): void {
+    $unsupportedExecutor = new class() implements OperationExecutorPluginInterface
+    {
+        public function protocol(): string
+        {
+            return 'custom';
+        }
+
+        public function isFallback(): bool
+        {
+            return false;
+        }
+
+        public function supports(Step $step, ArazzoDocument $document): bool
+        {
+            return false;
+        }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
+        public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+        {
+            return StepExecutionOutcome::resolved(200, [], []);
+        }
+    };
 
     $validation = Runner::create()
-        ->withOperationResolver($resolver)
+        ->withExecutor($unsupportedExecutor)
         ->preflight(runnerTestDocument());
 
     expect($validation->isValid())->toBeFalse()
-        ->and($validation->errors[0]->code)->toBe('preflight.no_resolver');
+        ->and($validation->errors[0]->code)->toBe('preflight.no_executor')
+        ->and(method_exists(RunnerInterface::class, 'withOperationResolver'))->toBeFalse();
 });
 
 it('emits public PSR-14 lifecycle events with injected PSR-20 clock timestamps, traces spans, and logs', function (): void {
@@ -284,20 +304,22 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
         /** @param array<string, ?SourcePolicy> $seen */
         public function __construct(private array &$seen) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'inspect';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {

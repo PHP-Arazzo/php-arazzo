@@ -27,8 +27,7 @@ $document = Document::create()->load('workflow.arazzo.yaml');
 $http = HttpProtocol::create();
 
 $runner = Runner::create()
-    ->withExecutor($http->executor())
-    ->withOperationResolver($http->resolver());
+    ->withExecutor($http->executor());
 
 $result = $runner->run($document, 'loginAndFetchPets', ['username' => 'alice']);
 
@@ -131,17 +130,9 @@ Lifecycle events under `Alama\Arazzo\Runner\Events\` (emitted via PSR-14):
 - `StepStartedEvent`, `StepExecutedEvent`, `StepRetriedEvent`, `StepFailedEvent`
 - `CorrelationPendingEvent`, `CorrelationResumedEvent`
 
-### 4. Global vs. Per-Instance Protocol Executors
+### 4. Protocol Executors & Multi-Protocol Preflight
 
-Framework service providers can register DI-resolved `OperationExecutorPluginInterface` plugins once globally via [`OperationExecutorRegistry`](src/Registries/OperationExecutorRegistry.php):
-
-```php
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
-
-OperationExecutorRegistry::create()->register($httpExecutor);
-```
-
-Per-instance `withExecutor()` calls layer on top of the global registry without mutating it. `SubWorkflowStepExecutor` is automatically wired per execution graph.
+Register any number of `OperationExecutorPluginInterface` implementations via `withExecutor()` (or let `Arazzo::create()` auto-discover installed `#[AsProtocolPlugin]` packages). Each executor owns both step execution (`execute()`) and preflight operation resolution (`preflight()`), while `SubWorkflowStepExecutor` is automatically wired per execution graph.
 
 ### 5. Exceptions
 

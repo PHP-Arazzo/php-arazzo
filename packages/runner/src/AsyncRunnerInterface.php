@@ -10,7 +10,6 @@ use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\InvalidSourcePolicyException;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -75,8 +74,6 @@ interface AsyncRunnerInterface
     public function withPolicy(ExecutionPolicy $policy): static;
 
     public function withExecutor(OperationExecutorPluginInterface $executor): static;
-
-    public function withOperationResolver(OperationResolverInterface $resolver): static;
 
     public function withEventDispatcher(EventDispatcherInterface $dispatcher): static;
 

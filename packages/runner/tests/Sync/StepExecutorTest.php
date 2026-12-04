@@ -23,11 +23,10 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use cebe\openapi\spec\OpenApi;
 use cebe\openapi\spec\Operation;
@@ -66,10 +65,6 @@ function createMockDocumentResolver(): OpenApiOperationResolver
     return $mock;
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('throws ExecutionException when no OperationExecutorPluginInterface supports the step', function (): void {
     $executor = new StepExecutor(Expression::create());
     $step = StepFactory::http('orphan-step', null, new StepFlow(), new StepIo(), 'op');
@@ -80,20 +75,22 @@ it('throws ExecutionException when no OperationExecutorPluginInterface supports 
 it('throws ExecutionException when a plugin returns a suspended outcome in sync mode', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'suspending';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -110,20 +107,22 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
 it('evaluates declared step outputs when a custom plugin returns only a response body', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'body-only';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
