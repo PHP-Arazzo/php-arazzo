@@ -877,6 +877,21 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function missingPluginInstance(): self`
 - `public static function undeterminableType(): self`
 
+#### `JsonPathFilterSyntaxException` class
+- `public static function invalidArgumentType(string $name, int $position, string $expected): self`
+- `public static function invalidFunctionArity(string $name, int $expected, int $actual): self`
+- `public static function literalAsTestExpr(): self`
+- `public static function logicalInComparison(string $name): self`
+- `public static function nonSingularComparison(): self`
+- `public static function valueAsTestExpr(string $name): self`
+
+#### `JsonPathLexicalException` class
+- `public static function invalidEscape(string $sequence): self`
+- `public static function invalidNumber(string $raw): self`
+- `public static function invalidUnicodeEscape(string $sequence): self`
+- `public static function unescapedControlChar(int $codepoint): self`
+- `public static function unterminatedString(): self`
+
 #### `JsonPathSyntaxException` class
 - `public static function expectedFieldAfterCurrent(): self`
 - `public static function expectedFieldInPath(): self`
@@ -891,6 +906,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `SelectorEvaluationException` class
 - `public static function atLocation(self $previous, string $location): self`
+- `public static function invalidXpath(string $selector, string $reason = '', string $location = '/'): self`
 - `public static function jsonPathBudgetExceeded(string $limitName, string $location = '/'): self`
 - `public static function noPluginRegistered(string $type, string $location = ''): self`
 - `public static function unsupportedJsonPathVersion(string $requested, array $supported, string $location = '/'): self`

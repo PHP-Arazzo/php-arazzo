@@ -113,7 +113,7 @@ quadrantChart
 | `contracts/Interfaces` | 0.11 | 56 | 21 | 100% |
 | `contracts/Observability` | 0.00 | 11 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 13 | 5 | 100% |
-| `contracts/Spec` | 0.04 | 331 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 332 | 61 | 100% |
 | `contracts/State` | 0.09 | 96 | 4 | 100% |
 | `contracts/Support` | 0.00 | 13 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
@@ -128,12 +128,12 @@ quadrantChart
 | `engine/Runtime` | 0.60 | 24 | 21 | 100% |
 | `expression/Ast` | 0.33 | 12 | 15 | 80% |
 | `expression/Criteria` | 0.90 | 99 | 36 | 100% |
-| `expression/Data` | 0.18 | 41 | 6 | 100% |
+| `expression/Data` | 0.18 | 42 | 6 | 100% |
 | `expression/Enum` | 0.00 | 11 | 3 | 100% |
-| `expression/Exceptions` | 0.09 | 22 | 4 | 100% |
+| `expression/Exceptions` | 0.09 | 23 | 6 | 100% |
 | `expression/Interfaces` | 0.56 | 9 | 2 | 100% |
 | `expression/Internal` | 0.78 | 1 | 6 | 17% |
-| `expression/JsonPath` | 0.67 | 66 | 9 | 100% |
+| `expression/JsonPath` | 0.67 | 68 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 28 | 20 | 100% |
 | `expression/Policy` | 0.00 | 4 | 1 | 100% |
 | `expression/Registries` | 0.62 | 5 | 1 | 100% |

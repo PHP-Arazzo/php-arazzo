@@ -17,7 +17,7 @@ xychart-beta
     bar [57, 56, 35, 32, 30, 28, 25, 21, 21, 18, 18, 17]
 ```
 
-Analyzed 689 total file-touches across 76 modules.
+Analyzed 693 total file-touches across 76 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -41,20 +41,20 @@ Analyzed 689 total file-touches across 76 modules.
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `expression:Internal` | 10 | 1% | 885 | 11.3 |
 | `document:Plugins` | 9 | 1% | 3,454 | 2.6 |
+| `expression:Exceptions` | 9 | 1% | 311 | 28.9 |
 | `protocol-http:Resolver` | 9 | 1% | 616 | 14.6 |
 | `protocol-rpc:Execution` | 9 | 1% | 177 | 50.8 |
 | `contracts:State` | 8 | 1% | 1,242 | 6.4 |
+| `expression:Xpath` | 8 | 1% | 226 | 35.4 |
 | `contracts:Exceptions` | 7 | 1% | 378 | 18.5 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
-| `expression:Exceptions` | 7 | 1% | 225 | 31.1 |
-| `expression:Xpath` | 7 | 1% | 173 | 40.5 |
+| `expression:JsonPath` | 7 | 1% | 2,210 | 3.2 |
 | `protocol-rpc:Normalizer` | 7 | 1% | 604 | 11.6 |
 | `protocol-soap:Plugins` | 7 | 1% | 864 | 8.1 |
 | `runner:Policy` | 7 | 1% | 177 | 39.5 |
 | `runner:Preflight` | 7 | 1% | 304 | 23 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
-| `expression:JsonPath` | 6 | 1% | 1,577 | 3.8 |
 | `expression:Registries` | 6 | 1% | 113 | 53.1 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |

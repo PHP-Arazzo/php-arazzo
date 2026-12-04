@@ -41,6 +41,17 @@ final class SelectorEvaluationException extends ArazzoException
         );
     }
 
+    public static function invalidXpath(string $selector, string $reason = '', string $location = '/'): self
+    {
+        $suffix = $reason !== '' ? ": {$reason}" : '';
+
+        return new self(
+            "Invalid XPath expression '{$selector}'{$suffix}",
+            $location,
+            'selector.invalid_xpath',
+        );
+    }
+
     public static function jsonPathBudgetExceeded(string $limitName, string $location = '/'): self
     {
         return new self(

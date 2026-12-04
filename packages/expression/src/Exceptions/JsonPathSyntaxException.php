@@ -6,7 +6,7 @@ namespace Alama\Arazzo\Expression\Exceptions;
 
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 
-final class JsonPathSyntaxException extends ArazzoException
+class JsonPathSyntaxException extends ArazzoException
 {
     public static function unexpectedTrailingTokens(): self
     {
