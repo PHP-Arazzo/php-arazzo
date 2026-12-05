@@ -43,15 +43,15 @@ targets. Regenerated before every commit.
 | `expression:Criteria` | 36 | 2301 | 1 | 9 | 0.90 |  |
 | `expression:Data` | 6 | 401 | 18 | 4 | 0.18 |  |
 | `expression:Enum` | 3 | 76 | 7 | 0 | 0.00 |  |
-| `expression:Exceptions` | 4 | 221 | 10 | 1 | 0.09 |  |
+| `expression:Exceptions` | 6 | 305 | 10 | 1 | 0.09 |  |
 | `expression:Interfaces` | 2 | 61 | 4 | 5 | 0.56 |  |
 | `expression:Internal` | 6 | 879 | 2 | 7 | 0.78 |  |
-| `expression:JsonPath` | 9 | 1568 | 1 | 2 | 0.67 |  |
+| `expression:JsonPath` | 16 | 2194 | 1 | 2 | 0.67 |  |
 | `expression:Plugins` | 20 | 1596 | 0 | 13 | 1.00 |  |
 | `expression:Policy` | 1 | 36 | 1 | 0 | 0.00 |  |
 | `expression:Registries` | 1 | 112 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
-| `expression:Xpath` | 3 | 170 | 2 | 2 | 0.50 |  |
+| `expression:Xpath` | 3 | 223 | 2 | 2 | 0.50 |  |
 | `(expression root)` | 10 | 1128 | 17 | 15 | 0.47 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 307 | 4 | 2 | 0.33 |  |
@@ -94,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 884 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 333 | 5 | 11 | 0.69 |  |
 
-Total cross-module edges: **1895**
+Total cross-module edges: **1898**
 
 ## Most entangled module pairs
 

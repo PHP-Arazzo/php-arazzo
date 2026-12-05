@@ -7,67 +7,108 @@ namespace Alama\Arazzo\Expression\JsonPath;
 /**
  * Tokenizes an RFC 9535 JSONPath expression.
  *
+ * Delegates string literal decoding to {@see StringUnescaper} and numeric
+ * literal scanning to {@see NumberScanner}.
+ *
  * @internal stays out of the advertised contract; consumed by Parser.
  */
 final class Tokenizer
 {
+    private const array SINGLE_CHARS = [
+        '$' => ['ROOT', '$'],
+        '@' => ['CURRENT', '@'],
+        '[' => ['LBRACKET', '['],
+        ']' => ['RBRACKET', ']'],
+        ',' => ['COMMA', ','],
+        ':' => ['COLON', ':'],
+        '(' => ['LPAREN', '('],
+        ')' => ['RPAREN', ')'],
+    ];
+
+    private const array TWO_CHAR_OPS = ['==', '!=', '<=', '>=', '&&', '||'];
+
+    private readonly StringUnescaper $strings;
+
+    private readonly NumberScanner $numbers;
+
+    public function __construct(?StringUnescaper $strings = null, ?NumberScanner $numbers = null)
+    {
+        $this->strings = $strings ?? new StringUnescaper();
+        $this->numbers = $numbers ?? new NumberScanner();
+    }
+
+    /**
+     * @return list<array{0: string, 1: string|float|null}>
+     */
     public function tokenize(string $expression): array
     {
         /** @var list<array{0: string, 1: string|float|null}> $tokens */
         $tokens = [];
-        $length = strlen($expression);
+        $len = strlen($expression);
         $i = 0;
 
-        while ($i < $length) {
-            $ch = $expression[$i];
-
-            if ($this->isWhitespace($ch)) {
+        while ($i < $len) {
+            if ($this->isWhitespace($expression[$i])) {
                 $i++;
 
                 continue;
             }
 
-            $matched = $this->matchSingleChar($ch, $tokens, $i, $length, $expression);
-            if ($matched !== null) {
-                $i = $matched;
-
-                continue;
-            }
-
-            $matched = $this->matchString($expression, $i, $length, $tokens);
-            if ($matched !== null) {
-                $i = $matched;
-
-                continue;
-            }
-
-            $matched = $this->matchNumber($expression, $i, $length, $tokens);
-            if ($matched !== null) {
-                $i = $matched;
-
-                continue;
-            }
-
-            $matched = $this->matchWord($expression, $i, $length, $tokens);
-            if ($matched !== null) {
-                $i = $matched;
-
-                continue;
-            }
-
-            $matched = $this->matchOperator($expression, $i, $length, $tokens);
-            if ($matched !== null) {
-                $i = $matched;
-
-                continue;
-            }
-
-            // Unknown character: treat as single-char operator.
-            $tokens[] = ['OP', $ch];
-            $i++;
+            $i = $this->nextToken($expression, $i, $len, $tokens);
         }
 
         return $tokens;
+    }
+
+    /**
+     * @param  list<array{0: string, 1: string|float|null}>  $tokens
+     */
+    private function nextToken(string $expr, int $i, int $len, array &$tokens): int
+    {
+        $ch = $expr[$i];
+
+        if (isset(self::SINGLE_CHARS[$ch])) {
+            $tokens[] = self::SINGLE_CHARS[$ch];
+
+            return $i + 1;
+        }
+
+        if ($ch === '.') {
+            return $this->matchDot($expr, $i, $len, $tokens);
+        }
+
+        if ($ch === '"' || $ch === "'") {
+            [$decoded, $next] = $this->strings->scan($expr, $i, $len);
+            $tokens[] = ['STRING', $decoded];
+
+            return $next;
+        }
+
+        return $this->matchComplex($expr, $i, $len, $tokens);
+    }
+
+    /**
+     * @param  list<array{0: string, 1: string|float|null}>  $tokens
+     */
+    private function matchComplex(string $expr, int $i, int $len, array &$tokens): int
+    {
+        $number = $this->numbers->scan($expr, $i, $len);
+        if ($number !== null) {
+            $tokens[] = [$number[0], $number[1]];
+
+            return $number[2];
+        }
+
+        $matched = $this->matchWord($expr, $i, $len, $tokens)
+            ?? $this->matchOperator($expr, $i, $tokens);
+
+        if ($matched !== null) {
+            return $matched;
+        }
+
+        $tokens[] = ['OP', $expr[$i]];
+
+        return $i + 1;
     }
 
     private function isWhitespace(string $ch): bool
@@ -75,125 +116,65 @@ final class Tokenizer
         return $ch === ' ' || $ch === "\t" || $ch === "\n" || $ch === "\r";
     }
 
-    private function matchSingleChar(string $ch, array &$tokens, int &$i, int $length, string $expression): ?int
+    /**
+     * @param  list<array{0: string, 1: string|float|null}>  $tokens
+     */
+    private function matchDot(string $expr, int $i, int $len, array &$tokens): int
     {
-        $map = [
-            '$' => ['ROOT', '$'],
-            '@' => ['CURRENT', '@'],
-            '[' => ['LBRACKET', '['],
-            ']' => ['RBRACKET', ']'],
-            ',' => ['COMMA', ','],
-            ':' => ['COLON', ':'],
-            '(' => ['LPAREN', '('],
-            ')' => ['RPAREN', ')'],
-        ];
-
-        if (array_key_exists($ch, $map)) {
-            $tokens[] = $map[$ch];
-            $i++;
-
-            return $i;
-        }
-
-        if ($ch === '.') {
-            return $this->matchDot($expression, $i, $length, $tokens);
-        }
-
-        return null;
-    }
-
-    private function matchDot(string $expression, int &$i, int $length, array &$tokens): int
-    {
-        $i++;
-        if ($i < $length && $expression[$i] === '.') {
-            $i++;
+        if ($i + 1 < $len && $expr[$i + 1] === '.') {
             $tokens[] = ['RECURSIVE_DESCENT', '..'];
-        } else {
-            $tokens[] = ['DOT', '.'];
+
+            return $i + 2;
         }
 
-        return $i;
+        $tokens[] = ['DOT', '.'];
+
+        return $i + 1;
     }
 
-    private function matchString(string $expression, int &$i, int $length, array &$tokens): ?int
+    /**
+     * @param  list<array{0: string, 1: string|float|null}>  $tokens
+     */
+    private function matchWord(string $expr, int $start, int $len, array &$tokens): ?int
     {
-        $ch = $expression[$i];
-        if ($ch !== '"' && $ch !== "'") {
+        if (!$this->isNameFirst($expr[$start])) {
             return null;
         }
 
-        $quote = $ch;
-        $i++;
-        $start = $i;
-        while ($i < $length && $expression[$i] !== $quote) {
-            if ($expression[$i] === '\\') {
-                $i += 2;
-
-                continue;
-            }
+        $i = $start + 1;
+        while ($i < $len && $this->isNameChar($expr[$i])) {
             $i++;
         }
-        $tokens[] = ['STRING', substr($expression, $start, $i - $start)];
-        if ($i < $length) {
-            $i++; // skip closing quote
-        }
+
+        $tokens[] = ['WORD', substr($expr, $start, $i - $start)];
 
         return $i;
     }
 
-    private function matchNumber(string $expression, int &$i, int $length, array &$tokens): ?int
+    private function isNameFirst(string $ch): bool
     {
-        $ch = $expression[$i];
-        $isNegative = $ch === '-';
-        $digitPos = $isNegative ? $i + 1 : $i;
+        return ctype_alpha($ch) || $ch === '_' || ord($ch) >= 0x80;
+    }
 
-        if ($digitPos >= $length || !$this->isDigit($expression[$digitPos])) {
+    private function isNameChar(string $ch): bool
+    {
+        return ctype_alnum($ch) || $ch === '_' || ord($ch) >= 0x80;
+    }
+
+    /**
+     * @param  list<array{0: string, 1: string|float|null}>  $tokens
+     */
+    private function matchOperator(string $expr, int $i, array &$tokens): ?int
+    {
+        if (!isset($expr[$i + 1])) {
             return null;
         }
 
-        $start = $i;
-        $i = $digitPos;
-        while ($i < $length && $this->isDigit($expression[$i])) {
-            $i++;
-        }
-        $tokens[] = ['NUMBER', (float) substr($expression, $start, $i - $start)];
-
-        return $i;
-    }
-
-    private function isDigit(string $ch): bool
-    {
-        return $ch >= '0' && $ch <= '9';
-    }
-
-    private function matchWord(string $expression, int &$i, int $length, array &$tokens): ?int
-    {
-        $ch = $expression[$i];
-        if (!ctype_alpha($ch) && $ch !== '_') {
-            return null;
-        }
-
-        $start = $i;
-        while ($i < $length && (ctype_alnum($expression[$i]) || $expression[$i] === '_')) {
-            $i++;
-        }
-        $tokens[] = ['WORD', substr($expression, $start, $i - $start)];
-
-        return $i;
-    }
-
-    private function matchOperator(string $expression, int &$i, int $length, array &$tokens): ?int
-    {
-        if (!isset($expression[$i + 1])) {
-            return null;
-        }
-
-        $two = $expression[$i].$expression[$i + 1];
-        if (in_array($two, ['==', '!=', '<=', '>=', '&&', '||', '=~'], true)) {
+        $two = $expr[$i].$expr[$i + 1];
+        if (in_array($two, self::TWO_CHAR_OPS, true)) {
             $tokens[] = ['OP', $two];
-            $i += 2;
 
-            return $i;
+            return $i + 2;
         }
 
         return null;

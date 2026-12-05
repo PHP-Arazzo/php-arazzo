@@ -31,10 +31,12 @@ final class Rfc9535Engine implements SelectorContext
 
     private PredicateEvaluator $predicateEvaluator;
 
+    private mixed $currentRoot = null;
+
     public function __construct(private JsonPathBudget $budget = new JsonPathBudget())
     {
         $this->steps = new SelectorSteps($this, $budget);
-        $this->predicateEvaluator = new PredicateEvaluator($budget, new JsonPathFunctions());
+        $this->predicateEvaluator = new PredicateEvaluator($budget, new JsonPathFunctions($this));
     }
 
     /**
@@ -48,12 +50,20 @@ final class Rfc9535Engine implements SelectorContext
 
         $tokens = (new Tokenizer())->tokenize($expression);
         $parser = new Parser($tokens);
-        /** @var array{kind: string, steps: list<array<array-key, mixed>>}  $ast */
+        /** @var array{kind: string, steps: list<array<array-key, mixed>>} $ast */
         $ast = $parser->parse();
 
+        $normalized = $this->normalizeRoot($data);
         $visited = 0;
-        /** @var list<array<array-key, mixed>>  $results */
-        $results = $this->select($ast, $this->normalizeRoot($data), '$', $visited, 0);
+
+        $previousRoot = $this->currentRoot;
+        $this->currentRoot = $normalized[0];
+        try {
+            /** @var list<array<array-key, mixed>> $results */
+            $results = $this->select($ast, $normalized, '$', $visited, 0);
+        } finally {
+            $this->currentRoot = $previousRoot;
+        }
 
         if (count($results) > $this->budget->maxResultSetSize) {
             throw SelectorEvaluationException::jsonPathBudgetExceeded('resultSetSize');
@@ -109,7 +119,7 @@ final class Rfc9535Engine implements SelectorContext
 
             foreach ($current as $node) {
                 $this->budget->touchNode($visited);
-                /** @var array<array-key, mixed>  $step */
+                /** @var array<array-key, mixed> $step */
                 $step = $rawStep;
                 $next = array_merge($next, $this->applyStep($step, $node, $path, $visited, $depth));
             }
@@ -127,7 +137,7 @@ final class Rfc9535Engine implements SelectorContext
     private function applyStep(array $step, mixed $node, string $path, int &$visited, int $depth): array
     {
         $kind = $step['kind'];
-        /** @var array{name?: string, index?: int, start?: int|null, end?: int|null, step?: int|null, child?: array<array-key, mixed>, predicate?: array<array-key, mixed>, parts?: list<array<array-key, mixed>>}  $step */
+        /** @var array{name?: string, index?: int, start?: int|null, end?: int|null, step?: int|null, child?: array<array-key, mixed>, predicate?: array<array-key, mixed>, parts?: list<array<array-key, mixed>>} $step */
 
         return match ($kind) {
             'child' => $this->steps->child($node, $step['name'] ?? ''),
@@ -141,14 +151,28 @@ final class Rfc9535Engine implements SelectorContext
             ),
             'wildcard' => $this->steps->wildcard($node, $visited),
             'slice' => $this->steps->slice($node, $step, $visited),
-            'filter' => $this->predicateEvaluator->filter(
+            'filter' => $this->applyFilter(
                 /** @var array<array-key, mixed> */ ($step['predicate'] ?? []),
                 $node,
                 $visited,
+                $depth,
             ),
             'union' => $this->applyUnion($step, $node, $path, $visited, $depth),
             default => [],
         };
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $predicate
+     * @return list<array<array-key, mixed>>
+     */
+    private function applyFilter(array $predicate, mixed $node, int &$visited, int $depth): array
+    {
+        $ctx = new FilterContext($this->currentRoot, $visited, $depth);
+        $matched = $this->predicateEvaluator->filter($predicate, $node, $ctx);
+        $visited = $ctx->visited;
+
+        return $matched;
     }
 
     /**
@@ -157,15 +181,15 @@ final class Rfc9535Engine implements SelectorContext
      */
     private function applyUnion(array $step, mixed $node, string $path, int &$visited, int $depth): array
     {
-        /** @var list<array<array-key, mixed>>  $parts */
+        /** @var list<array<array-key, mixed>> $parts */
         $parts = $step['parts'] ?? [];
         $out = [];
 
-        /** @var list<array<array-key, mixed>>  $nodeArr */
+        /** @var list<array<array-key, mixed>> $nodeArr */
         $nodeArr = [$node];
 
         foreach ($parts as $rawPart) {
-            /** @var array<array-key, mixed>  $part */
+            /** @var array<array-key, mixed> $part */
             $part = $rawPart;
             $out = array_merge(
                 $out,
@@ -179,7 +203,7 @@ final class Rfc9535Engine implements SelectorContext
             );
         }
 
-        /** @var list<array<array-key, mixed>>  $out */
+        /** @var list<array<array-key, mixed>> $out */
         return $out;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Expression;
 
 use Alama\Arazzo\Expression\Data\JsonPathBudget;
+use Alama\Arazzo\Expression\Exceptions\JsonPathSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
@@ -77,7 +78,7 @@ it('implements count function in filter selectors (R1)', function () {
 
     $evaluator = new JsonPathEvaluator();
 
-    $result = $evaluator->evaluate('$..book[?count(@) > 1]', $data);
+    $result = $evaluator->evaluate('$..book[?count(@.*) > 1]', $data);
     expect($result)->toBe([
         ['price' => 10, 'title' => 'A'],
         ['price' => 20, 'title' => 'B'],
@@ -97,24 +98,22 @@ it('supports full filter grammar: logical operators and existence tests (R2)', f
 
     $evaluator = new JsonPathEvaluator();
 
-    $result = $evaluator->evaluate('$..book[?(@.price > 10 && exists(@.title))]', $data);
+    $result = $evaluator->evaluate('$..book[?(@.price > 10 && @.title)]', $data);
     expect($result)->toBe(['price' => 20, 'title' => 'B']);
 });
 
 it('supports nested filters in correct scope (R2)', function () {
     $data = [
-        'store' => [
-            'book' => [
-                ['price' => 10, 'title' => 'A'],
-                ['price' => 20, 'title' => 'B'],
-            ],
+        'orders' => [
+            ['id' => 1, 'items' => [['price' => 5], ['price' => 8]]],
+            ['id' => 2, 'items' => [['price' => 20, 'title' => 'B']]],
         ],
     ];
 
     $evaluator = new JsonPathEvaluator();
 
-    $result = $evaluator->evaluate('$..book[?(@.price > 10)][?(@.title == "B")]', $data);
-    expect($result)->toBe(['price' => 20, 'title' => 'B']);
+    $result = $evaluator->evaluate('$.orders[?@.items[?@.price > 10 && @.title == "B"]].id', $data);
+    expect($result)->toBe(2);
 });
 
 it('matches classic engine on corpus selectors (S5 regression)', function () {
@@ -147,18 +146,16 @@ it('matches classic engine on corpus selectors (S5 regression)', function () {
         ['category' => 'fiction', 'author' => 'Herman Melville', 'title' => 'Moby Dick', 'price' => 8.99],
     ]);
 
-    // BNPL corpus selector: $[?count(@.products) > 0]
-    expect($evaluator->evaluate('$[?count(@.products) > 0]', ['products' => ['a', 'b']]))->toBe([
+    // Strict RFC 9535 count() on nodelist and member existence on array elements
+    expect($evaluator->evaluate('$[?count(@.products[*]) > 0]', [['products' => ['a', 'b']], ['products' => []]]))->toBe([
         'products' => ['a', 'b'],
     ]);
 
-    // BNPL corpus selector: $[?count(@.products) == 0]
-    expect($evaluator->evaluate('$[?count(@.products) == 0]', ['products' => []]))->toBe([
+    expect($evaluator->evaluate('$[?count(@.products[*]) == 0]', [['products' => ['a', 'b']], ['products' => []]]))->toBe([
         'products' => [],
     ]);
 
-    // OAuth corpus selector: $[?@.access_token != null]
-    expect($evaluator->evaluate('$[?@.access_token != null]', ['access_token' => 'tok123']))->toBe([
+    expect($evaluator->evaluate('$[?@.access_token != null && @.access_token]', [['access_token' => 'tok123'], ['access_token' => null], ['other' => 1]]))->toBe([
         'access_token' => 'tok123',
     ]);
 });
@@ -335,38 +332,42 @@ it('defaults() static builder returns the issue-specified budgets', function () 
 it('rejects malformed jsonpath expressions', function (string $expression): void {
     $evaluator = new JsonPathEvaluator();
 
-    try {
-        $evaluator->evaluate($expression, []);
-        expect(true)->toBeFalse();
-    } catch (\RuntimeException $e) {
-        expect($e->getMessage())->not->toBeEmpty();
-    }
+    expect(fn () => $evaluator->evaluate($expression, []))
+        ->toThrow(JsonPathSyntaxException::class);
 })->with([
-    '$..book @',            // trailing tokens -> break then trailing-token throw
-    '$.',                   // dot with no member -> 'Expected member name after dot'
-    '$..(',                 // '..' with no member -> 'Expected member name after ..'
-    '$[abc]',               // unsupported bracket content -> 'Unsupported bracket content'
-    '$[?(@.foo)]',          // @. then field is fine; covered below
-    '$[?(@.)]',             // @. with no field -> 'Expected field name after @.'
-    '$[?(.)]',              // leading dot in filter -> parsePathExpression via DOT
-    '$[?(.x != null)]',     // path expression via dot in comparison
-    '$[?(@.price > 10 || @.price < 5)]',   // logical ||
-    '$[?(!(@.price > 10))]',              // grouping + not
-    '$[?(@.price == 10 && @.price < 20 || @.price == 30)]',  // mixed && and ||
-    '$[?(@.title =~ "^S.*")]',            // regex operator
-    '$[?(@.price <= 15)]',                // <=
-    '$[?(@.price >= 15)]',                // >=
-    '$[?(@.price != 15)]',                // !=
-    '$[?(@.x == null)]',                  // null literal
-    '$[?(@.x == true)]',                  // true literal
-    '$[?(@.x == false)]',                 // false literal
-    '$[?exists(@.title)]',                // exists
-    '$[?length(@.tags) > 0]',             // length
-    '$[?count(@.tags) > 0]',              // count multiple not needed
-    '$[?value(@.price) > 10]',            // value
-    '$[?match(@.title, "^S")]',           // match two args
-    '$[?search(@.title, "S")]',           // search two args
-    '$[?length(@) > 1 && count(@) > 0]',  // two functions + &&
+    '$..book @',
+    '$.',
+    '$..(',
+    '$[abc]',
+    '$[?(@.)]',
+    '$[?(.)]',
+    '$[?(.x != null)]',
+    '$[?(@.title =~ "^S.*")]',
+    '$[?exists(@.title)]',
+]);
+
+/** @param  string  $expression  */
+it('parses valid RFC 9535 filter expressions cleanly over empty data', function (string $expression): void {
+    $evaluator = new JsonPathEvaluator();
+
+    expect($evaluator->evaluate($expression, []))->toBe([]);
+})->with([
+    '$[?(@.foo)]',
+    '$[?(@.price > 10 || @.price < 5)]',
+    '$[?(!(@.price > 10))]',
+    '$[?(@.price == 10 && @.price < 20 || @.price == 30)]',
+    '$[?(@.price <= 15)]',
+    '$[?(@.price >= 15)]',
+    '$[?(@.price != 15)]',
+    '$[?(@.x == null)]',
+    '$[?(@.x == true)]',
+    '$[?(@.x == false)]',
+    '$[?length(@.tags) > 0]',
+    '$[?count(@.tags) > 0]',
+    '$[?value(@.price) > 10]',
+    '$[?match(@.title, "S.*")]',
+    '$[?search(@.title, "S")]',
+    '$[?length(@) > 1 && count(@.*) > 0]',
 ]);
 
 it('handles index, slice, wildcard, and union selectors', function () {
@@ -449,24 +450,22 @@ it('covers engine edge cases and admission-budget throws', function () {
     // value() function.
     expect($evaluator->evaluate('$[?value(@.score) > 1]', $data))->toBeArray();
 
-    // Comparison operators <=, >=, =~.
+    // Comparison operators <= and >=.
     expect($evaluator->evaluate('$..items[?(@.score <= 2)]', $data))->toHaveCount(2);
     expect($evaluator->evaluate('$..items[?(@.score >= 2)]', $data))->toHaveCount(2);
-    expect($evaluator->evaluate('$..items[?(@.name =~ "/^[ad]/")]', $data))->toHaveCount(2);
 
     // Function inside a comparison.
     expect($evaluator->evaluate('$..items[?(@.score > length(@.name))]', $data))->toBeArray();
 
-    // length() on an object and on a string/number.
+    // length() on an object, string, and number (Nothing for numbers -> comparison false).
     $objList = [(object) ['a' => 1], (object) ['b' => 2, 'c' => 3]];
     expect($evaluator->evaluate('$[?length(@) > 1]', $objList))->toBe($objList[1]);
     expect($evaluator->evaluate('$..items[?length(@.name) > 0]', $data))->toHaveCount(3);
-    // length() of a number is 0, so nothing matches (covers the default return).
     expect($evaluator->evaluate('$[?length(@.score) > 0]', $data))->toBe([]);
 
-    // match() and search() functions with string arguments.
-    expect($evaluator->evaluate('$..items[?match(@.name, "/^a/")]', $data))->toBe(['name' => 'a"b', 'score' => 1]);
-    expect($evaluator->evaluate('$..items[?search(@.name, "/d/")]', $data))->toBe(['name' => 'd', 'score' => 3]);
+    // match() and search() functions with RFC 9535 raw I-Regexp patterns.
+    expect($evaluator->evaluate('$..items[?match(@.name, "a.*")]', $data))->toBe(['name' => 'a"b', 'score' => 1]);
+    expect($evaluator->evaluate('$..items[?search(@.name, "d")]', $data))->toBe(['name' => 'd', 'score' => 3]);
 
     // match() / search() with a missing field (null) -> non-string branch returns false.
     expect($evaluator->evaluate('$..items[?match(@.nonexistent, "x")]', $data))->toBe([]);
@@ -629,12 +628,8 @@ it('covers engine edge cases and admission-budget throws', function () {
 it('rejects trailing or truncated selector expressions', function (string $expression): void {
     $evaluator = new JsonPathEvaluator();
 
-    try {
-        $evaluator->evaluate($expression, []);
-        expect(true)->toBeFalse();
-    } catch (\RuntimeException $e) {
-        expect($e->getMessage())->not->toBeEmpty();
-    }
+    expect(fn () => $evaluator->evaluate($expression, []))
+        ->toThrow(JsonPathSyntaxException::class);
 })->with([
     '$..',                  // truncated recursive descent -> null token throw
     '$..@',                 // .. then non-member
