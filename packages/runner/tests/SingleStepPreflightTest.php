@@ -55,7 +55,7 @@ test('preflight validates step existence and reports error with valid step IDs (
         specificationExtensions: [],
     );
 
-    $runner = Runner::create();
+    $runner = Runner::make();
 
     // Valid step in workflow
     $validResult = $runner->preflight($doc, 'order-wf', [], 'create-order');
@@ -94,7 +94,7 @@ test('preflight flags ambiguous step when stepId exists in multiple workflows', 
         specificationExtensions: [],
     );
 
-    $runner = Runner::create();
+    $runner = Runner::make();
 
     // Ambiguous without workflowId
     $ambiguousResult = $runner->preflight($doc, null, [], 'login');
@@ -129,7 +129,7 @@ test('preflight detects missing dependency output in noDeps mode', function (): 
         specificationExtensions: [],
     );
 
-    $noDepsRunner = Runner::create()->withPolicy(ExecutionPolicy::default()->withNoDeps(true));
+    $noDepsRunner = Runner::make()->withPolicy(ExecutionPolicy::default()->withNoDeps(true));
 
     // Missing output in inputs
     $resMissing = $noDepsRunner->preflight($doc, 'wf1', [], 'step2');

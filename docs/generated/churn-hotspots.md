@@ -12,90 +12,88 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["document:Validator", "cli:Console", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "expression:Data", "engine:Execution", "contracts:Interfaces"]
-    y-axis "Touches" 0 --> 70
-    bar [57, 56, 35, 33, 31, 29, 25, 23, 22, 19, 18, 17]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
+    y-axis "Touches" 0 --> 80
+    bar [61, 58, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
 ```
 
-Analyzed 709 total file-touches across 76 modules.
+Analyzed 805 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `document:Validator` | 57 | 8% | 790 | 72.2 |
-| `cli:Console` | 56 | 8% | 1,379 | 40.6 |
-| `runner:Execution` | 35 | 5% | 721 | 48.5 |
-| `contracts:Spec` | 33 | 5% | 3,019 | 10.9 |
-| `runner:Sync` | 31 | 4% | 1,551 | 20 |
-| `runner:Async` | 29 | 4% | 1,460 | 19.9 |
-| `sources:Normalizer` | 25 | 4% | 950 | 26.3 |
-| `expression:Interfaces` | 23 | 3% | 77 | 298.7 |
+| `cli:Console` | 61 | 8% | 1,411 | 43.2 |
+| `document:Validator` | 58 | 7% | 790 | 73.4 |
+| `runner:Execution` | 40 | 5% | 800 | 50 |
+| `contracts:Spec` | 35 | 4% | 3,037 | 11.5 |
+| `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
+| `runner:Async` | 34 | 4% | 1,473 | 23.1 |
+| `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
+| `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
 | `document:Parser` | 22 | 3% | 2,482 | 8.9 |
-| `expression:Data` | 19 | 3% | 408 | 46.6 |
-| `engine:Execution` | 18 | 3% | 1,380 | 13 |
-| `contracts:Interfaces` | 17 | 2% | 416 | 40.9 |
-| `expression:Plugins` | 17 | 2% | 1,673 | 10.2 |
-| `sources:Resolver` | 17 | 2% | 899 | 18.9 |
-| `protocol-http:Plugins` | 15 | 2% | 391 | 38.4 |
-| `protocol-http:Execution` | 14 | 2% | 2,257 | 6.2 |
-| `expression:Internal` | 12 | 2% | 976 | 12.3 |
-| `protocol-soap:Execution` | 12 | 2% | 445 | 27 |
+| `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
+| `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
+| `expression:Data` | 20 | 2% | 115 | 173.9 |
+| `protocol-http:Execution` | 20 | 2% | 2,668 | 7.5 |
+| `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
+| `sources:Resolver` | 20 | 2% | 930 | 21.5 |
+| `expression:Plugins` | 19 | 2% | 1,674 | 11.4 |
+| `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
+| `expression:Internal` | 14 | 2% | 998 | 14 |
+| `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
+| `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
+| `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
-| `contracts:State` | 9 | 1% | 1,246 | 7.2 |
-| `document:Plugins` | 9 | 1% | 3,454 | 2.6 |
-| `expression:Exceptions` | 9 | 1% | 311 | 28.9 |
-| `expression:Xpath` | 9 | 1% | 303 | 29.7 |
-| `protocol-http:Resolver` | 9 | 1% | 616 | 14.6 |
-| `protocol-rpc:Execution` | 9 | 1% | 177 | 50.8 |
+| `contracts:State` | 10 | 1% | 1,247 | 8 |
+| `document:Plugins` | 10 | 1% | 3,454 | 2.9 |
+| `expression:Xpath` | 10 | 1% | 303 | 33 |
+| `contracts:Attributes` | 9 | 1% | 100 | 90 |
+| `contracts:Exceptions` | 9 | 1% | 526 | 17.1 |
+| `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
+| `expression:Registries` | 9 | 1% | 128 | 70.3 |
+| `runner:Preflight` | 9 | 1% | 256 | 35.2 |
+| `expression:Criteria` | 8 | 1% | 2,275 | 3.5 |
+| `expression:JsonPath` | 8 | 1% | 2,210 | 3.6 |
+| `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
+| `protocol-rpc:Plugins` | 8 | 1% | 166 | 48.2 |
 | `runner:Policy` | 8 | 1% | 177 | 45.2 |
-| `contracts:Exceptions` | 7 | 1% | 378 | 18.5 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
-| `expression:JsonPath` | 7 | 1% | 2,210 | 3.2 |
-| `protocol-rpc:Normalizer` | 7 | 1% | 604 | 11.6 |
-| `protocol-soap:Plugins` | 7 | 1% | 864 | 8.1 |
-| `runner:Plugins` | 7 | 1% | 93 | 75.3 |
-| `runner:Preflight` | 7 | 1% | 304 | 23 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
-| `expression:Registries` | 6 | 1% | 113 | 53.1 |
+| `expression:Ast` | 6 | 1% | 355 | 16.9 |
+| `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
-| `sources:Plugins` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
-| `contracts:Attributes` | 5 | 1% | 106 | 47.2 |
-| `expression:Ast` | 5 | 1% | 355 | 14.1 |
-| `expression:Criteria` | 5 | 1% | 2,360 | 2.1 |
-| `expression:Enum` | 5 | 1% | 79 | 63.3 |
+| `contracts:Composition` | 5 | 1% | 319 | 15.7 |
+| `contracts:Support` | 5 | 1% | 185 | 27 |
+| `expression:Enum` | 5 | 1% | 54 | 92.6 |
+| `protocol-http:Exceptions` | 5 | 1% | 318 | 15.7 |
+| `protocol-http:Policy` | 5 | 1% | 681 | 7.3 |
+| `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
-| `expression:Support` | 4 | 1% | 339 | 11.8 |
-| `protocol-http:Exceptions` | 4 | 1% | 313 | 12.8 |
-| `protocol-http:Policy` | 4 | 1% | 679 | 5.9 |
-| `protocol-rpc:Plugins` | 4 | 1% | 393 | 10.2 |
-| `protocol-rpc:Protocol` | 4 | 1% | 501 | 8 |
-| `runner:Data` | 4 | 1% | 280 | 14.3 |
-| `contracts:Discovery` | 3 | 0% | 416 | 7.2 |
-| `contracts:Support` | 3 | 0% | 185 | 16.2 |
-| `document:Registries` | 3 | 0% | 97 | 30.9 |
+| `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
+| `document:Registries` | 4 | 0% | 97 | 41.2 |
+| `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
+| `expression:Support` | 4 | 0% | 339 | 11.8 |
+| `runner:Data` | 4 | 0% | 280 | 14.3 |
+| `contracts:Data` | 3 | 0% | 808 | 3.7 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
-| `engine:Exceptions` | 3 | 0% | 231 | 13 |
+| `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |
-| `sources:Registries` | 3 | 0% | 81 | 37 |
-| `contracts:Data` | 2 | 0% | 361 | 5.5 |
+| `contracts:Policy` | 2 | 0% | 305 | 6.6 |
 | `engine:Enum` | 2 | 0% | 17 | 117.6 |
 | `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
 | `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
+| `sources:Inspection` | 2 | 0% | 158 | 12.7 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
 | `cli:Exceptions` | 1 | 0% | 51 | 19.6 |
 | `contracts:Clock` | 1 | 0% | 20 | 50 |
 | `contracts:Observability` | 1 | 0% | 108 | 9.3 |
-| `contracts:Policy` | 1 | 0% | 268 | 3.7 |
-| `expression:Policy` | 1 | 0% | 37 | 27 |
 | `protocol-http:Enum` | 1 | 0% | 12 | 83.3 |
 | `protocol-rpc:Exceptions` | 1 | 0% | 187 | 5.3 |
 | `protocol-soap:Resolver` | 1 | 0% | 136 | 7.4 |
 | `runner:Queue` | 1 | 0% | 25 | 40 |
-| `runner:Registries` | 1 | 0% | 151 | 6.6 |
 | `runner:Store` | 1 | 0% | 138 | 7.2 |
-| `sources:Inspection` | 1 | 0% | 103 | 9.7 |
 
-**Hotspots** (highest touches-per-KLOC with meaningful size/churn): `document:Validator` (72.2), `expression:Registries` (53.1), `protocol-rpc:Execution` (50.8)
+**Hotspots** (highest touches-per-KLOC with meaningful size/churn): `expression:Data` (173.9), `contracts:Attributes` (90), `document:Validator` (73.4)

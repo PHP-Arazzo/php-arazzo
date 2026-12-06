@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Async;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
@@ -19,8 +21,6 @@ use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\StepParameterMerger;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
 use Alama\Arazzo\Runner\Events\CorrelationPendingEvent;
@@ -92,7 +92,7 @@ class StepExecutionWorker
         $this->logger = $controlFlow->observability->logger;
         $this->tracer = $controlFlow->observability->tracer;
         $this->clock = $controlFlow->observability->clock;
-        $this->synchronizer = new WorkerStateSynchronizer($ports->store);
+        $this->synchronizer = new WorkerStateSynchronizer($ports->store, $this->expression, $ports->outputExtractor);
     }
 
     public function handle(ExecuteStepJob $job): void
@@ -162,7 +162,7 @@ class StepExecutionWorker
             return;
         }
 
-        $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt);
+        $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt, $document);
         $criteriaMet = $this->expression->evaluateSuccessCriteria($step, $contextWithResult, $document);
         $this->store->markStarted($executionId, $contextWithResult->getDefinitionId(), $workflow->workflowId);
 
@@ -182,7 +182,7 @@ class StepExecutionWorker
             $workflow->workflowId,
             $step->stepId,
             $outcome->statusCode ?? 0,
-            $outcome->outputs,
+            $contextWithResult->getStepOutputs($step->stepId),
             $criteriaMet,
             $this->clock->now(),
         ));

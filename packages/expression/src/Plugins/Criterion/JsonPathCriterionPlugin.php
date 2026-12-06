@@ -6,12 +6,12 @@ namespace Alama\Arazzo\Expression\Plugins\Criterion;
 
 use Alama\Arazzo\Contracts\Attributes\AsCriterionPlugin;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 
 #[AsCriterionPlugin(CriterionType::JsonPath)]
@@ -21,8 +21,9 @@ final readonly class JsonPathCriterionPlugin implements CriterionEvaluatorPlugin
 
     public function __construct(
         ExpressionInterface $expression,
+        ?SelectorMatcher $matcher = null,
     ) {
-        $this->matcher = new SelectorMatcher($expression);
+        $this->matcher = $matcher ?? new SelectorMatcher($expression);
     }
 
     public function name(): string

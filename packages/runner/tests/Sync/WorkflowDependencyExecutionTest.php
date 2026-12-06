@@ -87,7 +87,7 @@ function dependencyFixtureExecutor(array &$seen, ?string $failStep = null): Work
 {
     return new WorkflowExecutor(
         recordingDependencyStepExecutor($seen, $failStep),
-        new WorkflowEngine(Expression::create()),
+        new WorkflowEngine(Expression::make()),
     );
 }
 
@@ -167,7 +167,7 @@ it('fires lifecycle events per workflow with a shared execution id', function ()
 
     $executor = new WorkflowExecutor(
         recordingDependencyStepExecutor($seen),
-        new WorkflowEngine(Expression::create()),
+        new WorkflowEngine(Expression::make()),
         events: $events,
     );
     $executor->execute($target, dependencyFixtureDocument([$target, $dep]), []);
@@ -214,7 +214,7 @@ it('propagates cumulative stepsSpent across workflow dependsOn prerequisites and
     $budgetSeen = [];
     $budgetExecutor = new WorkflowExecutor(
         recordingDependencyStepExecutor($budgetSeen, policy: ExecutionPolicy::default()->withMaxSteps(2)),
-        new WorkflowEngine(Expression::create()),
+        new WorkflowEngine(Expression::make()),
     );
 
     expect(fn () => $budgetExecutor->execute($target, $doc, []))

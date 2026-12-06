@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria\Interfaces;
 
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
 use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 
 /**

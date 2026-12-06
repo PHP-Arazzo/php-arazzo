@@ -31,7 +31,7 @@ final readonly class DefaultFetchers
     /**
      * @return array<string, SourceFetcherInterface>
      */
-    public static function create(?Client $client = null): array
+    public static function make(?Client $client = null): array
     {
         $client ??= self::httpClient();
 

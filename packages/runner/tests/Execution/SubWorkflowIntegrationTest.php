@@ -32,7 +32,6 @@ use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
@@ -41,13 +40,9 @@ use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 function parseYamlDoc(string $yaml): ArazzoDocument
 {
-    return Document::create()->loadFromYaml($yaml);
+    return Document::make()->loadFromYaml($yaml);
 }
 
 /**
@@ -72,20 +67,22 @@ final class RecordingLeafExecutor implements OperationExecutorPluginInterface
         private readonly array $outputsByStep = [],
     ) {}
 
-    public function name(): string
+    public function protocol(): string
     {
         return 'integration-leaf';
     }
 
-    public function priority(): int
+    public function isFallback(): bool
     {
-        return 0;
+        return false;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return !$step->isSubWorkflow();
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -136,7 +133,7 @@ function drainAsyncRunner(
     $definitions = new InMemoryDefinitionStore();
     $queue = new SyncQueueDriver();
 
-    $async = AsyncRunner::create()
+    $async = AsyncRunner::make()
         ->withStore($store)
         ->withDefinitions($definitions)
         ->withQueueDriver($queue)
@@ -230,7 +227,7 @@ YAML;
         'inspectAfter' => ['done' => true],
     ]);
 
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run($doc, 'parent', ['tenant' => 'acme']);
@@ -261,7 +258,7 @@ workflows:
       - { stepId: loop, workflowId: wfA }
 YAML;
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run(parseYamlDoc($directCycleYaml), 'wfA'))
@@ -281,7 +278,7 @@ workflows:
     steps: [{ stepId: backToA, workflowId: wfA }]
 YAML;
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run(parseYamlDoc($threeWayCycleYaml), 'wfA'))
@@ -307,7 +304,7 @@ workflows:
 YAML;
 
     $leaf = new RecordingLeafExecutor();
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxWorkflowDepth(3))
         ->run(parseYamlDoc($diamondYaml), 'wfA');
@@ -344,7 +341,7 @@ workflows:
 YAML;
 
     $leaf = new RecordingLeafExecutor();
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run(parseYamlDoc($gotoSelfCycleYaml), 'wfA'))
@@ -378,7 +375,7 @@ workflows:
         workflowId: parent
 YAML;
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run(parseYamlDoc($gotoAncestorCycleYaml), 'parent'))
@@ -406,7 +403,7 @@ YAML;
 
     foreach ([1, 2, 3] as $limit) {
         $leaf = new RecordingLeafExecutor();
-        expect(fn () => Runner::create()
+        expect(fn () => Runner::make()
             ->withExecutor($leaf)
             ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxWorkflowDepth($limit))
             ->run($doc, 'L1'))
@@ -415,7 +412,7 @@ YAML;
     }
 
     $leaf = new RecordingLeafExecutor();
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxWorkflowDepth(4))
         ->run($doc, 'L1');
@@ -455,7 +452,7 @@ YAML;
 
     // c2 fails on attempt 1, succeeds on attempt 2: 3 steps per attempt = 6 total
     $leafOk = new RecordingLeafExecutor(failOnAttempts: ['c2' => [1]]);
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leafOk)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(6))
         ->run($doc, 'parent');
@@ -466,7 +463,7 @@ YAML;
 
     // Under maxSteps: 5, attempt 2 must breach the shared budget
     $leafBudget = new RecordingLeafExecutor(failOnAttempts: ['c2' => [1]]);
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor($leafBudget)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(5))
         ->run($doc, 'parent'))
@@ -508,7 +505,7 @@ workflows:
 YAML;
 
     $leaf = new RecordingLeafExecutor(failOnAttempts: ['c2' => [1]]);
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(10))
         ->run(parseYamlDoc($yaml), 'parent', ['reqId' => 'req-77']);
@@ -538,7 +535,7 @@ workflows:
     steps: []
 YAML;
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(3))
         ->run(parseYamlDoc($yaml), 'parent'))
@@ -571,7 +568,7 @@ YAML;
 
     $doc = parseYamlDoc($yaml);
 
-    $ok = Runner::create()
+    $ok = Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(6))
         ->run($doc, 'target');
@@ -579,7 +576,7 @@ YAML;
     expect($ok->isSucceeded())->toBeTrue()
         ->and($ok->stepsSpent)->toBe(6); // (h1+h2+callHelper) + (w1+w2+callWorker)
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(5))
         ->run($doc, 'target'))
@@ -622,7 +619,7 @@ YAML;
         'issueToken' => ['token' => 'tok-single-step'],
     ]);
 
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(5))
         ->runStep($doc, 'targetCall', workflowId: 'main');
@@ -632,7 +629,7 @@ YAML;
         ->and($result->stepsSpent)->toBe(5)
         ->and($result->stepResults['targetCall']->outputs['usedAuth'])->toBe('Bearer tok-single-step');
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor(outputsByStep: ['issueToken' => ['token' => 'tok-single-step']]))
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(4))
         ->runStep($doc, 'targetCall', workflowId: 'main'))
@@ -677,7 +674,7 @@ YAML;
     $doc = parseYamlDoc($yaml);
     $syncLeaf = new RecordingLeafExecutor(outputsByStep: ['login' => ['token' => 'async-tok']]);
     $syncPolicy = ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(10);
-    $syncResult = Runner::create()->withExecutor($syncLeaf)->withPolicy($syncPolicy)->run($doc, 'parent');
+    $syncResult = Runner::make()->withExecutor($syncLeaf)->withPolicy($syncPolicy)->run($doc, 'parent');
 
     $asyncLeaf = new RecordingLeafExecutor(outputsByStep: ['login' => ['token' => 'async-tok']]);
     $asyncOutcome = drainAsyncRunner($doc, 'parent', $asyncLeaf, $syncPolicy);
@@ -692,7 +689,7 @@ YAML;
 
     // Tight budget (maxSteps: 5) must throw StepBudgetExceededException in BOTH sync and async
     $tightPolicy = ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(5);
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor(outputsByStep: ['login' => ['token' => 'async-tok']]))
         ->withPolicy($tightPolicy)
         ->run($doc, 'parent'))
@@ -755,7 +752,7 @@ it('propagates parent + child stepsSpent and interpolates parameters in real Ste
     );
 
     $runScenario = function (ExecutionPolicy $policy) use ($doc, $parentWf, $s1, $s2): array {
-        $expression = Expression::create();
+        $expression = Expression::make();
         $store = new InMemoryExecutionStore();
         $definitions = new InMemoryDefinitionStore();
         $defId = $definitions->save($doc);
@@ -763,7 +760,7 @@ it('propagates parent + child stepsSpent and interpolates parameters in real Ste
         $leaf = new RecordingLeafExecutor();
 
         $wfExecutor = (new ExecutionGraphFactory(
-            Document::create(),
+            Document::make(),
             $expression,
             (new RunnerOptions())->withExecutor($leaf)->withPolicy($policy),
         ))->createWorkflowExecutor();
@@ -833,7 +830,7 @@ YAML;
         }
     };
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(new RecordingLeafExecutor())
         ->withClock($clock)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withExecutionTimeout(2.5))
@@ -858,7 +855,7 @@ workflows:
 YAML;
 
     $leaf = new RecordingLeafExecutor();
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withMaxSteps(2))
         ->run(parseYamlDoc($yaml), 'parent'))
@@ -899,13 +896,13 @@ YAML;
 
     // Valid interpolated token passes child JSON Schema preflight
     $okLeaf = new RecordingLeafExecutor(outputsByStep: ['login' => ['token' => 'tok-valid']]);
-    $ok = Runner::create()->withExecutor($okLeaf)->run($doc, 'parent');
+    $ok = Runner::make()->withExecutor($okLeaf)->run($doc, 'parent');
     expect($ok->isSucceeded())->toBeTrue()
         ->and($okLeaf->calls[1]['inputs']['authorization'])->toBe('Bearer tok-valid');
 
     // Invalid interpolated token is rejected by child preflight before child leaf runs
     $badLeaf = new RecordingLeafExecutor(outputsByStep: ['login' => ['token' => 'bad-prefix']]);
-    expect(fn () => Runner::create()->withExecutor($badLeaf)->run($doc, 'parent'))
+    expect(fn () => Runner::make()->withExecutor($badLeaf)->run($doc, 'parent'))
         ->toThrow(PreflightFailureException::class);
     expect($badLeaf->stepIds())->toBe(['login']);
 });
@@ -954,7 +951,7 @@ workflows:
 YAML;
 
     $leaf = new RecordingLeafExecutor(outputsByStep: ['init' => ['seed' => 's42']]);
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor($leaf)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run(parseYamlDoc($yaml), 'target');

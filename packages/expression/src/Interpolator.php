@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression;
 
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
 use Alama\Arazzo\Expression\Internal\ScalarStringifier;
-use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 /**
  * @internal stays out of the advertised contract; consumed by the Expression facade.

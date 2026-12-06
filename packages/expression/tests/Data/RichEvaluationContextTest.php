@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 
 test('evaluation context hosts step-record domain queries (Tell, Dont Ask)', function (): void {
     $context = new WorkflowContext(

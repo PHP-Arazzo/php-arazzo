@@ -72,31 +72,22 @@ class FakeAttributedCriterionPlugin implements CriterionEvaluatorPluginInterface
     }
 }
 
-beforeEach(function (): void {
-    ExpressionEvaluatorRegistry::reset();
-    CriterionEvaluatorRegistry::reset();
-});
+it('creates isolated per-instance ExpressionEvaluatorRegistry instances with immutable withPlugin()', function (): void {
+    $engine = Expression::make();
+    $a = ExpressionEvaluatorRegistry::make($engine);
+    $b = ExpressionEvaluatorRegistry::make($engine);
 
-afterEach(function (): void {
-    ExpressionEvaluatorRegistry::reset();
-    CriterionEvaluatorRegistry::reset();
-});
+    $custom = new FakeAttributedExpressionPlugin();
+    $c = $a->withPlugin($custom);
 
-it('operates ExpressionEvaluatorRegistry as a singleton with create() and reset()', function (): void {
-    $engine = Expression::create();
-    $a = ExpressionEvaluatorRegistry::create($engine);
-    $b = ExpressionEvaluatorRegistry::create();
-
-    expect($a)->toBe($b);
-
-    ExpressionEvaluatorRegistry::reset();
-    $c = ExpressionEvaluatorRegistry::create($engine);
-
-    expect($c)->not->toBe($a);
+    expect($a)->not->toBe($b)
+        ->and($c)->not->toBe($a)
+        ->and($a->all()[0])->toBeInstanceOf(JsonPathExpressionPlugin::class)
+        ->and($c->all()[0])->toBe($custom);
 });
 
 it('auto-discovers default JsonPathExpressionPlugin in ExpressionEvaluatorRegistry', function (): void {
-    $registry = ExpressionEvaluatorRegistry::create(Expression::create());
+    $registry = ExpressionEvaluatorRegistry::make(Expression::make());
     $plugins = $registry->all();
 
     expect($plugins)->toHaveCount(1)
@@ -104,7 +95,7 @@ it('auto-discovers default JsonPathExpressionPlugin in ExpressionEvaluatorRegist
 });
 
 it('replaces plugin for the ExpressionType declared via #[AsExpressionPlugin] (last-registered wins)', function (): void {
-    $registry = ExpressionEvaluatorRegistry::create(Expression::create());
+    $registry = ExpressionEvaluatorRegistry::make(Expression::make());
     $custom = new FakeAttributedExpressionPlugin();
     $registry->register($custom);
 
@@ -113,21 +104,22 @@ it('replaces plugin for the ExpressionType declared via #[AsExpressionPlugin] (l
         ->and($plugins[0])->toBe($custom);
 });
 
-it('operates CriterionEvaluatorRegistry as a singleton with create() and reset()', function (): void {
-    $engine = Expression::create();
-    $a = CriterionEvaluatorRegistry::create($engine);
-    $b = CriterionEvaluatorRegistry::create();
+it('creates isolated per-instance CriterionEvaluatorRegistry instances with immutable withPlugin()', function (): void {
+    $engine = Expression::make();
+    $a = CriterionEvaluatorRegistry::make($engine);
+    $b = CriterionEvaluatorRegistry::make($engine);
 
-    expect($a)->toBe($b);
+    $custom = new FakeAttributedCriterionPlugin();
+    $c = $a->withPlugin($custom);
 
-    CriterionEvaluatorRegistry::reset();
-    $c = CriterionEvaluatorRegistry::create($engine);
-
-    expect($c)->not->toBe($a);
+    expect($a)->not->toBe($b)
+        ->and($c)->not->toBe($a)
+        ->and($a->all()[0])->toBeInstanceOf(JsonPathCriterionPlugin::class)
+        ->and($c->all()[0])->toBe($custom);
 });
 
 it('auto-discovers default JsonPathCriterionPlugin in CriterionEvaluatorRegistry', function (): void {
-    $registry = CriterionEvaluatorRegistry::create(Expression::create());
+    $registry = CriterionEvaluatorRegistry::make(Expression::make());
     $plugins = $registry->all();
 
     expect($plugins)->toHaveCount(1)
@@ -135,7 +127,7 @@ it('auto-discovers default JsonPathCriterionPlugin in CriterionEvaluatorRegistry
 });
 
 it('replaces plugin for the CriterionType declared via #[AsCriterionPlugin] (last-registered wins)', function (): void {
-    $registry = CriterionEvaluatorRegistry::create(Expression::create());
+    $registry = CriterionEvaluatorRegistry::make(Expression::make());
     $custom = new FakeAttributedCriterionPlugin();
     $registry->register($custom);
 

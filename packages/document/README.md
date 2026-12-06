@@ -26,12 +26,12 @@ composer require php-arazzo/arazzo-document
 
 ## Quickstart
 
-Use the fluent static factory `Document::create()`:
+Use the fluent static factory `Document::make()`:
 
 ```php
 use Alama\Arazzo\Document\Document;
 
-$documentFacade = Document::create();
+$documentFacade = Document::make();
 
 // 1. Load and parse from file (YAML or JSON)
 $document = $documentFacade->load('path/to/workflow.arazzo.yaml');
@@ -70,8 +70,8 @@ Validate documents against structural rules, DAG cycles, and referential integri
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Sources\Sources;
 
-$documentFacade = Document::create();
-$sourcesFacade = Sources::create();
+$documentFacade = Document::make();
+$sourcesFacade = Sources::make();
 
 $document = $documentFacade->load('workflow.arazzo.yaml');
 
@@ -111,32 +111,32 @@ $policy = new DecodePolicy(
     maxYamlAliases: 50,
 );
 
-$documentFacade = Document::create()->withDecodePolicy($policy);
+$documentFacade = Document::make()->withDecodePolicy($policy);
 ```
 
 ### 5. Registering Custom Validation Rules
-Register custom rules implementing `ValidationRuleInterface` either per-instance via `withRule()` or globally via `ValidationRuleRegistry::create()` (or declare them in your `composer.json` under `extra.arazzo.plugins` with `#[AsValidationRulePlugin]`):
+Register custom rules implementing `ValidationRuleInterface` either per-instance via `withRule()` or globally via `ValidationRuleRegistry::make()` (or declare them in your `composer.json` under `extra.arazzo.plugins` with `#[AsValidationRulePlugin]`):
 
 ```php
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\Registries\ValidationRuleRegistry;
 
 // Per-instance override:
-$documentFacade = Document::create()->withRule($customRule);
+$documentFacade = Document::make()->withRule($customRule);
 
 // Or globally for all Document instances:
-ValidationRuleRegistry::create()->register($customRule);
+ValidationRuleRegistry::make()->register($customRule);
 ```
 
 ### 6. Dependency Injection & Enterprise Frameworks
 The `Document` class implements `DocumentInterface` and has a fully autowirable constructor with zero expression-engine coupling, making it ready for Laravel, Symfony, Drupal, Spryker, and WordPress service containers:
 
 ```php
-use Alama\Arazzo\Document\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Document\Document;
 
 // Symfony / Laravel service definition:
-$container->singleton(DocumentInterface::class, fn () => Document::create());
+$container->singleton(DocumentInterface::class, fn () => Document::make());
 ```
 
 ---

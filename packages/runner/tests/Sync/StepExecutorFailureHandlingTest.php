@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Runner\Sync;
 
 use Alama\Arazzo\Contracts\Exceptions\TransportException;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Action\RetryAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -19,7 +20,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
 use Alama\Arazzo\Runner\Events\StepRetriedEvent;
@@ -32,20 +32,22 @@ use Mockery;
 it('bypasses criteria evaluation and records null statusCode on transport failure outcome', function (): void {
     $failingPlugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'failing';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 100;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -79,14 +81,14 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
     {
         public function __construct(private TransportException $error) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'failing';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 100;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -94,13 +96,15 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             return StepExecutionOutcome::failed($this->error, 'transport');
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$failingPlugin]);
     $workflowExecutor = new WorkflowExecutor(
@@ -144,20 +148,22 @@ it('honours onFailure retry on transport failure before failing', function (): v
     {
         public function __construct(public int &$attempts, private TransportException $error) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'retrying';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 100;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -167,7 +173,7 @@ it('honours onFailure retry on transport failure before failing', function (): v
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$retryingPlugin]);
     $workflowExecutor = new WorkflowExecutor(

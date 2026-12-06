@@ -29,20 +29,22 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
     {
         public function __construct(private array &$executedSteps) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'single-step-test-executor';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -52,7 +54,7 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
         }
     };
 
-    return Runner::create()->withExecutor($executor);
+    return Runner::make()->withExecutor($executor);
 }
 
 function singleStepFixtureDocument(): ArazzoDocument

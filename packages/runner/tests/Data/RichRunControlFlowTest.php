@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\State\ExecutionState;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\StepExecutionResult;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\Data\Transition;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 
 test('run control flow hosts with* mutators (Tell, Dont Ask)', function (): void {
@@ -65,7 +65,7 @@ test('run control flow hosts with* mutators (Tell, Dont Ask)', function (): void
     expect($withPolicy->queueDriver)->toBe($queue);
 
     // withPreflight returns a new instance with preflight set/replaced
-    $preflight = new Preflight(new OperationResolvers([]));
+    $preflight = new Preflight(OperationExecutorRegistry::make());
     $withPreflight = $controlFlow->withPreflight($preflight);
     expect($withPreflight)->not->toBe($controlFlow);
     expect($withPreflight->preflight)->toBe($preflight);

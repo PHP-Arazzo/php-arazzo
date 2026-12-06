@@ -7,13 +7,13 @@ namespace Alama\Arazzo\Tests\Conformance;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Parser\Decoders\SymfonyYamlDecoder;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
@@ -77,8 +77,7 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         $definitionId = $definitions->save($document);
         $queue = new SyncQueueDriver();
 
-        OperationExecutorRegistry::reset();
-        $executors = OperationExecutorRegistry::create();
+        $executors = OperationExecutorRegistry::make();
         $httpPlugin = new HttpStepExecutor(
             new FakerOpenApiExecutor(
                 new DefaultOpenApiExecutor($this->http, new HttpFactory()),
@@ -130,7 +129,6 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         } catch (\Throwable) {
             // Observed through the event stream.
         } finally {
-            OperationExecutorRegistry::reset();
         }
 
         return $this->observe();

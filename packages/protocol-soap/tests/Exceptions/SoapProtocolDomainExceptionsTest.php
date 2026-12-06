@@ -60,7 +60,7 @@ test('SoapResponseTransfer exposes failure, status, and body domain queries (Tel
 
 test('SoapRequestBuilder throws typed SoapExecutionException on missing metadata', function (): void {
     $httpFactory = new HttpFactory();
-    $builder = new SoapRequestBuilder($httpFactory, $httpFactory, Expression::create());
+    $builder = new SoapRequestBuilder($httpFactory, $httpFactory, Expression::make());
     $source = new SourceDescription('calc', 'https://calc.test/wsdl', SourceType::Wsdl);
     $doc = new ArazzoDocument('1.0.1', new Info('T', null, null, '1'), [$source], [], new Components([], [], [], []), []);
     $step = new Step('s1', null, StepTarget::wsdl('Add'), new StepFlow(), new StepIo());

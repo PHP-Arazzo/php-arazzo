@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Async;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\StepStatus;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -18,8 +18,7 @@ use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Execution\Data\AsyncConfig;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
@@ -209,36 +208,28 @@ final class AsyncExecutionGraphAssembler
 
     private function preflight(): ?Preflight
     {
-        if (!$this->config->options->policy->preflight || $this->config->options->operationResolvers === []) {
+        if (!$this->config->options->policy->preflight || $this->config->options->executors === []) {
             return null;
         }
 
-        return new Preflight(new OperationResolvers($this->config->options->operationResolvers));
+        return new Preflight($this->executorRegistry($this->workflowEngine(), null));
     }
 
     private function executorRegistry(WorkflowEngine $workflowEngine, ?Preflight $preflight): OperationExecutorRegistry
     {
-        $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
+        $graphRegistry = OperationExecutorRegistry::make()->snapshot($this->config->options->executors);
 
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
-
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->config->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
         return $graphRegistry;
     }
 
     private function workflowExecutor(WorkflowEngine $workflowEngine, ?Preflight $preflight): WorkflowExecutor
     {
-        $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
+        $graphRegistry = OperationExecutorRegistry::make()->snapshot($this->config->options->executors);
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
-
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->config->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
         return $workflowExecutor;
     }

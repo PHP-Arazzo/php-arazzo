@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Sync;
 
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Expression\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 
@@ -25,11 +24,22 @@ final class ExecutionGraphFactory
         private readonly RunnerOptions $options = new RunnerOptions(),
     ) {}
 
+    public function createExecutorRegistry(?OperationExecutorRegistry $executors = null): OperationExecutorRegistry
+    {
+        return $this->assemble($executors)['registry'];
+    }
+
     public function createWorkflowExecutor(?OperationExecutorRegistry $executors = null): WorkflowExecutor
     {
-        // Snapshot the registry so registering this graph's SubWorkflowStepExecutor
-        // and per-instance overrides never mutates the global singleton.
-        $base = $executors ?? OperationExecutorRegistry::create();
+        return $this->assemble($executors)['executor'];
+    }
+
+    /**
+     * @return array{executor: WorkflowExecutor, registry: OperationExecutorRegistry}
+     */
+    private function assemble(?OperationExecutorRegistry $executors): array
+    {
+        $base = $executors ?? OperationExecutorRegistry::make();
         $graphRegistry = $base->snapshot($this->options->executors);
 
         $stepExecutor = new StepExecutor(
@@ -38,8 +48,8 @@ final class ExecutionGraphFactory
             policy: $this->options->policy,
         );
 
-        $preflight = $this->options->policy->preflight && $this->options->operationResolvers !== []
-            ? new Preflight(new OperationResolvers($this->options->operationResolvers))
+        $preflight = $this->options->policy->preflight && $this->options->executors !== []
+            ? new Preflight($graphRegistry)
             : null;
 
         $workflowEngine = new WorkflowEngine(
@@ -55,13 +65,13 @@ final class ExecutionGraphFactory
             document: $this->options->policy->preflight ? $this->document : null,
         );
 
-        // Register SubWorkflowStepExecutor unless the caller explicitly overrode
-        // the SubWorkflow protocol on this Runner instance.
-        $graphRegistry->register(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
-        foreach ($this->options->executors as $override) {
-            $graphRegistry->register($override);
-        }
+        // Attach the runner-intrinsic SubWorkflowStepExecutor so nested workflow
+        // steps are always handled first without being shadowed by external plugins.
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 
-        return $workflowExecutor;
+        return [
+            'executor' => $workflowExecutor,
+            'registry' => $graphRegistry,
+        ];
     }
 }

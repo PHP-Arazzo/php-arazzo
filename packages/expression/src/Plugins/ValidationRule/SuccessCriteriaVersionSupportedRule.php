@@ -50,7 +50,7 @@ final class SuccessCriteriaVersionSupportedRule implements ValidationRuleInterfa
     public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void
     {
         $implemented = $this->supportedVersions
-            ?? ($this->selectorRegistry ?? SelectorPluginRegistry::create())->supportedVersions(ExpressionType::XPath);
+            ?? ($this->selectorRegistry ?? SelectorPluginRegistry::make())->supportedVersions(ExpressionType::XPath);
 
         foreach ($doc->workflows as $i => $w) {
             foreach ($w->steps as $j => $s) {

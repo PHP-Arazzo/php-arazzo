@@ -84,13 +84,13 @@ $httpClient = new Client();
 $httpFactory = new HttpFactory();
 
 // 1. Load the Arazzo document
-$documentFacade = Document::create();
+$documentFacade = Document::make();
 $document = $documentFacade->load('workflow.arazzo.yaml');
 
 // 2. Wire up source resolution and operation resolver
-$sources = Sources::create()->withHttpClient($httpClient, $httpFactory);
-$operationResolver = OpenApiOperationResolver::create($sources);
-$expression = Expression::create();
+$sources = Sources::make()->withHttpClient($httpClient, $httpFactory);
+$operationResolver = OpenApiOperationResolver::make($sources);
+$expression = Expression::make();
 
 // 3. Assemble runner and execute
 $runner = new RunnerFacade(
@@ -130,8 +130,8 @@ use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
-$documentFacade = Document::create();
-$sourcesFacade = Sources::create()->withHttpClient(new Client(), new HttpFactory());
+$documentFacade = Document::make();
+$sourcesFacade = Sources::make()->withHttpClient(new Client(), new HttpFactory());
 
 // 1. Load the Arazzo document
 $document = $documentFacade->load('LoginAndRetrievePets.arazzo.yaml');

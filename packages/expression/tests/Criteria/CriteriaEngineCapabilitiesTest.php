@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
@@ -23,8 +25,6 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 function capabilityStep(?RequestBody $body = null, array $criteria = [], array $outputs = []): Step
@@ -71,7 +71,7 @@ function capabilityDocument(): ArazzoDocument
 }
 
 it('evaluates success criteria and criteria lists against the context', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $step = capabilityStep(criteria: [new SuccessCriterion(null, '{$statusCode} == 200', CriterionType::Simple)]);
     $context = (new WorkflowContext('def_1'))
         ->withStepRequest('s1', [])
@@ -85,7 +85,7 @@ it('evaluates success criteria and criteria lists against the context', function
 });
 
 it('evaluates selectors rooted at the current step', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))
         ->withStepRequest('s1', [])
         ->withStepResponse('s1', ['statusCode' => 200, 'headers' => [], 'body' => ['users' => [['id' => 1], ['id' => 2]]]]);
@@ -96,7 +96,7 @@ it('evaluates selectors rooted at the current step', function (): void {
 });
 
 it('reports xpath supported versions and evaluates xpath directly through expression engine', function (): void {
-    $expressionEngine = Expression::create();
+    $expressionEngine = Expression::make();
 
     expect($expressionEngine->supportedSelectorVersions(ExpressionType::XPath))->toBe(['xpath-10', 'xpath-31']);
     expect($expressionEngine->xpath('/root/user/name', '<root><user><name>Ada</name></user></root>', 'xpath-10'))->toBe('Ada');
@@ -104,14 +104,14 @@ it('reports xpath supported versions and evaluates xpath directly through expres
 });
 
 it('interpolates expression references into strings', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))->withInput('name', 'Ada');
 
     expect($engine->interpolate('Hello {$inputs.name}!', new EvaluationContext($context, 's1')))->toBe('Hello Ada!');
 });
 
 it('applies pointer payload replacements and delegates selector targets', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $pointerStep = capabilityStep(body: new RequestBody(null, null, [new PayloadReplacement('/a/b', 'set')]));
     $selectorStep = capabilityStep(body: new RequestBody(null, null, [new PayloadReplacement('$.user.name', 'Ada', 'jsonpath')]));
 
@@ -124,7 +124,7 @@ it('applies pointer payload replacements and delegates selector targets', functi
 });
 
 it('evaluates jsonpath and json pointer directly', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->jsonPath('$.users[*].id', ['users' => [['id' => 1], ['id' => 2]]]))->toBe([1, 2]);
     expect($engine->jsonPointer(['a' => ['b' => 5]], '/a/b'))->toBe(5);

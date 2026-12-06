@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 function engineInput(WorkflowContext $context, ?string $stepId = null): EvaluationContext
 {
@@ -14,18 +14,18 @@ function engineInput(WorkflowContext $context, ?string $stepId = null): Evaluati
 }
 
 it('exposes a single entry-point interface', function (): void {
-    expect(Expression::create())->toBeInstanceOf(ExpressionInterface::class);
+    expect(Expression::make())->toBeInstanceOf(ExpressionInterface::class);
 });
 
 it('resolves an input expression from the context', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))->withInput('name', 'Ada');
 
     expect($engine->evaluate(new SpecExpression('{$inputs.name}'), engineInput($context)))->toBe('Ada');
 });
 
 it('resolves the ${...} spelling of a runtime expression', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))->withInput('name', 'Ada');
 
     expect($engine->evaluate(new SpecExpression('${inputs.name}'), engineInput($context)))->toBe('Ada')
@@ -33,7 +33,7 @@ it('resolves the ${...} spelling of a runtime expression', function (): void {
 });
 
 it('resolves ${...} against http metadata and step outputs', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))
         ->withStepResponse('s1', ['statusCode' => 201, 'body' => ['status' => 'OK']])
         ->withStepOutput('s1', 'user', 'Ada');
@@ -44,14 +44,14 @@ it('resolves ${...} against http metadata and step outputs', function (): void {
 });
 
 it('returns null for a missing input in the ${...} spelling', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = new WorkflowContext('def_1');
 
     expect($engine->evaluate(new SpecExpression('${inputs.missing}'), engineInput($context)))->toBeNull();
 });
 
 it('resolves http metadata against the current step', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('def_1'))
         ->withStepResponse('s1', ['statusCode' => 201, 'headers' => ['X-Mode' => 'Live'], 'body' => ['status' => 'OK']]);
 
@@ -60,7 +60,7 @@ it('resolves http metadata against the current step', function (): void {
 });
 
 it('returns null for a missing input', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = new WorkflowContext('def_1');
 
     expect($engine->evaluate(new SpecExpression('{$inputs.missing}'), engineInput($context)))->toBeNull();

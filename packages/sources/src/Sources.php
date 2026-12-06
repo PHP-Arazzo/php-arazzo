@@ -18,9 +18,9 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Parser\DecodePolicy;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Inspection\SourceInspector;
+use Alama\Arazzo\Sources\Normalizer\DefaultNormalizers;
 use Alama\Arazzo\Sources\Normalizer\SourceOperationsNormalizer;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
 use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
@@ -61,13 +61,25 @@ final readonly class Sources implements SourcesInterface
         $this->resolver = $resolver ?? DefaultSourceResolver::withDefaults(
             DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
         );
-        $this->normalizers = $normalizers;
+        $this->normalizers = $normalizers !== [] ? $normalizers : DefaultNormalizers::make();
         $this->documents = $documents;
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
+    }
+
+    public function fetch(string $urlOrPath, string $basePath = ''): string
+    {
+        $scheme = $this->extractScheme($urlOrPath, $basePath);
+        $this->assertAllowedSchemeName($scheme, $urlOrPath);
+
+        if ($this->resolver instanceof SourceFetcherInterface) {
+            return $this->resolver->fetch($urlOrPath, $basePath);
+        }
+
+        throw SourceFetchException::noFetcherForScheme($scheme);
     }
 
     public function resolve(SourceDescription $source, string $basePath = ''): SourceDocument
@@ -165,8 +177,7 @@ final readonly class Sources implements SourcesInterface
     public function withNormalizer(SourceNormalizerInterface $normalizer): static
     {
         $normalizers = $this->normalizers;
-        unset($normalizers[$normalizer->name()]);
-        $normalizers[$normalizer->name()] = $normalizer;
+        $normalizers[$normalizer->sourceType()->value] = $normalizer;
 
         return new self($this->resolver, $normalizers, $this->documents, $this->policy, $this->runtime);
     }
@@ -185,21 +196,36 @@ final readonly class Sources implements SourcesInterface
 
     private function assertAllowedScheme(SourceDescription $source, string $basePath = ''): void
     {
-        $canonicalTarget = UriReferenceResolver::resolve($source->url, $basePath);
+        $scheme = $this->extractScheme($source->url, $basePath, $source->scheme());
+        $this->assertAllowedSchemeName($scheme, $source->name);
+    }
+
+    private function extractScheme(string $urlOrPath, string $basePath = '', ?string $fallbackScheme = null): string
+    {
+        $canonicalTarget = UriReferenceResolver::resolve($urlOrPath, $basePath);
         if (str_starts_with($canonicalTarget, 'file://')) {
-            $scheme = 'file';
-        } else {
-            $parsed = parse_url($canonicalTarget, PHP_URL_SCHEME);
-            if (is_string($parsed) && strlen($parsed) > 1) {
-                $scheme = strtolower($parsed);
-            } else {
-                $scheme = $source->scheme();
-            }
+            return 'file';
         }
 
+        $parsed = parse_url($canonicalTarget, PHP_URL_SCHEME);
+        if (is_string($parsed) && strlen($parsed) > 1) {
+            return strtolower($parsed);
+        }
+
+        if ($fallbackScheme !== null) {
+            return $fallbackScheme;
+        }
+
+        $rawParsed = parse_url($urlOrPath, PHP_URL_SCHEME);
+
+        return is_string($rawParsed) && strlen($rawParsed) > 1 ? strtolower($rawParsed) : 'file';
+    }
+
+    private function assertAllowedSchemeName(string $scheme, string $sourceLabel): void
+    {
         if (!$this->policy->allowsScheme($scheme)) {
             $this->runtime->logger->warning('Source scheme disallowed by FetchPolicy.', [
-                'source' => $source->name,
+                'source' => $sourceLabel,
                 'scheme' => $scheme,
                 'allowed_schemes' => $this->policy->allowedSchemes,
             ]);
@@ -236,12 +262,6 @@ final readonly class Sources implements SourcesInterface
 
     public function findNormalizer(SourceType $type): ?SourceNormalizerInterface
     {
-        foreach (array_reverse($this->normalizers) as $normalizer) {
-            if ($normalizer->supports($type)) {
-                return $normalizer;
-            }
-        }
-
-        return SourceNormalizerRegistry::create()->get($type);
+        return $this->normalizers[$type->value] ?? null;
     }
 }

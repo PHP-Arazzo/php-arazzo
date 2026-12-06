@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria\Condition;
 
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Accessor;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Index;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Member;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Parser as ExpressionParser;
 
 /**

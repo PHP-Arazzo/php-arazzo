@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Internal;
 
+use Alama\Arazzo\Contracts\Interfaces\ResponseTransferInterface;
 use Alama\Arazzo\Expression\JsonPointer;
 
 /**
@@ -28,13 +29,33 @@ final readonly class ValueReader
     }
 
     /**
-     * Resolve a pointer against an HTTP body. Without a pointer the body is
-     * returned as-is: bodies are not always JSON, and XPath/text criteria read
-     * strings through `context: $response.body` (#274).
+     * Resolve a pointer against a step response body. Protocol executors that
+     * wrap a {@see ResponseTransferInterface} expose their structured view
+     * (`json`, `proto`, `xml`) or raw payload transparently through
+     * `$response.body`. Without a pointer the value is returned as-is so
+     * XPath/text criteria can read DOM/XML strings directly (#274).
      */
     public function body(mixed $body, ?string $pointer): mixed
     {
-        return $pointer === null ? $body : $this->withPointer($body, $pointer);
+        $unwrapped = self::unwrapTransfer($body);
+
+        return $pointer === null ? $unwrapped : $this->withPointer($unwrapped, $pointer);
+    }
+
+    private static function unwrapTransfer(mixed $body): mixed
+    {
+        if (is_array($body) && ($body['transfer'] ?? null) instanceof ResponseTransferInterface) {
+            $body = $body['transfer'];
+        }
+
+        if (!$body instanceof ResponseTransferInterface) {
+            return $body;
+        }
+
+        return $body->view('json')
+            ?? $body->view('proto')
+            ?? $body->view('xml')
+            ?? $body->rawBody();
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Rpc\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
@@ -25,12 +25,11 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
+use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
-use Alama\Arazzo\Protocol\Rpc\Plugins\OperationExecutor\RpcOperationExecutor;
+use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
@@ -38,6 +37,7 @@ use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
@@ -51,7 +51,7 @@ class RpcExecutorMockEngine extends TestExpression
     }
 }
 
-class RpcExecutorFakeResolver implements OperationResolverInterface
+class RpcExecutorFakeResolver extends ProtobufOperationResolver
 {
     public function __construct(private ResolvedOperation $resolved) {}
 
@@ -66,7 +66,7 @@ class RpcExecutorFakeResolver implements OperationResolverInterface
     }
 }
 
-class RpcExecutorFakeClient implements HttpClientInterface
+class RpcExecutorFakeClient implements ClientInterface
 {
     public ?RequestInterface $lastRequest = null;
 
@@ -74,7 +74,7 @@ class RpcExecutorFakeClient implements HttpClientInterface
 
     public function __construct(private ResponseInterface $response) {}
 
-    public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+    public function sendRequest(RequestInterface $request): ResponseInterface
     {
         if ($this->throwOnSend) {
             throw new RpcExecutorClientException('connection refused');
@@ -147,7 +147,7 @@ function rpcExecutorResolvedOperation(
     );
 }
 
-function rpcExecutor(OperationResolverInterface $resolver, HttpClientInterface $client): RpcOperationExecutor
+function rpcExecutor(ProtobufOperationResolver $resolver, ClientInterface $client): RpcOperationExecutor
 {
     $psr17 = new HttpFactory();
 
@@ -182,8 +182,8 @@ it('exposes the rpc plugin contract', function (): void {
     );
 
     expect($executor)->toBeInstanceOf(OperationExecutorPluginInterface::class);
-    expect($executor->name())->toBe('rpc');
-    expect($executor->priority())->toBe(50);
+    expect($executor->protocol())->toBe('rpc')
+        ->and($executor->isFallback())->toBeFalse();
     expect($executor->supports(rpcExecutorStep(), rpcExecutorDocument()))->toBeTrue();
     expect($executor->supports(new Step('a', null, new StepTarget(action: 'send'), new StepFlow(), new StepIo()), rpcExecutorDocument()))->toBeFalse();
 });
@@ -328,9 +328,11 @@ it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C tracepare
         ->and($logs)->toContain('Executed RPC operation.');
 });
 
-it('throws ExecutionException when RPC resolution fails or rpcProtocol is missing', function (): void {
-    $failingResolver = new class() implements OperationResolverInterface
+it('throws ExecutionException when RPC resolution fails or rpcProtocol is missing on execute and preflight', function (): void {
+    $failingResolver = new class() extends ProtobufOperationResolver
     {
+        public function __construct() {}
+
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
             return true;
@@ -343,6 +345,8 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
     };
 
     $executor = rpcExecutor($failingResolver, new RpcExecutorFakeClient(new Response(200)));
+    expect(fn () => $executor->preflight(rpcExecutorStep(), rpcExecutorDocument()))
+        ->toThrow(ExecutionException::class, 'RPC resolution failed');
     expect(fn () => $executor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'RPC resolution failed');
 

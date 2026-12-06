@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run;
 
-use Alama\Arazzo\Cli\Console\RunnerFactory;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
-use Alama\Arazzo\Protocol\Http\Policy\RateLimitPolicy;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
+use Alama\Arazzo\Protocol\Http\Exceptions\InvalidHttpPolicyException;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Symfony\Component\Console\Command\Command;
@@ -26,14 +26,15 @@ final class RunExecutor
     public function __construct(
         private readonly RunPreflight $preflight = new RunPreflight(),
         private readonly RunOutputRenderer $renderer = new RunOutputRenderer(),
+        private readonly RunHttpPolicyBuilder $policyBuilder = new RunHttpPolicyBuilder(),
     ) {}
 
     public function execute(
         InputInterface $input,
         OutputInterface $output,
+        ArazzoFactory $arazzo,
         ?RunnerInterface $runner = null,
         ?DocumentInterface $document = null,
-        RunnerFactory $runnerFactory = new RunnerFactory(),
     ): int {
         /** @var string|null $stepId */
         $stepId = $input->getOption('step');
@@ -45,7 +46,8 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
-        $documentFacade = $document ?? RunnerFactory::defaultDocument();
+        $app = $arazzo;
+        $documentFacade = $document ?? $app->document();
         /** @var string $file */
         $file = $input->getArgument('file');
         $arazzoDoc = $this->preflight->load($documentFacade, $file, $output);
@@ -65,10 +67,9 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
-        $httpPolicy = $this->buildHttpPolicy($input);
-        $activeRunner = $this->resolveRunner($runner, $runnerFactory, $documentFacade, $httpPolicy);
-
         try {
+            $activeRunner = $runner ?? $this->policyBuilder->applyTo($input, $app)->runner();
+
             $result = $stepId !== null
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, (string) $workflow->workflowId, ExecutionPolicy::default()->withNoDeps($noDeps))
                 : $activeRunner->run($arazzoDoc, (string) $workflow->workflowId, $inputs);
@@ -76,85 +77,14 @@ final class RunExecutor
             $this->renderer->renderViolation($output, $exception);
 
             return Command::FAILURE;
+        } catch (ArazzoException|InvalidHttpPolicyException $exception) {
+            $output->writeln('<error>'.$exception->getMessage().'</error>');
+
+            return Command::FAILURE;
         }
 
         $this->renderer->render($output, $result, (bool) $input->getOption('parallel'));
 
         return $result->isSucceeded() ? Command::SUCCESS : Command::FAILURE;
-    }
-
-    private function resolveRunner(
-        ?RunnerInterface $runner,
-        RunnerFactory $runnerFactory,
-        DocumentInterface $document,
-        ?HttpPolicy $httpPolicy,
-    ): RunnerInterface {
-        return $runner ?? $runnerFactory->createRunner($document, $httpPolicy);
-    }
-
-    private function buildHttpPolicy(InputInterface $input): ?HttpPolicy
-    {
-        /** @var string|null $rateLimit */
-        $rateLimit = $input->getOption('rate-limit');
-        /** @var string|null $rateBurst */
-        $rateBurst = $input->getOption('rate-burst');
-        /** @var string|null $maxConcurrency */
-        $maxConcurrency = $input->getOption('max-concurrency');
-        /** @var string|null $scope */
-        $scope = $input->getOption('rate-limit-scope');
-        $failFast = (bool) $input->getOption('rate-limit-fail-fast');
-
-        if ($this->isDefaultRateLimit($rateLimit, $rateBurst, $maxConcurrency, $scope, $failFast)) {
-            return null;
-        }
-
-        return $this->assembleHttpPolicy($rateLimit, $rateBurst, $maxConcurrency, $scope, $failFast);
-    }
-
-    private function isDefaultRateLimit(
-        ?string $rateLimit,
-        ?string $rateBurst,
-        ?string $maxConcurrency,
-        ?string $scope,
-        bool $failFast,
-    ): bool {
-        if ($rateLimit !== null || $failFast) {
-            return false;
-        }
-
-        $burstDefault = $rateBurst === null || (int) $rateBurst === 1;
-        $concurrencyDefault = $maxConcurrency === null || (int) $maxConcurrency === 4;
-        $scopeDefault = $scope === null || $scope === 'host';
-
-        return $burstDefault && $concurrencyDefault && $scopeDefault;
-    }
-
-    private function assembleHttpPolicy(
-        ?string $rateLimit,
-        ?string $rateBurst,
-        ?string $maxConcurrency,
-        ?string $scope,
-        bool $failFast,
-    ): HttpPolicy {
-        $rateLimitPolicy = RateLimitPolicy::default();
-
-        if ($maxConcurrency !== null) {
-            $rateLimitPolicy = $rateLimitPolicy->withMaxConcurrent((int) $maxConcurrency);
-        }
-
-        if ($scope !== null) {
-            $rateLimitPolicy = $rateLimitPolicy->withScope($scope);
-        }
-
-        if ($failFast) {
-            $rateLimitPolicy = $rateLimitPolicy->withFailFast(true);
-        }
-
-        if ($rateLimit !== null) {
-            $burst = $rateBurst !== null ? (int) $rateBurst : RateLimitPolicy::DEFAULT_BURST;
-            $rateLimitPolicy = $rateLimitPolicy->withRateLimit((float) $rateLimit, $burst);
-        }
-
-        return HttpPolicy::default()->withRateLimit($rateLimitPolicy);
     }
 }

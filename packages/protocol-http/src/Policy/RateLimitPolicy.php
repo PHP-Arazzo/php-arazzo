@@ -74,7 +74,9 @@ final readonly class RateLimitPolicy
 
     public function withScope(RateLimitScope|string $scope): self
     {
-        $resolvedScope = is_string($scope) ? RateLimitScope::from($scope) : $scope;
+        $resolvedScope = is_string($scope)
+            ? (RateLimitScope::tryFrom($scope) ?? throw InvalidHttpPolicyException::invalidScope($scope))
+            : $scope;
 
         return new self(
             requestsPerSecond: $this->requestsPerSecond,

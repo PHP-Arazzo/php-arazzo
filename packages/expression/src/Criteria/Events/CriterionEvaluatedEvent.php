@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria\Events;
 
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResult;
+use Alama\Arazzo\Contracts\Data\CriterionResult;
 
 /**
  * Emitted once per evaluated success criterion, short-circuiting at the first

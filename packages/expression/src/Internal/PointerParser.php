@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Internal;
 
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Data\Token;
 use Alama\Arazzo\Expression\Enum\TokenKind;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 
 /**
  * Parses JSON pointer suffixes, bracket array-index chains, and dotted header/parameter names.

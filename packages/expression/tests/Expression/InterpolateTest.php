@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression;
 
+use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\Policy\InterpolationPolicy;
 
 it('interpolates single expression', function (): void {
     $engine = new Expression();

@@ -10,6 +10,7 @@ parameters:
         - tests
     scanDirectories:
         - ../contracts/src
+        - ../core/src
         - ../document/src
         - ../expression/src
         - ../protocol-http/src

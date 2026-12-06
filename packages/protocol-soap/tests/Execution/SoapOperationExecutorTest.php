@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
@@ -26,15 +26,13 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression as ExpressionFacade;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
+use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
-use Alama\Arazzo\Protocol\Soap\Plugins\OperationExecutor\SoapOperationExecutor;
-use Alama\Arazzo\Protocol\Soap\Plugins\SourceNormalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
@@ -43,6 +41,7 @@ use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
@@ -56,7 +55,7 @@ class SoapExecutorMockEngine extends TestExpression
     }
 }
 
-class SoapExecutorFakeResolver implements OperationResolverInterface
+class SoapExecutorFakeResolver extends WsdlOperationResolver
 {
     public function __construct(private ResolvedOperation $resolved) {}
 
@@ -71,7 +70,7 @@ class SoapExecutorFakeResolver implements OperationResolverInterface
     }
 }
 
-class SoapExecutorFakeClient implements HttpClientInterface
+class SoapExecutorFakeClient implements ClientInterface
 {
     public ?RequestInterface $lastRequest = null;
 
@@ -79,7 +78,7 @@ class SoapExecutorFakeClient implements HttpClientInterface
 
     public function __construct(private ResponseInterface $response) {}
 
-    public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+    public function sendRequest(RequestInterface $request): ResponseInterface
     {
         if ($this->throwOnSend) {
             throw new SoapExecutorClientException('connection refused');
@@ -130,7 +129,7 @@ function soapExecutorResolvedOperation(string $soapVersion = '1.1'): ResolvedOpe
     );
 }
 
-function soapExecutor(SoapExecutorFakeClient $client, OperationResolverInterface $resolver): SoapOperationExecutor
+function soapExecutor(SoapExecutorFakeClient $client, WsdlOperationResolver $resolver): SoapOperationExecutor
 {
     $psr17 = new HttpFactory();
 
@@ -171,8 +170,8 @@ it('supports WSDL steps and rejects non-SOAP steps', function (): void {
     );
 
     $document = soapExecutorDocument();
-    expect($executor->name())->toBe('soap');
-    expect($executor->priority())->toBe(50);
+    expect($executor->protocol())->toBe('soap')
+        ->and($executor->isFallback())->toBeFalse();
     expect($executor->supports(soapExecutorStep(), $document))->toBeTrue();
     expect($executor->supports(new Step('a', null, new StepTarget(action: 'send'), new StepFlow(), new StepIo()), $document))->toBeFalse();
     expect($executor->supports(new Step('b', null, new StepTarget(operationName: '$sourceDescriptions.rest.Add'), new StepFlow(), new StepIo()), $document))->toBeFalse();
@@ -337,9 +336,11 @@ it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C tracepare
         ->and($logs)->toContain('Executed SOAP operation.');
 });
 
-it('wraps resolver RuntimeException as ExecutionException', function (): void {
-    $failingResolver = new class() implements OperationResolverInterface
+it('wraps resolver RuntimeException as ExecutionException on execute and preflight', function (): void {
+    $failingResolver = new class() extends WsdlOperationResolver
     {
+        public function __construct() {}
+
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
             return true;
@@ -353,6 +354,8 @@ it('wraps resolver RuntimeException as ExecutionException', function (): void {
 
     $executor = soapExecutor(new SoapExecutorFakeClient(new Response(200)), $failingResolver);
 
+    expect(fn () => $executor->preflight(soapExecutorStep(), soapExecutorDocument()))
+        ->toThrow(ExecutionException::class, 'SOAP resolution failed');
     expect(fn () => $executor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'SOAP resolution failed');
 });
@@ -362,7 +365,7 @@ it('forwards $document when resolving XPath payload replacements in SoapRequestB
     $builder = new SoapRequestBuilder(
         requestFactory: $psr17,
         streamFactory: $psr17,
-        expression: ExpressionFacade::create(),
+        expression: ExpressionFacade::make(),
         replacementResolver: new XPathReplacementTargetResolver(),
     );
 

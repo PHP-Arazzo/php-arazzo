@@ -28,7 +28,7 @@ final readonly class RuleSet
     ) {}
 
     /**
-     * Builds the default RuleSet from {@see ValidationRuleRegistry::create()},
+     * Builds the default RuleSet from {@see ValidationRuleRegistry::make()},
      * which auto-discovers all `#[AsValidationRulePlugin]` rules across installed
      * packages (`arazzo-document`, `arazzo-expression`, protocol packages, and
      * user applications).
@@ -36,7 +36,7 @@ final readonly class RuleSet
     public static function default(?ValidatorPolicy $policy = null): self
     {
         $policy ??= ValidatorPolicy::default();
-        $rules = ValidationRuleRegistry::create()->all();
+        $rules = ValidationRuleRegistry::make()->all();
 
         if (!$policy->isStrict()) {
             $rules = self::applyStrictness($rules, false);

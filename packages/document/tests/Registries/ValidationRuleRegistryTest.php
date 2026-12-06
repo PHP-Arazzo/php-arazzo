@@ -44,8 +44,8 @@ afterEach(function (): void {
 });
 
 it('operates as a singleton with create() and reset() and auto-discovers rules across installed packages', function (): void {
-    $a = ValidationRuleRegistry::create();
-    $b = ValidationRuleRegistry::create();
+    $a = ValidationRuleRegistry::make();
+    $b = ValidationRuleRegistry::make();
 
     expect($a)->toBe($b)
         ->and($a->has('schema.invalid'))->toBeTrue()
@@ -56,13 +56,13 @@ it('operates as a singleton with create() and reset() and auto-discovers rules a
         ->and($a->all()[0])->toBeInstanceOf(OfficialSchemaRule::class);
 
     ValidationRuleRegistry::reset();
-    $c = ValidationRuleRegistry::create();
+    $c = ValidationRuleRegistry::make();
 
     expect($c)->not->toBe($a);
 });
 
 it('orders Schema-phase rules before Semantic-phase rules and lets last-registered win on duplicate code', function (): void {
-    $registry = ValidationRuleRegistry::create();
+    $registry = ValidationRuleRegistry::make();
     $schemaRule = new CustomSchemaPhaseRule();
     $registry->register($schemaRule);
 

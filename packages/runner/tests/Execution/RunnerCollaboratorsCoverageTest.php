@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Runner\Execution;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\QueueDriverInterface;
@@ -26,7 +27,6 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Async\WorkerStateSynchronizer;
@@ -53,20 +53,22 @@ function makeStaticPlugin(int $statusCode = 200): OperationExecutorPluginInterfa
     {
         public function __construct(private readonly int $statusCode) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'static-test';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -107,7 +109,7 @@ it('falls through when WorkflowEngine encounters an unrecognized custom SuccessA
     $workflow = new Workflow('wf1', null, null, null, [], [$step], [], [], [], []);
     $document = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$workflow], new Components([], [], [], []), []);
 
-    $engine = new WorkflowEngine(Expression::create());
+    $engine = new WorkflowEngine(Expression::make());
     $state = ExecutionState::start('exec-1', 'def-1', 'wf1');
 
     $transition = $engine->transition($document, $workflow, $step, $state, criteriaMet: true);
@@ -146,7 +148,7 @@ it('switches active workflow on cross-workflow goto and throws UnknownWorkflowEx
     $wf2 = new Workflow('wf2', null, null, null, [], [$step2], [], [], [], []);
     $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$wf1, $wf2], new Components([], [], [], []), []);
 
-    $eval = Expression::create();
+    $eval = Expression::make();
     $executor = new WorkflowExecutor(
         new StepExecutor($eval, localExecutors: [makeStaticPlugin(200)]),
         new WorkflowEngine($eval),
@@ -186,7 +188,7 @@ it('replays prior step attempt counts when hydrating state in WorkerStateSynchro
 });
 
 it('handles terminal failure, workflow-only goto, and unknown follow-up workflow in StepExecutionWorker', function (): void {
-    $eval = Expression::create();
+    $eval = Expression::make();
     $queue = new class() implements QueueDriverInterface
     {
         /** @var list<ExecuteStepJob> */
@@ -215,8 +217,7 @@ it('handles terminal failure, workflow-only goto, and unknown follow-up workflow
     $defs = new InMemoryDefinitionStore();
     $defs->save($failDoc, 'def-fail');
     $events = new RecordingEventDispatcher();
-    OperationExecutorRegistry::reset();
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $registry->register(makeStaticPlugin(500));
 
     $worker = new StepExecutionWorker(
@@ -243,8 +244,7 @@ it('handles terminal failure, workflow-only goto, and unknown follow-up workflow
     $gotoDoc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$wf1, $wf2], new Components([], [], [], []), []);
     $defs->save($gotoDoc, 'def-goto');
 
-    OperationExecutorRegistry::reset();
-    $okRegistry = OperationExecutorRegistry::create();
+    $okRegistry = OperationExecutorRegistry::make();
     $okRegistry->register(makeStaticPlugin(200));
 
     $okWorker = new StepExecutionWorker(
@@ -277,6 +277,5 @@ it('handles terminal failure, workflow-only goto, and unknown follow-up workflow
         new RunControlFlow(new WorkflowEngine($eval), $queue, new ObservabilityContext(events: $events3)),
     );
     $unknownWorker->handle(new ExecuteStepJob($unknownStep, new WorkflowContext('def-unknown', [], [], [], 'wf-unknown', 'exec-unknown')));
-    OperationExecutorRegistry::reset();
     expect(array_filter($events3->events, static fn (object $e): bool => $e instanceof RunFailedEvent))->toHaveCount(1);
 });

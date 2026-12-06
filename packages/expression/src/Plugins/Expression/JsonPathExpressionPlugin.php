@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\Expression;
 
 use Alama\Arazzo\Contracts\Attributes\AsExpressionPlugin;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Expression;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 #[AsExpressionPlugin(ExpressionType::JsonPath)]
 final readonly class JsonPathExpressionPlugin implements ExpressionEvaluatorPluginInterface

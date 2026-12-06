@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Contracts\Spec\Enum;
 
 /**
- * Protocol category implemented by an OperationExecutorPluginInterface.
+ * Canonical protocol identifiers shipped with first-party Arazzo protocol packages.
  *
- * Case declaration order defines canonical dispatch precedence when multiple
- * protocol executors are registered (specific protocols before HTTP fallback).
+ * Third-party protocol extensions may use any custom string identifier alongside
+ * these canonical enum values.
  */
 enum OperationProtocol: string
 {
-    case SubWorkflow = 'sub-workflow';
     case Soap = 'soap';
     case Rpc = 'rpc';
     case AsyncApi = 'asyncapi';

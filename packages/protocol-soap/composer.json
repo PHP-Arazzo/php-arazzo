@@ -38,16 +38,16 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
         "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-sources": "@dev",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.1",
         "psr/http-message": "^2.0",
         "psr/log": "^3.0"
     },
     "require-dev": {
+        "php-arazzo/arazzo-document": "@dev",
+        "php-arazzo/arazzo-expression": "@dev",
+        "php-arazzo/arazzo-sources": "@dev",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-arch": "^5.0"
     },
@@ -73,9 +73,8 @@
     "extra": {
         "arazzo": {
             "plugins": [
-                "src/Plugins/SourceNormalizer",
                 "src/Plugins/ValidationRule",
-                "src/Plugins/OperationExecutor"
+                "src/Plugins/Protocol"
             ]
         }
     }

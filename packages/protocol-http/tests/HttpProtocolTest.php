@@ -19,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\OperationResolverInterface;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -32,12 +31,12 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
 
-it('wires executor, resolver, and outputExtractor through HttpProtocol::create()', function (): void {
-    $http = HttpProtocol::create();
+it('wires executor and outputExtractor through HttpProtocol::make() without separate resolver()', function (): void {
+    $http = HttpProtocol::make();
 
     expect($http->executor())->toBeInstanceOf(OperationExecutorPluginInterface::class)
         ->and($http->executor(strictValidation: false))->toBeInstanceOf(OperationExecutorPluginInterface::class)
-        ->and($http->resolver())->toBeInstanceOf(OperationResolverInterface::class)
+        ->and(method_exists($http, 'resolver'))->toBeFalse()
         ->and($http->outputExtractor())->toBeInstanceOf(OutputExtractorInterface::class);
 });
 
@@ -149,11 +148,11 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
         ],
     ];
 
-    $sources = Sources::create()
+    $sources = Sources::make()
         ->withDocument(new SourceDocument('petstore', SourceType::Openapi, 'https://petstore.test/openapi.json', $petstoreOpenApi))
         ->withDocument(new SourceDocument('payments', SourceType::Openapi, 'https://payments.test/openapi.json', $paymentsOpenApi));
 
-    $http = HttpProtocol::create($client, new HttpFactory(), $sources)
+    $http = HttpProtocol::make($client, new HttpFactory(), $sources)
         ->withPolicy(HttpPolicy::default()->withStrictValidation(false))
         ->withLogger($logger)
         ->withTracer($tracer);
@@ -239,10 +238,10 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
         ],
     ];
 
-    $sources = Sources::create()
+    $sources = Sources::make()
         ->withDocument(new SourceDocument('orders', SourceType::Openapi, 'https://orders.test/openapi.json', $openApi));
 
-    $http = HttpProtocol::create($client, new HttpFactory(), $sources)
+    $http = HttpProtocol::make($client, new HttpFactory(), $sources)
         ->withPolicy(
             HttpPolicy::default()
                 ->withStrictValidation(false)
@@ -309,7 +308,7 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
         ],
     ];
 
-    $sources = Sources::create()
+    $sources = Sources::make()
         ->withDocument(new SourceDocument('lenientApi', SourceType::Openapi, 'https://lenient.test/openapi.json', $openApi('lenient.test', 'createLenient')))
         ->withDocument(new SourceDocument('strictApi', SourceType::Openapi, 'https://strict.test/openapi.json', $openApi('strict.test', 'createStrict')));
 
@@ -322,7 +321,7 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
                 ->withIdempotency(IdempotencyPolicy::enabled('X-Lenient-Idemp')),
         );
 
-    $executor = HttpProtocol::create($client, new HttpFactory(), $sources)
+    $executor = HttpProtocol::make($client, new HttpFactory(), $sources)
         ->withPolicy($policy)
         ->executor();
 

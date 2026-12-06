@@ -20,8 +20,15 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Log\LoggerInterface;
 
-interface SourcesInterface extends SourceResolverInterface
+interface SourcesInterface extends SourceFetcherInterface, SourceResolverInterface
 {
+    /**
+     * Fetch raw document content from a URL or filesystem path using configured fetchers and policy.
+     *
+     * @throws SourceResolutionException
+     */
+    public function fetch(string $urlOrPath, string $basePath = ''): string;
+
     /**
      * Resolve a single source description into a decoded document.
      *

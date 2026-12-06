@@ -1,4 +1,4 @@
-# alama/arazzo-core
+# php-arazzo/arazzo-core
 
 Framework-agnostic PHP engine for the [Arazzo Specification](https://github.com/OAI/Arazzo-Specification) 1.0.0/1.1.0: parser, validator, workflow executor, expression resolver, and OpenAPI source resolution.
 
@@ -7,14 +7,14 @@ Framework-agnostic PHP engine for the [Arazzo Specification](https://github.com/
 
 This package has **no framework dependency**. It depends only on PSR interfaces (`psr/log`, `psr/http-client`, `psr/http-factory`, `psr/http-message`, `psr/simple-cache`, `psr/event-dispatcher`, `psr/container`) plus `softcreatr/jsonpath`, `cebe/php-openapi`, and `symfony/yaml`. You supply the PSR implementations (a Guzzle/Symfony HTTP client, a PSR-16 cache, etc.); the engine does the rest.
 
-If you're on Laravel, use [`alama/laravel-arazzo`](../laravel) instead — it wires all of this together for you via a service provider. This package is for everyone else, or for anyone who wants to see (or control) exactly how the wiring works.
+If you're on Laravel, use `php-arazzo/laravel-arazzo` instead — it wires all of this together for you via a service provider. This package is for everyone else, or for anyone who wants to see (or control) exactly how the wiring works.
 
 For a deep dive into how the pieces below fit together, see [`docs/architecture/`](../../docs/architecture) in the monorepo root, starting with [`01-system-overview.md`](../../docs/architecture/01-system-overview.md).
 
 ## Installation
 
 ```bash
-composer require alama/arazzo-core
+composer require php-arazzo/arazzo-core
 ```
 
 You'll also need a PSR-18 HTTP client and PSR-17 factories in your project — e.g.:
@@ -25,10 +25,10 @@ composer require guzzlehttp/guzzle
 
 ## What this package does
 
-1. **Parses** an Arazzo YAML/JSON document into a typed, immutable object model (`Alama\Arazzo\Spec\*`).
+1. **Parses** an Arazzo YAML/JSON document into a typed, immutable object model (`Alama\Arazzo\Contracts\Spec\*`).
 2. **Validates** a parsed document against the spec's structural, referential, and expression rules (`ValidationRuleRegistry`, auto-discovering rules from `arazzo-document`, `arazzo-expression`, and any installed protocol packages — note that installing `arazzo-document` standalone without `arazzo-expression` runs structural/referential rules only; `arazzo-core` bundles both by default).
-3. **Resolves** the external OpenAPI (and nested Arazzo) documents a workflow's `sourceDescriptions` point to (`Alama\Arazzo\Resolver\*`).
-4. **Executes** a workflow: runs each step's HTTP call, evaluates `{$...}` runtime expressions against accumulated state, checks `successCriteria`, and follows `onSuccess`/`onFailure` actions (`Alama\Arazzo\Runner\*`).
+3. **Resolves** the external OpenAPI, AsyncAPI, WSDL, Protobuf, and nested Arazzo documents a workflow's `sourceDescriptions` point to (`Alama\Arazzo\Sources\*`).
+4. **Executes** a workflow: runs each step via its registered protocol executor, evaluates `{$...}` runtime expressions against accumulated state, checks `successCriteria`, and follows `onSuccess`/`onFailure` actions (`Alama\Arazzo\Runner\*`).
 
 ## Quick start
 
@@ -37,61 +37,34 @@ composer require guzzlehttp/guzzle
 
 require 'vendor/autoload.php';
 
-use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
-use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
-use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Alama\Arazzo\Runner\RunnerFacade;
-use Alama\Arazzo\Sources\Sources;
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Contracts\Composition\TransportContext;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
-$httpClient = new Client();
-$httpFactory = new HttpFactory();
+// 1. Static Laravel-style facade (uses auto-discovered protocol extensions)
+$document = Arazzo::document()->load(__DIR__ . '/workflow.arazzo.yaml');
+$validation = Arazzo::document()->validate(
+    $document,
+    Arazzo::sources()->knownOperations($document),
+);
 
-// 1. Parse and validate the Arazzo document
-$documentFacade = Document::create();
-$document = $documentFacade->load(__DIR__ . '/workflow.arazzo.yaml');
-
-// 2. Wire up source resolution & operation resolver
-$sources = Sources::create()->withHttpClient($httpClient, $httpFactory);
-$operationResolver = OpenApiOperationResolver::create($sources);
-
-// Optional: semantic validation checking step operations against real sources
-$validation = $documentFacade->validate($document, $sources->knownOperations($document));
 if (!$validation->isValid()) {
     throw new RuntimeException('Document validation failed');
 }
 
-// 3. Assemble the runner facade
-$expression = Expression::create();
+$result = Arazzo::runner()->run($document, 'myWorkflow', ['query' => 'php']);
 
-$runner = new RunnerFacade(
-    document: $documentFacade,
-    operationResolver: $operationResolver,
-    expression: $expression,
-    inspector: null,
-    openApiExecutor: new DefaultOpenApiExecutor($httpClient, $httpFactory),
-    outputExtractor: new StepOutputExtractor($operationResolver, $expression),
-    schemaValidator: new ResponseSchemaValidator($operationResolver),
-);
+// 2. Or use the autoloaded `arazzo()` helper function (synced with the Arazzo facade)
+$customRunner = arazzo()
+    ->withTransport(TransportContext::fromPsrClient(new Client(), new HttpFactory()))
+    ->runner();
 
-// 4. Execute workflow
-$result = $runner->execute(
-    $document,
-    'myWorkflow',
-    ['inputs' => ['query' => 'php']]
-);
+// 3. Or construct an isolated immutable ArazzoFactory via Arazzo::make()
+$factory = Arazzo::make();
+$result = $factory->runner()->run($document, 'myWorkflow', ['customer_id' => 789]);
 
-// 4. Run it.
-$workflow = $document->workflows[0];
-$result = $executor->execute($workflow, $document, inputs: [
-    'customer_id' => 789,
-]);
-
-echo $result->status . "\n"; // 'succeeded' or 'failed'
+echo $result->status->value . "\n"; // 'succeeded' or 'failed'
 foreach ($result->stepResults as $stepId => $stepResult) {
     echo " - {$stepId}: " . ($stepResult->success ? 'ok' : 'failed') . "\n";
 }
@@ -99,19 +72,19 @@ foreach ($result->stepResults as $stepId => $stepResult) {
 
 This is the **synchronous, in-process** execution path — everything runs on one call stack with no queue, lock, or persistence layer. It's the right starting point for scripts, tests, and simple integrations.
 
-For **durable, queue-driven, resumable** execution (steps run as background jobs, workflows survive process restarts, AsyncAPI steps can suspend and wait for an external correlation), you need the additional infrastructure described in [`docs/architecture/02-execution-lifecycle.md`](../../docs/architecture/02-execution-lifecycle.md) and [`06-laravel-integration.md`](../../docs/architecture/06-laravel-integration.md) — `alama/laravel-arazzo` provides all of it out of the box.
+For **durable, queue-driven, resumable** execution (steps run as background jobs, workflows survive process restarts, AsyncAPI steps can suspend and wait for an external correlation), use `Arazzo::asyncRunner()` (see [`docs/architecture/02-execution-lifecycle.md`](../../docs/architecture/02-execution-lifecycle.md) and [`06-laravel-integration.md`](../../docs/architecture/06-laravel-integration.md)).
 
 ## Validating a document
 
 ```php
-use Alama\Arazzo\Validator\RuleSet;
-use Alama\Arazzo\Validator\Validator;
+use Alama\Arazzo\Arazzo;
 
-$result = (new Validator(\Alama\Arazzo\Expression\Expression::create(), RuleSet::default(\Alama\Arazzo\Expression\Expression::create())))->validate($document);
+$document = Arazzo::document()->load(__DIR__ . '/workflow.arazzo.yaml');
+$result = Arazzo::document()->validate($document);
 
 if (!$result->isValid()) {
     foreach ($result->errors as $error) {
-        echo $error . "\n";
+        echo "[{$error->code}] {$error->message} ({$error->path})\n";
     }
 }
 ```

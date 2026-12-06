@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Ast;
 
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 
 /**
  * 1.1 Message reference: {$message.header.<name>} or {$message.payload[#/ptr]}.

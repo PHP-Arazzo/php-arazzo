@@ -30,7 +30,7 @@ For HTTP fetching, ensure a PSR-18 client and PSR-17 factories are installed (e.
 
 ## Quickstart
 
-Use the fluent static factory `Sources::create()`:
+Use the fluent static factory `Sources::make()`:
 
 ```php
 use Alama\Arazzo\Sources\Sources;
@@ -38,7 +38,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
 // 1. Create the Sources facade with your HTTP client
-$sources = Sources::create()
+$sources = Sources::make()
     ->withHttpClient(new Client(), new HttpFactory());
 
 // 2. Resolve an individual source description
@@ -73,14 +73,14 @@ Before running a workflow, pass known operations to `Document::validate()` to ve
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Sources\Sources;
 
-$document = Document::create()->load('workflow.arazzo.yaml');
-$sources = Sources::create();
+$document = Document::make()->load('workflow.arazzo.yaml');
+$sources = Sources::make();
 
 // Resolves and indexes operations across all declared source descriptions
 $knownOperations = $sources->knownOperations($document);
 
 // Validates document and confirms step targets resolve against real sources
-$validation = Document::create()->validate($document, $knownOperations);
+$validation = Document::make()->validate($document, $knownOperations);
 ```
 
 ### 3. Registering Custom Fetchers
@@ -99,24 +99,19 @@ final class S3Fetcher implements SourceFetcherInterface
     }
 }
 
-$sources = Sources::create()
+$sources = Sources::make()
     ->withFetcher('s3', new S3Fetcher());
 ```
 
 ### 4. Registering Custom Normalizers
-Need to normalize non-standard formats into Arazzo? Register a normalizer implementing `SourceNormalizerInterface` either per-instance via `withNormalizer()` or globally via `SourceNormalizerRegistry::create()` (with optional `#[AsSourceNormalizerPlugin]` metadata):
+`Sources::make()` seeds OpenAPI and AsyncAPI normalizers out of the box. Protocol extensions (`#[AsProtocolPlugin]`) register additional format normalizers (`WsdlSourceNormalizer`, `ProtoSourceNormalizer`, or custom protocols like GraphQL) via `ProtocolBindings::withSourceNormalizer()`, or you can attach a `SourceNormalizerInterface` directly per `Sources` instance via `withNormalizer()`:
 
 ```php
 use Alama\Arazzo\Contracts\Interfaces\SourceNormalizerInterface;
-use Alama\Arazzo\Sources\Registries\SourceNormalizerRegistry;
 use Alama\Arazzo\Sources\Sources;
 
-// Per-instance override (takes precedence over global registry):
-$sources = Sources::create()
+$sources = Sources::make()
     ->withNormalizer($customNormalizer);
-
-// Or register globally for all Sources instances:
-SourceNormalizerRegistry::create()->register($customNormalizer);
 ```
 
 ### 5. Seeding In-Memory Source Documents
@@ -127,7 +122,7 @@ use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Sources\Sources;
 
-$sources = Sources::create()
+$sources = Sources::make()
     ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://api.example/openapi.json', $openApiArray));
 ```
 
@@ -143,7 +138,7 @@ use Psr\Http\Message\RequestFactoryInterface;
 
 // Symfony / Laravel service provider:
 $container->singleton(SourcesInterface::class, function ($app) {
-    return Sources::create()
+    return Sources::make()
         ->withHttpClient(
             $app->get(ClientInterface::class),
             $app->get(RequestFactoryInterface::class)

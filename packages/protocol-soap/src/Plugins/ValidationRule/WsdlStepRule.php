@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Soap\Plugins\ValidationRule;
 
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
@@ -13,8 +15,6 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 /**
  * wsdl-step rules (Arazzo Specification, Step Object):
@@ -40,23 +40,28 @@ final class WsdlStepRule implements ValidationRuleInterface
     {
         foreach ($doc->workflows as $wfIndex => $wf) {
             foreach ($wf->steps as $stepIndex => $step) {
-                $this->checkStep($step, $wfIndex, $stepIndex, $doc, $errors);
+                $pointer = "/workflows/{$wfIndex}/steps/{$stepIndex}";
+                $this->checkStep($step, $pointer, $doc, $symbols, $errors);
             }
         }
     }
 
-    private function checkStep(Step $step, int $wfIndex, int $stepIndex, ArazzoDocument $doc, ErrorCollector $errors): void
-    {
+    private function checkStep(
+        Step $step,
+        string $pointer,
+        ArazzoDocument $doc,
+        SymbolTable $symbols,
+        ErrorCollector $errors,
+    ): void {
         if ($step->operationReference() === null) {
             return;
         }
 
         $target = $step->target;
         $source = $this->resolveSource($target, $doc);
-        $pointer = "/workflows/{$wfIndex}/steps/{$stepIndex}";
 
         if ($target->operationName !== null) {
-            $this->checkOperationName($step, $target, $source, $pointer, $errors);
+            $this->checkOperationName($step, $source, $pointer, $symbols, $errors);
 
             return;
         }
@@ -66,16 +71,26 @@ final class WsdlStepRule implements ValidationRuleInterface
 
     private function checkOperationName(
         Step $step,
-        StepTarget $target,
         ?SourceDescription $source,
         string $pointer,
+        SymbolTable $symbols,
         ErrorCollector $errors,
     ): void {
+        $target = $step->target;
+
         if ($source !== null && !$source->isWsdl()) {
             $errors->error(
                 $this->code(),
                 "Step '{$step->stepId}' uses operationName (wsdl) but references source '{$source->name}' of type ".($source->type === null ? 'unknown' : $source->type->value).'. wsdl steps require a wsdl source.',
                 $pointer,
+            );
+        } elseif ($source !== null && $target->operationName !== null
+            && $symbols->knownOperations->covers($source->name)
+            && !$this->isKnownOperation($symbols, $source->name, $target->operationName)) {
+            $errors->error(
+                $this->code(),
+                "Step '{$step->stepId}' uses unresolved operationName '{$target->operationName}' in wsdl source '{$source->name}'.",
+                $pointer.'/operationName',
             );
         }
 
@@ -178,6 +193,20 @@ final class WsdlStepRule implements ValidationRuleInterface
             : '/\{\$sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}/';
 
         return preg_match($pattern, $operationPath, $matches) === 1 ? $matches[1] : null;
+    }
+
+    private function isKnownOperation(SymbolTable $symbols, string $sourceName, string $operationName): bool
+    {
+        if ($symbols->knownOperations->has($sourceName, $operationName)) {
+            return true;
+        }
+
+        $prefix = '$sourceDescriptions.'.$sourceName.'.';
+        if (str_starts_with($operationName, $prefix)) {
+            return $symbols->knownOperations->has($sourceName, substr($operationName, strlen($prefix)));
+        }
+
+        return false;
     }
 
     public function code(): string

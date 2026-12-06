@@ -1,8 +1,10 @@
 includes:
+    - phpstan/rules/phpstan-custom.neon
     - ../../vendor/phpstan/phpstan-deprecation-rules/rules.neon
     - ../../vendor/phpstan/phpstan-phpunit/extension.neon
 parameters:
     level: max
     paths:
+        - src
         - phpstan/rules
     reportUnmatchedIgnoredErrors: true

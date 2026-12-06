@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Xpath;
 
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 
 /**
  * Capability seam for XPath evaluators that support full XPath boolean()

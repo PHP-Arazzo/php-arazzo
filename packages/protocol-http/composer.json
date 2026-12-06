@@ -73,7 +73,7 @@
     "extra": {
         "arazzo": {
             "plugins": [
-                "src/Plugins/OperationExecutor"
+                "src/Plugins/Protocol"
             ]
         }
     }

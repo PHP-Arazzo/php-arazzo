@@ -14,8 +14,8 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Sources\Exceptions\InvalidOpenApiSourceException;
 use Alama\Arazzo\Sources\Exceptions\InvalidSourceReferenceException;
+use Alama\Arazzo\Sources\Normalizer\OpenApiSourceNormalizer;
 use Alama\Arazzo\Sources\Normalizer\SourceReferenceParser;
-use Alama\Arazzo\Sources\Plugins\SourceNormalizer\OpenApiSourceNormalizer;
 
 function makeSourcesDoc(array $sources): ArazzoDocument
 {

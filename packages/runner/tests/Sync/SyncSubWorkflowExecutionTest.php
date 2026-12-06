@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Execution;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
@@ -17,10 +18,9 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
@@ -110,7 +110,7 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
         new Operation([]),
     ));
 
-    $evaluation = Expression::create();
+    $evaluation = Expression::make();
     $httpPlugin = new HttpStepExecutor(
         new FakeOpenApiExecutor($response ?? new Response(200, ['Content-Type' => 'application/json'], '{"id":"ord_1"}')),
         $resolver,
@@ -120,20 +120,14 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
     );
 
     $options = (new RunnerOptions())
-        ->withExecutor($httpPlugin)
-        ->withOperationResolver($resolver);
+        ->withExecutor($httpPlugin);
 
     return (new ExecutionGraphFactory($documents, $evaluation, $options))
         ->createWorkflowExecutor($registry);
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not mutate the global singleton', function (): void {
-    OperationExecutorRegistry::reset();
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
 
     subWorkflowGraph($registry);
 
@@ -142,8 +136,7 @@ it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not muta
 
 it('runs a parent -> child workflow synchronously', function (): void {
     $document = subWorkflowDocument();
-    OperationExecutorRegistry::reset();
-    $result = subWorkflowGraph(OperationExecutorRegistry::create())
+    $result = subWorkflowGraph(OperationExecutorRegistry::make())
         ->execute($document->firstWorkflow(), $document, []);
 
     expect($result->status)->toBe(ExecutionStatus::Succeeded)
@@ -157,9 +150,8 @@ it('runs a parent -> child workflow synchronously', function (): void {
 
 it('fails the parent workflow step when a child workflow fails and successCriteria is omitted', function (): void {
     $document = subWorkflowDocument();
-    OperationExecutorRegistry::reset();
     $result = subWorkflowGraph(
-        OperationExecutorRegistry::create(),
+        OperationExecutorRegistry::make(),
         new Response(500, ['Content-Type' => 'application/json'], '{"error":"boom"}'),
     )->execute($document->firstWorkflow(), $document, []);
 

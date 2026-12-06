@@ -162,13 +162,13 @@ workflows:
         operationId: missing.doSomething
 YAML;
 
-    $doc = Document::create()->loadFromYaml($yaml);
+    $doc = Document::make()->loadFromYaml($yaml);
 
     $resolutions = SourceResolutionCollection::fromArray([
         SourceResolution::unreadable('missing', './missing.yaml', 'File not found'),
     ], isResolved: true);
 
-    $result = Document::create()->validate($doc, sourceResolutions: $resolutions);
+    $result = Document::make()->validate($doc, sourceResolutions: $resolutions);
 
     expect($result->isValid())->toBeFalse()
         ->and($result->errors)->toHaveCount(1)

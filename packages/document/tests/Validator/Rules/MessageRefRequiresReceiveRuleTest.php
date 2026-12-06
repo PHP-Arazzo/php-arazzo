@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Data\ExpressionReference;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
@@ -18,9 +21,6 @@ use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Expression\Ast\ExpressionAst;
 use Alama\Arazzo\Expression\Ast\SelfRef;
-use Alama\Arazzo\Expression\Data\ExpressionReference;
-use Alama\Arazzo\Expression\Enum\ReferenceKind;
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
 use Alama\Arazzo\Expression\Plugins\ValidationRule\MessageRefRequiresReceiveRule;
 use Alama\Arazzo\Tests\Support\Fx;

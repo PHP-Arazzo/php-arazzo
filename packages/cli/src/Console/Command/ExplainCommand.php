@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
+use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Cli\Console\DocumentLoader;
 use Alama\Arazzo\Contracts\Dependency\DependencyGraph;
-use Alama\Arazzo\Document\Document;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -16,6 +17,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'explain', description: 'Dump the dependency graph / execution order of a workflow')]
 final class ExplainCommand extends Command
 {
+    public function __construct(
+        private readonly ?ArazzoFactory $arazzo = null,
+    ) {
+        parent::__construct();
+    }
+
     protected function configure(): void
     {
         $this
@@ -27,7 +34,11 @@ final class ExplainCommand extends Command
     {
         /** @var string $file */
         $file = $input->getArgument('file');
-        $document = Document::create()->load($file);
+
+        $document = DocumentLoader::load($this->arazzo, $file, $output);
+        if ($document === null) {
+            return Command::FAILURE;
+        }
 
         /** @var string|null $workflowId */
         $workflowId = $input->getOption('workflow');

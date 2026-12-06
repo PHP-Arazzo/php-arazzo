@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EmbeddedSegment;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -13,10 +16,7 @@ use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\StringInterpolator;
-use Alama\Arazzo\Expression\Data\EmbeddedSegment;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Mockery;
 
 function segments(array $pairs): array
@@ -34,7 +34,7 @@ function segments(array $pairs): array
 
 function grammarInterpolator(): StringInterpolator
 {
-    return new StringInterpolator(Expression::create());
+    return new StringInterpolator(Expression::make());
 }
 
 it('interpolates multiple expressions in a string', function () {
@@ -203,7 +203,7 @@ it('forwards $document so {$self} and {$sourceDescriptions.*} interpolate proper
         self: 'https://example.com/workflows/pets.arazzo.yaml',
     );
     $evalContext = new EvaluationContext(new WorkflowContext('wf1', ['id' => 7]), 'step1', $document);
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->interpolate('self={$self} url={$sourceDescriptions.petstore.url} type={$sourceDescriptions.petstore.type}', $evalContext))
         ->toBe('self=https://example.com/workflows/pets.arazzo.yaml url=https://petstore.example.com/openapi.yaml type=openapi')
@@ -225,7 +225,7 @@ it('stringifies booleans as true and false during interpolation and header looku
             'body' => [],
         ]);
     $evalContext = new EvaluationContext($workflowContext, 'step1');
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->interpolate('active={$inputs.active} enabled={$inputs.enabled}', $evalContext))
         ->toBe('active=true enabled=false')

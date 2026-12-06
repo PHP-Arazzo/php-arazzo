@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 
 /*
  * Simple-condition semantics, pinned against the Arazzo 1.0.1 Criterion Object
@@ -67,7 +67,7 @@ function comparisonContext(): WorkflowContext
 
 function evalComparison(string $condition, ?ExpressionInterface $engine = null): bool
 {
-    return (new ConditionEvaluator($engine ?? Expression::create()))
+    return (new ConditionEvaluator($engine ?? Expression::make()))
         ->evaluate($condition, new EvaluationContext(comparisonContext(), 's1'));
 }
 

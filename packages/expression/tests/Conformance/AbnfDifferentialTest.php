@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Tests\Conformance;
 
-use Alama\Arazzo\Expression\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Expression\Parser;
 use Alama\Arazzo\Tests\Expression\Support\Abnf\AbnfGenerator;
 use Alama\Arazzo\Tests\Expression\Support\Abnf\AbnfGrammar;

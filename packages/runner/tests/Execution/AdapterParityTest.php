@@ -19,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
@@ -61,7 +60,7 @@ function parityFixtures(): array
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 99])));
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 100])));
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $sources = new Sources(new class() implements SourceResolver
     {
         public function resolve(SourceDescription $description, string $basePath): SourceDocument
@@ -75,7 +74,7 @@ function parityFixtures(): array
         }
     });
 
-    $http = HttpProtocol::create($httpClient, new HttpFactory(), $sources, $engine, Expression::create());
+    $http = HttpProtocol::make($httpClient, new HttpFactory(), $sources, $engine, Expression::make());
 
     return [$document, $http->executor(strictValidation: false)];
 }
@@ -84,7 +83,7 @@ it('sync and queue-driven adapters agree on terminal status and step spend', fun
     [$document, $httpExecutor] = parityFixtures();
 
     // --- synchronous adapter ---
-    $syncResult = Runner::create()
+    $syncResult = Runner::make()
         ->withExecutor($httpExecutor)
         ->run($document, 'parity_wf', []);
 
@@ -102,12 +101,4 @@ it('sync and queue-driven adapters agree on terminal status and step spend', fun
     expect($syncResult->status)->toBe(ExecutionStatus::Succeeded)
         ->and($cliResult->status)->toBe($syncResult->status->value)
         ->and($syncResult->stepsSpent)->toBeGreaterThanOrEqual(2);
-});
-
-beforeEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
 });

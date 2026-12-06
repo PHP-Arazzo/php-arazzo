@@ -39,7 +39,7 @@ function receiveDefaultContext(array $record): WorkflowContext
 
 function receiveDefaultEvaluator(): CriteriaEvaluator
 {
-    return new CriteriaEvaluator(Expression::create());
+    return new CriteriaEvaluator(Expression::make());
 }
 
 it('passes an empty-criteria receive step when a message arrived', function (): void {

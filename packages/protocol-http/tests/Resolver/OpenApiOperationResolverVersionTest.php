@@ -151,7 +151,7 @@ it('resolves by operationPath, supports OpenAPI 3.1, and exposes versionDetector
 
     try {
         $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
-        $resolver = OpenApiOperationResolver::create($sourceResolver);
+        $resolver = OpenApiOperationResolver::make($sourceResolver);
 
         $document = new ArazzoDocument(
             arazzo: '1.0.1',

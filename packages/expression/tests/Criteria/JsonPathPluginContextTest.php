@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -12,7 +13,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Plugins\Expression\JsonPathExpressionPlugin;
 
@@ -22,7 +22,7 @@ use Alama\Arazzo\Expression\Plugins\Expression\JsonPathExpressionPlugin;
  * which accepts only an array or an object.
  */
 it('answers a jsonpath criterion against a response body that is not structured', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $criterion = new SuccessCriterion(null, '$.id', CriterionType::JsonPath);
     $step = new Step('s1', null, new StepTarget(), new StepFlow(), new StepIo());
 
@@ -40,7 +40,7 @@ it('answers a jsonpath criterion against a response body that is not structured'
 });
 
 it('reports no matches when a jsonpath expression is evaluated over a scalar', function (): void {
-    $plugin = new JsonPathExpressionPlugin(Expression::create());
+    $plugin = new JsonPathExpressionPlugin(Expression::make());
 
     expect($plugin->evaluate(new SpecExpression('$.id'), 'plain text'))->toBe([])
         ->and($plugin->evaluate(new SpecExpression('$.id'), ['id' => 7]))->toBe(7);

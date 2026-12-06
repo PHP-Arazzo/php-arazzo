@@ -233,15 +233,38 @@ function flattenScans(array $scans): array
 function packageLayerOrder(string $root): array
 {
     $slugs = PACKAGE_LAYER_ORDER;
-    $counts = [];
+    $direct = [];
     foreach ($slugs as $slug) {
         $json = json_decode((string) @file_get_contents($root.'/packages/'.$slug.'/composer.json'), true);
         $require = array_keys(is_array($json['require'] ?? null) ? $json['require'] : []);
-        $counts[$slug] = count(array_filter(
-            $require,
-            fn (string $k): bool => str_starts_with($k, 'php-arazzo/arazzo-') && $k !== 'php-arazzo/arazzo-'.$slug,
-        ));
+        $deps = [];
+        foreach ($require as $req) {
+            if (str_starts_with($req, 'php-arazzo/arazzo-') && $req !== 'php-arazzo/arazzo-'.$slug) {
+                $deps[] = substr($req, strlen('php-arazzo/arazzo-'));
+            }
+        }
+        $direct[$slug] = $deps;
     }
+
+    $counts = [];
+    foreach ($slugs as $slug) {
+        $visited = [];
+        $queue = $direct[$slug];
+        while ($queue !== []) {
+            $dep = array_shift($queue);
+            if (isset($visited[$dep])) {
+                continue;
+            }
+            $visited[$dep] = true;
+            foreach ($direct[$dep] ?? [] as $nested) {
+                if (!isset($visited[$nested])) {
+                    $queue[] = $nested;
+                }
+            }
+        }
+        $counts[$slug] = count($visited);
+    }
+
     usort($slugs, fn (string $a, string $b): int => $counts[$a] <=> $counts[$b]);
 
     return $slugs;

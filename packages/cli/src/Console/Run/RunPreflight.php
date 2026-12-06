@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Workflow;
+use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Contracts\Validation\Error;
-use Alama\Arazzo\Document\DocumentInterface;
-use Alama\Arazzo\Document\Parser\Exceptions\LoaderException;
-use Alama\Arazzo\Document\Parser\Exceptions\ParserException;
-use Alama\Arazzo\Runner\Exceptions\AmbiguousStepException;
-use Alama\Arazzo\Runner\Exceptions\UnknownStepException;
 use Alama\Arazzo\Runner\Preflight\StepPreflightValidator;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -34,7 +31,7 @@ final class RunPreflight
             chdir(dirname($file));
 
             return $doc;
-        } catch (LoaderException|ParserException $e) {
+        } catch (ArazzoException $e) {
             $output->writeln('<error>PARSE ERROR</error> '.$e->getMessage());
 
             return null;
@@ -50,7 +47,7 @@ final class RunPreflight
         if ($stepId !== null) {
             try {
                 return (new StepPreflightValidator())->resolveTargetWorkflow($document, $stepId, $workflowId);
-            } catch (UnknownStepException|AmbiguousStepException $e) {
+            } catch (ArazzoException $e) {
                 $output->writeln('<error>'.$e->getMessage().'</error>');
 
                 return null;

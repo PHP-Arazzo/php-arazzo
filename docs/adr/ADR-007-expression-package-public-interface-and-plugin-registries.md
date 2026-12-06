@@ -77,7 +77,7 @@ A clear architectural distinction is established across all monorepo packages:
 ### Positive
 - `ExpressionEngineInterface` is a clean, self-contained facade; external packages have zero knowledge of internal selector registries.
 - Deleting `SelectorPluginRegistryInterface` removes interface-pollution and eliminates mock boilerplate across tests.
-- `SelectorPluginRegistry::create()` provides a single, reliable singleton extension seam for custom selector plugins.
+- `SelectorPluginRegistry::make()` provides a single, reliable singleton extension seam for custom selector plugins.
 - Test isolation is protected via `SelectorPluginRegistry::reset()`.
 - Modern, declarative registration via `#[AsSelectorPlugin]`.
 - Sets a clear, unified standard for all plugin registries in the monorepo.

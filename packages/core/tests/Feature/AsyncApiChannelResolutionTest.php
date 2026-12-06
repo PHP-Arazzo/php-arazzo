@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Core\Feature;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -22,10 +22,10 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     $fixturePath = realpath(__DIR__.'/../fixtures/valid/v1.1.0/asyncapi-channelpath.arazzo.yaml');
     expect($fixturePath)->not->toBeFalse();
 
-    $doc = Document::create()->load($fixturePath);
+    $doc = Document::make()->load($fixturePath);
 
-    $sources = Sources::create();
-    $resolver = AsyncApiOperationResolver::create($sources, dirname($fixturePath));
+    $sources = Sources::make();
+    $resolver = AsyncApiOperationResolver::make($sources, dirname($fixturePath));
 
     $workflow = $doc->workflows->all()[0];
     $steps = $workflow->steps->all();
@@ -42,11 +42,11 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     expect($concreteUrl)->toBe('https://broker.example.com/v1/user/events');
 
     // Test send step execution against concrete URL
-    $client = new class() implements HttpClientInterface
+    $client = new class() implements ClientInterface
     {
         public ?RequestInterface $sent = null;
 
-        public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+        public function sendRequest(RequestInterface $request): ResponseInterface
         {
             $this->sent = $request;
 
@@ -80,7 +80,7 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,

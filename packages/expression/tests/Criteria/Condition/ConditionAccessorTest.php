@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\AccessorParser;
 use Alama\Arazzo\Expression\Criteria\Condition\Ast\Comparison;
@@ -14,7 +15,6 @@ use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionSyntaxException;
 use Alama\Arazzo\Expression\Criteria\Condition\Lexer;
 use Alama\Arazzo\Expression\Criteria\Condition\Parser;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 /*
@@ -73,7 +73,7 @@ function conditionAccessorContext(): WorkflowContext
 
 function evalConditionAccessor(string $condition): bool
 {
-    return (new ConditionEvaluator(Expression::create()))
+    return (new ConditionEvaluator(Expression::make()))
         ->evaluate($condition, new EvaluationContext(conditionAccessorContext(), 's1'));
 }
 
@@ -169,7 +169,7 @@ it('preserves the explicit closing-brace boundary before trailing accessors', fu
 });
 
 it('rejects malformed accessors (spec: no accessor grammar stated)', function (string $condition): void {
-    (new ConditionEvaluator(Expression::create()))
+    (new ConditionEvaluator(Expression::make()))
         ->evaluate($condition, new EvaluationContext(conditionAccessorContext(), 's1'));
 })->throws(ConditionSyntaxException::class)->with([
     'non-numeric index' => ['$response.body.items[abc] == 1'],

@@ -24,7 +24,9 @@ final class ExpressionDependencyProvider
 
     private ?SelectorEvaluator $selectorEvaluator = null;
 
-    public function __construct() {}
+    public function __construct(
+        private ?SelectorPluginRegistry $selectorRegistry = null,
+    ) {}
 
     public function getExpressionEvaluator(): ExpressionEvaluator
     {
@@ -50,7 +52,7 @@ final class ExpressionDependencyProvider
 
     public function getSelectorPluginRegistry(): SelectorPluginRegistry
     {
-        return SelectorPluginRegistry::create();
+        return $this->selectorRegistry ??= SelectorPluginRegistry::make();
     }
 
     public function getParser(): Parser

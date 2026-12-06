@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\JsonPath;
 
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Data\JsonPathBudget;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 
 /**
  * Self-contained RFC 9535 JSONPath evaluator (facade).

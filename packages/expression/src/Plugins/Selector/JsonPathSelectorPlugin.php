@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\Selector;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 

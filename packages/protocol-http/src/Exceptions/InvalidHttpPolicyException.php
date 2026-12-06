@@ -21,6 +21,11 @@ final class InvalidHttpPolicyException extends InvalidArgumentException
         return new self("HttpPolicy {$field} must be positive, got {$value}.");
     }
 
+    public static function invalidScope(string $scope): self
+    {
+        return new self("RateLimitPolicy scope must be 'host' or 'run', got '{$scope}'.");
+    }
+
     public static function emptyHeaderName(): self
     {
         return new self('IdempotencyPolicy headerName must be a non-empty string.');

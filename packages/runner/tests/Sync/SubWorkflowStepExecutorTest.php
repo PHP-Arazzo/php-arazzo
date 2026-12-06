@@ -28,7 +28,7 @@ use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
 use Alama\Arazzo\Runner\Exceptions\WorkflowCycleException;
 use Alama\Arazzo\Runner\Exceptions\WorkflowDepthExceededException;
-use Alama\Arazzo\Runner\Plugins\OperationExecutor\SubWorkflowStepExecutor;
+use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -67,7 +67,7 @@ function nestedExecutorDocument(): ArazzoDocument
 it('supports steps targeting a workflowId and not plain operation steps', function (): void {
     $executor = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
-        Expression::create(),
+        Expression::make(),
     );
 
     $document = nestedExecutorDocument();
@@ -92,7 +92,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
         })
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Succeeded, ['name' => 'user-42'], [], stepsSpent: 2));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::make());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();
@@ -112,7 +112,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
 });
 
 it('throws a typed error when the target workflow does not exist', function (): void {
-    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), Expression::create());
+    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), Expression::make());
 
     $document = nestedExecutorDocument();
     $orphan = StepFactory::workflow('ghost', null, new StepFlow(), new StepIo(), 'missing-wf');
@@ -127,7 +127,7 @@ it('propagates child workflow failure on the step outcome', function (): void {
         ->once()
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Failed, [], [], stepsSpent: 1));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::make());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();
@@ -152,20 +152,22 @@ function recordingSubWorkflowStub(?string $failStep = null): OperationExecutorPl
 
         public function __construct(private readonly ?string $failStep) {}
 
-        public function name(): string
+        public function protocol(): string
         {
             return 'subworkflow-test-stub';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return !$step->isSubWorkflow();
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -186,7 +188,7 @@ it('it_throws_on_cyclic_and_too_deep_sub_workflows', function (): void {
     $selfCycle = Fx::doc([
         Fx::wf('wfA', [StepFactory::workflow('loop', null, new StepFlow(), new StepIo(), 'wfA')]),
     ]);
-    expect(fn () => Runner::create()->withExecutor(recordingSubWorkflowStub())->run($selfCycle, 'wfA'))
+    expect(fn () => Runner::make()->withExecutor(recordingSubWorkflowStub())->run($selfCycle, 'wfA'))
         ->toThrow(WorkflowCycleException::class);
 
     // 2. Indirect cycle: wfA -> wfB -> wfA
@@ -194,13 +196,13 @@ it('it_throws_on_cyclic_and_too_deep_sub_workflows', function (): void {
         Fx::wf('wfA', [StepFactory::workflow('toB', null, new StepFlow(), new StepIo(), 'wfB')]),
         Fx::wf('wfB', [StepFactory::workflow('toA', null, new StepFlow(), new StepIo(), 'wfA')]),
     ]);
-    expect(fn () => Runner::create()->withExecutor(recordingSubWorkflowStub())->run($indirectCycle, 'wfA'))
+    expect(fn () => Runner::make()->withExecutor(recordingSubWorkflowStub())->run($indirectCycle, 'wfA'))
         ->toThrow(WorkflowCycleException::class);
 
     // 3. Direct SubWorkflowStepExecutor call with empty callStack falls back to workflowId
     $directExecutor = Mockery::mock(WorkflowExecutor::class);
     $directExecutor->shouldReceive('policy')->andReturn(ExecutionPolicy::default());
-    $sub = new SubWorkflowStepExecutor($directExecutor, Expression::create());
+    $sub = new SubWorkflowStepExecutor($directExecutor, Expression::make());
     expect(fn () => $sub->execute(
         $selfCycle->firstWorkflow()->firstStep(),
         new WorkflowContext('def', [], workflowId: 'wfA', executionId: 'e1'),
@@ -214,19 +216,19 @@ it('it_throws_on_cyclic_and_too_deep_sub_workflows', function (): void {
         Fx::wf('wfB', [StepFactory::workflow('toC', null, new StepFlow(), new StepIo(), 'wfC')]),
         Fx::wf('wfC', [Fx::step('leaf', 'opLeaf')]),
     ]);
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($deepDoc, 'wfA', [], ExecutionPolicy::default()->withMaxWorkflowDepth(2)))
         ->toThrow(WorkflowDepthExceededException::class);
 
     // maxWorkflowDepth: 1 forbids any sub-workflow from root
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($deepDoc, 'wfA', [], ExecutionPolicy::default()->withMaxWorkflowDepth(1)))
         ->toThrow(WorkflowDepthExceededException::class);
 
     // maxWorkflowDepth: 3 permits wfA -> wfB -> wfC (3 stack frames)
-    $okDeep = Runner::create()
+    $okDeep = Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($deepDoc, 'wfA', [], ExecutionPolicy::default()->withMaxWorkflowDepth(3));
     expect($okDeep->isSucceeded())->toBeTrue()
@@ -241,7 +243,7 @@ it('it_throws_on_cyclic_and_too_deep_sub_workflows', function (): void {
         ]),
         Fx::wf('child', [Fx::step('c1', 'op1')]),
     ]);
-    $siblingResult = Runner::create()
+    $siblingResult = Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($siblingDoc, 'parent', [], ExecutionPolicy::default()->withMaxWorkflowDepth(2));
     expect($siblingResult->isSucceeded())->toBeTrue()
@@ -265,7 +267,7 @@ it('it_propagates_child_steps_spent_to_parent_budget', function (): void {
         $threeStepChild,
     ]);
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($doubleCallDoc, 'parent', [], ExecutionPolicy::default()->withMaxSteps(5)))
         ->toThrow(StepBudgetExceededException::class);
@@ -278,7 +280,7 @@ it('it_propagates_child_steps_spent_to_parent_budget', function (): void {
         $threeStepChild,
     ]);
 
-    $exactResult = Runner::create()
+    $exactResult = Runner::make()
         ->withExecutor(recordingSubWorkflowStub())
         ->run($singleCallDoc, 'parent', [], ExecutionPolicy::default()->withMaxSteps(4));
     expect($exactResult->isSucceeded())->toBeTrue()
@@ -294,14 +296,14 @@ it('it_propagates_child_steps_spent_to_parent_budget', function (): void {
         $threeStepChild,
     ]);
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withExecutor($preGuardStub)
         ->run($preGuardDoc, 'parent', [], ExecutionPolicy::default()->withMaxSteps(1)))
         ->toThrow(StepBudgetExceededException::class);
     expect($preGuardStub->executedSteps)->toBe(['p1']);
 
     // 4. Failed child workflow still propagates its spent steps back to the parent
-    $failedChildResult = Runner::create()
+    $failedChildResult = Runner::make()
         ->withExecutor(recordingSubWorkflowStub('c2'))
         ->run($singleCallDoc, 'parent', [], ExecutionPolicy::default()->withMaxSteps(10));
     expect($failedChildResult->status)->toBe(ExecutionStatus::Failed)
@@ -344,7 +346,7 @@ it('it_interpolates_embedded_expressions_in_sub_workflow_parameters', function (
         ->withStepOutput('login', 'token', 'secret-123')
         ->withStepResponse('call-child', ['body' => ['role' => 'admin']]);
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::make());
     $outcome = $executor->execute($step, $context, $doc, 'exec_1');
 
     expect($captured)->toBe([

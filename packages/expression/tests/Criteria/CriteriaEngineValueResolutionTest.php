@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 function valueContext(?string $stepId = null): EvaluationContext
@@ -21,7 +21,7 @@ function valueContext(?string $stepId = null): EvaluationContext
 
 function valueEngine(): Expression
 {
-    return Expression::create();
+    return Expression::make();
 }
 
 it('passes non-string, non-expression values straight through', function (): void {
@@ -45,6 +45,18 @@ it('normalises the bare $inputs.x spelling into the template form', function ():
     $context = new EvaluationContext(new WorkflowContext('def-1', ['name' => 'Ada'], [], [], 'wf-1', 'exec-1'), 'step-a');
 
     expect(valueEngine()->resolveValue('$inputs.name', $context))->toBe('Ada');
+});
+
+it('preserves native types when resolving bare runtime expressions', function (): void {
+    $context = new EvaluationContext(
+        new WorkflowContext('def-1', ['count' => 15, 'enabled' => true, 'tags' => ['a', 'b']], [], [], 'wf-1', 'exec-1'),
+        'step-a',
+    );
+
+    expect(valueEngine()->resolveValue('$inputs.count', $context))->toBe(15)
+        ->and(valueEngine()->resolveValue('$inputs.enabled', $context))->toBeTrue()
+        ->and(valueEngine()->resolveValue('$inputs.tags', $context))->toBe(['a', 'b'])
+        ->and(valueEngine()->resolveValue('$inputs.missing', $context))->toBeNull();
 });
 
 it('forwards the ${inputs.x} spelling to the interpolator', function (): void {

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Internal\ScalarStringifier;
 use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 
@@ -35,8 +35,9 @@ final readonly class BuiltInCriterionEvaluator
     public function __construct(
         ExpressionInterface $expression,
         private ConditionEvaluator $conditionEvaluator,
+        ?SelectorMatcher $matcher = null,
     ) {
-        $this->matcher = new SelectorMatcher($expression);
+        $this->matcher = $matcher ?? new SelectorMatcher($expression);
     }
 
     public function evaluate(

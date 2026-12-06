@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\CriterionReason;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
@@ -15,9 +18,6 @@ use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Expression;
@@ -30,10 +30,6 @@ function detailedStep(array $criteria): Step
 {
     return StepFactory::http('x', null, new StepFlow(), new StepIo(successCriteria: $criteria), operationId: 'op');
 }
-
-afterEach(function (): void {
-    CriterionEvaluatorRegistry::reset();
-});
 
 /**
  * @param  array<array-key, mixed>  $body
@@ -53,7 +49,7 @@ function detailedContext(array $body = []): WorkflowContext
 
 function detailedEvaluator(?EventDispatcherInterface $dispatcher = null): CriteriaEvaluator
 {
-    return new CriteriaEvaluator(Expression::create(), null, null, $dispatcher);
+    return new CriteriaEvaluator(Expression::make(), null, null, $dispatcher);
 }
 
 it('reports a passing simple criterion as passed/evaluated', function (): void {
@@ -146,7 +142,7 @@ it('reports an unsupported jsonpath version as error/selector_error on both plug
     $step = detailedStep([$criterion]);
     $context = detailedContext();
 
-    $pluginEngine = Expression::create();
+    $pluginEngine = Expression::make();
     $builtInEngine = detailedEvaluator();
 
     $pluginResult = $pluginEngine->evaluateCriteria([$criterion], $step, $context)->results[0];
@@ -240,9 +236,8 @@ it('reports a plugin pass and fail as evaluated', function (): void {
     $step = detailedStep([$criterion]);
     $context = detailedContext();
 
-    $expression = Expression::create();
-    CriterionEvaluatorRegistry::reset();
-    $registry = CriterionEvaluatorRegistry::create($expression);
+    $expression = Expression::make();
+    $registry = CriterionEvaluatorRegistry::make($expression);
     $registry->register($plugin, 100);
     $evaluator = new CriteriaEvaluator($expression, null, $registry);
 
@@ -282,9 +277,8 @@ it('reports a plugin throw as error/plugin_error instead of propagating', functi
     $step = detailedStep([$criterion]);
     $context = detailedContext();
 
-    $expression = Expression::create();
-    CriterionEvaluatorRegistry::reset();
-    $registry = CriterionEvaluatorRegistry::create($expression);
+    $expression = Expression::make();
+    $registry = CriterionEvaluatorRegistry::make($expression);
     $registry->register($plugin, 100);
     $evaluator = new CriteriaEvaluator($expression, null, $registry);
 
@@ -324,9 +318,8 @@ it('reports an unresolved plugin context as context_unresolved', function (): vo
     $step = detailedStep([$criterion]);
     $context = detailedContext();
 
-    $expression = Expression::create();
-    CriterionEvaluatorRegistry::reset();
-    $registry = CriterionEvaluatorRegistry::create($expression);
+    $expression = Expression::make();
+    $registry = CriterionEvaluatorRegistry::make($expression);
     $registry->register($plugin, 100);
 
     $results = (new CriteriaEvaluator($expression, null, $registry))->evaluateCriteria([$criterion], $step, $context);
@@ -401,7 +394,7 @@ it('exposes the detailed API through the evaluation engine', function (): void {
     $criterion = new SuccessCriterion(null, '$response.body.ok == true', CriterionType::Simple);
     $step = detailedStep([$criterion]);
     $context = detailedContext();
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $results = $engine->evaluateCriteria([$criterion], $step, $context);
 

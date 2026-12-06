@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Execution;
 
+use Alama\Arazzo\Contracts\Data\CriterionOutcome;
+use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
@@ -12,12 +14,10 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
-use Alama\Arazzo\Expression\Criteria\Data\CriterionResultCollection;
-use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
 use Alama\Arazzo\Expression\Expression;
 
 beforeEach(function () {
-    $this->evaluator = new CriteriaEvaluator(expression: Expression::create());
+    $this->evaluator = new CriteriaEvaluator(expression: Expression::make());
 });
 
 it('evaluates success criteria simple regex jsonpath', function () {

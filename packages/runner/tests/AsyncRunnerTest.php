@@ -19,7 +19,6 @@ use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 
@@ -44,20 +43,22 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
 {
     return new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'async-stub';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
         {
             return true;
         }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
@@ -66,12 +67,8 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
     };
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('creates an immutable AsyncRunner implementing AsyncRunnerInterface with in-memory defaults', function (): void {
-    $base = AsyncRunner::create();
+    $base = AsyncRunner::make();
     $withQueue = $base->withQueueDriver(new SyncQueueDriver());
 
     expect($base)->toBeInstanceOf(AsyncRunnerInterface::class)
@@ -82,7 +79,7 @@ it('starts, drains queued ExecuteStepJobs, and completes an execution end-to-end
     $queue = new SyncQueueDriver();
     $store = new InMemoryExecutionStore();
 
-    $runner = AsyncRunner::create()
+    $runner = AsyncRunner::make()
         ->withStore($store)
         ->withQueueDriver($queue)
         ->withExecutor(asyncStubExecutor());
@@ -117,7 +114,7 @@ it('resumes a persisted execution from the next incomplete step', function (): v
         'components' => [],
     ]);
 
-    $runner = AsyncRunner::create()
+    $runner = AsyncRunner::make()
         ->withStore($store)
         ->withDefinitions($definitions)
         ->withQueueDriver($queue)
@@ -136,5 +133,5 @@ it('resumes a persisted execution from the next incomplete step', function (): v
 });
 
 it('throws UnknownWorkflowException when starting an unknown workflow', function (): void {
-    AsyncRunner::create()->start(asyncRunnerDocument(), 'does-not-exist');
+    AsyncRunner::make()->start(asyncRunnerDocument(), 'does-not-exist');
 })->throws(UnknownWorkflowException::class, "Unknown workflow 'does-not-exist'.");

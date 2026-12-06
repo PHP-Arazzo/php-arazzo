@@ -49,6 +49,10 @@ final readonly class SourceOperationsNormalizer
         ArazzoDocument $document,
         string $basePath,
     ): array {
+        if ($source->type !== null && !$source->type->isJsonOrYaml()) {
+            return $this->normalizeRawSource($source, $document, $basePath);
+        }
+
         $resolved = null;
         $type = $source->type;
 
@@ -72,24 +76,34 @@ final readonly class SourceOperationsNormalizer
         try {
             $resolved ??= $this->sources->resolve($source, $basePath);
             $rawContent = json_encode($resolved->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-            /** @var array<string, ResolvedOperation> $normalized */
-            $normalized = $normalizer->normalize($effectiveSource, $rawContent, $document);
 
-            return $normalized;
+            return $normalizer->normalize($effectiveSource, $rawContent, $document);
         } catch (Throwable $e) {
-            $this->logger->warning('Skipping unresolvable source during normalization.', [
-                'source' => $source->name,
-                'url' => $source->url,
-                'error' => $e->getMessage(),
-            ]);
+            return $this->handleFailure($source, $e);
+        }
+    }
 
-            if ($this->policy->strictReachability) {
-                throw $e instanceof SourceResolutionException
-                    ? $e
-                    : SourceFetchException::resolutionFailed($source->name, $e);
-            }
-
+    /**
+     * @return array<string, ResolvedOperation>
+     */
+    private function normalizeRawSource(
+        SourceDescription $source,
+        ArazzoDocument $document,
+        string $basePath,
+    ): array {
+        /** @var SourceType $type */
+        $type = $source->type;
+        $normalizer = $this->sources->findNormalizer($type);
+        if ($normalizer === null) {
             return [];
+        }
+
+        try {
+            $rawContent = $this->sources->fetch($source->url, $basePath);
+
+            return $normalizer->normalize($source, $rawContent, $document);
+        } catch (Throwable $e) {
+            return $this->handleFailure($source, $e);
         }
     }
 
@@ -104,19 +118,29 @@ final readonly class SourceOperationsNormalizer
 
             return [$resolved, $type];
         } catch (Throwable $e) {
-            $this->logger->warning('Skipping unresolvable source during normalization.', [
-                'source' => $source->name,
-                'url' => $source->url,
-                'error' => $e->getMessage(),
-            ]);
-
-            if ($this->policy->strictReachability) {
-                throw $e instanceof SourceResolutionException
-                    ? $e
-                    : SourceFetchException::resolutionFailed($source->name, $e);
-            }
+            $this->handleFailure($source, $e);
 
             return [null, null];
         }
+    }
+
+    /**
+     * @return array<string, ResolvedOperation>
+     */
+    private function handleFailure(SourceDescription $source, Throwable $e): array
+    {
+        $this->logger->warning('Skipping unresolvable source during normalization.', [
+            'source' => $source->name,
+            'url' => $source->url,
+            'error' => $e->getMessage(),
+        ]);
+
+        if ($this->policy->strictReachability) {
+            throw $e instanceof SourceResolutionException
+                ? $e
+                : SourceFetchException::resolutionFailed($source->name, $e);
+        }
+
+        return [];
     }
 }

@@ -21,7 +21,7 @@ use Throwable;
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-final class DefaultSourceResolver implements SourceResolver
+final class DefaultSourceResolver implements SourceFetcherInterface, SourceResolver
 {
     /**
      * Remote sources are advisory during validation (R5), so an unreachable
@@ -36,6 +36,9 @@ final class DefaultSourceResolver implements SourceResolver
 
     /** @var array<string, SourceDocument> */
     private array $cache = [];
+
+    /** @var array<string, string> */
+    private array $rawCache = [];
 
     /** @var array<string, true> */
     private array $resolving = [];
@@ -108,7 +111,7 @@ final class DefaultSourceResolver implements SourceResolver
      */
     public static function withDefaults(?DecodePolicy $decodePolicy = null): self
     {
-        return new self(DefaultFetchers::create(), $decodePolicy);
+        return new self(DefaultFetchers::make(), $decodePolicy);
     }
 
     /**
@@ -176,14 +179,26 @@ final class DefaultSourceResolver implements SourceResolver
         }
     }
 
+    public function fetch(string $urlOrPath, string $basePath): string
+    {
+        $canonicalUri = SourceIdentityCollection::resolveUri($urlOrPath, $basePath);
+        if (isset($this->rawCache[$canonicalUri])) {
+            return $this->rawCache[$canonicalUri];
+        }
+
+        $scheme = self::resolveScheme($canonicalUri, $urlOrPath);
+
+        $fetcher = $this->fetchers[$scheme] ?? null;
+        if ($fetcher === null) {
+            throw SourceFetchException::noFetcherForScheme($scheme);
+        }
+
+        return $this->rawCache[$canonicalUri] = $fetcher->fetch($urlOrPath, $basePath);
+    }
+
     private function fetchAndDecode(SourceDescription $source, string $basePath, string $canonicalUri): SourceDocument
     {
-        $scheme = parse_url($canonicalUri, PHP_URL_SCHEME);
-        if (!is_string($scheme) || $scheme === '') {
-            $scheme = $source->scheme();
-        } else {
-            $scheme = strtolower($scheme);
-        }
+        $scheme = self::resolveScheme($canonicalUri, $source->url, $source->scheme());
 
         $fetcher = $this->fetchers[$scheme] ?? null;
         if ($fetcher === null) {
@@ -204,6 +219,22 @@ final class DefaultSourceResolver implements SourceResolver
             content: $decoded,
             selfUri: $selfUri,
         );
+    }
+
+    private static function resolveScheme(string $canonicalUri, string $rawUrl, ?string $fallbackScheme = null): string
+    {
+        $scheme = parse_url($canonicalUri, PHP_URL_SCHEME);
+        if (is_string($scheme) && $scheme !== '') {
+            return strtolower($scheme);
+        }
+
+        if ($fallbackScheme !== null) {
+            return $fallbackScheme;
+        }
+
+        $rawScheme = parse_url($rawUrl, PHP_URL_SCHEME);
+
+        return is_string($rawScheme) && strlen($rawScheme) > 1 ? strtolower($rawScheme) : 'file';
     }
 
     /**

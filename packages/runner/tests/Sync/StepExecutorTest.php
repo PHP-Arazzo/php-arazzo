@@ -23,11 +23,10 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use cebe\openapi\spec\OpenApi;
 use cebe\openapi\spec\Operation;
@@ -66,12 +65,8 @@ function createMockDocumentResolver(): OpenApiOperationResolver
     return $mock;
 }
 
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
 it('throws ExecutionException when no OperationExecutorPluginInterface supports the step', function (): void {
-    $executor = new StepExecutor(Expression::create());
+    $executor = new StepExecutor(Expression::make());
     $step = StepFactory::http('orphan-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -80,14 +75,14 @@ it('throws ExecutionException when no OperationExecutorPluginInterface supports 
 it('throws ExecutionException when a plugin returns a suspended outcome in sync mode', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'suspending';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -95,13 +90,15 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             return StepExecutionOutcome::suspended();
         }
     };
 
-    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::make(), localExecutors: [$plugin]);
     $step = StepFactory::http('wait-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -110,14 +107,14 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
 it('evaluates declared step outputs when a custom plugin returns only a response body', function (): void {
     $plugin = new class() implements OperationExecutorPluginInterface
     {
-        public function name(): string
+        public function protocol(): string
         {
             return 'body-only';
         }
 
-        public function priority(): int
+        public function isFallback(): bool
         {
-            return 0;
+            return false;
         }
 
         public function supports(Step $step, ArazzoDocument $document): bool
@@ -125,13 +122,15 @@ it('evaluates declared step outputs when a custom plugin returns only a response
             return true;
         }
 
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
         {
             return StepExecutionOutcome::resolved(200, [], ['id' => 42]);
         }
     };
 
-    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::make(), localExecutors: [$plugin]);
     $step = StepFactory::http(
         'get-item',
         null,
@@ -163,7 +162,7 @@ it('validates response schema through HttpStepExecutor when strict validation is
         return new Response(200, ['Content-Type' => 'application/json'], '{"bad": true}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(strictValidation: true), new StepIo(), 'op');
@@ -191,7 +190,7 @@ it('skips response schema validation when configured off globally and locally on
         return new Response(200, [], '{"bad": true}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator, strictDefault: false);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(), new StepIo(), 'op');
@@ -215,7 +214,7 @@ it('injects the Idempotency-Key header through HttpStepExecutor when enabled', f
         return new Response(200, [], '{}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor(
         openApiExecutor: $openApiExecutor,
         operationResolver: createMockDocumentResolver(),

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Protocol;
 
-use Alama\Arazzo\Contracts\Interfaces\HttpClientInterface;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
@@ -30,19 +29,20 @@ use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\Http\Exceptions\AsyncApiStepException;
-use Alama\Arazzo\Protocol\Http\Plugins\OperationExecutor\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
-class AsyncApiExecutorMockClient implements HttpClientInterface
+class AsyncApiExecutorMockClient implements ClientInterface
 {
     public ?RequestInterface $lastRequest = null;
 
-    public function sendRequest(RequestInterface $request, ?float $timeoutSeconds = null): ResponseInterface
+    public function sendRequest(RequestInterface $request): ResponseInterface
     {
         $this->lastRequest = $request;
 
@@ -81,7 +81,7 @@ function asyncApiExecutorDocument(): ArazzoDocument
 it('supports steps with action send or receive, not steps without an action', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -99,7 +99,7 @@ it('publishes and resolves immediately for action send', function (): void {
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -129,7 +129,7 @@ it('compiles parameters and requestBody replacements into the message', function
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -170,11 +170,56 @@ it('compiles parameters and requestBody replacements into the message', function
         ->and($client->lastRequest->getHeaderLine('X-Trace'))->toBe('trace-123');
 });
 
+it('resolves bare and interpolated runtime expressions in AsyncAPI send parameters and replacements with native types', function (): void {
+    $client = new AsyncApiExecutorMockClient();
+    $httpFactory = new HttpFactory();
+    $executor = new AsyncApiStepExecutor(
+        new AsyncApiExecutorMockPendingCorrelations(),
+        Expression::make(),
+        $client,
+        $httpFactory,
+        $httpFactory,
+        $httpFactory,
+    );
+
+    $step = new Step(
+        'publish-audit',
+        null,
+        StepTarget::async('send', 'https://broker.local/publish/audit'),
+        new StepFlow(),
+        new StepIo(
+            parameters: [
+                new Parameter('source', ParameterIn::Query, '$inputs.origin'),
+                new Parameter('X-Trace', ParameterIn::Header, 'trace-{$inputs.orderId}'),
+            ],
+            requestBody: new RequestBody(
+                'application/json',
+                ['total' => 0, 'label' => ''],
+                [
+                    new PayloadReplacement('/total', '$inputs.total'),
+                    new PayloadReplacement('/label', 'order-{$inputs.orderId}'),
+                ],
+            ),
+        ),
+    );
+    $context = new WorkflowContext('def_1', ['origin' => 'rpc', 'orderId' => 'ord_42', 'total' => 15], [], [], 'wf_1', 'exec_1');
+
+    $outcome = $executor->execute($step, $context, asyncApiExecutorDocument(), 'exec_1');
+
+    expect($outcome->statusCode)->toBe(202)
+        ->and((string) $client->lastRequest?->getUri())->toContain('source=rpc')
+        ->and($client->lastRequest?->getHeaderLine('X-Trace'))->toBe('trace-ord_42')
+        ->and(json_decode((string) $client->lastRequest?->getBody()->getContents(), true))->toBe([
+            'total' => 15,
+            'label' => 'order-ord_42',
+        ]);
+});
+
 it('writes a PendingCorrelation and suspends for action receive', function (): void {
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -200,7 +245,7 @@ it('writes a PendingCorrelation and suspends for action receive', function (): v
 it('throws when a receive step has no correlationId expression', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -236,14 +281,14 @@ it('dereferences channelPath against AsyncAPI source document on send', function
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $client = new AsyncApiExecutorMockClient();
     $httpFactory = new HttpFactory();
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -292,13 +337,13 @@ it('dereferences channelPath against AsyncAPI source document on receive and sto
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
         null,
         null,
@@ -339,13 +384,13 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $httpFactory = new HttpFactory();
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
         $httpFactory,
         $httpFactory,
@@ -369,7 +414,7 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
 it('rejects Arazzo 1.0 documents with unsupportedSpecVersion', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -386,7 +431,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     $httpFactory = new HttpFactory();
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
 
-    $throwingResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $throwingResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -406,7 +451,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -435,7 +480,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
         ->toThrow(AsyncApiStepException::class);
 
     // 4. Send where resolver returns non-http target URL throws unresolvableChannelTarget
-    $relativeResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $relativeResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -468,7 +513,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $relativeExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -491,7 +536,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
         ->and($pendingCorrelations->created[count($pendingCorrelations->created) - 1]['channelPath'])->toBe('rawChannelAddress');
 
     // 6. Receive step rethrows AsyncApiResolutionException when resolver throws it
-    $resolutionExceptionResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $resolutionExceptionResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -510,7 +555,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $throwingResolutionExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,

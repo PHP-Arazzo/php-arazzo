@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\Internal;
 
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 /**
@@ -20,6 +20,7 @@ final readonly class SelectorMatcher
 {
     public function __construct(
         private ExpressionInterface $expression,
+        private ?SelectorPluginRegistry $selectorRegistry = null,
     ) {}
 
     /**
@@ -31,7 +32,7 @@ final readonly class SelectorMatcher
         mixed $data,
         ?string $version = null,
     ): bool {
-        $plugin = SelectorPluginRegistry::create()->get($type);
+        $plugin = ($this->selectorRegistry ?? SelectorPluginRegistry::make())->get($type);
         if ($plugin !== null) {
             return $plugin->matches($data, $selector, $version);
         }

@@ -2,27 +2,30 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
-use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
+use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
-use Alama\Arazzo\Runner\Preflight\OperationResolvers;
 use Alama\Arazzo\Runner\Preflight\Preflight;
+use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Sources;
+use GuzzleHttp\Psr7\HttpFactory;
+use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 const INPUTS_SCHEMA_DOC = __DIR__.'/../fixtures/inputs-schema/workflow.arazzo.yaml';
 
 it('accepts inputs matching the declared schema', function (): void {
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
     $validator = preflightForInputsDoc();
 
     $result = $validator->validateInputs($document, 'bookRide', ['rideId' => 42, 'rider' => 'sam']);
@@ -31,7 +34,7 @@ it('accepts inputs matching the declared schema', function (): void {
 });
 
 it('rejects missing required and wrong-typed inputs before execution', function (): void {
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
     $validator = preflightForInputsDoc();
 
     // rideId as string violates the integer type; rider is not required.
@@ -43,7 +46,7 @@ it('rejects missing required and wrong-typed inputs before execution', function 
 });
 
 it('treats documents without an inputs schema as unconstrained', function (): void {
-    $document = Document::create()->load(__DIR__.'/../fixtures/loader/minimal.yaml');
+    $document = Document::make()->load(__DIR__.'/../fixtures/loader/minimal.yaml');
     $validator = preflightForInputsDoc();
 
     $result = $validator->validateInputs($document, 'wf', ['anything' => ['goes' => true]]);
@@ -58,19 +61,26 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
         $fired[] = $e::class;
     });
 
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
 
-    $engine = Expression::create();
-    $documents = Document::create();
-    $operations = OpenApiOperationResolver::create(new Sources(new DefaultSourceResolver([])));
-    $outputExtractor = new StepOutputExtractor($operations, $engine);
-    $schemaValidator = new ResponseSchemaValidator($operations);
+    $engine = Expression::make();
+    $documents = Document::make();
+    $sources = new Sources(new DefaultSourceResolver([]));
+    $client = new class() implements ClientInterface
+    {
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            return new Response(200);
+        }
+    };
+    $registry = OperationExecutorRegistry::make();
+    $registry->register(HttpProtocol::make($client, new HttpFactory(), $sources)->executor());
 
     $executor = new WorkflowExecutor(
-        new StepExecutor($engine),
+        new StepExecutor($engine, $registry),
         workflowEngine: new WorkflowEngine($engine),
         events: $events,
-        preflight: new Preflight(new OperationResolvers([$operations])),
+        preflight: new Preflight($registry),
         document: $documents,
     );
 
@@ -90,5 +100,5 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
 
 function preflightForInputsDoc(): DocumentInterface
 {
-    return Document::create();
+    return Document::make();
 }

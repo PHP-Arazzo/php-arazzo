@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Validation\Rules;
 
+use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\RequestBody;
@@ -68,4 +69,23 @@ it('rejects rpcMethod without rpcProtocol', function (): void {
     expect($ec->errors())->toHaveCount(1)
         ->and($ec->errors()[0]->code)->toBe('step.rpc_step')
         ->and($ec->errors()[0]->message)->toContain('rpcProtocol to be set');
+});
+
+it('rejects unresolved rpcMethod when knownOperations covers the protobuf source', function (): void {
+    $document = Fx::doc(
+        workflows: [Fx::wf('w', [
+            Fx::step('ok', rpcMethod: '$sourceDescriptions.proto.PetService/GetPet', rpcProtocol: RpcProtocol::Grpc),
+            Fx::step('bad', rpcMethod: '$sourceDescriptions.proto.PetService/MissingMethod', rpcProtocol: RpcProtocol::Grpc),
+        ])],
+        sources: [new SourceDescription('proto', '/svc.proto', SourceType::Protobuf)],
+    );
+    $known = KnownOperations::none()
+        ->withSource('proto', ['PetService/GetPet', '$sourceDescriptions.proto.PetService/GetPet']);
+    $ec = new ErrorCollector();
+    (new RpcStepRule())->check($document, SymbolTable::build($document, $known), $ec);
+
+    expect($ec->errors())->toHaveCount(1)
+        ->and($ec->errors()[0]->code)->toBe('step.rpc_step')
+        ->and($ec->errors()[0]->path)->toBe('/workflows/0/steps/1/rpcMethod')
+        ->and($ec->errors()[0]->message)->toContain('MissingMethod');
 });

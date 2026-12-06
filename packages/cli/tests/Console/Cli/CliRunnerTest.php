@@ -15,7 +15,6 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
 use Alama\Arazzo\Tests\Expression\Support\TestExpression;
@@ -24,20 +23,22 @@ class CliFakeExecutor implements OperationExecutorPluginInterface
 {
     public function __construct(private readonly int $statusCode = 200) {}
 
-    public function name(): string
+    public function protocol(): string
     {
         return 'cli-fake';
     }
 
-    public function priority(): int
+    public function isFallback(): bool
     {
-        return 0;
+        return false;
     }
 
     public function supports(Step $step, ArazzoDocument $document): bool
     {
         return true;
     }
+
+    public function preflight(Step $step, ArazzoDocument $document): void {}
 
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
     {
@@ -111,12 +112,4 @@ it('resumes a run from persisted file state without re-running completed steps',
     $result = $runner->resume(cliDocument(), 'cli_resume_1');
 
     expect($result->status)->toBe('succeeded');
-});
-
-beforeEach(function (): void {
-    OperationExecutorRegistry::reset();
-});
-
-afterEach(function (): void {
-    OperationExecutorRegistry::reset();
 });

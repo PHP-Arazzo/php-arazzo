@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Conformance;
 
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\Format;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\RawDocument;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Document\DocumentInterface;
 use Alama\Arazzo\Document\Parser\Parser;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
@@ -99,20 +99,20 @@ abstract class ConformanceHarness
 
     protected function engine(): ExpressionInterface
     {
-        return Expression::create();
+        return Expression::make();
     }
 
     protected function runtime(DefaultSourceResolver $registry): object
     {
         return (object) [
-            'document' => Document::create(),
-            'operations' => OpenApiOperationResolver::create(new Sources($registry)),
+            'document' => Document::make(),
+            'operations' => OpenApiOperationResolver::make(new Sources($registry)),
         ];
     }
 
     protected function documents(DefaultSourceResolver $registry): DocumentInterface
     {
-        return Document::create();
+        return Document::make();
     }
 
     protected function resolver(object $runtime): ExpressionInterface

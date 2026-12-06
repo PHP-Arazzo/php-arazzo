@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Plugins\Expression\JsonPathExpressionPlugin;
 
 it('claims only jsonpath expressions', function (string $raw, bool $expected): void {
-    $plugin = new JsonPathExpressionPlugin(Expression::create());
+    $plugin = new JsonPathExpressionPlugin(Expression::make());
 
     expect($plugin->supports(new SpecExpression($raw)))->toBe($expected);
 })->with([
@@ -47,8 +47,8 @@ it('evaluates every Arazzo runtime reference exactly like the expression engine'
         'response' => ['statusCode' => 200, 'headers' => [], 'body' => ['id' => 7]],
     ]);
     $input = new EvaluationContext($context, 's1');
-    $expression = Expression::create();
-    $facade = Expression::create();
+    $expression = Expression::make();
+    $facade = Expression::make();
 
     expect($facade->evaluate(new SpecExpression($raw), $input))
         ->toBe($expression->evaluate(new SpecExpression($raw), $input));
@@ -68,7 +68,7 @@ it('queries response body not context internals', function (): void {
         'body' => ['errorCount' => 0],
     ]);
     $evalContext = new EvaluationContext($context, 's1');
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $scalarBodyContext = new EvaluationContext(
         (new WorkflowContext('def_1'))->withStepResponse('s1', [

@@ -10,8 +10,8 @@ use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException;
 use Alama\Arazzo\Sources\Normalizer\OpenApi30Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApi31Normalizer;
+use Alama\Arazzo\Sources\Normalizer\OpenApiSourceNormalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
-use Alama\Arazzo\Sources\Plugins\SourceNormalizer\OpenApiSourceNormalizer;
 
 function makeOpenApiSourceNormalizer(): OpenApiSourceNormalizer
 {
@@ -22,14 +22,10 @@ function makeOpenApiSourceNormalizer(): OpenApiSourceNormalizer
     );
 }
 
-it('does not advertise support for non-openapi sources', function (): void {
+it('reports SourceType::Openapi as its sourceType', function (): void {
     $normalizer = makeOpenApiSourceNormalizer();
 
-    expect($normalizer->name())->toBe('openapi');
-    expect($normalizer->priority())->toBe(0);
-    expect($normalizer->supports(SourceType::Openapi))->toBeTrue();
-    expect($normalizer->supports(SourceType::Asyncapi))->toBeFalse();
-    expect($normalizer->supports(SourceType::Wsdl))->toBeFalse();
+    expect($normalizer->sourceType())->toBe(SourceType::Openapi);
 });
 
 it('builds an operation index keyed by qualified name and json pointer', function (): void {

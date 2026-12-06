@@ -34,7 +34,7 @@ it('applies the criterion to its resolved context, not the whole body', function
     // `$.ok` only exists under `/data`; the whole body would not match.
     $step = jsonPathContextStep('$response.body#/data', '$.ok');
 
-    expect((Expression::create())
+    expect((Expression::make())
         ->evaluateSuccessCriteria($step, jsonPathContextContext(['data' => ['ok' => true]])))
         ->toBeTrue();
 });
@@ -42,7 +42,7 @@ it('applies the criterion to its resolved context, not the whole body', function
 it('keeps applying the criterion to the body when no context is declared', function (): void {
     $step = jsonPathContextStep(null, '$.data.ok');
 
-    expect((Expression::create())
+    expect((Expression::make())
         ->evaluateSuccessCriteria($step, jsonPathContextContext(['data' => ['ok' => true]])))
         ->toBeTrue();
 });
@@ -51,7 +51,7 @@ it('fails deterministically when the context cannot be resolved', function (): v
     // The body would pass `$.ok`; the criterion must not fall back to it.
     $step = jsonPathContextStep('$steps.missing.outputs.payload', '$.ok');
 
-    expect((Expression::create())
+    expect((Expression::make())
         ->evaluateSuccessCriteria($step, jsonPathContextContext(['ok' => true])))
         ->toBeFalse();
 });
@@ -59,12 +59,11 @@ it('fails deterministically when the context cannot be resolved', function (): v
 it('honours the context on the registry-less built-in path too', function (): void {
     $step = jsonPathContextStep('$response.body#/data', '$.ok');
     $context = jsonPathContextContext(['data' => ['ok' => true]]);
-    $expression = Expression::create();
+    $expression = Expression::make();
 
     // Registry-less: the built-in evaluateJsonPath() branch. With a registry:
     // the JsonPathCriterionPlugin. Both must resolve the same root.
-    CriterionEvaluatorRegistry::reset();
     expect((new CriteriaEvaluator($expression))->evaluateSuccessCriteria($step, $context))->toBeTrue()
-        ->and((new CriteriaEvaluator($expression, null, CriterionEvaluatorRegistry::create($expression)))
+        ->and((new CriteriaEvaluator($expression, null, CriterionEvaluatorRegistry::make($expression)))
             ->evaluateSuccessCriteria($step, $context))->toBeTrue();
 });

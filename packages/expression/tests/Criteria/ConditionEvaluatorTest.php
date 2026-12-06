@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression\Criteria;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionSyntaxException;
 use Alama\Arazzo\Expression\Criteria\Condition\ParserInterface;
 use Alama\Arazzo\Expression\Criteria\Interfaces\ConditionNode;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 function conditionContext(): WorkflowContext
@@ -25,7 +25,7 @@ function conditionContext(): WorkflowContext
 
 function evalCondition(string $condition): mixed
 {
-    $evaluator = new ConditionEvaluator(Expression::create());
+    $evaluator = new ConditionEvaluator(Expression::make());
 
     return $evaluator->evaluate($condition, new EvaluationContext(conditionContext(), 's1'));
 }
@@ -123,7 +123,7 @@ it('covers lexer expression delimiters, braced expression errors, and nested com
     };
 
     $evaluator = new ConditionEvaluator(
-        Expression::create(),
+        Expression::make(),
         parser: $stubParser,
     );
     expect(fn () => $evaluator->evaluate('x', new EvaluationContext(new WorkflowContext('def'))))

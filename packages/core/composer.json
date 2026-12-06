@@ -9,7 +9,9 @@
         "php": "^8.4",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",
+        "php-arazzo/arazzo-engine": "@dev",
         "php-arazzo/arazzo-expression": "@dev",
+        "php-arazzo/arazzo-protocol-http": "@dev",
         "php-arazzo/arazzo-runner": "@dev",
         "php-arazzo/arazzo-sources": "@dev",
         "cebe/php-openapi": "^1.7",
@@ -38,7 +40,14 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0"
     },
+    "suggest": {
+        "php-arazzo/arazzo-protocol-rpc": "Required for executing Protobuf/gRPC/Twirp/Connect workflows (auto-discovered when installed).",
+        "php-arazzo/arazzo-protocol-soap": "Required for executing WSDL/SOAP workflows (auto-discovered when installed)."
+    },
     "autoload": {
+        "files": [
+            "src/functions.php"
+        ],
         "psr-4": {
             "Alama\\Arazzo\\": "src/",
             "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"

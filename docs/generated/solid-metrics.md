@@ -27,84 +27,83 @@ quadrantChart
     cli/Exceptions: [0.333, 0.333]
     cli/Generator: [1, 0]
     cli/Renderer: [0.5, 0]
-    contracts/Attributes: [0.143, 0]
+    contracts/Attributes: [0.182, 0]
     contracts/Clock: [0, 0]
-    contracts/Data: [0.143, 0]
+    contracts/Composition: [0.333, 0.143]
+    contracts/Data: [0.087, 0]
     contracts/Dependency: [0.286, 0]
     contracts/Discovery: [0.2, 0]
-    contracts/Exceptions: [0.091, 0.1]
-    contracts/Interfaces: [0.108, 1]
+    contracts/Exceptions: [0.05, 0.083]
+    contracts/Interfaces: [0.152, 1]
     contracts/Observability: [0, 0.5]
     contracts/Policy: [0, 0]
-    contracts/Spec: [0.038, 0.016]
-    contracts/State: [0.091, 0]
+    contracts/Spec: [0.04, 0.016]
+    contracts/State: [0.111, 0]
     contracts/Support: [0, 0.2]
     contracts/Validation: [0.105, 0]
-    document/Parser: [0.286, 0.065]
+    core/_: [0.889, 0]
+    document/Parser: [0.333, 0.065]
     document/Plugins: [0.875, 0]
     document/Registries: [0.8, 0]
     document/Validator: [0.75, 0]
-    document/_: [0.333, 0.4]
+    document/_: [0.75, 0]
     engine/Data: [0.75, 0]
     engine/Enum: [0, 0]
     engine/Exceptions: [0.091, 0.125]
-    engine/Execution: [0.438, 0]
+    engine/Execution: [0.467, 0]
     engine/Runtime: [0.6, 0.19]
     engine/_: [1, 0.5]
-    expression/Ast: [0.333, 0]
-    expression/Criteria: [0.909, 0.111]
-    expression/Data: [0.217, 0]
+    expression/Ast: [0.2, 0]
+    expression/Criteria: [0.909, 0.125]
+    expression/Data: [0.444, 0]
     expression/Enum: [0, 0]
-    expression/Exceptions: [0.091, 0]
-    expression/Interfaces: [0.556, 1]
-    expression/Internal: [0.615, 0]
-    expression/JsonPath: [0.5, 0.063]
+    expression/Exceptions: [0.333, 0]
+    expression/Interfaces: [0.5, 1]
+    expression/Internal: [0.667, 0]
+    expression/JsonPath: [0.6, 0.063]
     expression/Plugins: [1, 0]
-    expression/Policy: [0, 0]
-    expression/Registries: [0.556, 0]
+    expression/Registries: [0.625, 0]
     expression/Support: [0.714, 0]
     expression/Xpath: [0.6, 0.5]
-    expression/_: [0.469, 0.1]
+    expression/_: [0.708, 0]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.842, 0.063]
-    protocol-http/Plugins: [0.846, 0]
-    protocol-http/Policy: [0.429, 0]
-    protocol-http/Resolver: [0.8, 0]
-    protocol-http/_: [0.909, 0]
-    protocol-rpc/Exceptions: [0.2, 0]
-    protocol-rpc/Execution: [0.889, 0]
-    protocol-rpc/Normalizer: [0.5, 0]
-    protocol-rpc/Plugins: [0.929, 0]
-    protocol-rpc/Protocol: [0.625, 0]
+    protocol-http/Execution: [0.824, 0.056]
+    protocol-http/Plugins: [1, 0]
+    protocol-http/Policy: [0.375, 0]
+    protocol-http/Resolver: [0.769, 0]
+    protocol-http/_: [0.889, 0]
+    protocol-rpc/Exceptions: [0.25, 0]
+    protocol-rpc/Execution: [0.909, 0]
+    protocol-rpc/Normalizer: [0.6, 0]
+    protocol-rpc/Plugins: [1, 0]
+    protocol-rpc/Protocol: [0.571, 0]
     protocol-rpc/Transfer: [0.6, 0]
     protocol-soap/Exceptions: [0.333, 0]
     protocol-soap/Execution: [0.833, 0]
-    protocol-soap/Plugins: [0.929, 0]
+    protocol-soap/Normalizer: [0.6, 0]
+    protocol-soap/Plugins: [1, 0]
     protocol-soap/Resolver: [1, 0]
     protocol-soap/Transfer: [0.333, 0]
     protocol-soap/Validation: [1, 0]
-    runner/Async: [0.957, 0]
+    runner/Async: [0.95, 0]
     runner/Data: [0.429, 0]
     runner/Events: [0, 0]
-    runner/Exceptions: [0.3, 0.071]
+    runner/Exceptions: [0.333, 0.071]
     runner/Execution: [0.857, 0]
-    runner/Plugins: [0.818, 0]
     runner/Policy: [0.333, 0]
     runner/Preflight: [0.5, 0]
     runner/Queue: [0.333, 0]
-    runner/Registries: [0.6, 0]
+    runner/Registries: [0.4, 0]
     runner/Store: [0.6, 0]
-    runner/Sync: [0.84, 0]
-    runner/_: [0.737, 0.667]
+    runner/Sync: [0.857, 0]
+    runner/_: [0.7, 0.667]
     sources/Exceptions: [0, 0]
     sources/Inspection: [0.833, 0]
-    sources/Normalizer: [0.667, 0.167]
-    sources/Plugins: [0.857, 0]
+    sources/Normalizer: [0.778, 0.133]
     sources/Policy: [0.2, 0]
-    sources/Registries: [0.8, 0]
-    sources/Resolver: [0.545, 0.2]
-    sources/_: [0.688, 0.5]
+    sources/Resolver: [0.6, 0.2]
+    sources/_: [0.667, 0.5]
 ```
 
 ## God classes (SRP)
@@ -116,7 +115,7 @@ Concrete types over 300 LOC:
 | `WorkflowExecutor` | `runner:Sync` | 575 |
 | `ExecutionContext` | `engine:Runtime` | 553 |
 | `WorkflowContext` | `contracts:State` | 548 |
-| `ExecutionState` | `contracts:State` | 511 |
+| `ExecutionState` | `contracts:State` | 512 |
 | `StepExecutionWorker` | `runner:Async` | 387 |
 | `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
@@ -128,12 +127,12 @@ Contracts declaring more than 7 methods:
 
 | Interface | Methods |
 |---|---:|
-| `ExpressionInterface` <small>expression</small> | 18 |
+| `ExpressionInterface` <small>contracts</small> | 21 |
 | `WorkflowContextInterface` <small>contracts</small> | 16 |
-| `AsyncRunnerInterface` <small>runner</small> | 16 |
-| `SourcesInterface` <small>sources</small> | 11 |
-| `RunnerInterface` <small>runner</small> | 10 |
+| `AsyncRunnerInterface` <small>runner</small> | 15 |
+| `SourcesInterface` <small>sources</small> | 12 |
 | `ExecutionStoreInterface` <small>runner</small> | 9 |
+| `RunnerInterface` <small>runner</small> | 9 |
 
 ## Concrete hubs (DIP)
 

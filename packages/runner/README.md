@@ -23,12 +23,11 @@ use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Runner\Runner;
 
-$document = Document::create()->load('workflow.arazzo.yaml');
-$http = HttpProtocol::create();
+$document = Document::make()->load('workflow.arazzo.yaml');
+$http = HttpProtocol::make();
 
-$runner = Runner::create()
-    ->withExecutor($http->executor())
-    ->withOperationResolver($http->resolver());
+$runner = Runner::make()
+    ->withExecutor($http->executor());
 
 $result = $runner->run($document, 'loginAndFetchPets', ['username' => 'alice']);
 
@@ -92,7 +91,7 @@ use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 
 $queue = new SyncQueueDriver();
 
-$async = AsyncRunner::create()
+$async = AsyncRunner::make()
     ->withStore($executionStore)
     ->withDefinitions($definitionStore)
     ->withQueueDriver($queue)
@@ -109,7 +108,7 @@ $async->handleStep($job);
 $async->resumeCorrelation($correlationId, ['statusCode' => 200, 'body' => $payload]);
 ```
 
-`AsyncRunner::create()` ships with public in-memory defaults ([`InMemoryExecutionStore`](src/Store/InMemoryExecutionStore.php), [`InMemoryDefinitionStore`](src/Store/InMemoryDefinitionStore.php), [`SyncQueueDriver`](src/Queue/SyncQueueDriver.php)) for local runs and tests.
+`AsyncRunner::make()` ships with public in-memory defaults ([`InMemoryExecutionStore`](src/Store/InMemoryExecutionStore.php), [`InMemoryDefinitionStore`](src/Store/InMemoryDefinitionStore.php), [`SyncQueueDriver`](src/Queue/SyncQueueDriver.php)) for local runs and tests.
 
 ### 3. Observability & Determinism
 
@@ -118,7 +117,7 @@ Both `Runner` and `AsyncRunner` share identical observability and determinism se
 ```php
 use Alama\Arazzo\Runtime\Telemetry\OtelTracer;
 
-$runner = Runner::create()
+$runner = Runner::make()
     ->withExecutor($http->executor())
     ->withEventDispatcher($psr14Dispatcher)
     ->withLogger($psr3Logger)
@@ -131,17 +130,9 @@ Lifecycle events under `Alama\Arazzo\Runner\Events\` (emitted via PSR-14):
 - `StepStartedEvent`, `StepExecutedEvent`, `StepRetriedEvent`, `StepFailedEvent`
 - `CorrelationPendingEvent`, `CorrelationResumedEvent`
 
-### 4. Global vs. Per-Instance Protocol Executors
+### 4. Protocol Executors & Multi-Protocol Preflight
 
-Framework service providers can register DI-resolved `OperationExecutorPluginInterface` plugins once globally via [`OperationExecutorRegistry`](src/Registries/OperationExecutorRegistry.php):
-
-```php
-use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
-
-OperationExecutorRegistry::create()->register($httpExecutor);
-```
-
-Per-instance `withExecutor()` calls layer on top of the global registry without mutating it. `SubWorkflowStepExecutor` is automatically wired per execution graph.
+Register any number of `OperationExecutorPluginInterface` implementations via `withExecutor()` (or let `Arazzo::make()` auto-discover installed `#[AsProtocolPlugin]` packages). Each executor owns both step execution (`execute()`) and preflight operation resolution (`preflight()`), while `SubWorkflowStepExecutor` is automatically wired per execution graph.
 
 ### 5. Exceptions
 

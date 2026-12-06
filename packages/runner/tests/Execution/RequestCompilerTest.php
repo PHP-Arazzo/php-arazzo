@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
@@ -22,9 +24,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\ExpressionInterface;
 use Closure;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -302,7 +302,7 @@ it('forwards $document when resolving parameters, body strings, and payload repl
         operationId: 'billing.charge',
     );
 
-    $compiled = (new RequestCompiler(Expression::create()))->compile(new EvaluationContext(new WorkflowContext('def_1'), $step, $document));
+    $compiled = (new RequestCompiler(Expression::make()))->compile(new EvaluationContext(new WorkflowContext('def_1'), $step, $document));
 
     expect($compiled['payload']->header['X-Self'])->toBe('https://example.com/flows/checkout.arazzo.yaml')
         ->and($compiled['payload']->body)->toBe([
@@ -312,7 +312,7 @@ it('forwards $document when resolving parameters, body strings, and payload repl
 });
 
 it('throws ExecutionException when compile() receives an EvaluationContext missing step or document', function (): void {
-    $compiler = new RequestCompiler(Expression::create());
+    $compiler = new RequestCompiler(Expression::make());
     $workflowContext = new WorkflowContext('def_1');
     $step = requestCompilerStep([]);
 

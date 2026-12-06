@@ -28,7 +28,7 @@ Prior to this decision, `AsyncApiStepExecutor` used `channelPath` directly as a 
    - `resolve(Step $step, ArazzoDocument $document)`: Dereferences `channelPath` against the referenced source description, parses channel path parameters (`in: path`), interpolates `{param}` templates into the concrete address, and returns a `ResolvedOperation` containing a `NormalizedOpenApiOperation` DTO.
 
 4. **Executor Integration (`AsyncApiStepExecutor`)**:
-   `AsyncApiStepExecutor` consumes `OperationResolverInterface` (defaulting to `AsyncApiOperationResolver::create()`).
+   `AsyncApiStepExecutor` consumes `OperationResolverInterface` (defaulting to `AsyncApiOperationResolver::make()`).
    - `send`: Sends HTTP POST to the resolved channel address with parameters and payload.
    - `receive`: Stores the dereferenced, concrete channel address in `PendingCorrelation::$channelPath` so incoming webhook/event deliveries correlate against physical or canonical channel endpoints.
    - Backward compatibility: If `channelPath` is already an absolute `http(s)://` URL, it is accepted directly without requiring source lookup.

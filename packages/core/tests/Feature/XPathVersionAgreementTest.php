@@ -25,7 +25,7 @@ use Alama\Arazzo\Expression\Expression;
 
 const XPATH_VERSION_RULE = 'step.success_criteria_version_supported';
 
-$engine = Expression::create();
+$engine = Expression::make();
 $supportedVersions = $engine->supportedSelectorVersions(ExpressionType::XPath);
 
 /**
@@ -74,7 +74,7 @@ it('accepts and evaluates every xpath version the evaluator implements', functio
     [$document, $step] = xpathVersionDocument($version);
 
     expect(xpathVersionErrors(xpathVersionResult($document)->errors))->toBe([])
-        ->and((Expression::create())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
+        ->and((Expression::make())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
         ->toBeTrue();
 })->with($supportedVersions);
 
@@ -87,7 +87,7 @@ it('rejects every spec-recognised xpath version the evaluator cannot implement',
         ->and($errors[0]->message)->toContain('xpath-10');
 
     // The refusal is honest: this is exactly the criterion the runtime would fail.
-    expect((Expression::create())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
+    expect((Expression::make())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
         ->toBeFalse();
 })->with(['xpath-20', 'xpath-30']);
 
@@ -104,6 +104,6 @@ it('accepts a versionless criterion and evaluates it as xpath-10', function (): 
     [$document, $step] = xpathVersionDocument(null);
 
     expect(xpathVersionErrors(xpathVersionResult($document)->errors))->toBe([])
-        ->and((Expression::create())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
+        ->and((Expression::make())->evaluateSuccessCriteria($step, xpathXmlContext(), $document))
         ->toBeTrue();
 });

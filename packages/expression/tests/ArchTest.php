@@ -19,7 +19,7 @@ arch('expression core does not use criteria classes')
     ->ignoring([
         'Alama\Arazzo\Expression\Criteria',
         'Alama\Arazzo\Expression\Expression',
-        'Alama\Arazzo\Expression\ExpressionInterface',
+        'Alama\Arazzo\Contracts\Interfaces\ExpressionInterface',
     ]);
 
 arch('expression facade seams are entry-point only')
@@ -49,7 +49,7 @@ arch('expression public API contracts')
     ->expect('Alama\Arazzo\Expression\Expression')
     ->toBeFinal()
     ->toBeReadonly()
-    ->and('Alama\Arazzo\Expression\Policy\InterpolationPolicy')
+    ->and('Alama\Arazzo\Contracts\Policy\InterpolationPolicy')
     ->toBeFinal()
     ->toBeReadonly()
     ->and('Alama\Arazzo\Expression\Registries\SelectorPluginRegistry')
@@ -84,5 +84,5 @@ arch('in-house expression validation rules use internal collaborators rather tha
     ->expect('Alama\Arazzo\Expression\Plugins\ValidationRule')
     ->not->toUse([
         'Alama\Arazzo\Expression\Expression',
-        'Alama\Arazzo\Expression\ExpressionInterface',
+        'Alama\Arazzo\Contracts\Interfaces\ExpressionInterface',
     ]);

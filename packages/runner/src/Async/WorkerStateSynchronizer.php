@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Runner\Async;
 
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
+use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
+use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Runner\Execution\Defaults\EvaluationOutputExtractor;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 
@@ -20,9 +24,16 @@ use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
  */
 final readonly class WorkerStateSynchronizer
 {
+    private ?OutputExtractorInterface $outputExtractor;
+
     public function __construct(
         private ExecutionStoreInterface $store,
-    ) {}
+        ?ExpressionInterface $expression = null,
+        ?OutputExtractorInterface $outputExtractor = null,
+    ) {
+        $this->outputExtractor = $outputExtractor
+            ?? ($expression !== null ? new EvaluationOutputExtractor($expression) : null);
+    }
 
     public function reconcile(WorkflowContext $context, string $executionId): WorkflowContext
     {
@@ -38,12 +49,13 @@ final readonly class WorkerStateSynchronizer
         Step $step,
         StepExecutionOutcome $outcome,
         int $attempt,
+        ?ArazzoDocument $document = null,
     ): WorkflowContext {
         if ($outcome->stepsSpent > 0) {
             $context = $context->withBudget($context->getStepsSpent() + $outcome->stepsSpent);
         }
 
-        return $context->withStepResult($step->stepId, [
+        $recorded = $context->withStepResult($step->stepId, [
             'statusCode' => $outcome->statusCode,
             'request' => $outcome->request ?? [],
             'response' => [
@@ -58,6 +70,16 @@ final readonly class WorkerStateSynchronizer
             'inputs' => $outcome->inputs,
             'attempts' => $attempt,
         ]);
+
+        if ($step->io->outputs !== [] && $this->outputExtractor !== null) {
+            foreach ($this->outputExtractor->extractOutputs($step, $recorded, $document) as $name => $value) {
+                if (!array_key_exists($name, $outcome->outputs)) {
+                    $recorded = $recorded->withStepOutput($step->stepId, $name, $value);
+                }
+            }
+        }
+
+        return $recorded;
     }
 
     public function hydrateState(

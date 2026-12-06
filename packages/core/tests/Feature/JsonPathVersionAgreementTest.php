@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Feature;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
@@ -19,12 +20,11 @@ use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
 use Alama\Arazzo\Document\Validator\RuleSet;
 use Alama\Arazzo\Document\Validator\Validator;
-use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\Expression;
 
 const JSONPATH_VERSION_RULE = 'selector.type_supported';
 
-$engine = Expression::create();
+$engine = Expression::make();
 $supportedVersions = $engine->supportedSelectorVersions(ExpressionType::JsonPath);
 
 /**
@@ -78,7 +78,7 @@ it('accepts and evaluates every jsonpath version the evaluator implements', func
     [$document] = jsonPathVersionDocument($version);
 
     expect(jsonPathVersionErrors(jsonPathVersionResult($document)->errors))->toBe([])
-        ->and((Expression::create())->evaluateSelector(
+        ->and((Expression::make())->evaluateSelector(
             $document->firstWorkflow()->firstStep()->io->outputs['id'],
             new EvaluationContext(jsonPathContext(), 's', $document),
         ))->toBe('found');
@@ -97,7 +97,7 @@ it('accepts a versionless selector and evaluates it as the engine default', func
     [$document] = jsonPathVersionDocument(null);
 
     expect(jsonPathVersionErrors(jsonPathVersionResult($document)->errors))->toBe([])
-        ->and((Expression::create())->evaluateSelector(
+        ->and((Expression::make())->evaluateSelector(
             $document->firstWorkflow()->firstStep()->io->outputs['id'],
             new EvaluationContext(jsonPathContext(), 's', $document),
         ))->toBe('found');

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Expression;
 
+use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Data\JsonPathBudget;
 use Alama\Arazzo\Expression\Exceptions\JsonPathFilterSyntaxException;
 use Alama\Arazzo\Expression\Exceptions\JsonPathLexicalException;
 use Alama\Arazzo\Expression\Exceptions\JsonPathSyntaxException;
-use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\JsonPath\FilterContext;
 use Alama\Arazzo\Expression\JsonPath\JsonComparator;
@@ -19,7 +19,7 @@ use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 
 test('it_passes_negative_index_decimal_existence_match_and_nested_filters', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $items = [
         ['id' => 1, 'p' => 5.50, 'isbn' => '978-0-1', 'c' => 'USD', 'user' => ['role' => 'admin'], 'tags' => ['urgent', 'vip']],
@@ -47,7 +47,7 @@ test('it_passes_negative_index_decimal_existence_match_and_nested_filters', func
 });
 
 it('evaluates decimal, scientific notation, and negative-zero filter literals', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         ['n' => -0.5],
         ['n' => 0],
@@ -64,7 +64,7 @@ it('evaluates decimal, scientific notation, and negative-zero filter literals', 
 });
 
 it('rejects malformed numbers and non-int bracket indices per RFC 9535', function (string $expression): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect(fn () => $engine->jsonPath($expression, [1, 2, 3]))
         ->toThrow(JsonPathSyntaxException::class);
@@ -84,7 +84,7 @@ it('rejects malformed numbers and non-int bracket indices per RFC 9535', functio
 ]);
 
 it('handles existence tests with falsy JSON values and root references in filters', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         'max' => 10,
         'items' => [
@@ -106,7 +106,7 @@ it('handles existence tests with falsy JSON values and root references in filter
 });
 
 it('implements RFC 9535 Nothing vs null, ordering, and key-order-independent object equality', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         ['id' => 1, 'a' => null, 'b' => null, 'flag' => false, 'meta' => ['x' => 1, 'y' => 2], 'list' => [1, 2]],
         ['id' => 2, 'flag' => true, 'meta' => ['y' => 2, 'x' => 1], 'list' => [1, 2]],
@@ -135,7 +135,7 @@ it('implements RFC 9535 Nothing vs null, ordering, and key-order-independent obj
 });
 
 it('iterates object member values for both associative arrays and stdClass objects', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $assoc = [
         'first' => ['price' => 5],
         'second' => ['price' => 15],
@@ -155,7 +155,7 @@ it('iterates object member values for both associative arrays and stdClass objec
 });
 
 it('implements RFC 9535 match() and search() with pragmatic I-Regexp and zero warnings', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         ['id' => 1, 's' => 'abc'],
         ['id' => 2, 's' => "ab\nc"],
@@ -190,7 +190,7 @@ it('implements RFC 9535 match() and search() with pragmatic I-Regexp and zero wa
 });
 
 it('implements RFC 9535 Unicode length(), nodelist count(), and single-node value()', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         ['id' => 1, 'text' => 'café', 'emoji' => '😀👍', 'tags' => ['a', 'b'], 'num' => 42],
         ['id' => 2, 'text' => 'hi', 'emoji' => 'x', 'tags' => ['only'], 'num' => null],
@@ -216,7 +216,7 @@ it('implements RFC 9535 Unicode length(), nodelist count(), and single-node valu
 });
 
 it('decodes RFC 9535 string escapes, UTF-16 surrogate pairs, and Unicode shorthand names', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $data = [
         'a"b' => 1,
         "a'b" => 2,
@@ -234,7 +234,7 @@ it('decodes RFC 9535 string escapes, UTF-16 surrogate pairs, and Unicode shortha
 });
 
 it('rejects unterminated strings, invalid escapes, surrogates, and unescaped control chars', function (string $expression): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect(fn () => $engine->jsonPath($expression, []))
         ->toThrow(JsonPathLexicalException::class);
@@ -255,7 +255,7 @@ it('rejects unterminated strings, invalid escapes, surrogates, and unescaped con
 ]);
 
 it('enforces RFC 9535 §2.4 function arity, typing, and singular-query comparison rules', function (string $expression): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect(fn () => $engine->jsonPath($expression, []))
         ->toThrow(JsonPathFilterSyntaxException::class);

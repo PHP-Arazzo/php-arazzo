@@ -24,7 +24,7 @@ final class ReceiveStepSuccessCriteriaRule implements ValidationRuleInterface
      * receive steps, but MAY omit them when the channel's single message type
      * unambiguously signals success. Default auto-discovered instance warns.
      */
-    public static function create(): self
+    public static function make(): self
     {
         return new self(false);
     }

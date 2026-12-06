@@ -65,7 +65,7 @@ function createAsyncApiSourceDoc(): SourceDocument
 }
 
 it('supports steps with async actions or channelPath', function (): void {
-    $resolver = AsyncApiOperationResolver::create();
+    $resolver = AsyncApiOperationResolver::make();
     $doc = createAsyncApiTestDocument();
 
     $asyncStep = new Step('s1', null, StepTarget::async('send', 'https://example.com'), new StepFlow(), new StepIo());
@@ -76,7 +76,7 @@ it('supports steps with async actions or channelPath', function (): void {
 });
 
 it('resolves raw absolute HTTP URLs directly without source lookup', function (): void {
-    $resolver = AsyncApiOperationResolver::create();
+    $resolver = AsyncApiOperationResolver::make();
     $doc = createAsyncApiTestDocument();
 
     $step = new Step('s1', null, StepTarget::async('send', 'https://direct.broker.com/events'), new StepFlow(), new StepIo());
@@ -88,8 +88,8 @@ it('resolves raw absolute HTTP URLs directly without source lookup', function ()
 
 it('resolves standard Arazzo 1.1 channelPath and interpolates path parameters', function (): void {
     $sourceDoc = createAsyncApiSourceDoc();
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $doc = createAsyncApiTestDocument();
 
     $step = new Step(
@@ -113,8 +113,8 @@ it('resolves standard Arazzo 1.1 channelPath and interpolates path parameters', 
 
 it('resolves dotted reference syntax $sourceDescriptions.ordersBroker.ordersChannel', function (): void {
     $sourceDoc = createAsyncApiSourceDoc();
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $doc = createAsyncApiTestDocument();
 
     $step = new Step(
@@ -131,8 +131,8 @@ it('resolves dotted reference syntax $sourceDescriptions.ordersBroker.ordersChan
 
 it('throws AsyncApiResolutionException when source or channel is missing', function (): void {
     $sourceDoc = createAsyncApiSourceDoc();
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $doc = createAsyncApiTestDocument();
 
     $missingChannelStep = new Step(
@@ -160,8 +160,8 @@ it('throws AsyncApiResolutionException when source or channel is missing', funct
 
 it('resolves bare pointers, bare names, and rejects unresolvable targets when multiple sources exist', function (): void {
     $sourceDoc = createAsyncApiSourceDoc();
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $doc = createAsyncApiTestDocument();
 
     // 1. Bare pointer #/channels/ordersChannel
@@ -192,7 +192,7 @@ it('resolves bare pointers, bare names, and rejects unresolvable targets when mu
 });
 
 it('guards against missing channelPath and handles document load failure', function (): void {
-    $resolver = AsyncApiOperationResolver::create();
+    $resolver = AsyncApiOperationResolver::make();
     $doc = createAsyncApiTestDocument();
 
     $nullSendStep = new Step('s1', null, StepTarget::async('send', ''), new StepFlow(), new StepIo());
@@ -204,7 +204,7 @@ it('guards against missing channelPath and handles document load failure', funct
         ->toThrow(AsyncApiStepException::class);
 
     // Document load failure wraps in AsyncApiResolutionException
-    $failingResolver = AsyncApiOperationResolver::create(Sources::create());
+    $failingResolver = AsyncApiOperationResolver::make(Sources::make());
     $failStep = new Step('s3', null, StepTarget::async('send', '{$sourceDescriptions.ordersBroker.url}#/channels/ordersChannel'), new StepFlow(), new StepIo());
     expect(fn () => $failingResolver->resolve($failStep, $doc))
         ->toThrow(AsyncApiResolutionException::class);
@@ -225,8 +225,8 @@ it('interpolates path parameters with expressions, handles empty parameters, and
         ],
     );
 
-    $sources = Sources::create()->withDocument($docWithoutServer);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($docWithoutServer);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $doc = createAsyncApiTestDocument();
 
     // 1. Step with no parameters returns un-interpolated path and no server URL
