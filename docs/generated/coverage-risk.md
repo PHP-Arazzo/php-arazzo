@@ -112,13 +112,13 @@ quadrantChart
 | `contracts/Interfaces` | 0.15 | 94 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 17 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 346 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 348 | 61 | 100% |
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 108 | 10 | 100% |
 | `document/Parser` | 0.33 | 66 | 31 | 100% |
 | `document/Plugins` | 0.88 | 55 | 55 | 100% |
-| `document/Registries` | 0.80 | 3 | 1 | 100% |
+| `document/Registries` | 0.80 | 5 | 1 | 100% |
 | `document/Validator` | 0.75 | 28 | 6 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
@@ -126,7 +126,7 @@ quadrantChart
 | `engine/Execution` | 0.47 | 18 | 12 | 100% |
 | `engine/Runtime` | 0.60 | 28 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.91 | 95 | 32 | 100% |
+| `expression/Criteria` | 0.91 | 97 | 32 | 100% |
 | `expression/Data` | 0.44 | 9 | 3 | 100% |
 | `expression/Enum` | 0.00 | 4 | 2 | 100% |
 | `expression/Exceptions` | 0.33 | 4 | 4 | 100% |
@@ -134,7 +134,7 @@ quadrantChart
 | `expression/Internal` | 0.67 | 1 | 8 | 12% |
 | `expression/JsonPath` | 0.60 | 69 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 29 | 20 | 100% |
-| `expression/Registries` | 0.62 | 3 | 1 | 100% |
+| `expression/Registries` | 0.62 | 5 | 1 | 100% |
 | `expression/Support` | 0.71 | 5 | 3 | 100% |
 | `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
@@ -160,11 +160,11 @@ quadrantChart
 | `runner/Data` | 0.43 | 24 | 4 | 100% |
 | `runner/Events` | 0.00 | 23 | 9 | 100% |
 | `runner/Exceptions` | 0.33 | 21 | 14 | 100% |
-| `runner/Execution` | 0.86 | 40 | 13 | 100% |
+| `runner/Execution` | 0.86 | 42 | 13 | 100% |
 | `runner/Policy` | 0.33 | 12 | 2 | 100% |
 | `runner/Preflight` | 0.50 | 14 | 2 | 100% |
 | `runner/Queue` | 0.33 | 19 | 1 | 100% |
-| `runner/Registries` | 0.40 | 18 | 1 | 100% |
+| `runner/Registries` | 0.40 | 20 | 1 | 100% |
 | `runner/Store` | 0.60 | 24 | 2 | 100% |
 | `runner/Sync` | 0.86 | 41 | 8 | 100% |
 | `sources/Exceptions` | 0.00 | 13 | 9 | 100% |

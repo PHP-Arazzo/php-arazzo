@@ -1,6 +1,6 @@
 # php-arazzo
 
-Framework-agnostic PHP 8.4+ monorepo implementing the Arazzo 1.0.0/1.1.0 Specification (`php-arazzo/arazzo-*`; Laravel integration lives in `php-arazzo/laravel-arazzo`).
+Framework-agnostic PHP 8.4+ monorepo implementing the Arazzo 1.0/1.1/1.2 Specification (`php-arazzo/arazzo-*`; Laravel integration lives in `php-arazzo/laravel-arazzo`).
 
 ## Worktree Workflow
 
@@ -43,11 +43,11 @@ make phpmd                    # Run PHPMD via Makefile
 | `packages/contracts/` | Foundation DTOs, spec/state models, tracing/clock/policy ports |
 | `packages/expression/` | Unified `Expression` facade: Arazzo expression lexer, parser, AST, selectors, criteria, interpolation, payload replacement |
 | `packages/document/` | Arazzo document loading, parsing, validation, input schema validation |
-| `packages/sources/` | Source fetching/resolution and base OpenAPI/WSDL normalization |
+| `packages/sources/` | Source fetching, inspection, and base OpenAPI/AsyncAPI normalization |
 | `packages/engine/` | Step state machine, retry policy, execution pipeline, OTel adapter |
 | `packages/protocol-http/` | HTTP/OpenAPI + AsyncAPI executors, normalizers, response validation |
 | `packages/protocol-rpc/` | gRPC, gRPC-Web, Twirp, and Connect protocol vertical slice |
-| `packages/protocol-soap/` | SOAP executor, response mapper, and XSD response validator |
+| `packages/protocol-soap/` | WSDL normalization, SOAP executor, response mapper, and XSD response validator |
 | `packages/runner/` | Sync (`Runner`) and durable (`AsyncRunner`) workflow execution facades |
-| `packages/cli/` | `arazzo` CLI binary (`run`, `validate`, `list`, `explain`, `render`) |
-| `packages/core/` | Aggregator metapackage, cross-cutting architecture/conformance tests, custom PHPStan rules |
+| `packages/cli/` | `arazzo` CLI binary (`run`, `validate`, `list-workflows`, `explain`, `render`) |
+| `packages/core/` | Composition root (`Arazzo`, `ArazzoFactory`, `arazzo()`), arch/conformance/E2E tests, PHPStan rules |

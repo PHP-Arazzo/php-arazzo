@@ -25,7 +25,7 @@ echo "✅ composer.lock is in step with the root and package manifests."
 echo ""
 
 echo "1. Regenerating architecture docs (mermaid)..."
-if ! php scripts/generate-docs.php; then
+if ! ARAZZO_DOCS_INCLUDE_STAGED=1 php scripts/generate-docs.php; then
     echo "========================================"
     echo "❌ Doc generation failed!"
     echo "💡 Fix the error from scripts/generate-docs.php shown above."
@@ -40,17 +40,15 @@ fi
 echo "✅ Docs up to date."
 echo ""
 
-echo "2. Generating coverage report + summary..."
-if ! bash "$PROJECT_ROOT/.agents/skills/falsification-testing/scripts/generate-coverage.sh" --all --json >/dev/null 2>&1; then
-    echo "⚠️  Coverage generation failed — continuing (non-blocking). Run: make coverage"
-else
-    SUMMARY="$PROJECT_ROOT/storage/coverage-summary.json"
-    if [ -f "$SUMMARY" ] && [ -n "$(git status --porcelain -- "$SUMMARY")" ]; then
-        git add "$SUMMARY"
-        echo "   📊 coverage-summary.json changed — staged automatically."
-    fi
-    echo "✅ Coverage summary generated."
+echo "2. Running Design Metrics (PHPMD)..."
+if ! composer run phpmd; then
+    echo "========================================"
+    echo "❌ PHPMD design metrics check failed!"
+    echo "💡 Fix the PHPMD violations shown above (see docs/CODING-STANDARDS.md)."
+    echo "========================================"
+    exit 1
 fi
+echo "✅ PHPMD passed."
 echo ""
 
 echo "3. Checking Code Style (Pint)..."
@@ -98,11 +96,11 @@ fi
 echo "✅ Tests passed."
 echo ""
 
-echo "7. Checking Spec Conformance (warn-only)..."
-if ! php scripts/generate-conformance-matrix.php >/dev/null 2>&1; then
+echo "7. Checking Spec Conformance (warn-only, non-mutating)..."
+if ! php scripts/generate-conformance-matrix.php --check >/dev/null 2>&1; then
     echo "⚠️  Conformance matrix check failed (network or corpus issue) — continuing."
 else
-    echo "✅ Spec Conformance matrix generated."
+    echo "✅ Spec Conformance matrix checked."
 fi
 echo ""
 

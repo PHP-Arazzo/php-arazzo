@@ -122,7 +122,8 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
 2. **Facade Seam Policy & `::make()` Factory Convention:**
    - Cross-package references from library code must target `*Interface` contracts, allow-listed value types, or throwables.
    - Non-facade code within library packages must NEVER reference another library package's concrete entry-point facade (`Expression`, `Document`, `Runner`, `AsyncRunner`, `HttpProtocol`, `Sources`). Always reference their contracts (`*Interface`) or internal workers (e.g. `ExpressionEvaluator`) instead. Facade-to-facade transitions are permitted only between entry-point facades.
-   - Use `::make()` as the standard static factory constructor across facades, registries, and composition contexts, paired with immutable `with*()` builders.
+   - Use `::make()` as the standard static factory constructor across facades, registries, and composition contexts, paired with immutable `with*()` builders (never `::create()`).
+   - Static facade `@method static` accessor annotations (e.g. `Arazzo::document()`, `Arazzo::runner()`) must advertise `*Interface` return contracts rather than concrete facade classes.
 
 3. **Domain Enums Namespace Convention:**
    - Domain enums must reside exclusively in the package's `Enum\` sub-namespace (e.g., `Alama\Arazzo\<Package>\Enum`), matching monorepo conventions (`Spec\Enum`, `Expression\Criteria\Enum`, `Protocol\Http\Enum`).
