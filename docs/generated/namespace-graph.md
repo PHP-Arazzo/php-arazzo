@@ -140,6 +140,7 @@ flowchart LR
     core__ --> contracts_Attributes
     core__ --> contracts_Composition
     core__ --> contracts_Discovery
+    core__ --> contracts_Interfaces
     core__ --> document__
     core__ --> expression__
     core__ --> runner__

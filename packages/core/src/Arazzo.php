@@ -9,10 +9,10 @@ use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
-use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Runner\AsyncRunner;
-use Alama\Arazzo\Runner\Runner;
+use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
+use Alama\Arazzo\Runner\AsyncRunnerInterface;
+use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\SourcesInterface;
 use BadMethodCallException;
 use GuzzleHttp\Client;
@@ -27,11 +27,11 @@ use GuzzleHttp\Psr7\HttpFactory;
  * @method static ArazzoFactory withObservability(ObservabilityContext $observability)
  * @method static ArazzoFactory withProtocolPolicy(object $policy)
  * @method static ArazzoFactory withSources(SourcesInterface $sources)
- * @method static Document document()
- * @method static Expression expression()
+ * @method static DocumentInterface document()
+ * @method static ExpressionInterface expression()
  * @method static SourcesInterface sources()
- * @method static Runner runner()
- * @method static AsyncRunner asyncRunner()
+ * @method static RunnerInterface runner()
+ * @method static AsyncRunnerInterface asyncRunner()
  */
 final class Arazzo
 {

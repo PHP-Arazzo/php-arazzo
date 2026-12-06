@@ -171,6 +171,7 @@ flowchart TB
     M_core__ --> M_contracts_Attributes
     M_core__ --> M_contracts_Composition
     M_core__ --> M_contracts_Discovery
+    M_core__ --> M_contracts_Interfaces
     M_core__ --> M_document__
     M_core__ --> M_expression__
     M_core__ --> M_runner__
@@ -531,9 +532,9 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `core` | `contracts` | 10 |
-| `core` | `document` | 2 |
-| `core` | `expression` | 2 |
+| `core` | `contracts` | 12 |
+| `core` | `document` | 1 |
+| `core` | `expression` | 1 |
 | `core` | `runner` | 4 |
 | `core` | `sources` | 3 |
 | `document` | `contracts` | 424 |
