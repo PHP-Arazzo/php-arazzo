@@ -286,6 +286,7 @@ final readonly class ExecutionState implements JsonSerializable
             stepsSpent: $this->stepsSpent,
             workflowCallStack: $this->workflowCallStack,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
