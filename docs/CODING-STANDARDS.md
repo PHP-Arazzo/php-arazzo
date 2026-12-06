@@ -65,6 +65,35 @@ These standards apply to every package in the `php-arazzo` monorepo and are bind
 5. **Pass context DTOs rather than repeating parameter clumps.**
    - Pass cohesive context DTOs (such as `EvaluationContext`, carrying workflow context, optional `Step`/step ID, and `ArazzoDocument`) across evaluators, interpolators, and request compilers instead of threading `(WorkflowContextInterface, ?string $stepId, ?ArazzoDocument)` tuples through collaborators.
 
+6. **Reduce immutable `with*` boilerplate via a `private with(...)` helper.**
+   - Keep explicit public `with<Property>(...): self` methods for clear IDE autocomplete, PHPStan types, and docblocks, but delegate object reconstruction on immutable DTOs and `*Policy` classes with **≤ 5 properties** to a `private function with(...): self` helper whose optional arguments default to preserving `$this-><prop>`.
+   - When a property is nullable and callers may explicitly reset it to `null` (for example `withExecutionTimeout(null)`), use a typed sentinel default (`T|false|null $prop = false`, or `bool|0|null $prop = 0` for nullable booleans) so explicit `null` is never conflated with an omitted argument:
+     ```php
+     // Good
+     public function withMaxSteps(int $maxSteps): self
+     {
+         return $this->with(maxSteps: $maxSteps);
+     }
+
+     public function withExecutionTimeout(?float $seconds): self
+     {
+         return $this->with(executionTimeout: $seconds);
+     }
+
+     private function with(
+         ?int $maxSteps = null,
+         ?int $maxWorkflowDepth = null,
+         float|false|null $executionTimeout = false,
+     ): self {
+         return new self(
+             maxSteps: $maxSteps ?? $this->maxSteps,
+             maxWorkflowDepth: $maxWorkflowDepth ?? $this->maxWorkflowDepth,
+             executionTimeout: $executionTimeout === false ? $this->executionTimeout : $executionTimeout,
+         );
+     }
+     ```
+   - For larger DTOs with > 5 properties (which would breach `arazzo.custom.maxParameterCount` ≤ 5 or PHPMD `NPathComplexity` ≤ 200), decompose into nested value objects first or keep targeted copying rather than adding baseline entries.
+
 ## 3. Symmetric Decomposition & Quality Gates
 
 1. **Decompose peers symmetrically.**

@@ -292,7 +292,7 @@ runner-Async,contracts-Dependency,2
 runner-Async,contracts-Exceptions,1
 runner-Async,contracts-Interfaces,14
 runner-Async,contracts-Observability,3
-runner-Async,contracts-Spec,30
+runner-Async,contracts-Spec,28
 runner-Async,contracts-State,9
 runner-Async,contracts-Validation,1
 runner-Async,engine-Exceptions,2
@@ -413,7 +413,7 @@ These references exist in the code but are not drawn: drawing them would close a
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |
 | `protocol-http-Policy` | `protocol-http-Execution` | 1 |
 | `runner-Data` | `runner-root` | 1 |
-| `runner-Execution` | `runner-Sync` | 2 |
+| `runner-Execution` | `runner-Sync` | 3 |
 | `runner-Policy` | `runner-Exceptions` | 1 |
 | `runner-root` | `runner-Async` | 1 |
 | `runner-root` | `runner-Execution` | 3 |

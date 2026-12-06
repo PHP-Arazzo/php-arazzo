@@ -194,3 +194,13 @@ it('parses RequestBody with replacements', function () use ($ctx): void {
         ->and($b->replacements)->toHaveCount(1)
         ->and($b->replacements[0]->target)->toBe('$request.body.foo');
 });
+
+it('keeps multi-interpolation strings as raw strings instead of wrapping them in a single Expression', function () use ($ctx): void {
+    $probe = new LeafProbe();
+    $multi = '{$sourceDescriptions.api.url}?seed={$workflows.setup.outputs.seed}';
+
+    $param = $probe->pParam(['name' => 'url', 'in' => 'query', 'value' => $multi], $ctx());
+    expect($param->value)->toBe($multi)
+        ->and($probe->pExpr($multi))->toBe($multi)
+        ->and($probe->pExpr('{$inputs.single}'))->toBeInstanceOf(Expression::class);
+});

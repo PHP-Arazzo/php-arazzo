@@ -89,14 +89,14 @@ pie showData
 
 ```mermaid
 pie showData
-    title Runner — 60 test files
-    "Module-scoped": 51
+    title Runner — 61 test files
+    "Module-scoped": 52
     "Root": 9
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 51 | 85% |
+| Module-scoped | 52 | 85% |
 | Root | 9 | 15% |
 
 ## Cli package

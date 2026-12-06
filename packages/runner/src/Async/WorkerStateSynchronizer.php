@@ -51,6 +51,10 @@ final readonly class WorkerStateSynchronizer
         int $attempt,
         ?ArazzoDocument $document = null,
     ): WorkflowContext {
+        if ($outcome->stepsSpent > 0) {
+            $context = $context->withBudget($context->getStepsSpent() + $outcome->stepsSpent);
+        }
+
         $recorded = $context->withStepResult($step->stepId, [
             'statusCode' => $outcome->statusCode,
             'request' => $outcome->request ?? [],

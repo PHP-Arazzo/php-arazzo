@@ -23,9 +23,11 @@ use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
 use Alama\Arazzo\Runner\Events\CorrelationPendingEvent;
+use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
 use Alama\Arazzo\Runner\Execution\Data\AsyncPorts;
 use Alama\Arazzo\Runner\Execution\Data\ObservabilityContext;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
+use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
@@ -195,4 +197,69 @@ it('emits an empty correlation id for a receive step whose correlation expressio
     expect($pendingEvents)->toHaveCount(1)
         ->and($pendingEvents[0]->correlationId)->toBe('')
         ->and($pendingEvents[0]->channelPath)->toBe('channels/approvals');
+});
+it('propagates delta stepsSpent from StepExecutionOutcome in async worker and enforces maxSteps', function (): void {
+    $step1 = new Step('call1', null, new StepTarget(workflowId: 'child'), new StepFlow(), new StepIo());
+    $step2 = new Step('call2', null, new StepTarget(workflowId: 'child'), new StepFlow(dependsOn: ['call1']), new StepIo());
+    $workflow = new Workflow('parent', null, null, null, [], [$step1, $step2], [], [], [], []);
+    $document = new ArazzoDocument('1.0.0', new Info('Test', null, null, '1.0.0'), [], [$workflow], new Components([], [], [], []), []);
+
+    $store = new InMemoryExecutionStore();
+    $queue = new WorkerMockQueueDriver();
+    $resolver = new WorkerMockExpressionResolver();
+
+    $executors = OperationExecutorRegistry::make()->snapshot([
+        new class() implements OperationExecutorPluginInterface
+        {
+            public function protocol(): string
+            {
+                return 'fake-sub';
+            }
+
+            public function isFallback(): bool
+            {
+                return false;
+            }
+
+            public function supports(Step $step, ArazzoDocument $document): bool
+            {
+                return true;
+            }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
+
+            public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+            {
+                return StepExecutionOutcome::resolved(200, [], [])->withStepsSpent(3);
+            }
+        },
+    ]);
+
+    $worker = new StepExecutionWorker(
+        new AsyncPorts(
+            store: $store,
+            definitions: new WorkerHandoffDefinitionStore($document),
+            queueDriver: $queue,
+            lockManager: new WorkerMockLockManager(),
+        ),
+        $resolver,
+        $executors,
+        new RunControlFlow(
+            new WorkflowEngine($resolver),
+            $queue,
+            policy: ExecutionPolicy::default()->withMaxSteps(5),
+        ),
+    );
+
+    $worker->handle(new ExecuteStepJob($step1, new WorkflowContext('test-def', [], [], [], 'parent', 'exec_budget')));
+
+    $persisted = $store->loadState('exec_budget');
+    expect($persisted['stepsSpent'] ?? null)->toBe(4)
+        ->and($queue->dispatched)->toHaveCount(1);
+
+    $nextJob = $queue->dispatched[0];
+    assert($nextJob instanceof ExecuteStepJob);
+
+    expect(fn () => $worker->handle($nextJob))
+        ->toThrow(StepBudgetExceededException::class);
 });

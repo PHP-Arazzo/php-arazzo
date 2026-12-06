@@ -15,7 +15,7 @@ the declaration honest.
 ```mermaid
 flowchart LR
     subgraph S_core["Core domain"]
-        S_contracts_Spec["contracts:Spec<br/><small>3014 LOC</small>"]:::coreDomain
+        S_contracts_Spec["contracts:Spec<br/><small>3037 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
         S_cli_Console["cli:Console<br/><small>1411 LOC</small>"]:::supportingDomain
@@ -28,7 +28,7 @@ flowchart LR
         S_sources_Resolver["sources:Resolver<br/><small>930 LOC</small>"]:::supportingDomain
     end
     subgraph S_generic["Generic subdomain"]
-        S_contracts_State["contracts:State<br/><small>1243 LOC</small>"]:::genericDomain
+        S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
         S_contracts_Support["contracts:Support<br/><small>185 LOC</small>"]:::genericDomain
         S_expression_Support["expression:Support<br/><small>339 LOC</small>"]:::genericDomain
         S_runner_Events["runner:Events<br/><small>187 LOC</small>"]:::genericDomain
@@ -82,15 +82,15 @@ flowchart LR
         S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>275 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>227 LOC</small>"]:::unknownDomain
         S_protocol_soap_Validation["protocol-soap:Validation<br/><small>139 LOC</small>"]:::unknownDomain
-        S_runner_Async["runner:Async<br/><small>1474 LOC</small>"]:::unknownDomain
+        S_runner_Async["runner:Async<br/><small>1473 LOC</small>"]:::unknownDomain
         S_runner_Data["runner:Data<br/><small>280 LOC</small>"]:::unknownDomain
         S_runner_Exceptions["runner:Exceptions<br/><small>377 LOC</small>"]:::unknownDomain
-        S_runner_Execution["runner:Execution<br/><small>793 LOC</small>"]:::unknownDomain
+        S_runner_Execution["runner:Execution<br/><small>800 LOC</small>"]:::unknownDomain
         S_runner_Policy["runner:Policy<br/><small>177 LOC</small>"]:::unknownDomain
         S_runner_Preflight["runner:Preflight<br/><small>256 LOC</small>"]:::unknownDomain
         S_runner_Registries["runner:Registries<br/><small>120 LOC</small>"]:::unknownDomain
         S_runner_Store["runner:Store<br/><small>138 LOC</small>"]:::unknownDomain
-        S_runner_Sync["runner:Sync<br/><small>1517 LOC</small>"]:::unknownDomain
+        S_runner_Sync["runner:Sync<br/><small>1561 LOC</small>"]:::unknownDomain
         S_sources_Exceptions["sources:Exceptions<br/><small>287 LOC</small>"]:::unknownDomain
         S_sources_Inspection["sources:Inspection<br/><small>158 LOC</small>"]:::unknownDomain
         S_sources_Normalizer["sources:Normalizer<br/><small>1344 LOC</small>"]:::unknownDomain
@@ -104,10 +104,10 @@ flowchart LR
 
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
-| Core domain | 1 | 3,014 | 0 | 6% |
+| Core domain | 1 | 3,037 | 0 | 7% |
 | Supporting | 8 | 6,821 | 0 | 15% |
-| Generic subdomain | 5 | 1,979 | 0 | 4% |
-| Unclassified | 60 | 34,672 | 0 | 75% |
+| Generic subdomain | 5 | 1,983 | 0 | 4% |
+| Unclassified | 60 | 34,722 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

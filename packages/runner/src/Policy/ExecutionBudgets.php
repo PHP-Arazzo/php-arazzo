@@ -34,28 +34,28 @@ final readonly class ExecutionBudgets
 
     public function withMaxSteps(int $maxSteps): self
     {
-        return new self(
-            maxSteps: $maxSteps,
-            maxWorkflowDepth: $this->maxWorkflowDepth,
-            executionTimeout: $this->executionTimeout,
-        );
+        return $this->with(maxSteps: $maxSteps);
     }
 
     public function withMaxWorkflowDepth(int $maxWorkflowDepth): self
     {
-        return new self(
-            maxSteps: $this->maxSteps,
-            maxWorkflowDepth: $maxWorkflowDepth,
-            executionTimeout: $this->executionTimeout,
-        );
+        return $this->with(maxWorkflowDepth: $maxWorkflowDepth);
     }
 
     public function withExecutionTimeout(?float $seconds): self
     {
+        return $this->with(executionTimeout: $seconds);
+    }
+
+    private function with(
+        ?int $maxSteps = null,
+        ?int $maxWorkflowDepth = null,
+        float|false|null $executionTimeout = false,
+    ): self {
         return new self(
-            maxSteps: $this->maxSteps,
-            maxWorkflowDepth: $this->maxWorkflowDepth,
-            executionTimeout: $seconds,
+            maxSteps: $maxSteps ?? $this->maxSteps,
+            maxWorkflowDepth: $maxWorkflowDepth ?? $this->maxWorkflowDepth,
+            executionTimeout: $executionTimeout === false ? $this->executionTimeout : $executionTimeout,
         );
     }
 }

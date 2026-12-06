@@ -14,6 +14,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
+use Alama\Arazzo\Runner\Sync\WorkflowNavigator;
 
 /**
  * Executes steps that target a nested workflow via workflowId. The child
@@ -60,7 +61,12 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
             throw ExecutionException::subWorkflowNotFound((string) $step->target->workflowId);
         }
 
-        $evaluationContext = new EvaluationContext($context, $step, $document);
+        $parent = $context->withBudget($context->getStepsSpent());
+        $policy = $this->executor->policy();
+        WorkflowNavigator::assertWorkflowEntry($parent->getWorkflowCallStack(), $policy->maxWorkflowDepth(), $target->workflowId);
+        WorkflowNavigator::assertStepBudget($parent->getStepsSpent(), $policy->maxSteps(), $executionId);
+
+        $evaluationContext = new EvaluationContext($parent, $step, $document);
 
         $bound = [];
         $parameters = (new ReusableParameterResolver())->resolve($step->io->parameters, $document);
@@ -69,9 +75,10 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
             $bound[$parameter->name] = $this->expression->resolveValue($parameter->value, $evaluationContext);
         }
 
-        $child = WorkflowContext::forChildInvocation($context, $target, $bound);
+        $child = WorkflowContext::forChildInvocation($parent, $target, $bound);
         $result = $this->executor->execute($target, $document, $bound, $child);
         $succeeded = $result->isSucceeded();
+        $childStepsSpent = max(0, $result->stepsSpent - $context->getStepsSpent());
 
         // A completed sub-workflow has no HTTP semantics; 200 marks child success
         // and 500 with failureCategory 'subworkflow' propagates child failure.
@@ -85,6 +92,6 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
                 'url' => '#workflows/'.$target->workflowId,
             ],
             failureCategory: $succeeded ? null : 'subworkflow',
-        );
+        )->withStepsSpent($childStepsSpent);
     }
 }

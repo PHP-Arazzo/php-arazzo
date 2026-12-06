@@ -144,6 +144,7 @@ it('runs a parent -> child workflow synchronously', function (): void {
         ->and($result->stepResults['call-child']->success)->toBeTrue()
         ->and($result->stepResults['call-child']->outputs)->toBe(['order_id' => 'ord_1'])
         ->and($result->outputs)->toBe(['order_id' => 'ord_1'])
+        ->and($result->stepsSpent)->toBe(2)
         ->and($result->workflowCallStack)->toBe(['parent']);
 });
 

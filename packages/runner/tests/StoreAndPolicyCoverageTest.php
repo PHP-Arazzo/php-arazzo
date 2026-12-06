@@ -135,7 +135,9 @@ it('extracts Selector, JSONPath, runtime Expression, and literal outputs via Eva
 it('covers ExecutionBudgets, ExecutionPolicy, and all SourcePolicyResolver rules', function (): void {
     $budgets = ExecutionBudgets::default()->withMaxSteps(50)->withMaxWorkflowDepth(4);
     expect($budgets->maxSteps)->toBe(50)
-        ->and($budgets->maxWorkflowDepth)->toBe(4);
+        ->and($budgets->maxWorkflowDepth)->toBe(4)
+        ->and($budgets->withExecutionTimeout(12.5)->executionTimeout)->toBe(12.5)
+        ->and($budgets->withExecutionTimeout(null)->executionTimeout)->toBeNull();
 
     $policy = ExecutionPolicy::default()
         ->withMaxSteps(100)
