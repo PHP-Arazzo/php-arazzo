@@ -57,7 +57,7 @@ final class ValueParser extends FieldParser
     public function parseValueOrSelector(mixed $value, ParseContext $ctx, bool $forceExpression = false): mixed
     {
         if (is_string($value)) {
-            return $forceExpression || preg_match('/^\{\$.+\}$/', $value) === 1
+            return $forceExpression || preg_match('/^\{\$[^{}]+\}$/', $value) === 1
                 ? new Expression($value)
                 : $value;
         }
@@ -112,7 +112,7 @@ final class ValueParser extends FieldParser
 
     public function parseExpressionOrValue(mixed $node): mixed
     {
-        if (is_string($node) && preg_match('/^\{\$.+\}$/', $node) === 1) {
+        if (is_string($node) && preg_match('/^\{\$[^{}]+\}$/', $node) === 1) {
             return new Expression($node);
         }
 

@@ -153,19 +153,51 @@ it('handles expression/literal outputs, reusable sub-workflow failure actions, c
 
     expect($queue->dispatched)->toHaveCount(1)
         ->and($queue->dispatched[0]['job']->step->stepId)->toBe('B')
-        ->and($queue->dispatched[0]['job']->context->getWorkflowCallStack())->toBe(['wf1', 'recovery_wf'])
+        ->and($queue->dispatched[0]['job']->context->getWorkflowCallStack())->toBe(['wf1'])
         ->and($store->loadState('e_sub')['steps']['A']['outputs']['exprOut'])->toBe('alice')
         ->and($store->loadState('e_sub')['steps']['A']['outputs']['litOut'])->toBe('constant');
+});
+
+it('allows sequential re-invocation of the same sub-workflow action via StepOutcomeHandler without false cycle errors', function (): void {
+    $engine = Expression::create();
+    $store = new InMemoryExecutionStore();
+    $queue = new SyncQueueDriver();
+
+    $invokeAction = new SubWorkflowSuccessAction('callRec', 'recovery_wf', [], []);
+    $stepA = StepFactory::http('A', null, new StepFlow(onSuccess: [$invokeAction]), new StepIo(), 'opA');
+    $stepB = StepFactory::http('B', null, new StepFlow(dependsOn: ['A'], onSuccess: [$invokeAction]), new StepIo(), 'opB');
+    $workflow = new Workflow('wf1', null, null, null, [], [$stepA, $stepB], [], [], [], []);
+    $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$workflow], new Components([], [], [], []), []);
+
+    $invoker = Mockery::mock(SubWorkflowInvoker::class);
+    $invoker->shouldReceive('invoke')->twice()->andReturn(new SubWorkflowResult(
+        outputs: ['fixed' => true],
+        status: ExecutionStatus::Succeeded->value,
+        childRunId: 'child_seq',
+        stepsSpent: 2,
+        workflowCallStack: ['wf1', 'recovery_wf'],
+    ));
+
+    $handler = new StepOutcomeHandler($store, new RunControlFlow(new WorkflowEngine($engine), $queue), $invoker, $engine);
+    $ctx = (new WorkflowContext('def_1'))->withWorkflowId('wf1')->withExecutionId('e_seq');
+
+    $handler->handle($doc, $workflow, $stepA, $ctx, 'e_seq', true);
+    $secondContext = $queue->dispatched[0]['job']->context;
+    $handler->handle($doc, $workflow, $stepB, $secondContext, 'e_seq', true);
+
+    expect($secondContext->getWorkflowCallStack())->toBe(['wf1'])
+        ->and($store->statusOf('e_seq'))->toBe(ExecutionStatus::Succeeded);
 });
 
 it('covers WorkflowEngine goto parameters, reusable validation errors, cycle/depth guards, dependency skipping, and failing output evaluation', function (): void {
     $realEngine = Expression::create();
     $wfEngine = new WorkflowEngine($realEngine);
 
-    // 1. Goto with expression, literal, and Reusable parameters targeting a second workflow.
+    // 1. Goto with expression, embedded interpolation, literal, and Reusable parameters targeting a second workflow.
     $gotoAction = new SuccessGotoAction('jump', null, 'wf2', [], [
         new Reusable('$components.parameters.shared'),
         new Parameter('fromExpr', ParameterIn::Query, new SpecExpression('$inputs.seed')),
+        new Parameter('fromInterp', ParameterIn::Header, 'Bearer {$inputs.seed}'),
         new Parameter('fromLit', ParameterIn::Query, 'static'),
     ]);
     $stepA = StepFactory::http('A', null, new StepFlow(onSuccess: [$gotoAction]), new StepIo(), 'opA');
@@ -176,6 +208,7 @@ it('covers WorkflowEngine goto parameters, reusable validation errors, cycle/dep
     $t = $wfEngine->transition($doc, $wf1, $stepA, ExecutionState::start('e1', 'd1', 'wf1', ['seed' => 99]), true);
     expect($t->workflowId)->toBe('wf2')
         ->and($t->state->inputs['fromExpr'])->toBe(99)
+        ->and($t->state->inputs['fromInterp'])->toBe('Bearer 99')
         ->and($t->state->inputs['fromLit'])->toBe('static');
 
     // 2. Reusable action with wrong prefix throws GotoTargetNotFoundException.

@@ -95,7 +95,11 @@ class StepOutcomeHandler
             $context = $context->withStepOutput($step->stepId, $name, $resolved);
         }
 
-        $state = ExecutionState::fromContext($context);
+        $state = ExecutionState::fromContext(
+            $context,
+            maxSteps: $this->policy->maxSteps(),
+            maxWorkflowDepth: $this->policy->maxWorkflowDepth(),
+        );
         $transition = $this->workflowEngine->transition($document, $workflow, $step, $state, $criteriaMet, $suspended);
 
         /** @var array<string, mixed> $error */
@@ -108,6 +112,8 @@ class StepOutcomeHandler
                 ]);
             }
         }
+
+        $context = $context->withBudget($transition->state->stepsSpent);
 
         match ($transition->type) {
             TransitionType::Next => $this->applyNext($transition, $workflow, $step, $context, $executionId),
@@ -227,6 +233,7 @@ class StepOutcomeHandler
 
         $newContext = $context
             ->withWorkflowId($transition->state->workflowId)
+            ->withBudget($transition->state->stepsSpent, $transition->state->workflowCallStack)
             ->withStepStatus($step->stepId, $status)
             ->withInputs($transition->state->inputs)
             ->withSkippedSteps($transition->state->getSkippedSteps());
@@ -266,14 +273,7 @@ class StepOutcomeHandler
         assert($invoke instanceof SubWorkflowSuccessAction || $invoke instanceof SubWorkflowFailureAction);
 
         $result = $this->invoker->invoke($invoke, $context);
-
-        $stack = $context->getWorkflowCallStack();
-        foreach ($result->workflowCallStack as $wfId) {
-            if (!in_array($wfId, $stack, true)) {
-                $stack[] = $wfId;
-            }
-        }
-        $context = $context->withBudget(max($context->getStepsSpent(), $result->stepsSpent), $stack);
+        $context = $context->withBudget(max($context->getStepsSpent(), $result->stepsSpent));
 
         $context = $context->withWorkflowData($invoke->workflowId, ['inputs' => $result->inputs, 'outputs' => $result->outputs]);
         $context = $context->withStepOutput($step->stepId, $invoke->name, $result->outputs);

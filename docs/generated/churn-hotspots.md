@@ -14,51 +14,51 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["document:Validator", "cli:Console", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "expression:Data", "engine:Execution", "contracts:Interfaces"]
     y-axis "Touches" 0 --> 70
-    bar [57, 56, 35, 32, 30, 28, 25, 22, 21, 19, 18, 17]
+    bar [57, 56, 35, 33, 31, 29, 25, 23, 22, 19, 18, 17]
 ```
 
-Analyzed 699 total file-touches across 76 modules.
+Analyzed 709 total file-touches across 76 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `document:Validator` | 57 | 8% | 790 | 72.2 |
 | `cli:Console` | 56 | 8% | 1,379 | 40.6 |
 | `runner:Execution` | 35 | 5% | 721 | 48.5 |
-| `contracts:Spec` | 32 | 5% | 2,996 | 10.7 |
-| `runner:Sync` | 30 | 4% | 1,507 | 19.9 |
-| `runner:Async` | 28 | 4% | 1,461 | 19.2 |
+| `contracts:Spec` | 33 | 5% | 3,019 | 10.9 |
+| `runner:Sync` | 31 | 4% | 1,551 | 20 |
+| `runner:Async` | 29 | 4% | 1,460 | 19.9 |
 | `sources:Normalizer` | 25 | 4% | 950 | 26.3 |
-| `expression:Interfaces` | 22 | 3% | 77 | 285.7 |
-| `document:Parser` | 21 | 3% | 2,482 | 8.5 |
+| `expression:Interfaces` | 23 | 3% | 77 | 298.7 |
+| `document:Parser` | 22 | 3% | 2,482 | 8.9 |
 | `expression:Data` | 19 | 3% | 408 | 46.6 |
 | `engine:Execution` | 18 | 3% | 1,380 | 13 |
 | `contracts:Interfaces` | 17 | 2% | 416 | 40.9 |
+| `expression:Plugins` | 17 | 2% | 1,673 | 10.2 |
 | `sources:Resolver` | 17 | 2% | 899 | 18.9 |
-| `expression:Plugins` | 16 | 2% | 1,673 | 9.6 |
 | `protocol-http:Plugins` | 15 | 2% | 391 | 38.4 |
 | `protocol-http:Execution` | 14 | 2% | 2,257 | 6.2 |
+| `expression:Internal` | 12 | 2% | 976 | 12.3 |
 | `protocol-soap:Execution` | 12 | 2% | 445 | 27 |
-| `expression:Internal` | 11 | 2% | 976 | 11.3 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
+| `contracts:State` | 9 | 1% | 1,246 | 7.2 |
 | `document:Plugins` | 9 | 1% | 3,454 | 2.6 |
 | `expression:Exceptions` | 9 | 1% | 311 | 28.9 |
 | `expression:Xpath` | 9 | 1% | 303 | 29.7 |
 | `protocol-http:Resolver` | 9 | 1% | 616 | 14.6 |
 | `protocol-rpc:Execution` | 9 | 1% | 177 | 50.8 |
-| `contracts:State` | 8 | 1% | 1,242 | 6.4 |
+| `runner:Policy` | 8 | 1% | 177 | 45.2 |
 | `contracts:Exceptions` | 7 | 1% | 378 | 18.5 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
 | `expression:JsonPath` | 7 | 1% | 2,210 | 3.2 |
 | `protocol-rpc:Normalizer` | 7 | 1% | 604 | 11.6 |
 | `protocol-soap:Plugins` | 7 | 1% | 864 | 8.1 |
-| `runner:Policy` | 7 | 1% | 177 | 39.5 |
+| `runner:Plugins` | 7 | 1% | 93 | 75.3 |
 | `runner:Preflight` | 7 | 1% | 304 | 23 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
 | `expression:Registries` | 6 | 1% | 113 | 53.1 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
-| `runner:Plugins` | 6 | 1% | 89 | 67.4 |
 | `sources:Plugins` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Attributes` | 5 | 1% | 106 | 47.2 |

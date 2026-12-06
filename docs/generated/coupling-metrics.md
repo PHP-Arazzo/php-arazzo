@@ -24,8 +24,8 @@ targets. Regenerated before every commit.
 | `contracts:Interfaces` | 21 | 395 | 33 | 4 | 0.11 |  |
 | `contracts:Observability` | 4 | 104 | 12 | 0 | 0.00 |  |
 | `contracts:Policy` | 5 | 263 | 6 | 0 | 0.00 |  |
-| `contracts:Spec` | 61 | 2935 | 50 | 2 | 0.04 |  |
-| `contracts:State` | 4 | 1238 | 20 | 2 | 0.09 |  |
+| `contracts:Spec` | 61 | 2958 | 50 | 2 | 0.04 |  |
+| `contracts:State` | 4 | 1242 | 20 | 2 | 0.09 |  |
 | `contracts:Support` | 5 | 180 | 9 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
 | `document:Parser` | 31 | 2451 | 5 | 2 | 0.29 |  |
@@ -72,18 +72,18 @@ targets. Regenerated before every commit.
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Validation` | 1 | 138 | 0 | 4 | 1.00 |  |
-| `runner:Async` | 6 | 1455 | 1 | 22 | 0.96 |  |
+| `runner:Async` | 6 | 1454 | 1 | 22 | 0.96 |  |
 | `runner:Data` | 4 | 276 | 4 | 3 | 0.43 |  |
 | `runner:Events` | 9 | 178 | 2 | 0 | 0.00 |  |
 | `runner:Exceptions` | 14 | 363 | 7 | 3 | 0.30 |  |
 | `runner:Execution` | 12 | 709 | 3 | 18 | 0.86 | ⚠ unstable hub |
-| `runner:Plugins` | 1 | 88 | 2 | 9 | 0.82 |  |
+| `runner:Plugins` | 1 | 92 | 2 | 9 | 0.82 |  |
 | `runner:Policy` | 2 | 175 | 6 | 3 | 0.33 |  |
 | `runner:Preflight` | 3 | 301 | 5 | 5 | 0.50 |  |
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
 | `runner:Registries` | 1 | 150 | 2 | 3 | 0.60 |  |
 | `runner:Store` | 2 | 136 | 2 | 3 | 0.60 |  |
-| `runner:Sync` | 8 | 1499 | 4 | 21 | 0.84 | ⚠ unstable hub |
+| `runner:Sync` | 8 | 1543 | 4 | 21 | 0.84 | ⚠ unstable hub |
 | `(runner root)` | 6 | 647 | 5 | 14 | 0.74 |  |
 | `sources:Exceptions` | 9 | 278 | 6 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 102 | 1 | 5 | 0.83 |  |
@@ -94,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 884 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 333 | 5 | 11 | 0.69 |  |
 
-Total cross-module edges: **1915**
+Total cross-module edges: **1913**
 
 ## Most entangled module pairs
 
@@ -108,7 +108,7 @@ Total cross-module edges: **1915**
 | `expression:Plugins` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Validation` | 34 |
 | `runner:Sync` → `contracts:Spec` | 34 |
-| `runner:Async` → `contracts:Spec` | 29 |
+| `runner:Async` → `contracts:Spec` | 27 |
 | `contracts:Interfaces` → `contracts:Spec` | 25 |
 | `expression:Criteria` → `contracts:Spec` | 24 |
 | `expression:Internal` → `expression:Ast` | 23 |

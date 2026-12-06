@@ -24,7 +24,6 @@ use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\GotoTargetNotFoundException;
-use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
 use Alama\Arazzo\Runner\Execution\Data\Transition;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
 use Alama\Arazzo\Runtime\State\Data\ExecutionContext;
@@ -70,9 +69,7 @@ final class WorkflowEngine
         if ($suspended) {
             return Transition::suspend($state->withCurrentStep($step->stepId));
         }
-        if ($state->stepsSpent >= $state->maxSteps) {
-            throw StepBudgetExceededException::exceeded($state->executionId, $state->maxSteps);
-        }
+        WorkflowNavigator::assertStepBudget($state->stepsSpent, $state->maxSteps, $state->executionId);
 
         $state = $this->recordAttemptOutcome($state, $step, $criteriaMet);
         [$matched, $state] = $this->evaluateActions($document, $workflow, $step, $state, $criteriaMet);
@@ -210,7 +207,8 @@ final class WorkflowEngine
         $targetStepId = $action->stepId ?? $step->stepId;
         $this->navigator->assertTargetExists($document, $targetWorkflowId, $targetStepId);
 
-        $next = $state->withStepAttempt($step->stepId)->withWorkflow($targetWorkflowId)->withCurrentStep($targetStepId);
+        $next = $this->switchWorkflow($state->withStepAttempt($step->stepId), $workflow, $targetWorkflowId)
+            ->withCurrentStep($targetStepId);
         $delay = $this->retryPolicy->calculateDelay($action, $step, $state->toContext(), $attemptsSoFar + 1);
 
         return [Transition::retry($next, $targetStepId, $delay, $targetWorkflowId), $next];
@@ -234,12 +232,11 @@ final class WorkflowEngine
         // Steps topologically between the goto source and target are skipped:
         // no further transition (and no side effect) targets them while active.
         $skipped = $this->navigator->stepsBetween($workflow, $step->stepId, $action->stepId);
-        $gotoState = $state
-            ->withWorkflow($targetWorkflowId)
+        $gotoState = $this->switchWorkflow($state, $workflow, $targetWorkflowId)
             ->withCurrentStep($action->stepId)
             ->withSkippedSteps($skipped);
 
-        $gotoState = $this->bindGotoParameters($action, $step, $gotoState);
+        $gotoState = $this->bindGotoParameters($action, $step, $gotoState, $document);
 
         return Transition::goto($gotoState, $action->stepId, $targetWorkflowId);
     }
@@ -248,6 +245,7 @@ final class WorkflowEngine
         SuccessGotoAction|FailureGotoAction $action,
         Step $step,
         ExecutionState $gotoState,
+        ArazzoDocument $document,
     ): ExecutionState {
         // 1.1: goto parameters bind values into the target workflow input scope.
         foreach ($action->parameters as $parameter) {
@@ -255,9 +253,10 @@ final class WorkflowEngine
                 continue; // component defaults resolve inside the target scope
             }
 
-            $value = $parameter->value instanceof Expression
-                ? $this->expression->evaluate($parameter->value, new EvaluationContext($gotoState->toContext(), $step))
-                : $parameter->value;
+            $value = $this->expression->resolveValue(
+                $parameter->value,
+                new EvaluationContext($gotoState->toContext(), $step, $document),
+            );
 
             $inputs = $gotoState->inputs;
             $inputs[$parameter->name] = $value;
@@ -278,6 +277,13 @@ final class WorkflowEngine
         return $next === null
             ? Transition::end($state, 'succeeded')
             : Transition::next($state->withCurrentStep($next), $next);
+    }
+
+    private function switchWorkflow(ExecutionState $state, Workflow $current, string $targetWorkflowId): ExecutionState
+    {
+        return $targetWorkflowId !== $current->workflowId
+            ? $state->leaveWorkflow()->enterWorkflow($targetWorkflowId)
+            : $state->withWorkflow($targetWorkflowId);
     }
 
     private function assertActionTargetExclusive(mixed $action): void

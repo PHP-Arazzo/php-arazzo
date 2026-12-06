@@ -13,6 +13,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Runner\Exceptions\GotoTargetNotFoundException;
+use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
 use Alama\Arazzo\Runner\Exceptions\WorkflowCycleException;
 use Alama\Arazzo\Runner\Exceptions\WorkflowDepthExceededException;
 
@@ -49,11 +50,26 @@ final class WorkflowNavigator
 
     public function assertCanEnter(ExecutionState $state, string $workflowId): void
     {
-        if (in_array($workflowId, $state->workflowCallStack, true)) {
+        self::assertWorkflowEntry($state->workflowCallStack, $state->maxWorkflowDepth, $workflowId);
+    }
+
+    /**
+     * @param  list<string>  $callStack
+     */
+    public static function assertWorkflowEntry(array $callStack, int $maxDepth, string $workflowId): void
+    {
+        if (in_array($workflowId, $callStack, true)) {
             throw WorkflowCycleException::detected($workflowId);
         }
-        if (count($state->workflowCallStack) >= $state->maxWorkflowDepth) {
-            throw WorkflowDepthExceededException::exceeded($state->maxWorkflowDepth);
+        if (count($callStack) >= $maxDepth) {
+            throw WorkflowDepthExceededException::exceeded($maxDepth);
+        }
+    }
+
+    public static function assertStepBudget(int $stepsSpent, int $maxSteps, string $executionId): void
+    {
+        if ($stepsSpent >= $maxSteps) {
+            throw StepBudgetExceededException::exceeded($executionId, $maxSteps);
         }
     }
 
