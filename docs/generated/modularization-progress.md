@@ -10,7 +10,7 @@ package entry point must expose its `*Interface` + facade pair. Any file in
 `packages/core/src` or any missing facade below is a modularization
 regression to fix, not drift to accept.
 
-- Core aggregator clean: **no** (4 stray file(s) in `packages/core/src`)
+- Core aggregator clean: **no** (2 stray file(s) in `packages/core/src`)
 - Facade pairs present: **2 / 6** (**33%**)
 
 ```mermaid
@@ -24,9 +24,7 @@ xychart-beta
 ## Stray files in packages/core/src
 
 - `packages/core/src/Arazzo.php`
-- `packages/core/src/ArazzoCoreFactory.php`
-- `packages/core/src/ArazzoRunnerBuilder.php`
-- `packages/core/src/ArazzoRuntime.php`
+- `packages/core/src/ArazzoFactory.php`
 
 ## Missing facade files
 

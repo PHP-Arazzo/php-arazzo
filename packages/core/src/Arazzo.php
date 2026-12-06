@@ -6,15 +6,15 @@ namespace Alama\Arazzo;
 
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
-use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
-use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\SourcesInterface;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Single, statically typed composition root for wiring Arazzo facades and
@@ -22,17 +22,20 @@ use Alama\Arazzo\Sources\SourcesInterface;
  */
 final class Arazzo
 {
-    private ?ArazzoRuntime $runtime = null;
+    private ?DocumentInterface $document = null;
+
+    private ?ArazzoFactory $factory = null;
 
     /**
      * @param  list<ProtocolExtensionInterface>  $extensions
+     * @param  array<class-string, object>  $policies
      */
     private function __construct(
         private readonly ?TransportContext $transport,
         private readonly ObservabilityContext $observability,
         private readonly ?SourcesInterface $customSources,
         private readonly array $extensions,
-        private readonly ProtocolPolicies $policies,
+        private readonly array $policies,
     ) {}
 
     public static function create(): self
@@ -45,7 +48,7 @@ final class Arazzo
                 PluginDiscovery::instantiate(AsProtocolPlugin::class),
                 static fn (object $plugin): bool => $plugin instanceof ProtocolExtensionInterface,
             )),
-            policies: ProtocolPolicies::empty(),
+            policies: [],
         );
     }
 
@@ -85,7 +88,7 @@ final class Arazzo
     /**
      * Immutably register or override a protocol-specific policy value object
      * (e.g. HttpPolicy, SoapPolicy, RpcPolicy) consumed by its protocol plugin
-     * via {@see ProtocolContext::policy()}.
+     * via `ProtocolContext::policy()`.
      */
     public function withProtocolPolicy(object $policy): self
     {
@@ -94,7 +97,7 @@ final class Arazzo
             $this->observability,
             $this->customSources,
             $this->extensions,
-            $this->policies->with($policy),
+            [...$this->policies, $policy::class => $policy],
         );
     }
 
@@ -111,28 +114,28 @@ final class Arazzo
 
     public function runner(): RunnerInterface
     {
-        return $this->runtime()->runner();
+        return $this->factory()->runner();
     }
 
     public function asyncRunner(): AsyncRunnerInterface
     {
-        return $this->runtime()->asyncRunner();
+        return $this->factory()->asyncRunner();
     }
 
     public function document(): DocumentInterface
     {
-        return $this->runtime()->document();
+        return $this->document ??= ArazzoFactory::createDocument();
     }
 
     public function sources(): SourcesInterface
     {
-        return $this->runtime()->sources();
+        return $this->factory()->sources();
     }
 
-    private function runtime(): ArazzoRuntime
+    private function factory(): ArazzoFactory
     {
-        return $this->runtime ??= new ArazzoRuntime(
-            $this->transport,
+        return $this->factory ??= new ArazzoFactory(
+            $this->transport ?? TransportContext::fromPsrClient(new Client(), new HttpFactory()),
             $this->observability,
             $this->customSources,
             $this->extensions,

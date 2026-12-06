@@ -25,9 +25,9 @@ flowchart LR
         A_Alama_Arazzo_Runner_Queue_SyncQueueDriver["SyncQueueDriver"]:::adapter
         A_Alama_Arazzo_Runner_Queue_SyncQueueDriver --- BRIDGE
         A_Alama_Arazzo_Runner_Queue_SyncQueueDriver --- queue
-        A_Alama_Arazzo_ArazzoCoreFactory["ArazzoCoreFactory"]:::adapter
-        A_Alama_Arazzo_ArazzoCoreFactory --- CORE
-        A_Alama_Arazzo_ArazzoCoreFactory --- net
+        A_Alama_Arazzo_Arazzo["Arazzo"]:::adapter
+        A_Alama_Arazzo_Arazzo --- CORE
+        A_Alama_Arazzo_Arazzo --- net
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient["OpenAiClient"]:::adapter
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient --- CORE
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient --- openai

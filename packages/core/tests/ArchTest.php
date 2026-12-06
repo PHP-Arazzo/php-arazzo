@@ -3,9 +3,7 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
-use Alama\Arazzo\ArazzoCoreFactory;
-use Alama\Arazzo\ArazzoRunnerBuilder;
-use Alama\Arazzo\ArazzoRuntime;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
@@ -56,8 +54,6 @@ arch('every protocol extension implements ProtocolExtensionInterface, carries As
 arch('core composition root does not import concrete protocol packages')
     ->expect([
         Arazzo::class,
-        ArazzoRuntime::class,
-        ArazzoCoreFactory::class,
-        ArazzoRunnerBuilder::class,
+        ArazzoFactory::class,
     ])
     ->not->toUse('Alama\Arazzo\Protocol');

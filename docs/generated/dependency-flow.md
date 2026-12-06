@@ -61,13 +61,13 @@ contracts-State,contracts-Spec,3
 contracts-Validation,contracts-Data,2
 contracts-Validation,contracts-Spec,4
 core-root,contracts-Attributes,1
-core-root,contracts-Composition,16
+core-root,contracts-Composition,10
 core-root,contracts-Discovery,1
-core-root,contracts-Interfaces,7
+core-root,contracts-Interfaces,1
 core-root,document-root,1
 core-root,expression-root,1
-core-root,runner-root,8
-core-root,sources-root,4
+core-root,runner-root,4
+core-root,sources-root,3
 document-Parser,contracts-Spec,58
 document-Parser,contracts-Support,2
 document-Plugins,contracts-Attributes,55

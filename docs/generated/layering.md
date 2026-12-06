@@ -532,11 +532,11 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `core` | `contracts` | 25 |
+| `core` | `contracts` | 13 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
-| `core` | `runner` | 8 |
-| `core` | `sources` | 4 |
+| `core` | `runner` | 4 |
+| `core` | `sources` | 3 |
 | `document` | `contracts` | 424 |
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |

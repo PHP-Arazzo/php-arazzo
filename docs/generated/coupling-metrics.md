@@ -29,7 +29,7 @@ targets. Regenerated before every commit.
 | `contracts:State` | 4 | 1238 | 16 | 2 | 0.11 |  |
 | `contracts:Support` | 5 | 180 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
-| `(core root)` | 4 | 413 | 1 | 8 | 0.89 |  |
+| `(core root)` | 2 | 325 | 1 | 8 | 0.89 |  |
 | `document:Parser` | 31 | 2451 | 4 | 2 | 0.33 |  |
 | `document:Plugins` | 55 | 3399 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1924**
+Total cross-module edges: **1907**
 
 ## Most entangled module pairs
 

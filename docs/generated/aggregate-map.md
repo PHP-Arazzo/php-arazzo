@@ -25,7 +25,7 @@ Where mutable state lives, and which of it crosses process boundaries:
 | protocol-rpc | 6 | 16 | 27% |
 | protocol-soap | 2 | 17 | 11% |
 | runner | 28 | 34 | 45% |
-| core | 2 | 2 | 50% |
+| core | 0 | 2 | 0% |
 | cli | 3 | 20 | 13% |
 
 ## Mutable clusters
