@@ -12,51 +12,51 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "expression:Data", "protocol-http:Execution"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
     y-axis "Touches" 0 --> 80
-    bar [61, 58, 39, 34, 34, 32, 27, 24, 21, 20, 20, 20]
+    bar [61, 58, 40, 34, 34, 33, 27, 24, 21, 20, 20, 20]
 ```
 
-Analyzed 793 total file-touches across 74 modules.
+Analyzed 799 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 61 | 8% | 1,411 | 43.2 |
 | `document:Validator` | 58 | 7% | 790 | 73.4 |
-| `runner:Execution` | 39 | 5% | 796 | 49 |
+| `runner:Execution` | 40 | 5% | 793 | 50.4 |
 | `contracts:Spec` | 34 | 4% | 3,014 | 11.3 |
 | `runner:Sync` | 34 | 4% | 1,517 | 22.4 |
-| `runner:Async` | 32 | 4% | 1,452 | 22 |
+| `runner:Async` | 33 | 4% | 1,474 | 22.4 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
 | `document:Parser` | 21 | 3% | 2,482 | 8.5 |
 | `contracts:Interfaces` | 20 | 3% | 726 | 27.5 |
+| `engine:Execution` | 20 | 3% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 3% | 115 | 173.9 |
 | `protocol-http:Execution` | 20 | 3% | 2,668 | 7.5 |
 | `protocol-http:Plugins` | 20 | 3% | 70 | 285.7 |
 | `sources:Resolver` | 20 | 3% | 930 | 21.5 |
-| `engine:Execution` | 19 | 2% | 1,380 | 13.8 |
 | `expression:Plugins` | 19 | 2% | 1,674 | 11.4 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
+| `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `document:Plugins` | 10 | 1% | 3,454 | 2.9 |
 | `expression:Xpath` | 10 | 1% | 303 | 33 |
-| `protocol-soap:Plugins` | 10 | 1% | 261 | 38.3 |
 | `contracts:Attributes` | 9 | 1% | 100 | 90 |
 | `contracts:Exceptions` | 9 | 1% | 526 | 17.1 |
+| `contracts:State` | 9 | 1% | 1,243 | 7.2 |
 | `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
 | `expression:Registries` | 9 | 1% | 128 | 70.3 |
 | `runner:Preflight` | 9 | 1% | 256 | 35.2 |
-| `contracts:State` | 8 | 1% | 1,242 | 6.4 |
 | `expression:Criteria` | 8 | 1% | 2,275 | 3.5 |
 | `expression:JsonPath` | 8 | 1% | 2,210 | 3.6 |
 | `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
+| `protocol-rpc:Plugins` | 8 | 1% | 166 | 48.2 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
-| `protocol-rpc:Plugins` | 7 | 1% | 152 | 46.1 |
 | `runner:Policy` | 7 | 1% | 177 | 39.5 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
 | `expression:Ast` | 6 | 1% | 355 | 16.9 |

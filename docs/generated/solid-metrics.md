@@ -115,7 +115,7 @@ Concrete types over 300 LOC:
 | `WorkflowExecutor` | `runner:Sync` | 566 |
 | `ExecutionContext` | `engine:Runtime` | 553 |
 | `WorkflowContext` | `contracts:State` | 544 |
-| `ExecutionState` | `contracts:State` | 511 |
+| `ExecutionState` | `contracts:State` | 512 |
 | `StepExecutionWorker` | `runner:Async` | 387 |
 | `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |

@@ -118,6 +118,7 @@ flowchart TD
     Alama_Arazzo_Runner_Async_StepOutcomeHandler --> Alama_Arazzo_Runner_Sync_WorkflowEngine
     Alama_Arazzo_Runner_Async_SubWorkflowInvoker --> Alama_Arazzo_Runner_Execution_Data_SubWorkflowResult
     Alama_Arazzo_Runner_Async_SubWorkflowInvoker --> Alama_Arazzo_Runner_Sync_WorkflowExecutor
+    Alama_Arazzo_Runner_Async_WorkerStateSynchronizer --> Alama_Arazzo_Runner_Execution_Defaults_EvaluationOutputExtractor
     Alama_Arazzo_Runner_Execution_Data_AsyncConfig --> Alama_Arazzo_Runner_Execution_Data_AsyncPorts
     Alama_Arazzo_Runner_Execution_Data_AsyncConfig --> Alama_Arazzo_Runner_Execution_Data_RunnerOptions
     Alama_Arazzo_Runner_Execution_Data_AsyncConfig --> Alama_Arazzo_Runner_Execution_Defaults_InMemoryLockManager
@@ -172,7 +173,7 @@ flowchart TD
 | **StepExecutionWorker** | runner | `WorkerStateSynchronizer`, `ExecuteStepJob`, `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepExecutedEvent`, `StepFailedEvent`, `StepStartedEvent`, `SourcePolicyResolver`, `ExecutionPolicy`, `Preflight`, `OperationExecutorRegistry`, `WorkflowEngine` | `AsyncExecutionGraphAssembler` | `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepExecutedEvent`, `StepFailedEvent`, `StepStartedEvent` |
 | **StepOutcomeHandler** | runner | `SubWorkflowInvoker`, `ExecuteStepJob`, `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepRetriedEvent`, `ExecutionPolicy`, `WorkflowEngine` | `AsyncExecutionGraphAssembler`, `CorrelationResumer` | `CorrelationPendingEvent`, `RunCompletedEvent`, `RunFailedEvent`, `StepRetriedEvent` |
 | **SubWorkflowInvoker** | runner | `SubWorkflowResult`, `WorkflowExecutor` | `AsyncExecutionGraphAssembler`, `StepOutcomeHandler` | — |
-| **WorkerStateSynchronizer** | runner | — | `StepExecutionWorker` | — |
+| **WorkerStateSynchronizer** | runner | `EvaluationOutputExtractor` | `StepExecutionWorker` | — |
 | **ExecuteStepJob** | runner | — | `AsyncExecutionGraphAssembler`, `StepExecutionWorker`, `StepOutcomeHandler` | — |
 | **StepExecutionResult** | runner | — | `WorkflowExecutor` | — |
 | **WorkflowExecutionResult** | runner | — | `WorkflowExecutor` | — |
@@ -191,7 +192,7 @@ flowchart TD
 | **RunControlFlow** | runner | `ObservabilityContext`, `ExecutionPolicy`, `Preflight`, `WorkflowEngine` | `AsyncExecutionGraphAssembler` | — |
 | **RunnerOptions** | runner | `ObservabilityContext`, `ExecutionPolicy` | `AsyncConfig`, `ExecutionGraphFactory` | — |
 | **SubWorkflowResult** | runner | — | `SubWorkflowInvoker` | — |
-| **EvaluationOutputExtractor** | runner | — | `CorrelationResumer`, `StepExecutor` | — |
+| **EvaluationOutputExtractor** | runner | — | `CorrelationResumer`, `WorkerStateSynchronizer`, `StepExecutor` | — |
 | **InMemoryLockManager** | runner | — | `AsyncConfig` | — |
 | **SourcePolicyResolver** | runner | — | `AsyncExecutionGraphAssembler`, `StepExecutionWorker`, `StepExecutor` | — |
 | **SubWorkflowStepExecutor** | runner | `WorkflowExecutor` | `AsyncExecutionGraphAssembler`, `ExecutionGraphFactory` | — |

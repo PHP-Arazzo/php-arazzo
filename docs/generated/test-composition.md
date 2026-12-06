@@ -13,15 +13,15 @@ compliance — not an inverted pyramid of end-to-end tests.
 
 ```mermaid
 pie showData
-    title Contracts — 49 test files
-    "Module-scoped": 46
+    title Contracts — 50 test files
+    "Module-scoped": 47
     "Unit": 2
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 46 | 94% |
+| Module-scoped | 47 | 94% |
 | Unit | 2 | 4% |
 | Root | 1 | 2% |
 
@@ -29,15 +29,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Expression — 56 test files
-    "Module-scoped": 49
+    title Expression — 57 test files
+    "Module-scoped": 50
     "Conformance": 4
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 49 | 88% |
+| Module-scoped | 50 | 88% |
 | Conformance | 4 | 7% |
 | Root | 3 | 5% |
 
@@ -45,43 +45,43 @@ pie showData
 
 ```mermaid
 pie showData
-    title Document — 104 test files
-    "Module-scoped": 100
+    title Document — 105 test files
+    "Module-scoped": 101
     "Root": 4
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 100 | 96% |
+| Module-scoped | 101 | 96% |
 | Root | 4 | 4% |
 
 ## Sources package
 
 ```mermaid
 pie showData
-    title Sources — 17 test files
-    "Module-scoped": 14
+    title Sources — 18 test files
+    "Module-scoped": 15
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 14 | 82% |
-| Root | 3 | 18% |
+| Module-scoped | 15 | 83% |
+| Root | 3 | 17% |
 
 ## Engine package
 
 ```mermaid
 pie showData
-    title Engine — 16 test files
-    "Module-scoped": 13
+    title Engine — 17 test files
+    "Module-scoped": 14
     "Root": 2
     "Unit": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 13 | 81% |
+| Module-scoped | 14 | 82% |
 | Root | 2 | 12% |
 | Unit | 1 | 6% |
 
@@ -89,43 +89,43 @@ pie showData
 
 ```mermaid
 pie showData
-    title Runner — 59 test files
-    "Module-scoped": 50
+    title Runner — 60 test files
+    "Module-scoped": 51
     "Root": 9
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 50 | 85% |
+| Module-scoped | 51 | 85% |
 | Root | 9 | 15% |
 
 ## Cli package
 
 ```mermaid
 pie showData
-    title Cli — 14 test files
-    "Module-scoped": 13
+    title Cli — 15 test files
+    "Module-scoped": 14
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 13 | 93% |
+| Module-scoped | 14 | 93% |
 | Root | 1 | 7% |
 
 ## Protocol-http package
 
 ```mermaid
 pie showData
-    title Protocol-http — 17 test files
-    "Module-scoped": 15
+    title Protocol-http — 18 test files
+    "Module-scoped": 16
     "Architecture": 1
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 15 | 88% |
+| Module-scoped | 16 | 89% |
 | Architecture | 1 | 6% |
 | Root | 1 | 6% |
 
@@ -133,37 +133,37 @@ pie showData
 
 ```mermaid
 pie showData
-    title Protocol-rpc — 11 test files
-    "Module-scoped": 10
+    title Protocol-rpc — 12 test files
+    "Module-scoped": 11
     "Architecture": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 10 | 91% |
-| Architecture | 1 | 9% |
+| Module-scoped | 11 | 92% |
+| Architecture | 1 | 8% |
 
 ## Protocol-soap package
 
 ```mermaid
 pie showData
-    title Protocol-soap — 11 test files
-    "Module-scoped": 10
+    title Protocol-soap — 12 test files
+    "Module-scoped": 11
     "Architecture": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 10 | 91% |
-| Architecture | 1 | 9% |
+| Module-scoped | 11 | 92% |
+| Architecture | 1 | 8% |
 
 ## Core package
 
 ```mermaid
 pie showData
-    title Core — 43 test files
+    title Core — 44 test files
     "Module-scoped": 22
-    "Feature": 8
+    "Feature": 9
     "Conformance": 4
     "Unit": 4
     "Root": 3
@@ -173,8 +173,8 @@ pie showData
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 51% |
-| Feature | 8 | 19% |
+| Module-scoped | 22 | 50% |
+| Feature | 9 | 20% |
 | Conformance | 4 | 9% |
 | Unit | 4 | 9% |
 | Root | 3 | 7% |
@@ -185,9 +185,9 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core (integration) — 43 test files
+    title Core (integration) — 44 test files
     "Module-scoped": 22
-    "Feature": 8
+    "Feature": 9
     "Conformance": 4
     "Unit": 4
     "Root": 3
@@ -197,8 +197,8 @@ pie showData
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 51% |
-| Feature | 8 | 19% |
+| Module-scoped | 22 | 50% |
+| Feature | 9 | 20% |
 | Conformance | 4 | 9% |
 | Unit | 4 | 9% |
 | Root | 3 | 7% |
