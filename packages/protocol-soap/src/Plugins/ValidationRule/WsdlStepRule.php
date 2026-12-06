@@ -86,7 +86,7 @@ final class WsdlStepRule implements ValidationRuleInterface
             );
         } elseif ($source !== null && $target->operationName !== null
             && $symbols->knownOperations->covers($source->name)
-            && !$symbols->knownOperations->has($source->name, $target->operationName)) {
+            && !$this->isKnownOperation($symbols, $source->name, $target->operationName)) {
             $errors->error(
                 $this->code(),
                 "Step '{$step->stepId}' uses unresolved operationName '{$target->operationName}' in wsdl source '{$source->name}'.",
@@ -193,6 +193,20 @@ final class WsdlStepRule implements ValidationRuleInterface
             : '/\{\$sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}/';
 
         return preg_match($pattern, $operationPath, $matches) === 1 ? $matches[1] : null;
+    }
+
+    private function isKnownOperation(SymbolTable $symbols, string $sourceName, string $operationName): bool
+    {
+        if ($symbols->knownOperations->has($sourceName, $operationName)) {
+            return true;
+        }
+
+        $prefix = '$sourceDescriptions.'.$sourceName.'.';
+        if (str_starts_with($operationName, $prefix)) {
+            return $symbols->knownOperations->has($sourceName, substr($operationName, strlen($prefix)));
+        }
+
+        return false;
     }
 
     public function code(): string

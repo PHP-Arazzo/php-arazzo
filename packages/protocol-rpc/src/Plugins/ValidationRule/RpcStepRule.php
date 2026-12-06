@@ -79,12 +79,26 @@ final class RpcStepRule implements ValidationRuleInterface
                 $path,
             );
         } elseif ($symbols->knownOperations->covers($sourceName)
-            && !$symbols->knownOperations->has($sourceName, $rpcMethod)) {
+            && !$this->isKnownMethod($symbols, $sourceName, $rpcMethod)) {
             $errors->error(
                 'step.rpc_step',
                 "Step '{$step->stepId}' uses unresolved rpcMethod '{$rpcMethod}' in protobuf source '{$sourceName}'.",
                 $path.'/rpcMethod',
             );
         }
+    }
+
+    private function isKnownMethod(SymbolTable $symbols, string $sourceName, string $rpcMethod): bool
+    {
+        if ($symbols->knownOperations->has($sourceName, $rpcMethod)) {
+            return true;
+        }
+
+        $prefix = '$sourceDescriptions.'.$sourceName.'.';
+        if (str_starts_with($rpcMethod, $prefix)) {
+            return $symbols->knownOperations->has($sourceName, substr($rpcMethod, strlen($prefix)));
+        }
+
+        return false;
     }
 }
