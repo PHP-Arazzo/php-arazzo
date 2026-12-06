@@ -10,6 +10,8 @@ use Alama\Arazzo\Contracts\Exceptions\CriteriaException;
 use Alama\Arazzo\Contracts\Exceptions\ProtocolException;
 use Alama\Arazzo\Contracts\Exceptions\TransportException;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
+use Alama\Arazzo\Contracts\Spec\Workflow;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
 use RuntimeException;
 
 it('creates rich TransportException instances via static domain factories', function (): void {
@@ -72,5 +74,35 @@ it('supports failed step execution outcome with null statusCode and preserved re
     expect($resolved->isFailed())->toBeFalse()
         ->and($resolved->isResolved())->toBeTrue()
         ->and($resolved->statusCode)->toBe(200)
-        ->and($resolved->exception)->toBeNull();
+        ->and($resolved->exception)->toBeNull()
+        ->and($resolved->stepsSpent)->toBe(0);
+
+    $withSteps = StepExecutionOutcome::resolved(
+        statusCode: 200,
+        outputs: ['out' => 'val'],
+        responseBody: ['id' => 1],
+        inputs: ['in' => 'x'],
+        request: ['method' => 'WORKFLOW', 'url' => '#workflows/child'],
+        responseHeaders: ['x-test' => '1'],
+        rawBody: '{"id":1}',
+        contentType: 'application/json',
+    )->withStepsSpent(3);
+
+    expect($withSteps->stepsSpent)->toBe(3)
+        ->and($withSteps->statusCode)->toBe(200)
+        ->and($withSteps->outputs)->toBe(['out' => 'val'])
+        ->and($withSteps->inputs)->toBe(['in' => 'x'])
+        ->and($withSteps->rawBody)->toBe('{"id":1}')
+        ->and($withSteps->contentType)->toBe('application/json')
+        ->and($withSteps->withStepsSpent(-4)->stepsSpent)->toBe(0);
+
+    $parent = new WorkflowContext('def', [], workflowId: 'parent', executionId: 'p1');
+    expect($parent->withBudget(2)->getWorkflowCallStack())->toBe(['parent'])
+        ->and($parent->withBudget(2)->getStepsSpent())->toBe(2)
+        ->and($parent->withBudget(2, ['root', 'parent'])->withBudget(5)->getWorkflowCallStack())->toBe(['root', 'parent']);
+
+    $childWf = new Workflow('child', null, null, null, [], [], [], [], [], []);
+    $child = WorkflowContext::forChildInvocation($parent, $childWf, []);
+
+    expect($child->getWorkflowCallStack())->toBe(['parent', 'child']);
 });

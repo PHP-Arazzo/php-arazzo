@@ -12,13 +12,15 @@ final readonly class StepExecutionOutcome
 
     public ?string $contentType;
 
+    public int $stepsSpent;
+
     /**
      * @param  array<string, mixed>  $outputs
      * @param  array<string, mixed>  $responseBody
      * @param  array<string, mixed>  $inputs
      * @param  array<string, mixed>|null  $request
      * @param  array<string, string>  $responseHeaders
-     * @param  array{rawBody?: ?string, contentType?: ?string}  $meta
+     * @param  array{rawBody?: ?string, contentType?: ?string, stepsSpent?: int}  $meta
      */
     private function __construct(
         public bool $suspended,
@@ -34,6 +36,7 @@ final readonly class StepExecutionOutcome
     ) {
         $this->rawBody = $meta['rawBody'] ?? null;
         $this->contentType = $meta['contentType'] ?? null;
+        $this->stepsSpent = $meta['stepsSpent'] ?? 0;
     }
 
     /**
@@ -97,6 +100,26 @@ final readonly class StepExecutionOutcome
     public static function suspended(): self
     {
         return new self(true);
+    }
+
+    public function withStepsSpent(int $stepsSpent): self
+    {
+        return new self(
+            suspended: $this->suspended,
+            statusCode: $this->statusCode,
+            outputs: $this->outputs,
+            responseBody: $this->responseBody,
+            inputs: $this->inputs,
+            request: $this->request,
+            responseHeaders: $this->responseHeaders,
+            failureCategory: $this->failureCategory,
+            exception: $this->exception,
+            meta: [
+                'rawBody' => $this->rawBody,
+                'contentType' => $this->contentType,
+                'stepsSpent' => max(0, $stepsSpent),
+            ],
+        );
     }
 
     public function isFailed(): bool

@@ -93,11 +93,15 @@ final readonly class WorkflowContext implements WorkflowContextInterface
     }
 
     /**
-     * @param  list<string>  $workflowCallStack
+     * @param  list<string>|null  $workflowCallStack  When null, preserves the active call stack (seeding from workflowId if empty).
      */
-    public function withBudget(int $stepsSpent, array $workflowCallStack): self
+    public function withBudget(int $stepsSpent, ?array $workflowCallStack = null): self
     {
-        return new self($this->definitionId, $this->inputs, $this->steps, $this->components, $this->workflowId, $this->executionId, workflows: $this->workflows, stepsSpent: $stepsSpent, workflowCallStack: $workflowCallStack, skippedSteps: $this->skippedSteps, parentRunId: $this->parentRunId);
+        $stack = $workflowCallStack ?? ($this->workflowCallStack !== []
+            ? $this->workflowCallStack
+            : ($this->workflowId !== null ? [$this->workflowId] : []));
+
+        return new self($this->definitionId, $this->inputs, $this->steps, $this->components, $this->workflowId, $this->executionId, workflows: $this->workflows, stepsSpent: $stepsSpent, workflowCallStack: $stack, skippedSteps: $this->skippedSteps, parentRunId: $this->parentRunId);
     }
 
     /**
@@ -110,7 +114,7 @@ final readonly class WorkflowContext implements WorkflowContextInterface
     ): self {
         // Children SHARE the parent's step budget and call stack: nested
         // attempts consume from the same pool and depth guards still apply.
-        $callStack = $parent->getWorkflowCallStack();
+        $callStack = $parent->withBudget($parent->getStepsSpent())->getWorkflowCallStack();
         $callStack[] = $target->workflowId;
 
         $child = new self(
