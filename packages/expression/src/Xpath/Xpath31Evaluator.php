@@ -21,7 +21,7 @@ use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
  *
  * @internal stays out of the advertised contract; consumed by SelectorEvaluator via XpathSelectorPlugin.
  */
-final class Xpath31Evaluator implements XpathEvaluator
+final class Xpath31Evaluator implements XpathEvaluator, XpathMatchEvaluator
 {
     private DomXpathEvaluator $dom;
 
@@ -46,12 +46,29 @@ final class Xpath31Evaluator implements XpathEvaluator
      */
     public function query(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): mixed
     {
-        if (!in_array($version, $this->supportedVersions(), true)) {
-            throw SelectorEvaluationException::unsupportedXpathVersion($version, $this->supportedVersions());
-        }
+        $this->assertSupportedVersion($version);
 
         // XPath 1.0 core is a subset of XPath 3.1; basic path expressions,
         // predicates, and functions evaluate identically under DOMXPath.
         return $this->dom->query($rootValue, $selector, 'xpath-10', $namespaces);
+    }
+
+    /**
+     * Evaluate the XPath selector using XPath boolean() match semantics.
+     *
+     * @param  array<string, string>|null  $namespaces
+     */
+    public function matches(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): bool
+    {
+        $this->assertSupportedVersion($version);
+
+        return $this->dom->matches($rootValue, $selector, 'xpath-10', $namespaces);
+    }
+
+    private function assertSupportedVersion(string $version): void
+    {
+        if (!in_array($version, $this->supportedVersions(), true)) {
+            throw SelectorEvaluationException::unsupportedXpathVersion($version, $this->supportedVersions());
+        }
     }
 }

@@ -11,6 +11,8 @@ use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
+use Alama\Arazzo\Expression\Internal\ScalarStringifier;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 
 /**
  * Evaluates the built-in criterion types against a root the caller has already
@@ -28,10 +30,14 @@ use Alama\Arazzo\Expression\ExpressionInterface;
  */
 final readonly class BuiltInCriterionEvaluator
 {
+    private SelectorMatcher $matcher;
+
     public function __construct(
-        private ExpressionInterface $expression,
+        ExpressionInterface $expression,
         private ConditionEvaluator $conditionEvaluator,
-    ) {}
+    ) {
+        $this->matcher = new SelectorMatcher($expression);
+    }
 
     public function evaluate(
         SuccessCriterion $criterion,
@@ -49,9 +55,11 @@ final readonly class BuiltInCriterionEvaluator
 
     private function evaluateRegex(SuccessCriterion $criterion, mixed $root): bool
     {
+        $pattern = self::escapeRegexDelimiter($criterion->condition);
+
         set_error_handler(static fn (): bool => true, E_WARNING);
         try {
-            $matched = preg_match('/'.str_replace('/', '\/', $criterion->condition).'/', self::stringify($root));
+            $matched = preg_match('/'.$pattern.'/', self::stringify($root));
         } finally {
             restore_error_handler();
         }
@@ -63,16 +71,25 @@ final readonly class BuiltInCriterionEvaluator
         return $matched === 1;
     }
 
+    /**
+     * Escape only unescaped `/` delimiters (preceded by an even number of
+     * backslashes) so pre-escaped `\/` patterns are not double-escaped into `\\/`.
+     */
+    private static function escapeRegexDelimiter(string $pattern): string
+    {
+        $escaped = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\\/', $pattern);
+
+        return $escaped ?? $pattern;
+    }
+
     private function evaluateJsonPath(SuccessCriterion $criterion, mixed $root): bool
     {
-        $result = $this->expression->evaluateRawSelector(
+        return $this->matcher->matches(
             ExpressionType::JsonPath,
             $criterion->condition,
             $root,
             $criterion->version,
         );
-
-        return !empty($result);
     }
 
     private function evaluateXPath(SuccessCriterion $criterion, mixed $root): bool
@@ -84,7 +101,12 @@ final readonly class BuiltInCriterionEvaluator
         // at validation time rather than failing here.
         $version = $criterion->version ?? 'xpath-10';
 
-        return ConditionEvaluator::truthy($this->expression->xpath($criterion->condition, $root, $version));
+        return $this->matcher->matches(
+            ExpressionType::XPath,
+            $criterion->condition,
+            $root,
+            $version,
+        );
     }
 
     private static function stringify(mixed $value): string
@@ -94,7 +116,7 @@ final readonly class BuiltInCriterionEvaluator
         }
 
         if (is_scalar($value)) {
-            return (string) $value;
+            return ScalarStringifier::stringify($value);
         }
 
         if (is_array($value) && !array_is_list($value)) {

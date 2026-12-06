@@ -47,18 +47,18 @@ quadrantChart
     engine/Execution: [0.438, 1]
     engine/Runtime: [0.6, 1]
     expression/Ast: [0.333, 0.8]
-    expression/Criteria: [0.9, 1]
-    expression/Data: [0.182, 1]
+    expression/Criteria: [0.909, 1]
+    expression/Data: [0.217, 1]
     expression/Enum: [0, 1]
     expression/Exceptions: [0.091, 1]
     expression/Interfaces: [0.556, 1]
-    expression/Internal: [0.778, 0.167]
-    expression/JsonPath: [0.667, 1]
+    expression/Internal: [0.615, 0.125]
+    expression/JsonPath: [0.5, 1]
     expression/Plugins: [1, 1]
     expression/Policy: [0, 1]
-    expression/Registries: [0.625, 1]
+    expression/Registries: [0.556, 1]
     expression/Support: [0.714, 1]
-    expression/Xpath: [0.5, 0.667]
+    expression/Xpath: [0.6, 0.75]
     protocol-http/Enum: [0, 1]
     protocol-http/Exceptions: [0.333, 1]
     protocol-http/Execution: [0.842, 1]
@@ -113,8 +113,8 @@ quadrantChart
 | `contracts/Interfaces` | 0.11 | 56 | 21 | 100% |
 | `contracts/Observability` | 0.00 | 11 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 13 | 5 | 100% |
-| `contracts/Spec` | 0.04 | 332 | 61 | 100% |
-| `contracts/State` | 0.09 | 96 | 4 | 100% |
+| `contracts/Spec` | 0.04 | 333 | 61 | 100% |
+| `contracts/State` | 0.09 | 97 | 4 | 100% |
 | `contracts/Support` | 0.00 | 13 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 104 | 10 | 100% |
 | `document/Parser` | 0.29 | 65 | 31 | 100% |
@@ -127,18 +127,18 @@ quadrantChart
 | `engine/Execution` | 0.44 | 16 | 11 | 100% |
 | `engine/Runtime` | 0.60 | 24 | 21 | 100% |
 | `expression/Ast` | 0.33 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.90 | 99 | 36 | 100% |
-| `expression/Data` | 0.18 | 42 | 6 | 100% |
+| `expression/Criteria` | 0.91 | 100 | 36 | 100% |
+| `expression/Data` | 0.22 | 42 | 6 | 100% |
 | `expression/Enum` | 0.00 | 11 | 3 | 100% |
 | `expression/Exceptions` | 0.09 | 23 | 6 | 100% |
-| `expression/Interfaces` | 0.56 | 9 | 2 | 100% |
-| `expression/Internal` | 0.78 | 1 | 6 | 17% |
-| `expression/JsonPath` | 0.67 | 68 | 16 | 100% |
-| `expression/Plugins` | 1.00 | 28 | 20 | 100% |
+| `expression/Interfaces` | 0.56 | 10 | 3 | 100% |
+| `expression/Internal` | 0.61 | 1 | 8 | 12% |
+| `expression/JsonPath` | 0.50 | 68 | 16 | 100% |
+| `expression/Plugins` | 1.00 | 29 | 20 | 100% |
 | `expression/Policy` | 0.00 | 4 | 1 | 100% |
-| `expression/Registries` | 0.62 | 5 | 1 | 100% |
+| `expression/Registries` | 0.56 | 6 | 1 | 100% |
 | `expression/Support` | 0.71 | 5 | 3 | 100% |
-| `expression/Xpath` | 0.50 | 2 | 3 | 67% |
+| `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 7 | 6 | 100% |
 | `protocol-http/Execution` | 0.84 | 31 | 16 | 100% |

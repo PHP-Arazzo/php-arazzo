@@ -89,6 +89,9 @@ mindmap
       XsdResponseValidator
     RunnerInterface
       Runner
+    SelectorMatchPluginInterface
+      JsonPathSelectorPlugin
+      XpathSelectorPlugin
     SelectorPluginInterface
       JsonPathSelectorPlugin
       JsonPointerSelectorPlugin
@@ -218,6 +221,7 @@ mindmap
 | `ResponseTransferInterface` | no | `ResponseTransfer` <small>core</small>, `RpcResponseTransfer` <small>core</small>, `SoapResponseTransfer` <small>core</small> |
 | `ResponseValidatorInterface` | no | `ResponseSchemaValidator` <small>core</small>, `XsdResponseValidator` <small>core</small> |
 | `RunnerInterface` | no | `Runner` <small>core</small> |
+| `SelectorMatchPluginInterface` | no | `JsonPathSelectorPlugin` <small>core</small>, `XpathSelectorPlugin` <small>core</small> |
 | `SelectorPluginInterface` | no | `JsonPathSelectorPlugin` <small>core</small>, `JsonPointerSelectorPlugin` <small>core</small>, `XpathSelectorPlugin` <small>core</small> |
 | `SourceNormalizerInterface` | no | `AsyncApiSourceNormalizer` <small>core</small>, `OpenApiSourceNormalizer` <small>core</small>, `ProtoSourceNormalizer` <small>core</small>, `WsdlSourceNormalizer` <small>core</small> |
 | `SourcesInterface` | no | `Sources` <small>core</small> |

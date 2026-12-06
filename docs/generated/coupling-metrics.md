@@ -40,19 +40,19 @@ targets. Regenerated before every commit.
 | `engine:Runtime` | 21 | 1849 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 340 | 4 | 2 | 0.33 |  |
-| `expression:Criteria` | 36 | 2301 | 1 | 9 | 0.90 |  |
-| `expression:Data` | 6 | 401 | 18 | 4 | 0.18 |  |
+| `expression:Criteria` | 36 | 2324 | 1 | 10 | 0.91 |  |
+| `expression:Data` | 6 | 402 | 18 | 5 | 0.22 |  |
 | `expression:Enum` | 3 | 76 | 7 | 0 | 0.00 |  |
 | `expression:Exceptions` | 6 | 305 | 10 | 1 | 0.09 |  |
-| `expression:Interfaces` | 2 | 61 | 4 | 5 | 0.56 |  |
-| `expression:Internal` | 6 | 879 | 2 | 7 | 0.78 |  |
-| `expression:JsonPath` | 16 | 2194 | 1 | 2 | 0.67 |  |
-| `expression:Plugins` | 20 | 1596 | 0 | 13 | 1.00 |  |
+| `expression:Interfaces` | 3 | 89 | 4 | 5 | 0.56 |  |
+| `expression:Internal` | 8 | 969 | 5 | 8 | 0.62 |  |
+| `expression:JsonPath` | 16 | 2194 | 2 | 2 | 0.50 |  |
+| `expression:Plugins` | 20 | 1633 | 0 | 14 | 1.00 |  |
 | `expression:Policy` | 1 | 36 | 1 | 0 | 0.00 |  |
-| `expression:Registries` | 1 | 112 | 3 | 5 | 0.63 |  |
+| `expression:Registries` | 1 | 112 | 4 | 5 | 0.56 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
-| `expression:Xpath` | 3 | 223 | 2 | 2 | 0.50 |  |
-| `(expression root)` | 10 | 1128 | 17 | 15 | 0.47 |  |
+| `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
+| `(expression root)` | 10 | 1129 | 17 | 15 | 0.47 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 307 | 4 | 2 | 0.33 |  |
 | `protocol-http:Execution` | 16 | 2241 | 3 | 16 | 0.84 | ⚠ unstable hub |
@@ -94,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 884 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 333 | 5 | 11 | 0.69 |  |
 
-Total cross-module edges: **1898**
+Total cross-module edges: **1918**
 
 ## Most entangled module pairs
 
