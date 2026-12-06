@@ -127,6 +127,16 @@ function scanChurn(string $root): array
         $output,
     );
 
+    if (getenv('ARAZZO_DOCS_INCLUDE_STAGED') === '1') {
+        exec(
+            'git -C '.escapeshellarg($root).' diff --cached --name-only -- '.implode(' ', $pathspecs).' 2>'.$nullSink,
+            $stagedOutput,
+        );
+        if ($stagedOutput !== []) {
+            array_unshift($output, chr(0), ...$stagedOutput);
+        }
+    }
+
     $touches = [];
     $seenInCommit = [];
     $inCommit = false;

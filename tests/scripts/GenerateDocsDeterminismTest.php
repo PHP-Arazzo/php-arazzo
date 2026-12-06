@@ -101,3 +101,51 @@ it('renders namespace-graph and boundaries-audit byte-identically regardless of 
     expect(\ArazzoDocs\BoundariesAuditDoc\render($forwardScans, $repo))
         ->toBe(\ArazzoDocs\BoundariesAuditDoc\render($reversedScans, $repo));
 });
+
+it('keeps pre-commit fast, phpmd-enforced, and non-mutating on conformance docs', function (): void {
+    $repo = dirname(__DIR__, 2);
+    $hook = (string) file_get_contents($repo.'/.githooks/pre-commit');
+
+    expect($hook)
+        ->toContain('ARAZZO_DOCS_INCLUDE_STAGED=1 php scripts/generate-docs.php')
+        ->toContain('composer run phpmd')
+        ->toContain('php scripts/generate-conformance-matrix.php --check');
+});
+
+it('checks conformance matrix in memory with --check without mutating docs/CONFORMANCE.md', function (): void {
+    $repo = dirname(__DIR__, 2);
+    $conformanceFile = $repo.'/docs/CONFORMANCE.md';
+    $before = file_exists($conformanceFile) ? (string) file_get_contents($conformanceFile) : null;
+
+    exec(
+        sprintf('%s %s --check', escapeshellarg(PHP_BINARY), escapeshellarg($repo.'/scripts/generate-conformance-matrix.php')),
+        $output,
+        $exitCode,
+    );
+
+    expect($exitCode)->toBe(0)
+        ->and(implode("\n", $output))->toContain('no files written');
+
+    if ($before !== null) {
+        expect((string) file_get_contents($conformanceFile))->toBe($before);
+    }
+});
+
+it('exposes symmetric protocol script aliases and fast/e2e test shortcuts in composer.json', function (): void {
+    $repo = dirname(__DIR__, 2);
+    /** @var array{scripts: array<string, mixed>} $composer */
+    $composer = json_decode((string) file_get_contents($repo.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+    $scripts = $composer['scripts'];
+
+    expect($scripts)
+        ->toHaveKeys([
+            'test-protocol-http',
+            'test-protocol-soap',
+            'test-protocol-rpc',
+            'analyse-protocol-http',
+            'analyse-protocol-soap',
+            'analyse-protocol-rpc',
+            'test-fast',
+            'test-e2e',
+        ]);
+});
