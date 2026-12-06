@@ -14,15 +14,15 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
     y-axis "Touches" 0 --> 70
-    bar [59, 57, 38, 34, 33, 31, 26, 22, 21, 20, 19, 19]
+    bar [60, 57, 38, 34, 33, 31, 26, 22, 21, 20, 19, 19]
 ```
 
-Analyzed 759 total file-touches across 74 modules.
+Analyzed 761 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 59 | 8% | 1,407 | 41.9 |
-| `document:Validator` | 57 | 8% | 790 | 72.2 |
+| `cli:Console` | 60 | 8% | 1,410 | 42.6 |
+| `document:Validator` | 57 | 7% | 790 | 72.2 |
 | `runner:Execution` | 38 | 5% | 796 | 47.7 |
 | `contracts:Spec` | 34 | 4% | 3,014 | 11.3 |
 | `runner:Sync` | 33 | 4% | 1,517 | 21.8 |
@@ -31,10 +31,10 @@ Analyzed 759 total file-touches across 74 modules.
 | `expression:Interfaces` | 22 | 3% | 22 | 1000 |
 | `document:Parser` | 21 | 3% | 2,482 | 8.5 |
 | `contracts:Interfaces` | 20 | 3% | 712 | 28.1 |
-| `engine:Execution` | 19 | 3% | 1,380 | 13.8 |
-| `expression:Data` | 19 | 3% | 115 | 165.2 |
-| `protocol-http:Plugins` | 19 | 3% | 70 | 271.4 |
-| `sources:Resolver` | 19 | 3% | 930 | 20.4 |
+| `engine:Execution` | 19 | 2% | 1,380 | 13.8 |
+| `expression:Data` | 19 | 2% | 115 | 165.2 |
+| `protocol-http:Plugins` | 19 | 2% | 70 | 271.4 |
+| `sources:Resolver` | 19 | 2% | 930 | 20.4 |
 | `protocol-http:Execution` | 18 | 2% | 2,669 | 6.7 |
 | `expression:Plugins` | 16 | 2% | 1,616 | 9.9 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
@@ -69,10 +69,10 @@ Analyzed 759 total file-touches across 74 modules.
 | `protocol-http:Exceptions` | 5 | 1% | 318 | 15.7 |
 | `protocol-http:Policy` | 5 | 1% | 681 | 7.3 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
+| `contracts:Composition` | 4 | 1% | 319 | 12.5 |
 | `expression:Support` | 4 | 1% | 339 | 11.8 |
 | `runner:Data` | 4 | 1% | 280 | 14.3 |
 | `runner:Registries` | 4 | 1% | 120 | 33.3 |
-| `contracts:Composition` | 3 | 0% | 295 | 10.2 |
 | `contracts:Data` | 3 | 0% | 807 | 3.7 |
 | `contracts:Discovery` | 3 | 0% | 416 | 7.2 |
 | `document:Registries` | 3 | 0% | 97 | 30.9 |

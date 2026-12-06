@@ -278,18 +278,18 @@ _None — the entry surface exchanges plain arrays._
 ### Public entry surface
 
 - `Application` (`class`)
-  - `public function __construct(?Arazzo $arazzo = null)`
+  - `public function __construct(?ArazzoFactory $arazzo = null)`
   - `public function doRun(InputInterface $input, OutputInterface $output): int`
 - `RunCommand` (`class`)
-  - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?Arazzo $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
+  - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?ArazzoFactory $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 - `ValidateCommand` (`class`)
-  - `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?Arazzo $arazzo = null)`
+  - `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?ArazzoFactory $arazzo = null)`
 - `ListWorkflowsCommand` (`class`)
-  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
+  - `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 - `ExplainCommand` (`class`)
-  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
+  - `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 - `RenderCommand` (`class`)
-  - `public function __construct(private readonly ?Arazzo $arazzo = null)`
+  - `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 
 ### Cross-boundary value types
 

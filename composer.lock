@@ -1333,7 +1333,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "672c6fb05d6d8a5a3f9af94b3826bd73f25755a4"
+                "reference": "af63240edb5f41889340414669b057124e4efe2b"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1376,6 +1376,9 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
                 "psr-4": {
                     "Alama\\Arazzo\\": "src/",
                     "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"

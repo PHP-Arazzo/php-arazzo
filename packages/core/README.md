@@ -37,61 +37,34 @@ composer require guzzlehttp/guzzle
 
 require 'vendor/autoload.php';
 
-use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
-use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
-use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Alama\Arazzo\Runner\RunnerFacade;
-use Alama\Arazzo\Sources\Sources;
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Contracts\Composition\TransportContext;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
-$httpClient = new Client();
-$httpFactory = new HttpFactory();
+// 1. Static Laravel-style facade (uses auto-discovered protocol extensions)
+$document = Arazzo::document()->load(__DIR__ . '/workflow.arazzo.yaml');
+$validation = Arazzo::document()->validate(
+    $document,
+    Arazzo::sources()->knownOperations($document),
+);
 
-// 1. Parse and validate the Arazzo document
-$documentFacade = Document::create();
-$document = $documentFacade->load(__DIR__ . '/workflow.arazzo.yaml');
-
-// 2. Wire up source resolution & operation resolver
-$sources = Sources::create()->withHttpClient($httpClient, $httpFactory);
-$operationResolver = OpenApiOperationResolver::create($sources);
-
-// Optional: semantic validation checking step operations against real sources
-$validation = $documentFacade->validate($document, $sources->knownOperations($document));
 if (!$validation->isValid()) {
     throw new RuntimeException('Document validation failed');
 }
 
-// 3. Assemble the runner facade
-$expression = Expression::create();
+$result = Arazzo::runner()->run($document, 'myWorkflow', ['query' => 'php']);
 
-$runner = new RunnerFacade(
-    document: $documentFacade,
-    operationResolver: $operationResolver,
-    expression: $expression,
-    inspector: null,
-    openApiExecutor: new DefaultOpenApiExecutor($httpClient, $httpFactory),
-    outputExtractor: new StepOutputExtractor($operationResolver, $expression),
-    schemaValidator: new ResponseSchemaValidator($operationResolver),
-);
+// 2. Or use the autoloaded `arazzo()` helper function (synced with the Arazzo facade)
+$customRunner = arazzo()
+    ->withTransport(TransportContext::fromPsrClient(new Client(), new HttpFactory()))
+    ->runner();
 
-// 4. Execute workflow
-$result = $runner->execute(
-    $document,
-    'myWorkflow',
-    ['inputs' => ['query' => 'php']]
-);
+// 3. Or construct an isolated immutable ArazzoFactory via Arazzo::create()
+$factory = Arazzo::create();
+$result = $factory->runner()->run($document, 'myWorkflow', ['customer_id' => 789]);
 
-// 4. Run it.
-$workflow = $document->workflows[0];
-$result = $executor->execute($workflow, $document, inputs: [
-    'customer_id' => 789,
-]);
-
-echo $result->status . "\n"; // 'succeeded' or 'failed'
+echo $result->status->value . "\n"; // 'succeeded' or 'failed'
 foreach ($result->stepResults as $stepId => $stepResult) {
     echo " - {$stepId}: " . ($stepResult->success ? 'ok' : 'failed') . "\n";
 }

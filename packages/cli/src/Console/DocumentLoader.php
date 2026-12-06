@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console;
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -16,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final readonly class DocumentLoader
 {
-    public static function load(?Arazzo $arazzo, string $file, OutputInterface $output): ?ArazzoDocument
+    public static function load(?ArazzoFactory $arazzo, string $file, OutputInterface $output): ?ArazzoDocument
     {
         try {
             return ($arazzo ?? Arazzo::create())->document()->load($file);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run;
 
-use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\RateLimitPolicy;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
  */
 final readonly class RunHttpPolicyBuilder
 {
-    public function applyTo(InputInterface $input, Arazzo $arazzo): Arazzo
+    public function applyTo(InputInterface $input, ArazzoFactory $arazzo): ArazzoFactory
     {
         $policy = $this->build($input);
 

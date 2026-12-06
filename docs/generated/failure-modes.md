@@ -16,6 +16,7 @@ Regenerated before every commit.
 
 | Exception | Raised by |
 |---|---|
+| **BadMethodCallException** | `Arazzo` <small>(core root)</small> |
 | **InvalidArgumentException** | `ValidateConfigLoader` <small>cli:Console</small>, `TransportContext` <small>contracts:Composition</small> |
 | **UnexpectedValueException** | `ValidateConfigLoader` <small>cli:Console</small> |
 | **AmbiguousStepException** | _(never raised in src)_ |

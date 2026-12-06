@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
-use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Run\RunExecutor;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -21,7 +21,7 @@ final class RunCommand extends Command
     public function __construct(
         private readonly ?RunnerInterface $runner = null,
         private readonly ?DocumentInterface $document = null,
-        private readonly ?Arazzo $arazzo = null,
+        private readonly ?ArazzoFactory $arazzo = null,
         private readonly RunExecutor $executor = new RunExecutor(),
     ) {
         parent::__construct();

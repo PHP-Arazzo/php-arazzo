@@ -527,12 +527,12 @@ flowchart TB
 | From package | To package | Refs |
 |---|---|---:|
 | `cli` | `contracts` | 41 |
-| `cli` | `core` | 9 |
+| `cli` | `core` | 12 |
 | `cli` | `engine` | 3 |
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `core` | `contracts` | 13 |
+| `core` | `contracts` | 11 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
 | `core` | `runner` | 4 |

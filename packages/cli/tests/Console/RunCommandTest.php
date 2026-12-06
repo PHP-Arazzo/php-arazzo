@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
 use Alama\Arazzo\Cli\Console\Run\RunHttpPolicyBuilder;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
@@ -67,7 +68,7 @@ function createTestSources(ClientInterface $client, RequestFactoryInterface $fac
         ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.test/openapi.json', $openApi));
 }
 
-function createTestArazzo(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): Arazzo
+function createTestArazzo(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): ArazzoFactory
 {
     return Arazzo::create()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))

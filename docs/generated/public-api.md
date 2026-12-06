@@ -38,6 +38,7 @@ this file on a commit is a public API change — review it deliberately.
 #### `ProtocolContext` class
 - `public function __construct(public ExpressionInterface $expression, public SourceContext $sources, public TransportContext $transport, public ObservabilityContext $observability, public ProtocolPolicies $policies = new ProtocolPolicies())`
 - `public function policy(string $policyClass): ?object`
+- `public function withPolicies(ProtocolPolicies $policies): self`
 
 #### `ProtocolExtensionInterface` interface
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings;`
@@ -1603,41 +1604,47 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo`
 
 #### `Arazzo` class
-- `public function asyncRunner(): AsyncRunnerInterface`
-- `public function document(): DocumentInterface`
-- `public function runner(): RunnerInterface`
+- `public static function __callStatic(string $method, array $arguments): mixed`
+- `public static function create(): ArazzoFactory`
+- `public static function getFacadeRoot(): ArazzoFactory`
+- `public static function reset(): void`
+- `public static function swap(ArazzoFactory $factory): void`
+
+#### `ArazzoFactory` class
+- `public function __construct(private readonly TransportContext $transport, private readonly ObservabilityContext $observability = new ObservabilityContext(), private readonly ?SourcesInterface $customSources = null, private readonly array $extensions = [], private readonly array $policies = [])`
+- `public function asyncRunner(): AsyncRunner`
+- `public function document(): Document`
+- `public function runner(): Runner`
 - `public function sources(): SourcesInterface`
-- `public function withExtension(ProtocolExtensionInterface $extension): self`
 - `public function withObservability(ObservabilityContext $observability): self`
 - `public function withProtocolPolicy(object $policy): self`
 - `public function withSources(SourcesInterface $sources): self`
 - `public function withTransport(TransportContext $transport): self`
-- `public static function create(): self`
 
 ## cli
 
 ### `Alama\Arazzo\Cli\Console`
 
 #### `Application` class
-- `public function __construct(?Arazzo $arazzo = null)`
+- `public function __construct(?ArazzoFactory $arazzo = null)`
 - `public function doRun(InputInterface $input, OutputInterface $output): int`
 
 ### `Alama\Arazzo\Cli\Console\Command`
 
 #### `ExplainCommand` class
-- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+- `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 
 #### `ListWorkflowsCommand` class
-- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+- `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 
 #### `RenderCommand` class
-- `public function __construct(private readonly ?Arazzo $arazzo = null)`
+- `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 
 #### `RunCommand` class
-- `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?Arazzo $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
+- `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?ArazzoFactory $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 
 #### `ValidateCommand` class
-- `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?Arazzo $arazzo = null)`
+- `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?ArazzoFactory $arazzo = null)`
 
 ### `Alama\Arazzo\Cli\Console\Config`
 

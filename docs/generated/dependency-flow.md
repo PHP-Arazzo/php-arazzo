@@ -24,7 +24,7 @@ cli-Console,contracts-Observability,1
 cli-Console,contracts-Spec,7
 cli-Console,contracts-Support,3
 cli-Console,contracts-Validation,6
-cli-Console,core-root,9
+cli-Console,core-root,12
 cli-Console,engine-Runtime,2
 cli-Console,protocol-http-Exceptions,1
 cli-Console,protocol-http-Policy,2
@@ -41,7 +41,7 @@ cli-Generator,contracts-Interfaces,2
 cli-Renderer,contracts-Spec,13
 contracts-Attributes,contracts-Spec,4
 contracts-Attributes,contracts-Validation,1
-contracts-Composition,contracts-Interfaces,6
+contracts-Composition,contracts-Interfaces,8
 contracts-Composition,contracts-Observability,1
 contracts-Data,contracts-Spec,7
 contracts-Dependency,contracts-Spec,6
@@ -61,7 +61,7 @@ contracts-State,contracts-Spec,3
 contracts-Validation,contracts-Data,2
 contracts-Validation,contracts-Spec,4
 core-root,contracts-Attributes,1
-core-root,contracts-Composition,10
+core-root,contracts-Composition,8
 core-root,contracts-Discovery,1
 core-root,contracts-Interfaces,1
 core-root,document-root,1

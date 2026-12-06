@@ -45,6 +45,9 @@
         "php-arazzo/arazzo-protocol-soap": "Required for executing WSDL/SOAP workflows (auto-discovered when installed)."
     },
     "autoload": {
+        "files": [
+            "src/functions.php"
+        ],
         "psr-4": {
             "Alama\\Arazzo\\": "src/",
             "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"

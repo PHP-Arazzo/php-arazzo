@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console;
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Command\ExplainCommand;
 use Alama\Arazzo\Cli\Console\Command\ListWorkflowsCommand;
 use Alama\Arazzo\Cli\Console\Command\RenderCommand;
@@ -18,9 +19,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 final class Application extends SymfonyApplication
 {
-    private readonly Arazzo $arazzo;
+    private readonly ArazzoFactory $arazzo;
 
-    public function __construct(?Arazzo $arazzo = null)
+    public function __construct(?ArazzoFactory $arazzo = null)
     {
         parent::__construct('arazzo', '1.0.0-alpha');
 

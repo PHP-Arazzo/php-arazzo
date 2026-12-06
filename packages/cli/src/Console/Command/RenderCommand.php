@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
-use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\DocumentLoader;
 use Alama\Arazzo\Cli\Renderer\Renderer;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class RenderCommand extends Command
 {
     public function __construct(
-        private readonly ?Arazzo $arazzo = null,
+        private readonly ?ArazzoFactory $arazzo = null,
     ) {
         parent::__construct();
     }

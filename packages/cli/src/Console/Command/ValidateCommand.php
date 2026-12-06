@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console\Command;
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Config\ValidateConfigLoader;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
@@ -23,7 +24,7 @@ final class ValidateCommand extends Command
 {
     public function __construct(
         private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(),
-        private readonly ?Arazzo $arazzo = null,
+        private readonly ?ArazzoFactory $arazzo = null,
     ) {
         parent::__construct();
     }

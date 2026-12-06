@@ -13,35 +13,32 @@ use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\SourcesInterface;
+use BadMethodCallException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
 /**
- * Single, statically typed composition root for wiring Arazzo facades and
- * installed protocol extensions without any DI container dependency.
+ * Laravel-style static facade proxying to an underlying {@see ArazzoFactory}
+ * composition root without any DI container dependency.
+ *
+ * @method static ArazzoFactory withExtension(ProtocolExtensionInterface $extension)
+ * @method static ArazzoFactory withTransport(TransportContext $transport)
+ * @method static ArazzoFactory withObservability(ObservabilityContext $observability)
+ * @method static ArazzoFactory withProtocolPolicy(object $policy)
+ * @method static ArazzoFactory withSources(SourcesInterface $sources)
+ * @method static DocumentInterface document()
+ * @method static SourcesInterface sources()
+ * @method static RunnerInterface runner()
+ * @method static AsyncRunnerInterface asyncRunner()
  */
 final class Arazzo
 {
-    private ?DocumentInterface $document = null;
+    private static ?ArazzoFactory $instance = null;
 
-    private ?ArazzoFactory $factory = null;
-
-    /**
-     * @param  list<ProtocolExtensionInterface>  $extensions
-     * @param  array<class-string, object>  $policies
-     */
-    private function __construct(
-        private readonly ?TransportContext $transport,
-        private readonly ObservabilityContext $observability,
-        private readonly ?SourcesInterface $customSources,
-        private readonly array $extensions,
-        private readonly array $policies,
-    ) {}
-
-    public static function create(): self
+    public static function create(): ArazzoFactory
     {
-        return new self(
-            transport: null,
+        return new ArazzoFactory(
+            transport: TransportContext::fromPsrClient(new Client(), new HttpFactory()),
             observability: ObservabilityContext::create(),
             customSources: null,
             extensions: array_values(array_filter(
@@ -52,94 +49,31 @@ final class Arazzo
         );
     }
 
-    public function withExtension(ProtocolExtensionInterface $extension): self
+    public static function getFacadeRoot(): ArazzoFactory
     {
-        return new self(
-            $this->transport,
-            $this->observability,
-            $this->customSources,
-            [...$this->extensions, $extension],
-            $this->policies,
-        );
+        return self::$instance ??= self::create();
     }
 
-    public function withTransport(TransportContext $transport): self
+    public static function swap(ArazzoFactory $factory): void
     {
-        return new self(
-            $transport,
-            $this->observability,
-            $this->customSources,
-            $this->extensions,
-            $this->policies,
-        );
+        self::$instance = $factory;
     }
 
-    public function withObservability(ObservabilityContext $observability): self
+    public static function reset(): void
     {
-        return new self(
-            $this->transport,
-            $observability,
-            $this->customSources,
-            $this->extensions,
-            $this->policies,
-        );
+        self::$instance = null;
     }
 
     /**
-     * Immutably register or override a protocol-specific policy value object
-     * (e.g. HttpPolicy, SoapPolicy, RpcPolicy) consumed by its protocol plugin
-     * via `ProtocolContext::policy()`.
+     * @param  list<mixed>  $arguments
      */
-    public function withProtocolPolicy(object $policy): self
+    public static function __callStatic(string $method, array $arguments): mixed
     {
-        return new self(
-            $this->transport,
-            $this->observability,
-            $this->customSources,
-            $this->extensions,
-            [...$this->policies, $policy::class => $policy],
-        );
-    }
+        $callable = [self::getFacadeRoot(), $method];
+        if (!is_callable($callable)) {
+            throw new BadMethodCallException(sprintf('Method %s::%s() does not exist.', ArazzoFactory::class, $method));
+        }
 
-    public function withSources(SourcesInterface $sources): self
-    {
-        return new self(
-            $this->transport,
-            $this->observability,
-            $sources,
-            $this->extensions,
-            $this->policies,
-        );
-    }
-
-    public function runner(): RunnerInterface
-    {
-        return $this->factory()->runner();
-    }
-
-    public function asyncRunner(): AsyncRunnerInterface
-    {
-        return $this->factory()->asyncRunner();
-    }
-
-    public function document(): DocumentInterface
-    {
-        return $this->document ??= ArazzoFactory::createDocument();
-    }
-
-    public function sources(): SourcesInterface
-    {
-        return $this->factory()->sources();
-    }
-
-    private function factory(): ArazzoFactory
-    {
-        return $this->factory ??= new ArazzoFactory(
-            $this->transport ?? TransportContext::fromPsrClient(new Client(), new HttpFactory()),
-            $this->observability,
-            $this->customSources,
-            $this->extensions,
-            $this->policies,
-        );
+        return $callable(...$arguments);
     }
 }

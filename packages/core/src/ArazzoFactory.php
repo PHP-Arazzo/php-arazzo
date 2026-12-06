@@ -8,8 +8,6 @@ use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
-use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
-use Alama\Arazzo\Contracts\Composition\SourceContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
@@ -19,10 +17,8 @@ use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
 
 /**
- * Lazily constructs and memoizes the wired Arazzo object graph for a single
- * immutable {@see Arazzo} facade configuration.
- *
- * @internal stays out of the advertised contract; not part of the public API surface
+ * Immutable fluent factory that lazily constructs and memoizes the wired Arazzo
+ * object graph without any DI container dependency.
  */
 final class ArazzoFactory
 {
@@ -46,15 +42,75 @@ final class ArazzoFactory
      */
     public function __construct(
         private readonly TransportContext $transport,
-        private readonly ObservabilityContext $observability,
-        private readonly ?SourcesInterface $customSources,
-        private readonly array $extensions,
-        private readonly array $policies,
+        private readonly ObservabilityContext $observability = new ObservabilityContext(),
+        private readonly ?SourcesInterface $customSources = null,
+        private readonly array $extensions = [],
+        private readonly array $policies = [],
     ) {}
 
-    public static function createDocument(): Document
+    public function withExtension(ProtocolExtensionInterface $extension): self
     {
-        return Document::create();
+        return new self(
+            $this->transport,
+            $this->observability,
+            $this->customSources,
+            [...$this->extensions, $extension],
+            $this->policies,
+        );
+    }
+
+    public function withTransport(TransportContext $transport): self
+    {
+        return new self(
+            $transport,
+            $this->observability,
+            $this->customSources,
+            $this->extensions,
+            $this->policies,
+        );
+    }
+
+    public function withObservability(ObservabilityContext $observability): self
+    {
+        return new self(
+            $this->transport,
+            $observability,
+            $this->customSources,
+            $this->extensions,
+            $this->policies,
+        );
+    }
+
+    /**
+     * Immutably register or override a protocol-specific policy value object
+     * (e.g. HttpPolicy, SoapPolicy, RpcPolicy) consumed by its protocol plugin
+     * via `ProtocolContext::policy()`.
+     */
+    public function withProtocolPolicy(object $policy): self
+    {
+        return new self(
+            $this->transport,
+            $this->observability,
+            $this->customSources,
+            $this->extensions,
+            [...$this->policies, $policy::class => $policy],
+        );
+    }
+
+    public function withSources(SourcesInterface $sources): self
+    {
+        return new self(
+            $this->transport,
+            $this->observability,
+            $sources,
+            $this->extensions,
+            $this->policies,
+        );
+    }
+
+    public function document(): Document
+    {
+        return $this->document ??= Document::create();
     }
 
     public function sources(): SourcesInterface
@@ -83,11 +139,6 @@ final class ArazzoFactory
         return $this->asyncRunner ??= $this->configureRunner(
             new AsyncRunner($this->document(), $this->expression()),
         );
-    }
-
-    private function document(): Document
-    {
-        return $this->document ??= self::createDocument();
     }
 
     private function expression(): Expression
@@ -127,16 +178,12 @@ final class ArazzoFactory
             return $this->bindings;
         }
 
-        $sources = $this->baseSources();
-        $context = new ProtocolContext(
+        $context = ProtocolContext::from(
             expression: $this->expression(),
-            sources: new SourceContext(
-                resolver: $sources,
-                fetcher: $sources,
-            ),
+            sources: $this->baseSources(),
             transport: $this->transport,
             observability: $this->observability,
-            policies: new ProtocolPolicies($this->policies),
+            policies: $this->policies,
         );
 
         $bindings = new ProtocolBindings();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run;
 
-use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
@@ -34,7 +34,7 @@ final class RunExecutor
         OutputInterface $output,
         ?RunnerInterface $runner = null,
         ?DocumentInterface $document = null,
-        ?Arazzo $arazzo = null,
+        ?ArazzoFactory $arazzo = null,
     ): int {
         /** @var string|null $stepId */
         $stepId = $input->getOption('step');
@@ -46,7 +46,7 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
-        $app = $arazzo ?? Arazzo::create();
+        $app = $arazzo ?? arazzo();
         $documentFacade = $document ?? $app->document();
         /** @var string $file */
         $file = $input->getArgument('file');

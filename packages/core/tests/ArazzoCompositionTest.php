@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Contracts\Attributes\AsProtocolPlugin;
 use Alama\Arazzo\Contracts\Clock\SystemClock;
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
@@ -145,4 +146,60 @@ it('supports custom Sources via Arazzo::withSources() while layering protocol so
         ->and($arazzo->sources())->toBeInstanceOf(Sources::class)
         ->and($arazzo->sources()->findNormalizer(SourceType::Wsdl))->toBeInstanceOf(WsdlSourceNormalizer::class)
         ->and($arazzo->sources()->findNormalizer(SourceType::Protobuf))->toBeInstanceOf(ProtoSourceNormalizer::class);
+});
+
+it('exposes Laravel-style static Arazzo facade methods and swap/reset lifecycle', function (): void {
+    Arazzo::reset();
+
+    try {
+        $root = Arazzo::getFacadeRoot();
+
+        expect($root)->toBeInstanceOf(ArazzoFactory::class)
+            ->and(Arazzo::getFacadeRoot())->toBe($root)
+            ->and(Arazzo::document())->toBe($root->document())
+            ->and(Arazzo::sources())->toBe($root->sources())
+            ->and(Arazzo::runner())->toBe($root->runner())
+            ->and(Arazzo::asyncRunner())->toBe($root->asyncRunner());
+
+        $client = new class() implements ClientInterface
+        {
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                return new Response(200, ['Content-Type' => 'application/json'], '{}');
+            }
+        };
+
+        $custom = Arazzo::withTransport(TransportContext::fromPsrClient($client, new HttpFactory()));
+        expect($custom)->toBeInstanceOf(ArazzoFactory::class)
+            ->and($custom)->not->toBe($root);
+
+        Arazzo::swap($custom);
+        expect(Arazzo::getFacadeRoot())->toBe($custom);
+
+        Arazzo::reset();
+        expect(Arazzo::getFacadeRoot())->not->toBe($custom);
+
+        expect(static fn () => Arazzo::nonExistentMethod())
+            ->toThrow(BadMethodCallException::class, 'nonExistentMethod');
+    } finally {
+        Arazzo::reset();
+    }
+});
+
+it('exposes the autoloaded arazzo() helper function synced with the Arazzo facade', function (): void {
+    Arazzo::reset();
+
+    try {
+        expect(function_exists('arazzo'))->toBeTrue()
+            ->and(arazzo())->toBe(Arazzo::getFacadeRoot())
+            ->and(arazzo()->document())->toBeInstanceOf(DocumentInterface::class)
+            ->and(arazzo()->runner())->toBeInstanceOf(RunnerInterface::class);
+
+        $custom = Arazzo::create();
+        expect(arazzo($custom))->toBe($custom)
+            ->and(Arazzo::getFacadeRoot())->toBe($custom)
+            ->and(arazzo())->toBe($custom);
+    } finally {
+        Arazzo::reset();
+    }
 });
