@@ -416,6 +416,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function isResolved(): bool`
 - `public function requestMethod(): string`
 - `public function targetUrl(): string`
+- `public function withStepsSpent(int $stepsSpent): self`
 - `public static function failed(Throwable $exception, string $failureCategory = 'transport', ?array $request = null, array $responseHeaders = [], array $meta = [], ): self`
 - `public static function resolved(int $statusCode, array $outputs, array $responseBody, array $inputs = [], ?array $request = null, array $responseHeaders = [], ?string $rawBody = null, ?string $contentType = null, ?string $failureCategory = null, ): self`
 - `public static function suspended(): self`
@@ -678,7 +679,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function rootScope(): array`
 - `public function toArray(): array`
 - `public function withActiveSourcePolicy(?SourcePolicy $policy): self`
-- `public function withBudget(int $stepsSpent, array $workflowCallStack): self`
+- `public function withBudget(int $stepsSpent, ?array $workflowCallStack = null): self`
 - `public function withExecutionId(string $executionId): self`
 - `public function withInput(string $name, mixed $value): self`
 - `public function withInputs(array $inputs): self`

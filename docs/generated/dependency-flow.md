@@ -287,7 +287,7 @@ runner-Async,contracts-Dependency,2
 runner-Async,contracts-Exceptions,1
 runner-Async,contracts-Interfaces,6
 runner-Async,contracts-Observability,3
-runner-Async,contracts-Spec,29
+runner-Async,contracts-Spec,27
 runner-Async,contracts-State,9
 runner-Async,contracts-Validation,1
 runner-Async,document-root,1
@@ -329,13 +329,13 @@ runner-Execution,runner-Store,2
 runner-Execution,runner-root,7
 runner-Plugins,contracts-Attributes,1
 runner-Plugins,contracts-Interfaces,1
-runner-Plugins,contracts-Spec,5
+runner-Plugins,contracts-Spec,4
 runner-Plugins,contracts-State,1
 runner-Plugins,engine-Exceptions,1
 runner-Plugins,engine-Execution,1
 runner-Plugins,expression-Data,1
 runner-Plugins,expression-root,1
-runner-Plugins,runner-Sync,1
+runner-Plugins,runner-Sync,2
 runner-Policy,contracts-Policy,1
 runner-Policy,engine-Runtime,1
 runner-Preflight,contracts-Dependency,1
