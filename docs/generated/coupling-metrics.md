@@ -21,7 +21,7 @@ targets. Regenerated before every commit.
 | `contracts:Data` | 14 | 793 | 21 | 1 | 0.05 |  |
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
-| `contracts:Exceptions` | 12 | 503 | 19 | 1 | 0.05 |  |
+| `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
 | `contracts:Interfaces` | 23 | 689 | 38 | 7 | 0.16 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
@@ -45,14 +45,14 @@ targets. Regenerated before every commit.
 | `expression:Criteria` | 32 | 2210 | 1 | 9 | 0.90 |  |
 | `expression:Data` | 3 | 112 | 5 | 4 | 0.44 |  |
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
-| `expression:Exceptions` | 2 | 86 | 2 | 1 | 0.33 |  |
+| `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
 | `expression:Internal` | 6 | 879 | 2 | 8 | 0.80 |  |
-| `expression:JsonPath` | 9 | 1568 | 1 | 3 | 0.75 |  |
+| `expression:JsonPath` | 16 | 2194 | 1 | 3 | 0.75 |  |
 | `expression:Plugins` | 20 | 1596 | 0 | 13 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 2 | 5 | 0.71 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
-| `expression:Xpath` | 3 | 170 | 2 | 2 | 0.50 |  |
+| `expression:Xpath` | 3 | 223 | 2 | 2 | 0.50 |  |
 | `(expression root)` | 9 | 1013 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1921**
+Total cross-module edges: **1924**
 
 ## Most entangled module pairs
 

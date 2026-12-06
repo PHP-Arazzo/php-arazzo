@@ -24,8 +24,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/Expression.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="packages/expression/src/ExpressionDependencyProvider.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/expression/src/ExpressionEvaluator.php"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="packages/expression/src/JsonPath/JsonPathFunctions.php"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="packages/expression/src/JsonPath/Tokenizer.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Execution/DefaultOpenApiExecutor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/Execution/StepOutputExtractor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="packages/protocol-http/src/HttpProtocol.php"/>

@@ -42,7 +42,7 @@ flowchart LR
         S_contracts_Data["contracts:Data<br/><small>807 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>490 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
-        S_contracts_Exceptions["contracts:Exceptions<br/><small>515 LOC</small>"]:::unknownDomain
+        S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
         S_contracts_Interfaces["contracts:Interfaces<br/><small>712 LOC</small>"]:::unknownDomain
         S_contracts_Observability["contracts:Observability<br/><small>108 LOC</small>"]:::unknownDomain
         S_contracts_Policy["contracts:Policy<br/><small>305 LOC</small>"]:::unknownDomain
@@ -58,13 +58,13 @@ flowchart LR
         S_expression_Criteria["expression:Criteria<br/><small>2242 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>115 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>54 LOC</small>"]:::unknownDomain
-        S_expression_Exceptions["expression:Exceptions<br/><small>88 LOC</small>"]:::unknownDomain
+        S_expression_Exceptions["expression:Exceptions<br/><small>163 LOC</small>"]:::unknownDomain
         S_expression_Interfaces["expression:Interfaces<br/><small>22 LOC</small>"]:::unknownDomain
         S_expression_Internal["expression:Internal<br/><small>885 LOC</small>"]:::unknownDomain
-        S_expression_JsonPath["expression:JsonPath<br/><small>1577 LOC</small>"]:::unknownDomain
+        S_expression_JsonPath["expression:JsonPath<br/><small>2210 LOC</small>"]:::unknownDomain
         S_expression_Plugins["expression:Plugins<br/><small>1616 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
-        S_expression_Xpath["expression:Xpath<br/><small>173 LOC</small>"]:::unknownDomain
+        S_expression_Xpath["expression:Xpath<br/><small>226 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
         S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>318 LOC</small>"]:::unknownDomain
         S_protocol_http_Execution["protocol-http:Execution<br/><small>2669 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,014 | 0 | 7% |
 | Supporting | 8 | 6,817 | 0 | 15% |
 | Generic subdomain | 5 | 1,978 | 0 | 4% |
-| Unclassified | 60 | 33,540 | 0 | 74% |
+| Unclassified | 60 | 34,312 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

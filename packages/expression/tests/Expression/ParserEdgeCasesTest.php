@@ -40,15 +40,17 @@ it('covers JSONPath parser and cursor edge cases', function (): void {
     $ast = (new JsonPathParser((new Tokenizer())->tokenize("\$['book']")))->parse();
     expect($ast['steps'][0])->toBe(['kind' => 'child', 'name' => 'book']);
 
-    // WORD token with '@' value inside filter
-    $wordCurrentAst = (new JsonPathParser([
-        ['ROOT', '$'],
-        ['LBRACKET', '['],
-        ['OPERATOR', '?'],
-        ['WORD', '@'],
-        ['RBRACKET', ']'],
-    ]))->parse();
-    expect($wordCurrentAst['steps'][0]['predicate'])->toBe(['kind' => 'current']);
+    // CURRENT '@' token inside filter parses as a relative existence test-query
+    $currentAst = (new JsonPathParser((new Tokenizer())->tokenize('$[?@]')))->parse();
+    expect($currentAst['steps'][0]['predicate'])->toBe([
+        'kind' => 'test-query',
+        'query' => [
+            'kind' => 'query',
+            'root' => '@',
+            'steps' => [],
+            'singular' => true,
+        ],
+    ]);
 
     // Unexpected non-word primary in filter expression
     expect(fn () => (new JsonPathParser((new Tokenizer())->tokenize('$[?]]')))->parse())

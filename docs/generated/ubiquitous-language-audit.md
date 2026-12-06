@@ -49,6 +49,11 @@ Evans' first question: does the code speak one language?
 - **Repository**: `StoredWorkflowStateRepository`, `WorkflowStateRepositoryInterface` (2 types)
 - **Store**: `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge`, `ExecutionStoreInterface` + 7 more (11 types)
 
+### validate vs verify vs check
+
+- **Check**: `FilterTypeChecker` (1 types)
+- **Validator**: `RequestBodyValidator`, `RequestParameterValidator`, `RequestSchemaValidator`, `RequestValidatorInterface` + 9 more (13 types)
+
 ### workflow vs process vs flow
 
 - **Flow**: `RunControlFlow`, `StepFlow` (2 types)

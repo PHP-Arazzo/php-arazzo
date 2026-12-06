@@ -138,7 +138,7 @@ expression-Internal,expression-Enum,3
 expression-Internal,expression-Interfaces,1
 expression-JsonPath,contracts-Exceptions,1
 expression-JsonPath,expression-Data,3
-expression-JsonPath,expression-Exceptions,3
+expression-JsonPath,expression-Exceptions,6
 expression-Plugins,contracts-Attributes,20
 expression-Plugins,contracts-Data,10
 expression-Plugins,contracts-Exceptions,5

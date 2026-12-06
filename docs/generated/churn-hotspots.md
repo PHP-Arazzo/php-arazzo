@@ -17,14 +17,14 @@ xychart-beta
     bar [59, 57, 38, 34, 33, 31, 26, 22, 21, 20, 19, 19]
 ```
 
-Analyzed 755 total file-touches across 74 modules.
+Analyzed 759 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 59 | 8% | 1,407 | 41.9 |
 | `document:Validator` | 57 | 8% | 790 | 72.2 |
 | `runner:Execution` | 38 | 5% | 796 | 47.7 |
-| `contracts:Spec` | 34 | 5% | 3,014 | 11.3 |
+| `contracts:Spec` | 34 | 4% | 3,014 | 11.3 |
 | `runner:Sync` | 33 | 4% | 1,517 | 21.8 |
 | `runner:Async` | 31 | 4% | 1,452 | 21.3 |
 | `sources:Normalizer` | 26 | 3% | 1,344 | 19.3 |
@@ -44,17 +44,17 @@ Analyzed 755 total file-touches across 74 modules.
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `protocol-soap:Plugins` | 10 | 1% | 261 | 38.3 |
 | `document:Plugins` | 9 | 1% | 3,454 | 2.6 |
+| `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
+| `expression:Xpath` | 9 | 1% | 226 | 39.8 |
 | `runner:Preflight` | 9 | 1% | 256 | 35.2 |
 | `contracts:Attributes` | 8 | 1% | 100 | 80 |
-| `contracts:Exceptions` | 8 | 1% | 515 | 15.5 |
+| `contracts:Exceptions` | 8 | 1% | 526 | 15.2 |
 | `contracts:State` | 8 | 1% | 1,242 | 6.4 |
+| `expression:JsonPath` | 8 | 1% | 2,210 | 3.6 |
 | `expression:Registries` | 8 | 1% | 128 | 62.5 |
-| `expression:Xpath` | 8 | 1% | 173 | 46.2 |
 | `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
-| `expression:Exceptions` | 7 | 1% | 88 | 79.5 |
-| `expression:JsonPath` | 7 | 1% | 1,577 | 4.4 |
 | `protocol-rpc:Plugins` | 7 | 1% | 152 | 46.1 |
 | `runner:Policy` | 7 | 1% | 177 | 39.5 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |

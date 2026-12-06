@@ -25,7 +25,7 @@ final class Parser
     {
         /** @var list<array{string, mixed}> $tokens */
         $this->cursor = new TokenCursor($tokens);
-        $this->filters = new FilterParser($this->cursor);
+        $this->filters = new FilterParser($this->cursor, $this);
     }
 
     /**
@@ -35,17 +35,35 @@ final class Parser
     {
         $this->cursor->expect('ROOT', '$');
 
+        $steps = $this->parseSegments();
+
+        if ($this->cursor->hasMore()) {
+            throw JsonPathSyntaxException::unexpectedTrailingTokens();
+        }
+
+        return ['kind' => 'selector', 'steps' => $steps];
+    }
+
+    /**
+     * Parse zero or more JSONPath segments (`.name`, `[...]`, `..name`, `..[...]`).
+     *
+     * Shared with {@see FilterParser} for relative (`@`) and absolute (`$`) filter queries.
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    public function parseSegments(): array
+    {
         $steps = [];
 
         while ($this->cursor->hasMore()) {
-            $token = $this->cursor->current();
+            $type = $this->cursor->current()[0];
 
-            if ($token[0] === 'DOT') {
+            if ($type === 'DOT') {
                 $this->cursor->advance();
                 $steps[] = $this->parseSelectorTail();
-            } elseif ($token[0] === 'LBRACKET') {
+            } elseif ($type === 'LBRACKET') {
                 $steps[] = $this->parseBracket();
-            } elseif ($token[0] === 'RECURSIVE_DESCENT') {
+            } elseif ($type === 'RECURSIVE_DESCENT') {
                 $this->cursor->advance();
                 $steps[] = $this->parseRecursiveDescentTail();
             } else {
@@ -53,11 +71,7 @@ final class Parser
             }
         }
 
-        if ($this->cursor->hasMore()) {
-            throw JsonPathSyntaxException::unexpectedTrailingTokens();
-        }
-
-        return ['kind' => 'selector', 'steps' => $steps];
+        return $steps;
     }
 
     /**
@@ -84,7 +98,7 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string}
+     * @return array{kind: string, child: array<array-key, mixed>}
      */
     private function parseRecursiveDescentTail(): array
     {
@@ -115,20 +129,11 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
     private function parseBracket(): array
     {
         $this->cursor->advance(); // consume '['
-
-        if ($this->cursor->current()[1] === '?') {
-            $this->cursor->advance(); // consume '?'
-            $predicate = $this->filters->parseExpression();
-            $this->cursor->expect('RBRACKET', ']');
-
-            return ['kind' => 'filter', 'predicate' => $predicate];
-        }
-
         $content = $this->parseBracketContent();
         $this->cursor->expect('RBRACKET', ']');
 
@@ -136,7 +141,7 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, parts?: list<array<array-key, mixed>>, name?: string, child?: array<array-key, mixed>|null}
+     * @return array<array-key, mixed>
      */
     private function parseBracketContent(): array
     {
@@ -150,11 +155,17 @@ final class Parser
     }
 
     /**
-     * @return array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, parts?: list<array<array-key, mixed>>, name?: string, child?: array<array-key, mixed>|null}
+     * @return array<array-key, mixed>
      */
     private function parseSelectorPart(): array
     {
         [$type, $value] = $this->cursor->current();
+
+        if ($value === '?') {
+            $this->cursor->advance();
+
+            return ['kind' => 'filter', 'predicate' => $this->filters->parseExpression()];
+        }
 
         if ($value === '*') {
             $this->cursor->advance();
@@ -172,15 +183,13 @@ final class Parser
             return $this->parseSlice(null);
         }
 
-        if ($type === 'NUMBER') {
+        if ($type === 'INT') {
             $this->cursor->advance();
             $start = $this->parseSafeInt($value);
 
-            if ($this->cursor->isType('COLON')) {
-                return $this->parseSlice($start);
-            }
-
-            return ['kind' => 'index', 'index' => $start];
+            return $this->cursor->isType('COLON')
+                ? $this->parseSlice($start)
+                : ['kind' => 'index', 'index' => $start];
         }
 
         throw JsonPathSyntaxException::unsupportedBracketSelector();
@@ -193,25 +202,27 @@ final class Parser
     {
         $this->cursor->advance(); // consume ':'
 
-        $end = null;
+        $end = $this->parseOptionalSliceInt();
         $step = 1;
-
-        $token = $this->cursor->current();
-        if ($token[0] === 'NUMBER') {
-            $this->cursor->advance();
-            $end = $this->parseSafeInt($token[1]);
-        }
 
         if ($this->cursor->isType('COLON')) {
             $this->cursor->advance(); // consume second ':'
-            $stepToken = $this->cursor->current();
-            if ($stepToken[0] === 'NUMBER') {
-                $this->cursor->advance();
-                $step = $this->parseSafeInt($stepToken[1]);
-            }
+            $step = $this->parseOptionalSliceInt() ?? 1;
         }
 
         return ['kind' => 'slice', 'start' => $start, 'end' => $end, 'step' => $step];
+    }
+
+    private function parseOptionalSliceInt(): ?int
+    {
+        $token = $this->cursor->current();
+        if ($token[0] !== 'INT') {
+            return null;
+        }
+
+        $this->cursor->advance();
+
+        return $this->parseSafeInt($token[1]);
     }
 
     private function parseSafeInt(mixed $value): int
@@ -236,7 +247,7 @@ final class Parser
     }
 
     /**
-     * @param  array{kind: string, index?: int, start?: int|null, end?: int|null, step?: int, name?: string, child?: array<array-key, mixed>|null}  $first
+     * @param  array<array-key, mixed>  $first
      * @return array{kind: string, parts: list<array<array-key, mixed>>}
      */
     private function parseUnion(array $first): array

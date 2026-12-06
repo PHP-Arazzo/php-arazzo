@@ -143,6 +143,7 @@ same pull request.
 | ADR-017 | Runner single-step execution mode and execution result domain types (`WorkflowExecutionResult`, `StepExecutionResult`) | #370 |
 | ADR-018 | Transport failure typed exceptions, synthetic 500 elimination & unified HttpPolicy | #24 |
 | ADR-019 | Merge `evaluation` into `expression` and unify entry point as `Expression` (`ExpressionInterface`) | #569 |
+| ADR-020 | Strict RFC 9535 JSONPath conformance and removal of non-RFC-9535 filter dialects | #544 |
 
 ## 8. How to update this file
 

@@ -9,22 +9,26 @@ use Alama\Arazzo\Expression\Exceptions\JsonPathSyntaxException;
 /**
  * Recursive-descent parser for RFC 9535 JSONPath filter predicates (`[?...]`).
  *
+ * Delegates §2.4 well-typedness and singular-query checks to {@see FilterTypeChecker}.
+ *
  * @internal stays out of the advertised contract; consumed by JsonPath\Parser.
  */
 final readonly class FilterParser
 {
-    private const array COMPARATORS = ['==', '!=', '<', '>', '<=', '>=', '=~'];
+    private const array COMPARATORS = ['==', '!=', '<', '>', '<=', '>='];
 
-    private const array FUNCTIONS = ['length', 'count', 'match', 'search', 'value'];
-
-    private const array BOOLEAN_NULL = ['null', 'true', 'false'];
+    private FilterTypeChecker $types;
 
     public function __construct(
         private TokenCursor $cursor,
-    ) {}
+        private Parser $parser,
+        ?FilterTypeChecker $types = null,
+    ) {
+        $this->types = $types ?? new FilterTypeChecker();
+    }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
     public function parseExpression(): array
     {
@@ -32,7 +36,7 @@ final readonly class FilterParser
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
     private function parseOr(): array
     {
@@ -48,15 +52,15 @@ final readonly class FilterParser
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
     private function parseAnd(): array
     {
-        $left = $this->parseNot();
+        $left = $this->parseBasic();
 
         while ($this->cursor->isValue('&&')) {
             $this->cursor->advance();
-            $right = $this->parseAnd();
+            $right = $this->parseBasic();
             $left = ['kind' => 'logical', 'operator' => '&&', 'left' => $left, 'right' => $right];
         }
 
@@ -64,169 +68,148 @@ final readonly class FilterParser
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
-    private function parseNot(): array
+    private function parseBasic(): array
     {
         if ($this->cursor->isValue('!')) {
-            $this->cursor->advance();
-            $operand = $this->parseNot();
-
-            return ['kind' => 'logical', 'operator' => '!', 'left' => $operand, 'right' => null];
+            return $this->parseNegated();
         }
 
-        return $this->parseComparison();
+        if ($this->cursor->isType('LPAREN')) {
+            return $this->parseParen();
+        }
+
+        $left = $this->parseAtom();
+
+        if ($this->cursor->hasMore() && in_array($this->cursor->current()[1], self::COMPARATORS, true)) {
+            return $this->parseComparisonTail($left);
+        }
+
+        return $this->types->asTestExpr($left);
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
-    private function parseComparison(): array
+    private function parseNegated(): array
     {
-        $left = $this->parsePrimary();
-        $value = $this->cursor->current()[1];
+        $this->cursor->advance(); // consume '!'
 
-        if (in_array($value, self::COMPARATORS, true)) {
-            $this->cursor->advance();
-            $right = $this->parsePrimary();
+        $operand = $this->cursor->isType('LPAREN')
+            ? $this->parseParen()
+            : $this->types->asTestExpr($this->parseAtom());
 
-            return ['kind' => 'comparison', 'operator' => $value, 'left' => $left, 'right' => $right];
-        }
-
-        return $left;
+        return ['kind' => 'logical', 'operator' => '!', 'left' => $operand, 'right' => null];
     }
 
     /**
-     * @return array{kind: string}
+     * @return array<array-key, mixed>
      */
-    private function parsePrimary(): array
+    private function parseParen(): array
+    {
+        $this->cursor->advance(); // consume '('
+        $expr = $this->parseOr();
+        $this->cursor->expect('RPAREN', ')');
+
+        return $expr;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $left
+     * @return array<array-key, mixed>
+     */
+    private function parseComparisonTail(array $left): array
+    {
+        $this->types->assertComparable($left);
+
+        /** @var string $operator */
+        $operator = $this->cursor->current()[1];
+        $this->cursor->advance();
+
+        $right = $this->parseAtom();
+        $this->types->assertComparable($right);
+
+        return ['kind' => 'comparison', 'operator' => $operator, 'left' => $left, 'right' => $right];
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function parseAtom(): array
     {
         [$type, $value] = $this->cursor->current();
 
+        if ($type === 'CURRENT' || $type === 'ROOT') {
+            return $this->parseFilterQuery($type === 'CURRENT' ? '@' : '$');
+        }
+
         if ($type === 'WORD') {
-            return $this->parseWordPrimary(is_string($value) ? $value : '');
+            return $this->parseWordAtom(is_string($value) ? $value : '');
         }
 
-        if ($type === 'CURRENT' && $value === '@') {
-            return $this->parseCurrentReference();
-        }
-
-        return $this->parseNonWordPrimary($type, $value);
-    }
-
-    /**
-     * @return array{kind: string}
-     */
-    private function parseWordPrimary(string $value): array
-    {
-        if ($value === 'exists') {
-            return $this->parseExists();
-        }
-
-        if (in_array($value, self::FUNCTIONS, true)) {
-            return $this->parseFunction($value);
-        }
-
-        if ($value === '@') {
-            return $this->parseCurrentReference();
-        }
-
-        if (in_array($value, self::BOOLEAN_NULL, true)) {
-            $this->cursor->advance();
-
-            return ['kind' => 'literal', 'value' => $value === 'null' ? null : ($value === 'true')];
-        }
-
-        throw JsonPathSyntaxException::unexpectedFilterToken($value);
-    }
-
-    /**
-     * @return array{kind: string}
-     */
-    private function parseNonWordPrimary(string $type, mixed $value): array
-    {
         if ($type === 'STRING') {
             $this->cursor->advance();
 
             return ['kind' => 'literal', 'value' => $value];
         }
 
-        if (is_numeric($value)) {
+        if ($type === 'INT' || $type === 'NUMBER') {
             $this->cursor->advance();
 
-            return ['kind' => 'literal', 'value' => (float) $value];
-        }
-
-        if ($type === 'DOT') {
-            return $this->parsePathExpression();
-        }
-
-        if ($type === 'LPAREN') {
-            $this->cursor->advance();
-            $expr = $this->parseExpression();
-            $this->cursor->expect('RPAREN', ')');
-
-            return $expr;
+            return ['kind' => 'literal', 'value' => is_numeric($value) ? (float) $value : 0.0];
         }
 
         throw JsonPathSyntaxException::unexpectedFilterToken($value);
     }
 
     /**
-     * @return array{kind: string, expression: array{kind: string, name: string}}
+     * @return array{kind: string, root: string, steps: list<array<array-key, mixed>>, singular: bool}
      */
-    private function parseExists(): array
+    private function parseFilterQuery(string $root): array
     {
         $this->cursor->advance();
-        $this->cursor->expect('LPAREN', '(');
-        $expr = $this->parsePathExpression();
-        $this->cursor->expect('RPAREN', ')');
+        $steps = $this->parser->parseSegments();
 
-        return ['kind' => 'exists', 'expression' => $expr];
+        return [
+            'kind' => 'query',
+            'root' => $root,
+            'steps' => $steps,
+            'singular' => $this->isSingular($steps),
+        ];
     }
 
     /**
-     * @return array{kind: string, name?: string|null, base?: string}
+     * @param  list<array<array-key, mixed>>  $steps
      */
-    private function parseCurrentReference(): array
+    private function isSingular(array $steps): bool
     {
-        $this->cursor->advance();
-        if ($this->cursor->current()[0] === 'DOT') {
-            $this->cursor->advance();
-            $nameToken = $this->cursor->current();
-            if ($nameToken[0] !== 'WORD') {
-                throw JsonPathSyntaxException::expectedFieldAfterCurrent();
+        foreach ($steps as $step) {
+            $kind = $step['kind'] ?? '';
+            if ($kind !== 'child' && $kind !== 'index') {
+                return false;
             }
-            $this->cursor->advance();
-
-            return ['kind' => 'field', 'name' => is_scalar($nameToken[1]) ? (string) $nameToken[1] : null, 'base' => '@'];
         }
 
-        return ['kind' => 'current'];
+        return true;
     }
 
     /**
-     * @return array{kind: string, name: string}
+     * @return array<array-key, mixed>
      */
-    private function parsePathExpression(): array
+    private function parseWordAtom(string $word): array
     {
-        [$type, $value] = $this->cursor->current();
+        if ($word === 'true' || $word === 'false' || $word === 'null') {
+            $this->cursor->advance();
 
-        if (($type === 'WORD' || $type === 'CURRENT') && ($value === '@' || $value === '$')) {
-            $this->cursor->advance();
-            $this->cursor->expect('DOT', '.');
-        } elseif ($type === 'DOT') {
-            $this->cursor->advance();
+            return ['kind' => 'literal', 'value' => $word === 'null' ? null : ($word === 'true')];
         }
 
-        $token = $this->cursor->current();
-        if ($token[0] !== 'WORD') {
-            throw JsonPathSyntaxException::expectedFieldInPath();
+        if ($this->types->isFunction($word)) {
+            return $this->parseFunction($word);
         }
 
-        $this->cursor->advance();
-
-        return ['kind' => 'field', 'name' => is_scalar($token[1]) ? (string) $token[1] : ''];
+        throw JsonPathSyntaxException::unexpectedFilterToken($word);
     }
 
     /**
@@ -239,15 +222,16 @@ final readonly class FilterParser
 
         $args = [];
         if (!$this->cursor->isType('RPAREN')) {
-            $args[] = $this->parseExpression();
+            $args[] = $this->parseAtom();
 
             while ($this->cursor->isType('COMMA')) {
                 $this->cursor->advance();
-                $args[] = $this->parseExpression();
+                $args[] = $this->parseAtom();
             }
         }
 
         $this->cursor->expect('RPAREN', ')');
+        $this->types->validateCall($name, $args);
 
         return ['kind' => 'function', 'name' => $name, 'args' => $args];
     }

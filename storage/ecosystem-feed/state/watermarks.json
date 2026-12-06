@@ -38,7 +38,7 @@
                     "lastSeenUpdatedAt": "2026-11-30T15:02:30Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-02T00:53:29Z"
+                    "lastSeenUpdatedAt": "2026-12-05T12:08:10Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-05-18T11:11:50Z",
@@ -49,7 +49,7 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-11-27T00:09:22Z"
+                    "lastSeenUpdatedAt": "2026-12-04T08:47:17Z"
                 },
                 "pulls": {
                     "lastSeenUpdatedAt": "2026-11-26T17:41:12Z"
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-02T02:15:25+00:00"
+                    "lastSeenUpdatedAt": "2026-12-05T15:32:41+00:00"
                 }
             }
         },
@@ -169,10 +169,10 @@
         "OAI/spec.openapis.org": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-11-30T10:44:41Z"
+                    "lastSeenUpdatedAt": "2026-12-04T11:02:42Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-01T19:15:08Z"
+                    "lastSeenUpdatedAt": "2026-12-04T11:02:45Z"
                 }
             }
         },
@@ -190,16 +190,16 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-11-30T15:40:25Z",
-                    "lastTag": "@redocly/respect-core@2.86.0"
+                    "lastSeenUpdatedAt": "2026-12-02T15:53:51Z",
+                    "lastTag": "@redocly/respect-core@2.87.0"
                 }
             }
         },
         "Specmatic/specmatic": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-11-25T11:34:24Z",
-                    "lastTag": "2.57.0"
+                    "lastSeenUpdatedAt": "2026-12-02T09:20:38Z",
+                    "lastTag": "2.58.0"
                 }
             }
         },
@@ -252,40 +252,40 @@
         "npm.@usearazzo/cli": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:40:55+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:13:51+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.42"
                 }
             }
         },
         "npm.@usearazzo/parser": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:40:08+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:14:36+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.42"
                 }
             }
         },
         "npm.@usearazzo/resolver": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:39:44+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:13:39+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.42"
                 }
             }
         },
         "npm.@usearazzo/runner": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:41:52+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:13:48+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.42"
                 }
             }
         },
         "npm.@usearazzo/validator": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:38:56+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:14:45+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.42"
                 }
             }
         },
@@ -312,7 +312,7 @@
         "spec.arazzo.html": {
             "endpoints": {
                 "spec_html_checksum": {
-                    "lastSeenUpdatedAt": "2026-11-30T10:45:58+00:00"
+                    "lastSeenUpdatedAt": "2026-12-04T11:03:52+00:00"
                 }
             }
         },
@@ -385,21 +385,21 @@
         "usearazzo/arazzo-toolkit": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-11-27T15:58:45Z"
+                    "lastSeenUpdatedAt": "2026-12-05T14:42:04Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-01T23:43:40Z"
+                    "lastSeenUpdatedAt": "2026-12-05T14:59:29Z"
                 },
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:37:22Z",
-                    "lastTag": "v1.0.1-alpha.38"
+                    "lastSeenUpdatedAt": "2026-12-05T15:11:19Z",
+                    "lastTag": "v1.0.1-alpha.42"
                 }
             }
         },
         "usearazzo/website": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-11-27T13:34:05Z"
+                    "lastSeenUpdatedAt": "2026-12-05T12:05:17Z"
                 }
             }
         },
