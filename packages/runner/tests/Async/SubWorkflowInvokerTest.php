@@ -101,3 +101,64 @@ it('throws ExecutionException when sub workflow cannot be found', function () {
     expect(fn () => $invoker->invoke($action, $parent))
         ->toThrow(ExecutionException::class, "Sub-workflow 'not-found-workflow' not found in registry.");
 });
+
+it('interpolates embedded string expressions in sub-workflow action parameters', function () {
+    $document = new ArazzoDocument(
+        arazzo: '1.0.0',
+        info: new Info('test', null, null, '1.0.0'),
+        sourceDescriptions: [],
+        workflows: [
+            new Workflow(
+                workflowId: 'notify',
+                summary: null,
+                description: null,
+                inputs: null,
+                dependsOn: [],
+                steps: [],
+                successActions: [],
+                failureActions: [],
+                outputs: [],
+                parameters: [],
+            ),
+        ],
+        components: new Components([], [], [], []),
+        specificationExtensions: [],
+    );
+
+    $registry = new InMemoryDefinitionStore();
+    $definitionId = $registry->save($document);
+
+    $executor = Mockery::mock(WorkflowExecutor::class);
+    $executor->shouldReceive('execute')
+        ->once()
+        ->withArgs(function ($workflow, $doc, $boundInputs) {
+            return $workflow->workflowId === 'notify'
+                && $boundInputs === [
+                    'authorization' => 'Bearer tok-99',
+                    'bare' => 'tok-99',
+                    'plain' => 'hello',
+                ];
+        })
+        ->andReturn(new WorkflowExecutionResult('notify', ExecutionStatus::Succeeded, [], []));
+
+    $parent = new WorkflowContext($definitionId, ['token' => 'tok-99'], workflowId: 'parent');
+    $action = new SubWorkflowSuccessAction(
+        'call-notify',
+        'notify',
+        [
+            'authorization' => 'Bearer {$inputs.token}',
+            'bare' => '$inputs.token',
+            'plain' => 'hello',
+        ],
+        [],
+    );
+
+    $invoker = new SubWorkflowInvoker($registry, $executor, Expression::create());
+    $result = $invoker->invoke($action, $parent);
+
+    expect($result->inputs)->toBe([
+        'authorization' => 'Bearer tok-99',
+        'bare' => 'tok-99',
+        'plain' => 'hello',
+    ]);
+});

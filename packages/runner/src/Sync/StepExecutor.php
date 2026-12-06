@@ -74,7 +74,13 @@ class StepExecutor
 
         // Keep source credentials strictly scoped to the single plugin call.
         $context = $context->withActiveSourcePolicy(null);
+        if ($outcome->stepsSpent > 0) {
+            $context = $context->withBudget($context->getStepsSpent() + $outcome->stepsSpent);
+        }
         $context = $context->withStepRequest($step->stepId, $outcome->request ?? []);
+        if ($outcome->inputs !== []) {
+            $context = $context->withStepInputs($step->stepId, $outcome->inputs);
+        }
 
         if ($outcome->isFailed()) {
             return $this->handleFailedOutcome($outcome, $step, $context);
@@ -92,6 +98,13 @@ class StepExecutor
         WorkflowContext $context,
         ArazzoDocument $document,
     ): array {
+        $existingRecord = $context->getStepRecord($step->stepId);
+        if (is_array($existingRecord) && (array_key_exists('failureCategory', $existingRecord) || array_key_exists('exception', $existingRecord))) {
+            unset($existingRecord['failureCategory'], $existingRecord['exception']);
+            /** @var array<string, mixed> $existingRecord */
+            $context = $context->withStepResult($step->stepId, $existingRecord);
+        }
+
         $context = $context->withStepResponse($step->stepId, array_filter([
             'statusCode' => $outcome->statusCode,
             'headers' => $outcome->responseHeaders,

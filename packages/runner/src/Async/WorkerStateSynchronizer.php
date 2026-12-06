@@ -39,6 +39,10 @@ final readonly class WorkerStateSynchronizer
         StepExecutionOutcome $outcome,
         int $attempt,
     ): WorkflowContext {
+        if ($outcome->stepsSpent > 0) {
+            $context = $context->withBudget($context->getStepsSpent() + $outcome->stepsSpent);
+        }
+
         return $context->withStepResult($step->stepId, [
             'statusCode' => $outcome->statusCode,
             'request' => $outcome->request ?? [],

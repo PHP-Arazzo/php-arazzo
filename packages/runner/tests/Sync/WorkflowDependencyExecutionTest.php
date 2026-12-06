@@ -19,6 +19,8 @@ use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
+use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
+use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -48,11 +50,20 @@ function dependencyFixtureDocument(array $workflows): ArazzoDocument
 /**
  * @param  list<array{step: string, callStack: list<string>, workflows: array<string, mixed>}>  $seen
  */
-function recordingDependencyStepExecutor(array &$seen, ?string $failStep = null): StepExecutor
+function recordingDependencyStepExecutor(array &$seen, ?string $failStep = null, ?ExecutionPolicy $policy = null): StepExecutor
 {
-    return new class($seen, $failStep) extends StepExecutor
+    return new class($seen, $failStep, $policy) extends StepExecutor
     {
-        public function __construct(private array &$seen, private ?string $failStep) {}
+        public function __construct(
+            private array &$seen,
+            private ?string $failStep,
+            private ?ExecutionPolicy $customPolicy = null,
+        ) {}
+
+        public function policy(): ExecutionPolicy
+        {
+            return $this->customPolicy ?? ExecutionPolicy::default();
+        }
 
         public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document): array
         {
@@ -180,5 +191,32 @@ it('keeps the nested invocation stack separate from dependency ids', function ()
 
     expect($result->workflowCallStack)->toBe(['target'])
         ->and($seen[0]['callStack'])->toBe(['target'])
-        ->and($seen[1]['callStack'])->toBe(['target']);
+        ->and($seen[1]['callStack'])->toBe(['target'])
+        ->and($result->stepsSpent)->toBe(2);
+});
+
+it('propagates cumulative stepsSpent across workflow dependsOn prerequisites and enforces shared maxSteps', function () {
+    $seen = [];
+    $dep1 = dependencyFixtureWorkflow('dep1', [], [dependencyFixtureStep('d1')]);
+    $dep2 = dependencyFixtureWorkflow('dep2', ['dep1'], [dependencyFixtureStep('d2')]);
+    $target = dependencyFixtureWorkflow('target', ['dep2'], [dependencyFixtureStep('t1')]);
+    $doc = dependencyFixtureDocument([$target, $dep2, $dep1]);
+
+    $result = dependencyFixtureExecutor($seen)->execute($target, $doc, []);
+    expect($result->status)->toBe(ExecutionStatus::Succeeded)
+        ->and($result->stepsSpent)->toBe(3);
+
+    $failedSeen = [];
+    $failedResult = dependencyFixtureExecutor($failedSeen, 'd2')->execute($target, $doc, []);
+    expect($failedResult->status)->toBe(ExecutionStatus::Failed)
+        ->and($failedResult->stepsSpent)->toBe(2);
+
+    $budgetSeen = [];
+    $budgetExecutor = new WorkflowExecutor(
+        recordingDependencyStepExecutor($budgetSeen, policy: ExecutionPolicy::default()->withMaxSteps(2)),
+        new WorkflowEngine(Expression::create()),
+    );
+
+    expect(fn () => $budgetExecutor->execute($target, $doc, []))
+        ->toThrow(StepBudgetExceededException::class);
 });

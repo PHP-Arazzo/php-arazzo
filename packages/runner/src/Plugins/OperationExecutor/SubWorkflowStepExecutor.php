@@ -8,7 +8,6 @@ use Alama\Arazzo\Contracts\Attributes\AsOperationExecutorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -17,6 +16,7 @@ use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
 use Alama\Arazzo\Expression\Data\EvaluationContext;
 use Alama\Arazzo\Expression\ExpressionInterface;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
+use Alama\Arazzo\Runner\Sync\WorkflowNavigator;
 
 /**
  * Executes steps that target a nested workflow via workflowId. The child
@@ -56,20 +56,24 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
             throw ExecutionException::subWorkflowNotFound((string) $step->target->workflowId);
         }
 
-        $evaluationContext = new EvaluationContext($context, $step, $document);
+        $parent = $context->withBudget($context->getStepsSpent());
+        $policy = $this->executor->policy();
+        WorkflowNavigator::assertWorkflowEntry($parent->getWorkflowCallStack(), $policy->maxWorkflowDepth(), $target->workflowId);
+        WorkflowNavigator::assertStepBudget($parent->getStepsSpent(), $policy->maxSteps(), $executionId);
+
+        $evaluationContext = new EvaluationContext($parent, $step, $document);
 
         $bound = [];
         $parameters = (new ReusableParameterResolver())->resolve($step->io->parameters, $document);
 
         foreach ($parameters as $parameter) {
-            $bound[$parameter->name] = $parameter->value instanceof Expression
-                ? $this->expression->evaluate($parameter->value, $evaluationContext)
-                : $parameter->value;
+            $bound[$parameter->name] = $this->expression->resolveValue($parameter->value, $evaluationContext);
         }
 
-        $child = WorkflowContext::forChildInvocation($context, $target, $bound);
+        $child = WorkflowContext::forChildInvocation($parent, $target, $bound);
         $result = $this->executor->execute($target, $document, $bound, $child);
         $succeeded = $result->isSucceeded();
+        $childStepsSpent = max(0, $result->stepsSpent - $context->getStepsSpent());
 
         // A completed sub-workflow has no HTTP semantics; 200 marks child success
         // and 500 with failureCategory 'subworkflow' propagates child failure.
@@ -83,6 +87,6 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
                 'url' => '#workflows/'.$target->workflowId,
             ],
             failureCategory: $succeeded ? null : 'subworkflow',
-        );
+        )->withStepsSpent($childStepsSpent);
     }
 }

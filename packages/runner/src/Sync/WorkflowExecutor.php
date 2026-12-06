@@ -74,6 +74,11 @@ class WorkflowExecutor
         $this->preflightRunner = new WorkflowPreflightRunner($preflight, $document);
     }
 
+    public function policy(): ExecutionPolicy
+    {
+        return $this->stepExecutor->policy();
+    }
+
     /**
      * @param  array<string, mixed>  $inputs
      */
@@ -240,7 +245,9 @@ class WorkflowExecutor
 
             $dependency = $document->findWorkflow($dependencyId) ?? throw UnknownWorkflowException::forId($dependencyId);
             $result = $this->executeOnce($dependency, $document, [], $handoff->toContext(), $executionId);
-            $handoff = $handoff->withWorkflowData($dependencyId, ['outputs' => $result->outputs]);
+            $handoff = $handoff
+                ->withWorkflowData($dependencyId, ['outputs' => $result->outputs])
+                ->restoreBudget($result->stepsSpent, $handoff->workflowCallStack);
             $stepResults += $result->stepResults;
 
             if (!$result->isSucceeded()) {
@@ -367,7 +374,9 @@ class WorkflowExecutor
         [$stepContext, $success] = $this->executeTracedStep($step, $workflow, $state, $document, $state->executionId);
         $raw = $stepContext->getStepRecord($stepId) ?? [];
         /** @var array<string, mixed> $raw */
-        $state = $state->withStepResult($stepId, $raw);
+        $state = $state
+            ->withStepResult($stepId, $raw)
+            ->restoreBudget(max($state->stepsSpent, $stepContext->getStepsSpent()), $state->workflowCallStack);
 
         $error = $success ? null : (
             ($raw['exception'] ?? null) instanceof Throwable
