@@ -33,7 +33,7 @@ it('resolves valid OpenAPI source matching declared type', function (): void {
     $source = new SourceDescription('api', $file, SourceType::Openapi);
     $doc = makeTestDoc([$source]);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $result = $sources->inspectSources($doc, __DIR__);
 
     expect($result)->toBeInstanceOf(SourceInspectionResult::class)
@@ -51,7 +51,7 @@ it('flags missing source as unreadable', function (): void {
     $source = new SourceDescription('missing', './non_existent_file.yaml', SourceType::Openapi);
     $doc = makeTestDoc([$source]);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $result = $sources->inspectSources($doc, __DIR__);
 
     $res = $result->resolutions->get('missing');
@@ -71,7 +71,7 @@ it('flags unparseable source content as unparseable', function (): void {
         $source = new SourceDescription('bad', $badFile, SourceType::Openapi);
         $doc = makeTestDoc([$source]);
 
-        $sources = Sources::create();
+        $sources = Sources::make();
         $result = $sources->inspectSources($doc, $tempDir);
 
         $res = $result->resolutions->get('bad');
@@ -90,7 +90,7 @@ it('flags declared type mismatch against detected content', function (): void {
     $source = new SourceDescription('api', $file, SourceType::Arazzo);
     $doc = makeTestDoc([$source]);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $result = $sources->inspectSources($doc, __DIR__);
 
     $res = $result->resolutions->get('api');
@@ -105,7 +105,7 @@ it('infers type when omitted if content matches OpenAPI', function (): void {
     $source = new SourceDescription('api', $file, null);
     $doc = makeTestDoc([$source]);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $result = $sources->inspectSources($doc, __DIR__);
 
     $res = $result->resolutions->get('api');
@@ -125,7 +125,7 @@ it('flags inference failed when type is omitted and content is unrecognizable', 
         $source = new SourceDescription('untyped', $unknownFile, null);
         $doc = makeTestDoc([$source]);
 
-        $sources = Sources::create();
+        $sources = Sources::make();
         $result = $sources->inspectSources($doc, $tempDir);
 
         $res = $result->resolutions->get('untyped');
@@ -146,7 +146,7 @@ it('inspects multiple sources with mixed outcomes without aborting', function ()
         new SourceDescription('mismatched', $goodFile, SourceType::Arazzo),
     ]);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $result = $sources->inspectSources($doc, __DIR__);
 
     expect($result->resolutions->count())->toBe(3)
@@ -195,7 +195,7 @@ it('inspects raw non-JSON/YAML protocol sources (wsdl/protobuf/graphql) for ok, 
             new SourceDescription('missingProto', $tempDir.'/missing.proto', SourceType::Protobuf),
         ]);
 
-        $result = Sources::create()->withNormalizer($protoNormalizer)->inspectSources($doc, $tempDir);
+        $result = Sources::make()->withNormalizer($protoNormalizer)->inspectSources($doc, $tempDir);
 
         expect($result->resolutions->get('goodProto')->isOk())->toBeTrue()
             ->and($result->resolutions->get('goodProto')->detectedType)->toBe(SourceType::Protobuf)

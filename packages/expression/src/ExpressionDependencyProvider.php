@@ -52,7 +52,7 @@ final class ExpressionDependencyProvider
 
     public function getSelectorPluginRegistry(): SelectorPluginRegistry
     {
-        return $this->selectorRegistry ??= SelectorPluginRegistry::create();
+        return $this->selectorRegistry ??= SelectorPluginRegistry::make();
     }
 
     public function getParser(): Parser

@@ -81,7 +81,7 @@ beforeEach(function () {
             new OpenApi31Normalizer(),
         );
 
-        return new StepOutputExtractor($resolver, Expression::create());
+        return new StepOutputExtractor($resolver, Expression::make());
     };
 
     $this->makeDocument = function (): ArazzoDocument {
@@ -237,7 +237,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
 
         $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
         $resolver = new OpenApiOperationResolver(new OpenApiDocumentLoader($sourceResolver));
-        $extractor = new StepOutputExtractor($resolver, Expression::create(), $logger);
+        $extractor = new StepOutputExtractor($resolver, Expression::make(), $logger);
 
         $doc = new ArazzoDocument(
             arazzo: '1.0.1',
@@ -341,7 +341,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), new OpenApi([]), $emptyRespOp),
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), $refDoc, $refOp),
         );
-        $mockExtractor = new StepOutputExtractor($mockResolver, Expression::create());
+        $mockExtractor = new StepOutputExtractor($mockResolver, Expression::make());
         $castStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(outputs: ['price' => new SpecExpression('{$steps.s1.response.body#/price}')]), operationId: 'op');
 
         expect($mockExtractor->extractOutputs($castStep, $context, $doc)['price'])->toBe('12.5')
@@ -358,7 +358,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
         $refResolver->shouldReceive('resolve')->andReturn(
             new OpenApiOperationHandle(new ResolvedOperation($source, $norm), $refDoc, new Operation(['responses' => ['default' => new Response(['description' => 'ok', 'content' => ['application/json' => ['schema' => $ref]]])]])),
         );
-        $refExtractor = new StepOutputExtractor($refResolver, Expression::create());
+        $refExtractor = new StepOutputExtractor($refResolver, Expression::make());
         expect($refExtractor->extractOutputs($castStep, $weirdContext, $doc)['price'])->toBe(12);
     } finally {
         @unlink($file);

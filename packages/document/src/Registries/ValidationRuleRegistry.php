@@ -35,7 +35,7 @@ final class ValidationRuleRegistry
         }
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return self::$instance ??= new self();
     }

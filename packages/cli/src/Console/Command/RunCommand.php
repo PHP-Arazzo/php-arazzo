@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Command;
 
+use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Run\RunExecutor;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
@@ -48,9 +49,9 @@ final class RunCommand extends Command
         return $this->executor->execute(
             $input,
             $output,
+            $this->arazzo ?? Arazzo::make(),
             $this->runner,
             $this->document,
-            $this->arazzo,
         );
     }
 }

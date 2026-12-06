@@ -61,7 +61,7 @@ it('builds immutable ObservabilityContext with fluent withers', function (): voi
     $dispatcher = new NullEventDispatcher();
     $clock = new SystemClock();
 
-    $empty = ObservabilityContext::create();
+    $empty = ObservabilityContext::make();
     $full = $empty
         ->withLogger($logger)
         ->withTracer($tracer)
@@ -113,7 +113,7 @@ it('builds immutable ProtocolContext carrying SourceContext and ProtocolPolicies
     $client = Mockery::mock(ClientInterface::class);
     $factory = Mockery::mock(RequestFactoryInterface::class, StreamFactoryInterface::class, UriFactoryInterface::class);
     $transport = TransportContext::fromPsrClient($client, $factory);
-    $observability = ObservabilityContext::create();
+    $observability = ObservabilityContext::make();
     $policy = new stdClass();
 
     $context = new ProtocolContext($expression, $sources, $transport, $observability);
@@ -124,4 +124,29 @@ it('builds immutable ProtocolContext carrying SourceContext and ProtocolPolicies
         ->and($context->policy(stdClass::class))->toBeNull()
         ->and($withPolicies->policy(stdClass::class))->toBe($policy)
         ->and($withPolicies->expression)->toBe($expression);
+});
+
+it('builds ProtocolContext via ProtocolContext::from() from a dual-role sources port and policy map', function (): void {
+    $expression = Mockery::mock(ExpressionInterface::class);
+    $dualSources = Mockery::mock(SourceResolverInterface::class, SourceFetcherInterface::class);
+    $client = Mockery::mock(ClientInterface::class);
+    $factory = Mockery::mock(RequestFactoryInterface::class, StreamFactoryInterface::class, UriFactoryInterface::class);
+    $transport = TransportContext::fromPsrClient($client, $factory);
+    $observability = ObservabilityContext::make();
+    $policy = new stdClass();
+
+    $context = ProtocolContext::from(
+        expression: $expression,
+        sources: $dualSources,
+        transport: $transport,
+        observability: $observability,
+        policies: [stdClass::class => $policy],
+    );
+
+    expect($context->expression)->toBe($expression)
+        ->and($context->sources->resolver)->toBe($dualSources)
+        ->and($context->sources->fetcher)->toBe($dualSources)
+        ->and($context->transport)->toBe($transport)
+        ->and($context->observability)->toBe($observability)
+        ->and($context->policy(stdClass::class))->toBe($policy);
 });

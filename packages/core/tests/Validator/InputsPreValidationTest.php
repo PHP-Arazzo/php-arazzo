@@ -25,7 +25,7 @@ use Psr\Http\Message\ResponseInterface;
 const INPUTS_SCHEMA_DOC = __DIR__.'/../fixtures/inputs-schema/workflow.arazzo.yaml';
 
 it('accepts inputs matching the declared schema', function (): void {
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
     $validator = preflightForInputsDoc();
 
     $result = $validator->validateInputs($document, 'bookRide', ['rideId' => 42, 'rider' => 'sam']);
@@ -34,7 +34,7 @@ it('accepts inputs matching the declared schema', function (): void {
 });
 
 it('rejects missing required and wrong-typed inputs before execution', function (): void {
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
     $validator = preflightForInputsDoc();
 
     // rideId as string violates the integer type; rider is not required.
@@ -46,7 +46,7 @@ it('rejects missing required and wrong-typed inputs before execution', function 
 });
 
 it('treats documents without an inputs schema as unconstrained', function (): void {
-    $document = Document::create()->load(__DIR__.'/../fixtures/loader/minimal.yaml');
+    $document = Document::make()->load(__DIR__.'/../fixtures/loader/minimal.yaml');
     $validator = preflightForInputsDoc();
 
     $result = $validator->validateInputs($document, 'wf', ['anything' => ['goes' => true]]);
@@ -61,10 +61,10 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
         $fired[] = $e::class;
     });
 
-    $document = Document::create()->load(INPUTS_SCHEMA_DOC);
+    $document = Document::make()->load(INPUTS_SCHEMA_DOC);
 
-    $engine = Expression::create();
-    $documents = Document::create();
+    $engine = Expression::make();
+    $documents = Document::make();
     $sources = new Sources(new DefaultSourceResolver([]));
     $client = new class() implements ClientInterface
     {
@@ -73,8 +73,8 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
             return new Response(200);
         }
     };
-    $registry = OperationExecutorRegistry::create();
-    $registry->register(HttpProtocol::create($client, new HttpFactory(), $sources)->executor());
+    $registry = OperationExecutorRegistry::make();
+    $registry->register(HttpProtocol::make($client, new HttpFactory(), $sources)->executor());
 
     $executor = new WorkflowExecutor(
         new StepExecutor($engine, $registry),
@@ -100,5 +100,5 @@ it('blocks executor runs on invalid inputs before any event fires', function ():
 
 function preflightForInputsDoc(): DocumentInterface
 {
-    return Document::create();
+    return Document::make();
 }

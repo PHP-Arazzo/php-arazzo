@@ -302,7 +302,7 @@ it('forwards $document when resolving parameters, body strings, and payload repl
         operationId: 'billing.charge',
     );
 
-    $compiled = (new RequestCompiler(Expression::create()))->compile(new EvaluationContext(new WorkflowContext('def_1'), $step, $document));
+    $compiled = (new RequestCompiler(Expression::make()))->compile(new EvaluationContext(new WorkflowContext('def_1'), $step, $document));
 
     expect($compiled['payload']->header['X-Self'])->toBe('https://example.com/flows/checkout.arazzo.yaml')
         ->and($compiled['payload']->body)->toBe([
@@ -312,7 +312,7 @@ it('forwards $document when resolving parameters, body strings, and payload repl
 });
 
 it('throws ExecutionException when compile() receives an EvaluationContext missing step or document', function (): void {
-    $compiler = new RequestCompiler(Expression::create());
+    $compiler = new RequestCompiler(Expression::make());
     $workflowContext = new WorkflowContext('def_1');
     $step = requestCompilerStep([]);
 

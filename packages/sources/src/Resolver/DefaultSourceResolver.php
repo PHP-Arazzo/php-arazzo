@@ -111,7 +111,7 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
      */
     public static function withDefaults(?DecodePolicy $decodePolicy = null): self
     {
-        return new self(DefaultFetchers::create(), $decodePolicy);
+        return new self(DefaultFetchers::make(), $decodePolicy);
     }
 
     /**

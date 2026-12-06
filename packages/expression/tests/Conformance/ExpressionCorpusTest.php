@@ -97,7 +97,7 @@ it('splits embedded templates into the expected segments', function (array $entr
         $thrown = false;
 
         try {
-            (Expression::create())->parseEmbedded($entry['template'], $version);
+            (Expression::make())->parseEmbedded($entry['template'], $version);
         } catch (ExpressionSyntaxException $e) {
             $thrown = true;
 
@@ -116,7 +116,7 @@ it('splits embedded templates into the expected segments', function (array $entr
             'text' => $segment->text,
             'offset' => $segment->offset,
         ],
-        (Expression::create())->parseEmbedded($entry['template'], $version),
+        (Expression::make())->parseEmbedded($entry['template'], $version),
     );
 
     expect($actual)->toBe($entry['segments']);

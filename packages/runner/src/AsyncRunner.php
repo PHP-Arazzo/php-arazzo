@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Public façade for durable, queue-driven Arazzo workflow execution.
  *
- * Ships in-memory defaults on {@see self::create()} for local runs and tests;
+ * Ships in-memory defaults on {@see self::make()} for local runs and tests;
  * production hosts bind durable storage, queue, lock, and observability ports
  * via the immutable `with*()` builders.
  */
@@ -42,12 +42,12 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
         ?ExpressionInterface $expression = null,
         ?AsyncConfig $config = null,
     ) {
-        $this->document = $document ?? Document::create();
-        $this->expression = $expression ?? Expression::create();
+        $this->document = $document ?? Document::make();
+        $this->expression = $expression ?? Expression::make();
         $this->config = $config ?? AsyncConfig::defaults();
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

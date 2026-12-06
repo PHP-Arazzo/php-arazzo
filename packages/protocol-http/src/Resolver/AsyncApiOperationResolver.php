@@ -34,9 +34,9 @@ class AsyncApiOperationResolver
         $this->interpolator = $interpolator ?? new AsyncApiPathInterpolator();
     }
 
-    public static function create(?SourceResolverInterface $sources = null, string $basePath = ''): self
+    public static function make(?SourceResolverInterface $sources = null, string $basePath = ''): self
     {
-        return new self($sources ?? Sources::create(), basePath: $basePath);
+        return new self($sources ?? Sources::make(), basePath: $basePath);
     }
 
     public function supportsStep(Step $step, ArazzoDocument $document): bool

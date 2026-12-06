@@ -20,6 +20,6 @@ it('evaluates an xpath criterion against an XML response body through its contex
         'body' => '<root><id>1</id></root>',
     ]);
 
-    expect((Expression::create())->evaluateSuccessCriteria($step, $context))
+    expect((Expression::make())->evaluateSuccessCriteria($step, $context))
         ->toBeTrue();
 });

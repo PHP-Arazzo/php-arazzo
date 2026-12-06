@@ -27,7 +27,7 @@ use Alama\Arazzo\Expression\Plugins\ValidationRule\MessageRefRequiresReceiveRule
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 it('covers expression domain exception factories, ExpressionEvaluator::jsonPointer, and MessageRefRequiresReceiveRule', function (): void {
-    $registry = SelectorPluginRegistry::create();
+    $registry = SelectorPluginRegistry::make();
 
     expect(fn () => $registry->register(ExpressionType::JsonPath, null))
         ->toThrow(InvalidSelectorPluginException::class, 'Plugin must be provided');

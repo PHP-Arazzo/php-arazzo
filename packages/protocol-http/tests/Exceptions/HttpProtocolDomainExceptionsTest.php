@@ -79,7 +79,7 @@ test('AsyncApiStepExecutor guards metadata, factories, channel paths, actions, a
         }
     };
 
-    $eval = Expression::create();
+    $eval = Expression::make();
     $factory = new HttpFactory();
 
     $doc11 = new ArazzoDocument(

@@ -38,7 +38,7 @@ it('immutably overrides selector plugins per Expression instance without mutatin
         }
     };
 
-    $base = Expression::create();
+    $base = Expression::make();
     $customized = $base->withSelectorPlugin($customXpath, ExpressionType::XPath);
 
     $xml = '<root><id>42</id></root>';
@@ -77,7 +77,7 @@ it('immutably overrides expression plugins per Expression instance without mutat
         }
     };
 
-    $base = Expression::create();
+    $base = Expression::make();
     $customized = $base->withExpressionPlugin($customExpr);
     $ctx = new EvaluationContext(new WorkflowContext('def-1', ['answer' => 'original']), 's1');
     $expr = new SpecExpression('$inputs.answer');
@@ -112,7 +112,7 @@ it('immutably overrides criterion plugins per Expression instance without mutati
         }
     };
 
-    $base = Expression::create();
+    $base = Expression::make();
     $customized = $base->withCriterionPlugin($customCriterion);
 
     $step = new Step(
@@ -151,7 +151,7 @@ it('rebinds expression and criterion plugins when overriding a JSONPath selector
         }
     };
 
-    $base = Expression::create();
+    $base = Expression::make();
     $customized = $base->withSelectorPlugin($customJsonPath, ExpressionType::JsonPath);
 
     $step = new Step(

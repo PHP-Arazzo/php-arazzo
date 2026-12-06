@@ -9,7 +9,7 @@ use Attribute;
 
 /**
  * Declares a protocol plugin class discoverable by the composition root
- * for registering protocol executors and operation resolvers.
+ * for registering protocol executors and source normalizers.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class AsProtocolPlugin

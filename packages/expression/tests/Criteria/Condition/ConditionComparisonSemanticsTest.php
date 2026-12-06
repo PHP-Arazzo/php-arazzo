@@ -67,7 +67,7 @@ function comparisonContext(): WorkflowContext
 
 function evalComparison(string $condition, ?ExpressionInterface $engine = null): bool
 {
-    return (new ConditionEvaluator($engine ?? Expression::create()))
+    return (new ConditionEvaluator($engine ?? Expression::make()))
         ->evaluate($condition, new EvaluationContext(comparisonContext(), 's1'));
 }
 

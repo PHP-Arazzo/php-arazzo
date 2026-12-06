@@ -21,7 +21,7 @@ final readonly class ObservabilityContext
         public ?ClockInterface $clock = null,
     ) {}
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

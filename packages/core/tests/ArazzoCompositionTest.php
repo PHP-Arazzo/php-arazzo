@@ -13,6 +13,7 @@ use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -47,7 +48,7 @@ it('auto-discovers installed protocol extensions via AsProtocolPlugin', function
         ->and($classes)->toContain(RpcProtocolExtension::class);
 });
 
-it('wires all facades, protocols, transport, observability, and policies through Arazzo::create()', function (): void {
+it('wires all facades, protocols, transport, observability, and policies through Arazzo::make()', function (): void {
     $client = new class() implements ClientInterface
     {
         public ?RequestInterface $lastRequest = null;
@@ -73,13 +74,13 @@ it('wires all facades, protocols, transport, observability, and policies through
         }
     };
 
-    $observability = ObservabilityContext::create()
+    $observability = ObservabilityContext::make()
         ->withLogger(new NullLogger())
         ->withTracer(new NullTracer())
         ->withEventDispatcher(new NullEventDispatcher())
         ->withClock(new SystemClock());
 
-    $base = Arazzo::create();
+    $base = Arazzo::make();
     $configured = $base
         ->withTransport(TransportContext::fromPsrClient($client, new HttpFactory()))
         ->withObservability($observability)
@@ -135,8 +136,8 @@ it('supports custom Sources via Arazzo::withSources() while layering protocol so
         'https://seeded.test/openapi.json',
         ['openapi' => '3.0.3', 'info' => ['title' => 'T', 'version' => '1'], 'paths' => []],
     );
-    $customSources = Sources::create()->withDocument($seeded);
-    $arazzo = Arazzo::create()->withSources($customSources);
+    $customSources = Sources::make()->withDocument($seeded);
+    $arazzo = Arazzo::make()->withSources($customSources);
 
     $resolved = $arazzo->sources()->resolve(
         new SourceDescription('seeded', 'https://seeded.test/openapi.json', SourceType::Openapi),
@@ -157,6 +158,7 @@ it('exposes Laravel-style static Arazzo facade methods and swap/reset lifecycle'
         expect($root)->toBeInstanceOf(ArazzoFactory::class)
             ->and(Arazzo::getFacadeRoot())->toBe($root)
             ->and(Arazzo::document())->toBe($root->document())
+            ->and(Arazzo::expression())->toBe($root->expression())
             ->and(Arazzo::sources())->toBe($root->sources())
             ->and(Arazzo::runner())->toBe($root->runner())
             ->and(Arazzo::asyncRunner())->toBe($root->asyncRunner());
@@ -193,12 +195,12 @@ it('exposes the autoloaded arazzo() helper function synced with the Arazzo facad
         expect(function_exists('arazzo'))->toBeTrue()
             ->and(arazzo())->toBe(Arazzo::getFacadeRoot())
             ->and(arazzo()->document())->toBeInstanceOf(DocumentInterface::class)
+            ->and(arazzo()->expression())->toBeInstanceOf(ExpressionInterface::class)
             ->and(arazzo()->runner())->toBeInstanceOf(RunnerInterface::class);
 
-        $custom = Arazzo::create();
-        expect(arazzo($custom))->toBe($custom)
-            ->and(Arazzo::getFacadeRoot())->toBe($custom)
-            ->and(arazzo())->toBe($custom);
+        $custom = Arazzo::make();
+        Arazzo::swap($custom);
+        expect(arazzo())->toBe($custom);
     } finally {
         Arazzo::reset();
     }

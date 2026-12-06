@@ -20,7 +20,7 @@ ADR-002 and earlier split specifications proposed keeping `DocumentInterface` mo
 ## Decisions
 
 1. **Retire `ModelStack`**:
-   `ModelStack` is completely removed. `Document` becomes a `final readonly class` with a private constructor and a zero-argument static factory `Document::create()`. Dependencies (`Loader`, `Parser`, `Validator`, `ExpressionEngine`) are wired internally.
+   `ModelStack` is completely removed. `Document` becomes a `final readonly class` with a private constructor and a zero-argument static factory `Document::make()`. Dependencies (`Loader`, `Parser`, `Validator`, `ExpressionEngine`) are wired internally.
 
 2. **Purify `DocumentInterface`**:
    `DocumentInterface` is focused strictly on Arazzo spec document concerns:
@@ -65,4 +65,4 @@ ADR-002 and earlier split specifications proposed keeping `DocumentInterface` mo
 ### Negative / Trade-offs
 - Breaking change for any code directly constructing `ModelStack`, `OpenApiOperationResolverInterface`, or accessing `DocumentInterface::preflight()` / `resolveOperation()`.
 - `runner` continues to depend on `sources` for source fetching during preflight and execution.
-- Custom expression engine selector plugins cannot be injected into `Document::create()` (documented as a future extension point if ever needed).
+- Custom expression engine selector plugins cannot be injected into `Document::make()` (documented as a future extension point if ever needed).

@@ -81,7 +81,7 @@ function asyncApiExecutorDocument(): ArazzoDocument
 it('supports steps with action send or receive, not steps without an action', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -99,7 +99,7 @@ it('publishes and resolves immediately for action send', function (): void {
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -129,7 +129,7 @@ it('compiles parameters and requestBody replacements into the message', function
     $httpFactory = new HttpFactory();
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -174,7 +174,7 @@ it('writes a PendingCorrelation and suspends for action receive', function (): v
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -200,7 +200,7 @@ it('writes a PendingCorrelation and suspends for action receive', function (): v
 it('throws when a receive step has no correlationId expression', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -236,14 +236,14 @@ it('dereferences channelPath against AsyncAPI source document on send', function
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $client = new AsyncApiExecutorMockClient();
     $httpFactory = new HttpFactory();
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -292,13 +292,13 @@ it('dereferences channelPath against AsyncAPI source document on receive and sto
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
         null,
         null,
@@ -339,13 +339,13 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
         ],
     );
 
-    $sources = Sources::create()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::create($sources);
+    $sources = Sources::make()->withDocument($sourceDoc);
+    $resolver = AsyncApiOperationResolver::make($sources);
     $httpFactory = new HttpFactory();
 
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
         $httpFactory,
         $httpFactory,
@@ -369,7 +369,7 @@ it('throws AsyncApiResolutionException when channelPath names a missing channel 
 it('rejects Arazzo 1.0 documents with unsupportedSpecVersion', function (): void {
     $executor = new AsyncApiStepExecutor(
         new AsyncApiExecutorMockPendingCorrelations(),
-        Expression::create(),
+        Expression::make(),
         new AsyncApiExecutorMockClient(),
     );
 
@@ -386,7 +386,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     $httpFactory = new HttpFactory();
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
 
-    $throwingResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $throwingResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -406,7 +406,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
 
     $executor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -435,7 +435,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
         ->toThrow(AsyncApiStepException::class);
 
     // 4. Send where resolver returns non-http target URL throws unresolvableChannelTarget
-    $relativeResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $relativeResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -468,7 +468,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $relativeExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,
@@ -491,7 +491,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
         ->and($pendingCorrelations->created[count($pendingCorrelations->created) - 1]['channelPath'])->toBe('rawChannelAddress');
 
     // 6. Receive step rethrows AsyncApiResolutionException when resolver throws it
-    $resolutionExceptionResolver = new class(Sources::create()) extends AsyncApiOperationResolver
+    $resolutionExceptionResolver = new class(Sources::make()) extends AsyncApiOperationResolver
     {
         public function supportsStep(Step $step, ArazzoDocument $document): bool
         {
@@ -510,7 +510,7 @@ it('handles resolver fallback, unresolvable target URLs, and missing channelPath
     };
     $throwingResolutionExecutor = new AsyncApiStepExecutor(
         $pendingCorrelations,
-        Expression::create(),
+        Expression::make(),
         $client,
         $httpFactory,
         $httpFactory,

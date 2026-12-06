@@ -51,7 +51,7 @@ function countingConditionParser(): CountingConditionParser
 
 it('parses a condition once across repeated evaluations', function (): void {
     $parser = countingConditionParser();
-    $evaluator = new ConditionEvaluator(Expression::create(), parser: $parser);
+    $evaluator = new ConditionEvaluator(Expression::make(), parser: $parser);
     $context = parseOnceContext();
 
     expect($evaluator->evaluate('$statusCode == 200', $context))->toBeTrue();
@@ -63,7 +63,7 @@ it('parses a condition once across repeated evaluations', function (): void {
 
 it('does not cache a condition that fails to parse', function (): void {
     $parser = countingConditionParser();
-    $evaluator = new ConditionEvaluator(Expression::create(), parser: $parser);
+    $evaluator = new ConditionEvaluator(Expression::make(), parser: $parser);
     $context = parseOnceContext();
 
     $threw = 0;
@@ -82,7 +82,7 @@ it('does not cache a condition that fails to parse', function (): void {
 it('evicts the oldest cached condition when the bound is reached', function (): void {
     $parser = countingConditionParser();
     $cache = new ConditionCache(max: 1);
-    $evaluator = new ConditionEvaluator(Expression::create(), cache: $cache, parser: $parser);
+    $evaluator = new ConditionEvaluator(Expression::make(), cache: $cache, parser: $parser);
     $context = parseOnceContext();
 
     $evaluator->evaluate('$statusCode == 200', $context);

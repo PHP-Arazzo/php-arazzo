@@ -76,7 +76,7 @@ function dependencyFixtureExecutor(array &$seen, ?string $failStep = null): Work
 {
     return new WorkflowExecutor(
         recordingDependencyStepExecutor($seen, $failStep),
-        new WorkflowEngine(Expression::create()),
+        new WorkflowEngine(Expression::make()),
     );
 }
 
@@ -156,7 +156,7 @@ it('fires lifecycle events per workflow with a shared execution id', function ()
 
     $executor = new WorkflowExecutor(
         recordingDependencyStepExecutor($seen),
-        new WorkflowEngine(Expression::create()),
+        new WorkflowEngine(Expression::make()),
         events: $events,
     );
     $executor->execute($target, dependencyFixtureDocument([$target, $dep]), []);

@@ -55,7 +55,7 @@ it('binds parameters, executes child workflow, returns SubWorkflowResult', funct
         })
         ->andReturn(new WorkflowExecutionResult('reconcile', ExecutionStatus::Succeeded, ['some_output' => 'val'], []));
 
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $parent = new WorkflowContext($definitionId, ['rideId' => 'r-42']);
     $action = new SubWorkflowSuccessAction(
@@ -87,7 +87,7 @@ it('throws ExecutionException when sub workflow cannot be found', function () {
     $definitionId = $registry->save($document);
 
     $executor = Mockery::mock(WorkflowExecutor::class);
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $parent = new WorkflowContext($definitionId, []);
     $action = new SubWorkflowSuccessAction(

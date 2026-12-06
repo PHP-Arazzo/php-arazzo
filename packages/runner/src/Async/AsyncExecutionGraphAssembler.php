@@ -217,7 +217,7 @@ final class AsyncExecutionGraphAssembler
 
     private function executorRegistry(WorkflowEngine $workflowEngine, ?Preflight $preflight): OperationExecutorRegistry
     {
-        $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
+        $graphRegistry = OperationExecutorRegistry::make()->snapshot($this->config->options->executors);
 
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
         $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
@@ -227,7 +227,7 @@ final class AsyncExecutionGraphAssembler
 
     private function workflowExecutor(WorkflowEngine $workflowEngine, ?Preflight $preflight): WorkflowExecutor
     {
-        $graphRegistry = OperationExecutorRegistry::create()->snapshot($this->config->options->executors);
+        $graphRegistry = OperationExecutorRegistry::make()->snapshot($this->config->options->executors);
         $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, $preflight);
         $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
 

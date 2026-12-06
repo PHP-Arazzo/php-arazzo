@@ -121,8 +121,8 @@ function registryDocument(): ArazzoDocument
 }
 
 it('creates isolated per-instance registries without static singleton leakage', function (): void {
-    $a = OperationExecutorRegistry::create();
-    $b = OperationExecutorRegistry::create();
+    $a = OperationExecutorRegistry::make();
+    $b = OperationExecutorRegistry::make();
 
     $a->register(new HttpProtocolPlugin());
 
@@ -132,7 +132,7 @@ it('creates isolated per-instance registries without static singleton leakage', 
 });
 
 it('dispatches runner-intrinsic sub-workflow first, then specific protocols, then fallback protocols', function (): void {
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $registry->register(new HttpProtocolPlugin());
     $registry->register(new GraphQlThirdPartyPlugin());
     $registry->setSubWorkflow(new SubWorkflowProtocolPlugin());
@@ -147,14 +147,14 @@ it('dispatches runner-intrinsic sub-workflow first, then specific protocols, the
 });
 
 it('returns null when no plugin supports the step', function (): void {
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $step = new Step('unknown', null, new StepTarget(), new StepFlow(), new StepIo());
 
     expect($registry->resolve($step, registryDocument()))->toBeNull();
 });
 
 it('replaces existing plugin for the same protocol key (last-registered wins)', function (): void {
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $registry->register(new HttpProtocolPlugin());
     $override = new CustomHttpOverridePlugin();
     $registry->register($override);

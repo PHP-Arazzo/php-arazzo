@@ -57,7 +57,7 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $queue = new SyncQueueDriver();
@@ -94,7 +94,7 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         ->toThrow(ExecutionException::class);
 
     // 5. Empty injected executor registry throws LogicException.
-    $emptyWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::create(), $controlFlow);
+    $emptyWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::make(), $controlFlow);
     expect(fn () => $emptyWorker->handle(new ExecuteStepJob($step, new WorkflowContext($defId, [], [], [], 'wf1', 'e_emptyreg'))))
         ->toThrow(LogicException::class);
 
@@ -103,14 +103,14 @@ it('handles missing definition, missing workflow, preflight failures, unresolved
         new WorkflowEngine($engine),
         $queue,
         $obs,
-        preflight: new Preflight(OperationExecutorRegistry::create()),
+        preflight: new Preflight(OperationExecutorRegistry::make()),
     );
-    $preflightWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::create(), $preflightFlow);
+    $preflightWorker = new StepExecutionWorker($ports, $engine, OperationExecutorRegistry::make(), $preflightFlow);
     expect(fn () => $preflightWorker->handle(new ExecuteStepJob($step, new WorkflowContext($defId, [], [], [], 'wf1', 'e_preflight'))))
         ->toThrow(PreflightFailureException::class);
 
     // 7. SchemaValidationException thrown by executor is classified as schema.
-    $schemaThrowingRegistry = OperationExecutorRegistry::create()->snapshot([
+    $schemaThrowingRegistry = OperationExecutorRegistry::make()->snapshot([
         new class() implements OperationExecutorPluginInterface
         {
             public function protocol(): string
@@ -156,7 +156,7 @@ it('handles missing step and thrown exceptions inside CorrelationResumer', funct
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $step = new Step('real-step', null, StepTarget::async('receive', 'chan/a'), new StepFlow(), new StepIo());
@@ -180,7 +180,7 @@ it('handles missing step and thrown exceptions inside CorrelationResumer', funct
 });
 
 it('covers SubWorkflowInvoker missing definition and selector parameter binding', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $definitions = new InMemoryDefinitionStore();
 
     $executor = Mockery::mock(WorkflowExecutor::class);

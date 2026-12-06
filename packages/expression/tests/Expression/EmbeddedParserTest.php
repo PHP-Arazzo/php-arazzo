@@ -56,7 +56,7 @@ function embeddedSegments(string $template, SpecVersion $version = SpecVersion::
             'text' => $segment->text,
             'offset' => $segment->offset,
         ],
-        (Expression::create())->parseEmbedded($template, $version),
+        (Expression::make())->parseEmbedded($template, $version),
     );
 }
 
@@ -144,28 +144,28 @@ it('treats a literal closing brace as text', function (): void {
 });
 
 it('throws on an unterminated embedded expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('Hello {$inputs.name'));
+    $error = embeddedSyntaxError(fn () => (Expression::make())->parseEmbedded('Hello {$inputs.name'));
 
     expect($error->offset)->toBe(6)
         ->and($error->expression)->toBe('Hello {$inputs.name');
 });
 
 it('throws on an unterminated legacy ${...} expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('${inputs.name'));
+    $error = embeddedSyntaxError(fn () => (Expression::make())->parseEmbedded('${inputs.name'));
 
     expect($error->offset)->toBe(0)
         ->and($error->expression)->toBe('${inputs.name');
 });
 
 it('throws on an invalid embedded expression at its opening delimiter', function (): void {
-    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('Hello {$inputs.}!'));
+    $error = embeddedSyntaxError(fn () => (Expression::make())->parseEmbedded('Hello {$inputs.}!'));
 
     expect($error->offset)->toBe(6)
         ->and($error->expression)->toBe('Hello {$inputs.}!');
 });
 
 it('throws on a later invalid expression with its own absolute offset', function (): void {
-    $error = embeddedSyntaxError(fn () => (Expression::create())->parseEmbedded('a {$inputs.name} b {$inputs.x'));
+    $error = embeddedSyntaxError(fn () => (Expression::make())->parseEmbedded('a {$inputs.name} b {$inputs.x'));
 
     expect($error->offset)->toBe(19)
         ->and($error->expression)->toBe('a {$inputs.name} b {$inputs.x');

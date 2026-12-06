@@ -15,7 +15,7 @@ use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 
 /**
- * Registers HTTP/OpenAPI and AsyncAPI operation executors and resolvers.
+ * Registers HTTP/OpenAPI and AsyncAPI operation executors.
  */
 #[AsProtocolPlugin(OperationProtocol::Http)]
 final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
@@ -31,7 +31,7 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
 
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
-        $protocol = HttpProtocol::create(
+        $protocol = HttpProtocol::make(
             httpClient: $context->transport->httpClient,
             requestFactory: $context->transport->requestFactory,
             sources: $context->sources->resolver,
@@ -51,7 +51,7 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
             $protocol = $protocol->withTracer($context->observability->tracer);
         }
 
-        $asyncResolver = AsyncApiOperationResolver::create($context->sources->resolver);
+        $asyncResolver = AsyncApiOperationResolver::make($context->sources->resolver);
         $asyncExecutor = new AsyncApiStepExecutor(
             pendingCorrelations: $context->transport->correlations,
             expression: $context->expression,

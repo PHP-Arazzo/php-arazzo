@@ -159,7 +159,7 @@ it('aborts workflow execution when cumulative elapsed time exceeds executionTime
     ]);
 
     $events = new RecordingEventDispatcher();
-    $runner = Runner::create()
+    $runner = Runner::make()
         ->withClock($clock)
         ->withEventDispatcher($events)
         ->withExecutor($plugin)
@@ -195,7 +195,7 @@ it('aborts even when the single or final step exceeds executionTimeout without e
     ]);
 
     $events = new RecordingEventDispatcher();
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withClock($clock)
         ->withEventDispatcher($events)
         ->withExecutor($plugin)
@@ -222,7 +222,7 @@ it('aborts retry loops and dependsOn chains when executionTimeout is exceeded', 
         ]),
     ]);
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withClock($retryClock)
         ->withExecutor($retryPlugin)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withExecutionTimeout(200.0))
@@ -244,7 +244,7 @@ it('aborts retry loops and dependsOn chains when executionTimeout is exceeded', 
     ]);
 
     $depEvents = new RecordingEventDispatcher();
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withClock($depClock)
         ->withEventDispatcher($depEvents)
         ->withExecutor($depPlugin)
@@ -269,7 +269,7 @@ it('allows unbounded execution when executionTimeout is null', function (): void
         ]),
     ]);
 
-    $result = Runner::create()
+    $result = Runner::make()
         ->withClock($clock)
         ->withExecutor($plugin)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withExecutionTimeout(null))
@@ -294,7 +294,7 @@ it('rejects non-positive executionTimeout and enforces timeout during runStep', 
         ]),
     ]);
 
-    expect(fn () => Runner::create()
+    expect(fn () => Runner::make()
         ->withClock($clock)
         ->withExecutor($plugin)
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false)->withExecutionTimeout(30.0))

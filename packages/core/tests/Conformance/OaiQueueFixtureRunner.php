@@ -77,7 +77,7 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         $definitionId = $definitions->save($document);
         $queue = new SyncQueueDriver();
 
-        $executors = OperationExecutorRegistry::create();
+        $executors = OperationExecutorRegistry::make();
         $httpPlugin = new HttpStepExecutor(
             new FakerOpenApiExecutor(
                 new DefaultOpenApiExecutor($this->http, new HttpFactory()),

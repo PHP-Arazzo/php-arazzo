@@ -33,10 +33,10 @@ it('covers evaluation domain exception factories, CriteriaEvaluator defaults, an
         ->and(fn () => $parser->parse('foo == 1'))->toThrow(ConditionSyntaxException::class, "Unknown identifier 'foo'")
         ->and(fn () => (new AccessorParser())->split('not-an-expr'))->toThrow(ConditionSyntaxException::class, 'Malformed runtime expression');
 
-    expect(fn () => ExpressionEvaluatorRegistry::create())->toThrow(RegistryInitializationException::class, 'ExpressionEvaluatorRegistry')
-        ->and(fn () => CriterionEvaluatorRegistry::create())->toThrow(RegistryInitializationException::class, 'CriterionEvaluatorRegistry');
+    expect(fn () => ExpressionEvaluatorRegistry::make())->toThrow(RegistryInitializationException::class, 'ExpressionEvaluatorRegistry')
+        ->and(fn () => CriterionEvaluatorRegistry::make())->toThrow(RegistryInitializationException::class, 'CriterionEvaluatorRegistry');
 
-    $expr = Expression::create();
+    $expr = Expression::make();
     $builtIn = new BuiltInCriterionEvaluator($expr, new ConditionEvaluator($expr));
     $ctx = new EvaluationContext(new WorkflowContext('def-1'), 's1');
 

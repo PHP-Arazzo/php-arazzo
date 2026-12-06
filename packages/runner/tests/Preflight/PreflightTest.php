@@ -55,7 +55,7 @@ it('validates targeted steps across protocols through OperationExecutorRegistry'
         }
     };
 
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $registry->register($soapExecutor);
     $preflight = new Preflight($registry);
 
@@ -94,7 +94,7 @@ it('validates targeted steps across protocols through OperationExecutorRegistry'
 });
 
 it('rejects unsupported XPath selector versions on parameters and outputs', function (): void {
-    $preflight = new Preflight(OperationExecutorRegistry::create());
+    $preflight = new Preflight(OperationExecutorRegistry::make());
 
     $step = new Step(
         's1',

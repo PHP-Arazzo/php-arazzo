@@ -41,9 +41,9 @@ class OpenApiOperationResolver
         $this->normalizer31 = $normalizer31 ?? new OpenApi31Normalizer();
     }
 
-    public static function create(?SourceResolverInterface $sourceResolver = null): self
+    public static function make(?SourceResolverInterface $sourceResolver = null): self
     {
-        $sources = $sourceResolver ?? Sources::create();
+        $sources = $sourceResolver ?? Sources::make();
 
         return new self(new OpenApiDocumentLoader($sources));
     }

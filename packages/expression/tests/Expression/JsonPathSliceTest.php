@@ -13,7 +13,7 @@ use Alama\Arazzo\Expression\JsonPath\SelectorSteps;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
 
 it('returns empty list for zero step slice (S1)', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
 
     expect($expression->jsonPath('$[::0]', ['a' => 1]))->toBe([])
         ->and($expression->jsonPath('$[::0]', [1, 2, 3]))->toBe([])
@@ -23,7 +23,7 @@ it('returns empty list for zero step slice (S1)', function (): void {
 });
 
 it('evaluates negative step slices per RFC 9535 (S2)', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
     $engine = new Rfc9535Engine();
 
     // Full reversal with omitted start and end
@@ -67,7 +67,7 @@ it('enforces budget during slicing (S3)', function (): void {
 });
 
 it('returns empty list when slicing or indexing non-list PHP arrays', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
 
     $associative = ['a' => 1, 'b' => 2];
     $mixed = ['a' => 1, 0 => 'x'];
@@ -84,7 +84,7 @@ it('returns empty list when slicing or indexing non-list PHP arrays', function (
 });
 
 it('evaluates positive and negative single-index selectors per RFC 9535', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
     $list = ['a', 'b', 'c'];
 
     expect($expression->jsonPath('$[0]', $list))->toBe('a')
@@ -99,7 +99,7 @@ it('evaluates positive and negative single-index selectors per RFC 9535', functi
 });
 
 it('enforces RFC 9535 I-JSON integer bounds and rejects bare minus tokens', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
     $list = ['a', 'b', 'c'];
 
     // Exact RFC 9535 safe integer boundaries [-(2^53)+1, (2^53)-1]
@@ -143,7 +143,7 @@ it('handles extreme PHP_INT_MAX and PHP_INT_MIN slice steps without overflow', f
 });
 
 it('guards recursive descent when encountering scalar nodes', function (): void {
-    $expression = Expression::create();
+    $expression = Expression::make();
 
     expect($expression->jsonPath('$.name..x', ['name' => 'alice']))->toBe([]);
 });

@@ -55,7 +55,7 @@ final readonly class Document implements DocumentInterface
         $this->validatorPolicy = $validatorPolicy ?? ValidatorPolicy::default();
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

@@ -89,7 +89,7 @@ it('preserves raw body, content type, and transport category on synthetic failur
     $document = $classificationHarness->boot($fixture);
     $runtime = $classificationHarness->sourceRuntime();
     $documents = $runtime->document;
-    $engine = Expression::create();
+    $engine = Expression::make();
     $outputExtractor = new StepOutputExtractor($runtime->operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($runtime->operations);
 
@@ -156,7 +156,7 @@ it('classifies unmet-criteria failures on step events while keeping execution fa
     $document = $classificationHarness->boot($fixture);
     $runtime = $classificationHarness->sourceRuntime();
     $documents = $runtime->document;
-    $engine = Expression::create();
+    $engine = Expression::make();
     $outputExtractor = new StepOutputExtractor($runtime->operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($runtime->operations);
 

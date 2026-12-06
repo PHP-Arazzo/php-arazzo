@@ -67,14 +67,14 @@ workflows:
             workflowId: mainWf
 YAML;
 
-    $doc = Document::create()->loadFromYaml($yaml);
+    $doc = Document::make()->loadFromYaml($yaml);
 
     // 1. Permissive mode (default) -> Valid!
-    $permissiveResult = Document::create()->validate($doc);
+    $permissiveResult = Document::make()->validate($doc);
     expect($permissiveResult->isValid())->toBeTrue();
 
     // 2. Conformance mode -> Invalid with step.parameter_in_valid and action.type_valid errors!
-    $conformanceResult = Document::create()
+    $conformanceResult = Document::make()
         ->withValidatorPolicy(ValidatorPolicy::default()->withConformance(true))
         ->validate($doc);
 
@@ -109,7 +109,7 @@ it('applies validator policy to demote errors to warnings during full validation
 
 it('configures validator policy through Document::withValidatorPolicy()', function (): void {
     $policy = ValidatorPolicy::default()->withSeverity('r.a', Severity::Warning);
-    $docFacade = Document::create()
+    $docFacade = Document::make()
         ->withRule(new RecordingRule())
         ->withValidatorPolicy($policy);
 

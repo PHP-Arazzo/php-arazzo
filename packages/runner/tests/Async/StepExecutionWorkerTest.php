@@ -154,7 +154,7 @@ function makeHandoffWorker(ArazzoDocument $document, WorkerHandoffExpressionReso
     $store = new InMemoryExecutionStore();
     $queue = new WorkerMockQueueDriver();
 
-    $executors = OperationExecutorRegistry::create();
+    $executors = OperationExecutorRegistry::make();
     $executors->register(new WorkerHandoffSuspendingExecutor());
 
     $ports = new AsyncPorts(

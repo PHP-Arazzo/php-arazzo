@@ -8,7 +8,7 @@ use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
 
 /**
- * Default in-process lock manager used by {@see AsyncRunner::create()}.
+ * Default in-process lock manager used by {@see AsyncRunner::make()}.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */

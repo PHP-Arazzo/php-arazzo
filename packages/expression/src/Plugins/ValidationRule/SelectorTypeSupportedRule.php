@@ -129,7 +129,7 @@ final class SelectorTypeSupportedRule implements ValidationRuleInterface
         // the JSONPath versions the bound evaluator implements; other selector
         // types treat the spec list as implemented.
         $jsonPathVersions = $this->supportedVersions
-            ?? ($this->selectorRegistry ?? SelectorPluginRegistry::create())->supportedVersions(ExpressionType::JsonPath);
+            ?? ($this->selectorRegistry ?? SelectorPluginRegistry::make())->supportedVersions(ExpressionType::JsonPath);
         $implemented = $s->type->value === 'jsonpath' ? $jsonPathVersions : $specVersions;
 
         if (!in_array($s->version, $implemented, true)) {

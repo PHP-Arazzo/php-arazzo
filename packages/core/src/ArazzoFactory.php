@@ -19,6 +19,10 @@ use Alama\Arazzo\Sources\SourcesInterface;
 /**
  * Immutable fluent factory that lazily constructs and memoizes the wired Arazzo
  * object graph without any DI container dependency.
+ *
+ * Use {@see Arazzo::make()} for standard auto-discovery of installed
+ * `#[AsProtocolPlugin]` packages, or construct `ArazzoFactory` directly for
+ * explicit zero-discovery wiring in DI containers and isolated tests.
  */
 final class ArazzoFactory
 {
@@ -110,7 +114,12 @@ final class ArazzoFactory
 
     public function document(): Document
     {
-        return $this->document ??= Document::create();
+        return $this->document ??= Document::make();
+    }
+
+    public function expression(): Expression
+    {
+        return $this->expression ??= Expression::make($this->observability->dispatcher);
     }
 
     public function sources(): SourcesInterface
@@ -141,11 +150,6 @@ final class ArazzoFactory
         );
     }
 
-    private function expression(): Expression
-    {
-        return $this->expression ??= Expression::create($this->observability->dispatcher);
-    }
-
     private function baseSources(): SourcesInterface
     {
         if ($this->baseSources !== null) {
@@ -156,7 +160,7 @@ final class ArazzoFactory
             return $this->baseSources = $this->customSources;
         }
 
-        $sources = Sources::create()->withHttpClient(
+        $sources = Sources::make()->withHttpClient(
             $this->transport->httpClient,
             $this->transport->requestFactory,
         );

@@ -42,7 +42,7 @@ final class CriterionEvaluatorRegistry
         }
     }
 
-    public static function create(?ExpressionInterface $expression = null): self
+    public static function make(?ExpressionInterface $expression = null): self
     {
         if ($expression === null) {
             throw RegistryInitializationException::missingExpression('CriterionEvaluatorRegistry');

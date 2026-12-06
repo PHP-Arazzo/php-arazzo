@@ -905,7 +905,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withExpressionPlugin(ExpressionEvaluatorPluginInterface $plugin): static`
 - `public function withSelectorPlugin(SelectorPluginInterface $plugin, ?ExpressionType $type = null): static`
 - `public function xpath(string $expression, mixed $data, ?string $version = null, ?array $namespaces = null, ): mixed`
-- `public static function create(?EventDispatcherInterface $eventDispatcher = null): self`
+- `public static function make(?EventDispatcherInterface $eventDispatcher = null): self`
 
 ### `Alama\Arazzo\Expression`
 
@@ -938,7 +938,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolve(CriterionType|SuccessCriterion $criterion): ?CriterionEvaluatorPluginInterface`
 - `public function snapshot(): self`
 - `public function withPlugin(CriterionEvaluatorPluginInterface $plugin): self`
-- `public static function create(?ExpressionInterface $expression = null): self`
+- `public static function make(?ExpressionInterface $expression = null): self`
 
 #### `ExpressionEvaluatorRegistry` class
 - `public function all(): array`
@@ -947,7 +947,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolve(Expression $expression): ?ExpressionEvaluatorPluginInterface`
 - `public function snapshot(): self`
 - `public function withPlugin(ExpressionEvaluatorPluginInterface $plugin): self`
-- `public static function create(?ExpressionInterface $expression = null): self`
+- `public static function make(?ExpressionInterface $expression = null): self`
 
 ### `Alama\Arazzo\Expression\Enum`
 
@@ -1034,7 +1034,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withNormalizer(SourceNormalizerInterface $normalizer): static`
 - `public function withPolicy(FetchPolicy $policy): static`
 - `public function withTracer(TracerInterface $tracer): static`
-- `public static function create(): self`
+- `public static function make(): self`
 
 #### `SourcesInterface` interface
 - `public function fetch(string $urlOrPath, string $basePath = ''): string;`
@@ -1136,7 +1136,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withDecodePolicy(DecodePolicy $policy): self`
 - `public function withRule(ValidationRuleInterface $rule): static`
 - `public function withValidatorPolicy(ValidatorPolicy $policy): static`
-- `public static function create(): self`
+- `public static function make(): self`
 
 ### `Alama\Arazzo\Document\Parser`
 
@@ -1181,7 +1181,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function get(string $code): ?ValidationRuleInterface`
 - `public function has(string $code): bool`
 - `public function register(ValidationRuleInterface $rule, ?ValidationPhase $phase = null): void`
-- `public static function create(): self`
+- `public static function make(): self`
 - `public static function reset(): void`
 
 ## engine
@@ -1248,7 +1248,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withPolicy(HttpPolicy $policy): self`
 - `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
 - `public function withTracer(TracerInterface $tracer): self`
-- `public static function create(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourceResolverInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
+- `public static function make(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourceResolverInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
 
 ### `Alama\Arazzo\Protocol\Http\Enum`
 
@@ -1391,7 +1391,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withQueueDriver(QueueDriverInterface $queueDriver): static`
 - `public function withStore(ExecutionStoreInterface $store): static`
 - `public function withTracer(TracerInterface $tracer): static`
-- `public static function create(): self`
+- `public static function make(): self`
 
 #### `AsyncRunnerInterface` interface
 - `public function handleStep(ExecuteStepJob $job): void;`
@@ -1436,7 +1436,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withLogger(LoggerInterface $logger): static`
 - `public function withPolicy(ExecutionPolicy $policy): static`
 - `public function withTracer(TracerInterface $tracer): static`
-- `public static function create(): self`
+- `public static function make(): self`
 
 #### `RunnerInterface` interface
 - `public function preflight(ArazzoDocument $document, ?string $workflowId = null, array $inputs = [], ?string $stepId = null, ): ValidationResult;`
@@ -1579,7 +1579,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolve(Step $step, ArazzoDocument $document, array $overrides = []): ?OperationExecutorPluginInterface`
 - `public function setSubWorkflow(OperationExecutorPluginInterface $executor): void`
 - `public function snapshot(array $overrides = []): self`
-- `public static function create(): self`
+- `public static function make(): self`
 
 ### `Alama\Arazzo\Runner\Store`
 
@@ -1605,8 +1605,8 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `Arazzo` class
 - `public static function __callStatic(string $method, array $arguments): mixed`
-- `public static function create(): ArazzoFactory`
 - `public static function getFacadeRoot(): ArazzoFactory`
+- `public static function make(): ArazzoFactory`
 - `public static function reset(): void`
 - `public static function swap(ArazzoFactory $factory): void`
 
@@ -1614,6 +1614,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function __construct(private readonly TransportContext $transport, private readonly ObservabilityContext $observability = new ObservabilityContext(), private readonly ?SourcesInterface $customSources = null, private readonly array $extensions = [], private readonly array $policies = [])`
 - `public function asyncRunner(): AsyncRunner`
 - `public function document(): Document`
+- `public function expression(): Expression`
 - `public function runner(): Runner`
 - `public function sources(): SourcesInterface`
 - `public function withObservability(ObservabilityContext $observability): self`

@@ -95,15 +95,15 @@ function runnerStubExecutor(int $status = 200, array $outputs = ['ok' => true]):
     };
 }
 
-it('creates a protocol-agnostic Runner implementing RunnerInterface via Runner::create()', function (): void {
-    $runner = Runner::create();
+it('creates a protocol-agnostic Runner implementing RunnerInterface via Runner::make()', function (): void {
+    $runner = Runner::make();
 
     expect($runner)->toBeInstanceOf(Runner::class)
         ->and($runner)->toBeInstanceOf(RunnerInterface::class);
 });
 
 it('runs a workflow via a per-instance executor without mutating the global registry', function (): void {
-    $base = Runner::create();
+    $base = Runner::make();
     $configured = $base->withExecutor(runnerStubExecutor(200, ['greeting' => 'hi']));
 
     expect($configured)->not->toBe($base);
@@ -117,11 +117,11 @@ it('runs a workflow via a per-instance executor without mutating the global regi
         ->and($result->isFailed())->toBeFalse()
         ->and($result->stepResults)->toHaveKey('s')
         ->and($result->stepResults['s']->outputs)->toBe(['greeting' => 'hi'])
-        ->and(OperationExecutorRegistry::create()->all())->toBe([]);
+        ->and(OperationExecutorRegistry::make()->all())->toBe([]);
 });
 
 it('throws UnknownWorkflowException extending RunnerException on unknown workflow id', function (): void {
-    Runner::create()->run(runnerTestDocument(), 'missing');
+    Runner::make()->run(runnerTestDocument(), 'missing');
 })->throws(UnknownWorkflowException::class, "Unknown workflow 'missing'.");
 
 it('validates workflow inputs schema during preflight even when no operation resolver is registered', function (): void {
@@ -132,7 +132,7 @@ it('validates workflow inputs schema during preflight even when no operation res
     ]);
 
     try {
-        Runner::create()
+        Runner::make()
             ->withExecutor(runnerStubExecutor())
             ->run($doc, 'w', ['userId' => 'not-an-int']);
         $this->fail('Expected PreflightFailureException');
@@ -149,7 +149,7 @@ it('skips preflight when disabled via ExecutionPolicy::default()->withPreflight(
         'properties' => ['userId' => ['type' => 'integer']],
     ]);
 
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor(runnerStubExecutor())
         ->withPolicy(ExecutionPolicy::default()->withPreflight(false))
         ->run($doc, 'w', []);
@@ -183,7 +183,7 @@ it('runs executor preflight when executors are registered', function (): void {
         }
     };
 
-    $validation = Runner::create()
+    $validation = Runner::make()
         ->withExecutor($unsupportedExecutor)
         ->preflight(runnerTestDocument());
 
@@ -257,7 +257,7 @@ it('emits public PSR-14 lifecycle events with injected PSR-20 clock timestamps, 
         $seen[] = [$event::class, $event->at];
     });
 
-    $result = Runner::create()
+    $result = Runner::make()
         ->withExecutor(runnerStubExecutor())
         ->withEventDispatcher($dispatcher)
         ->withClock($clock)
@@ -281,7 +281,7 @@ it('applies per-call ExecutionPolicy budgets on run()', function (): void {
         StepFactory::http('s2', null, new StepFlow(dependsOn: ['s1']), new StepIo(), 'op2'),
     ]);
 
-    Runner::create()
+    Runner::make()
         ->withExecutor(runnerStubExecutor())
         ->run($doc, 'w', [], ExecutionPolicy::default()->withMaxSteps(1));
 })->throws(StepBudgetExceededException::class);
@@ -337,7 +337,7 @@ it('scopes SourcePolicy strictly to its addressed source description without cro
         ->withServer('https://pay.internal')
         ->withCredential('api_key', Credential::apiKey('PAY-KEY'));
 
-    Runner::create()
+    Runner::make()
         ->withExecutor($executor)
         ->run(
             $doc,
@@ -363,7 +363,7 @@ it('rejects unknown, dotted, or arazzo-type source policy keys fail-fast before 
         ],
     );
 
-    $runner = Runner::create()->withExecutor(runnerStubExecutor());
+    $runner = Runner::make()->withExecutor(runnerStubExecutor());
 
     expect(fn () => $runner->run($doc, 'w', [], ExecutionPolicy::default()->withSourcePolicy('ghost', SourcePolicy::default())))
         ->toThrow(InvalidSourcePolicyException::class);

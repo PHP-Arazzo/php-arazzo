@@ -21,7 +21,7 @@ function valueContext(?string $stepId = null): EvaluationContext
 
 function valueEngine(): Expression
 {
-    return Expression::create();
+    return Expression::make();
 }
 
 it('passes non-string, non-expression values straight through', function (): void {

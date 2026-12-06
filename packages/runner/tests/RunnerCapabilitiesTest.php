@@ -32,9 +32,9 @@ function runnerWithHttpFake(): RunnerInterface
         }
     };
 
-    $http = HttpProtocol::create($client, new HttpFactory());
+    $http = HttpProtocol::make($client, new HttpFactory());
 
-    return Runner::create()
+    return Runner::make()
         ->withExecutor($http->executor(strictValidation: false));
 }
 

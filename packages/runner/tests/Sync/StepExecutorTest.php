@@ -66,7 +66,7 @@ function createMockDocumentResolver(): OpenApiOperationResolver
 }
 
 it('throws ExecutionException when no OperationExecutorPluginInterface supports the step', function (): void {
-    $executor = new StepExecutor(Expression::create());
+    $executor = new StepExecutor(Expression::make());
     $step = StepFactory::http('orphan-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -98,7 +98,7 @@ it('throws ExecutionException when a plugin returns a suspended outcome in sync 
         }
     };
 
-    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::make(), localExecutors: [$plugin]);
     $step = StepFactory::http('wait-step', null, new StepFlow(), new StepIo(), 'op');
 
     $executor->execute($step, new WorkflowContext('def-1'), createTestDocument());
@@ -130,7 +130,7 @@ it('evaluates declared step outputs when a custom plugin returns only a response
         }
     };
 
-    $executor = new StepExecutor(Expression::create(), localExecutors: [$plugin]);
+    $executor = new StepExecutor(Expression::make(), localExecutors: [$plugin]);
     $step = StepFactory::http(
         'get-item',
         null,
@@ -162,7 +162,7 @@ it('validates response schema through HttpStepExecutor when strict validation is
         return new Response(200, ['Content-Type' => 'application/json'], '{"bad": true}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(strictValidation: true), new StepIo(), 'op');
@@ -190,7 +190,7 @@ it('skips response schema validation when configured off globally and locally on
         return new Response(200, [], '{"bad": true}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor($openApiExecutor, createMockDocumentResolver(), $engine, $outputExtractor, $validator, strictDefault: false);
     $executor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
     $step = StepFactory::http('test-step', null, new StepFlow(), new StepIo(), 'op');
@@ -214,7 +214,7 @@ it('injects the Idempotency-Key header through HttpStepExecutor when enabled', f
         return new Response(200, [], '{}');
     });
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $httpPlugin = new HttpStepExecutor(
         openApiExecutor: $openApiExecutor,
         operationResolver: createMockDocumentResolver(),

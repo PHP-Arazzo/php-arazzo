@@ -173,7 +173,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
 
         $uriFactory = $this->uriFactory ?? throw ExecutionException::messageFactoryMissing($step->stepId);
 
-        $resolver = $this->operationResolver ??= AsyncApiOperationResolver::create();
+        $resolver = $this->operationResolver ??= AsyncApiOperationResolver::make();
 
         try {
             $targetUrl = $resolver->resolveTargetUrl($step, $context, $document);
@@ -198,7 +198,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
     {
         $channelPath = (string) $step->target->channelPath;
 
-        $resolver = $this->operationResolver ??= AsyncApiOperationResolver::create();
+        $resolver = $this->operationResolver ??= AsyncApiOperationResolver::make();
 
         try {
             return $resolver->resolveTargetUrl($step, $context, $document);

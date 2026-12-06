@@ -30,7 +30,7 @@ final class OperationExecutorRegistry
 
     private function __construct() {}
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

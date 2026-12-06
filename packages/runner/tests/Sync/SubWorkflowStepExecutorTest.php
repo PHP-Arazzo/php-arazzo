@@ -58,7 +58,7 @@ function nestedExecutorDocument(): ArazzoDocument
 it('supports steps targeting a workflowId and not plain operation steps', function (): void {
     $executor = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
-        Expression::create(),
+        Expression::make(),
     );
 
     $document = nestedExecutorDocument();
@@ -82,7 +82,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
         })
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Succeeded, ['name' => 'user-42'], []));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::make());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();
@@ -101,7 +101,7 @@ it('executes the child workflow and surfaces its outputs as step outputs', funct
 });
 
 it('throws a typed error when the target workflow does not exist', function (): void {
-    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), Expression::create());
+    $executor = new SubWorkflowStepExecutor(Mockery::mock(WorkflowExecutor::class), Expression::make());
 
     $document = nestedExecutorDocument();
     $orphan = StepFactory::workflow('ghost', null, new StepFlow(), new StepIo(), 'missing-wf');
@@ -115,7 +115,7 @@ it('propagates child workflow failure on the step outcome', function (): void {
         ->once()
         ->andReturn(new WorkflowExecutionResult('fetch-user', ExecutionStatus::Failed, [], []));
 
-    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::create());
+    $executor = new SubWorkflowStepExecutor($childExecutor, Expression::make());
 
     $document = nestedExecutorDocument();
     $step = $document->firstWorkflow()->firstStep();

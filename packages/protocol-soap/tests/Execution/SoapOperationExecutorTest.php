@@ -365,7 +365,7 @@ it('forwards $document when resolving XPath payload replacements in SoapRequestB
     $builder = new SoapRequestBuilder(
         requestFactory: $psr17,
         streamFactory: $psr17,
-        expression: ExpressionFacade::create(),
+        expression: ExpressionFacade::make(),
         replacementResolver: new XPathReplacementTargetResolver(),
     );
 

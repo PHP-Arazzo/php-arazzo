@@ -34,7 +34,7 @@ function segments(array $pairs): array
 
 function grammarInterpolator(): StringInterpolator
 {
-    return new StringInterpolator(Expression::create());
+    return new StringInterpolator(Expression::make());
 }
 
 it('interpolates multiple expressions in a string', function () {
@@ -203,7 +203,7 @@ it('forwards $document so {$self} and {$sourceDescriptions.*} interpolate proper
         self: 'https://example.com/workflows/pets.arazzo.yaml',
     );
     $evalContext = new EvaluationContext(new WorkflowContext('wf1', ['id' => 7]), 'step1', $document);
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->interpolate('self={$self} url={$sourceDescriptions.petstore.url} type={$sourceDescriptions.petstore.type}', $evalContext))
         ->toBe('self=https://example.com/workflows/pets.arazzo.yaml url=https://petstore.example.com/openapi.yaml type=openapi')

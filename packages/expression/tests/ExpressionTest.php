@@ -15,13 +15,13 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Expression;
 
 it('implements ExpressionInterface', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine)->toBeInstanceOf(ExpressionInterface::class);
 });
 
 it('parses valid and invalid expressions', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->parseExpression('$inputs.userId'))
         ->toBeNull()
@@ -30,7 +30,7 @@ it('parses valid and invalid expressions', function () {
 });
 
 it('projects expression references statically', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $ref = $engine->expressionReferences('$inputs.userId');
     expect($ref)->toBeInstanceOf(ExpressionReference::class)
@@ -52,7 +52,7 @@ it('declares evaluate, evaluateSelector, evaluateRawSelector, xpath and jsonPath
 });
 
 it('evaluates expressions through the public face', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = new EvaluationContext((new WorkflowContext('def_1'))->withStepResponse('step1', [
         'statusCode' => 201,
         'body' => ['userId' => 'user-123'],
@@ -63,7 +63,7 @@ it('evaluates expressions through the public face', function () {
 });
 
 it('evaluates raw jsonpath queries through the public face', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->jsonPath('$.store.book[1].title', [
         'store' => ['book' => [
@@ -73,14 +73,14 @@ it('evaluates raw jsonpath queries through the public face', function () {
 });
 
 it('creates an engine via create() static factory', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine)->toBeInstanceOf(ExpressionInterface::class)
         ->and($engine)->toBeInstanceOf(Expression::class);
 });
 
 it('evaluates xpath queries through the public face', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->supportedSelectorVersions(ExpressionType::XPath))->toBe(['xpath-10', 'xpath-31']);
     expect($engine->xpath('/root/user/name', '<root><user><name>Ada</name></user></root>', 'xpath-10'))->toBe('Ada');
@@ -88,7 +88,7 @@ it('evaluates xpath queries through the public face', function () {
 });
 
 it('evaluates raw selectors through the public face', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     expect($engine->evaluateRawSelector(ExpressionType::JsonPath, '$.name', ['name' => 'Ada']))->toBe('Ada');
 });
@@ -104,7 +104,7 @@ it('exposes immutable InterpolationPolicy following the *Policy standard', funct
 });
 
 it('evaluates selectors through the public face', function () {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $context = (new WorkflowContext('test'))->withStepResponse('step1', [
         'statusCode' => 200,
         'headers' => [],

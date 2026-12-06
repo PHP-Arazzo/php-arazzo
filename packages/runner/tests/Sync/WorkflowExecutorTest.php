@@ -498,8 +498,8 @@ it('executes a workflow end-to-end', function () {
             return new SourceDocument($description->name, $description->type, $description->url, $json);
         }
     };
-    $engine = Expression::create();
-    $operations = OpenApiOperationResolver::create(new Sources($sourceResolver));
+    $engine = Expression::make();
+    $operations = OpenApiOperationResolver::make(new Sources($sourceResolver));
     $outputExtractor = new StepOutputExtractor($operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($operations);
 

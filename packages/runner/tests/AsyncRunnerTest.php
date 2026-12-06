@@ -68,7 +68,7 @@ function asyncStubExecutor(): OperationExecutorPluginInterface
 }
 
 it('creates an immutable AsyncRunner implementing AsyncRunnerInterface with in-memory defaults', function (): void {
-    $base = AsyncRunner::create();
+    $base = AsyncRunner::make();
     $withQueue = $base->withQueueDriver(new SyncQueueDriver());
 
     expect($base)->toBeInstanceOf(AsyncRunnerInterface::class)
@@ -79,7 +79,7 @@ it('starts, drains queued ExecuteStepJobs, and completes an execution end-to-end
     $queue = new SyncQueueDriver();
     $store = new InMemoryExecutionStore();
 
-    $runner = AsyncRunner::create()
+    $runner = AsyncRunner::make()
         ->withStore($store)
         ->withQueueDriver($queue)
         ->withExecutor(asyncStubExecutor());
@@ -114,7 +114,7 @@ it('resumes a persisted execution from the next incomplete step', function (): v
         'components' => [],
     ]);
 
-    $runner = AsyncRunner::create()
+    $runner = AsyncRunner::make()
         ->withStore($store)
         ->withDefinitions($definitions)
         ->withQueueDriver($queue)
@@ -133,5 +133,5 @@ it('resumes a persisted execution from the next incomplete step', function (): v
 });
 
 it('throws UnknownWorkflowException when starting an unknown workflow', function (): void {
-    AsyncRunner::create()->start(asyncRunnerDocument(), 'does-not-exist');
+    AsyncRunner::make()->start(asyncRunnerDocument(), 'does-not-exist');
 })->throws(UnknownWorkflowException::class, "Unknown workflow 'does-not-exist'.");

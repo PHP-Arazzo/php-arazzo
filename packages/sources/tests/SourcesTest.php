@@ -35,7 +35,7 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 
 it('creates a Sources instance implementing SourcesInterface', function (): void {
-    $sources = Sources::create();
+    $sources = Sources::make();
 
     expect($sources)->toBeInstanceOf(SourcesInterface::class)
         ->and($sources)->toBeInstanceOf(Sources::class);
@@ -45,7 +45,7 @@ it('resolves a local source description into a SourceDocument', function (): voi
     $file = __DIR__.'/fixtures/document/openapi30.yaml';
     $source = new SourceDescription('petstore', $file, SourceType::Openapi);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $doc = $sources->resolve($source, __DIR__);
 
     expect($doc)->toBeInstanceOf(SourceDocument::class)
@@ -68,7 +68,7 @@ it('normalizes sources declared by an ArazzoDocument into a ResolvedOperationCol
         specificationExtensions: [],
     );
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $operations = $sources->normalizeSources($arazzoDoc, __DIR__);
 
     expect($operations)->toBeInstanceOf(ResolvedOperationCollection::class)
@@ -90,7 +90,7 @@ it('derives KnownOperations suitable for Rule 03 validation', function (): void 
         specificationExtensions: [],
     );
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $known = $sources->knownOperations($arazzoDoc, __DIR__);
 
     expect($known)->toBeInstanceOf(KnownOperations::class)
@@ -110,7 +110,7 @@ it('infers OpenAPI source type from content when type is null and derives KnownO
         specificationExtensions: [],
     );
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $known = $sources->knownOperations($arazzoDoc, __DIR__);
 
     expect($known)->toBeInstanceOf(KnownOperations::class)
@@ -120,7 +120,7 @@ it('infers OpenAPI source type from content when type is null and derives KnownO
 });
 
 it('supports immutable rebinding of HTTP client and fetchers', function (): void {
-    $sources = Sources::create();
+    $sources = Sources::make();
 
     $mockClient = new Client();
     $bound = $sources->withHttpClient($mockClient);
@@ -142,7 +142,7 @@ it('supports immutable rebinding of HTTP client and fetchers', function (): void
 });
 
 it('supports immutable addition of custom source normalizers', function (): void {
-    $sources = Sources::create();
+    $sources = Sources::make();
 
     $customNormalizer = new class() implements SourceNormalizerInterface
     {
@@ -176,7 +176,7 @@ it('skips unresolvable sources gracefully in normalizeSources per R5', function 
         specificationExtensions: [],
     );
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $operations = $sources->normalizeSources($arazzoDoc, __DIR__);
 
     expect($operations)->toBeInstanceOf(ResolvedOperationCollection::class)
@@ -186,7 +186,7 @@ it('skips unresolvable sources gracefully in normalizeSources per R5', function 
 it('throws SourceFetchException when resolving an unknown scheme directly', function (): void {
     $source = new SourceDescription('bad', 'unknown://foo.bar', SourceType::Openapi);
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $sources->resolve($source);
 })->throws(SourceFetchException::class);
 
@@ -197,7 +197,7 @@ it('immutably seeds in-memory documents via withDocument() and preserves them ac
         'paths' => [],
     ]);
 
-    $base = Sources::create();
+    $base = Sources::make();
     $withDoc = $base->withDocument($seeded);
     $rebound = $withDoc->withHttpClient(new Client());
 
@@ -221,7 +221,7 @@ it('resolves by identity when seeded document has selfUri (S2)', function (): vo
         selfUri: 'https://specs.example.com/canonical-openapi.json',
     );
 
-    $sources = Sources::create()->withDocument($seeded);
+    $sources = Sources::make()->withDocument($seeded);
 
     // Source description specifies canonical self URL under different name
     $desc = new SourceDescription('aliased', 'https://specs.example.com/canonical-openapi.json', SourceType::Openapi);
@@ -244,7 +244,7 @@ it('uses document $self as base URI when normalizing sources (S4)', function ():
         self: 'file:///'.ltrim(str_replace('\\', '/', __DIR__), '/').'/fixtures/document/workflow.arazzo.yaml',
     );
 
-    $sources = Sources::create();
+    $sources = Sources::make();
     $operations = $sources->normalizeSources($arazzoDoc, '/nonexistent/fallback');
 
     expect(count($operations))->toBeGreaterThan(0)
@@ -295,7 +295,7 @@ it('normalizes raw non-JSON/YAML protocol sources via Sources::fetch() and per-i
         specificationExtensions: [],
     );
 
-    $baseSources = Sources::create()->withFetcher('https', $fetcher);
+    $baseSources = Sources::make()->withFetcher('https', $fetcher);
     expect(count($baseSources->normalizeSources($arazzoDoc)))->toBe(0);
 
     $withWsdl = $baseSources->withNormalizer($wsdlNormalizer);
@@ -357,7 +357,7 @@ it('enforces FetchPolicy allowedSchemes, maxBytes, and strictReachability while 
         }
     };
 
-    $sources = Sources::create()
+    $sources = Sources::make()
         ->withLogger($logger)
         ->withTracer($tracer)
         ->withHttpClient($httpClient)
@@ -374,7 +374,7 @@ it('enforces FetchPolicy allowedSchemes, maxBytes, and strictReachability while 
         ->toThrow(SourceFetchException::class, "Scheme 'http' is disallowed by FetchPolicy");
 
     // Local file maxBytes enforcement via DecodePolicy synced from FetchPolicy
-    $tinyPolicySources = Sources::create()
+    $tinyPolicySources = Sources::make()
         ->withLogger($logger)
         ->withPolicy(FetchPolicy::default()->withMaxBytes(10));
     expect(fn () => $tinyPolicySources->resolve(new SourceDescription('petstore', __DIR__.'/fixtures/document/openapi30.yaml', SourceType::Openapi)))
@@ -390,7 +390,7 @@ it('enforces FetchPolicy allowedSchemes, maxBytes, and strictReachability while 
         specificationExtensions: [],
     );
 
-    $strictSources = Sources::create()
+    $strictSources = Sources::make()
         ->withLogger($logger)
         ->withPolicy(FetchPolicy::default()->withStrictReachability());
 
@@ -413,7 +413,7 @@ it('preserves custom http fetcher across subsequent withPolicy/withLogger/withTr
         }
     };
 
-    $sources = Sources::create()
+    $sources = Sources::make()
         ->withFetcher('https', $customHttpFetcher)
         ->withPolicy(FetchPolicy::default()->withTimeout(3.0))
         ->withLogger(new NullLogger())
@@ -464,11 +464,11 @@ it('preserves custom http fetcher across subsequent withPolicy/withLogger/withTr
         components: new Components([], [], [], []),
         specificationExtensions: [],
     );
-    expect(count(Sources::create()->normalizeSources($arazzoOnly)))->toBe(0);
+    expect(count(Sources::make()->normalizeSources($arazzoOnly)))->toBe(0);
 });
 
 it('fetches raw source content relative to basePath and enforces FetchPolicy allowedSchemes', function (): void {
-    $sources = Sources::create();
+    $sources = Sources::make();
     $raw = $sources->fetch('fixtures/document/openapi30.yaml', __DIR__);
 
     expect($raw)->toContain('openapi:');

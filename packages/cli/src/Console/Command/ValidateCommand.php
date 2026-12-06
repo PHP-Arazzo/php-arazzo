@@ -88,7 +88,7 @@ final class ValidateCommand extends Command
         /** @var string $file */
         $file = $input->getArgument('file');
 
-        $app = $this->arazzo ?? Arazzo::create();
+        $app = $this->arazzo ?? Arazzo::make();
 
         try {
             $document = $app->document()->load($file);

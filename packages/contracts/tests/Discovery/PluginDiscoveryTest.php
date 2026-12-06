@@ -15,13 +15,13 @@ use RuntimeException;
 final class ZeroArgPlugin {}
 
 #[AsValidationRulePlugin(ValidationPhase::Schema)]
-final class StaticCreatePlugin
+final class StaticMakePlugin
 {
     public function __construct(public readonly string $source) {}
 
-    public static function create(): self
+    public static function make(): self
     {
-        return new self('from-create');
+        return new self('from-make');
     }
 }
 
@@ -50,15 +50,15 @@ it('discovers plugins declared in installed packages composer.json plugin direct
         ->and(class_exists('Alama\\Arazzo\\Contracts\\Attributes\\AsSourceNormalizerPlugin'))->toBeFalse();
 });
 
-it('filters override classes by attribute and instantiates stateless plugins via new or static create()', function (): void {
+it('filters override classes by attribute and instantiates stateless plugins via new or static make()', function (): void {
     PluginDiscovery::overrideClasses([
         ZeroArgPlugin::class,
-        StaticCreatePlugin::class,
+        StaticMakePlugin::class,
         DiBoundExecutorPlugin::class,
     ]);
 
     expect(PluginDiscovery::classesWith(AsValidationRulePlugin::class))
-        ->toBe([ZeroArgPlugin::class, StaticCreatePlugin::class])
+        ->toBe([ZeroArgPlugin::class, StaticMakePlugin::class])
         ->and(PluginDiscovery::classesWith(AsProtocolPlugin::class))
         ->toBe([DiBoundExecutorPlugin::class]);
 
@@ -66,11 +66,11 @@ it('filters override classes by attribute and instantiates stateless plugins via
 
     expect($instances)->toHaveCount(2)
         ->and($instances[0])->toBeInstanceOf(ZeroArgPlugin::class)
-        ->and($instances[1])->toBeInstanceOf(StaticCreatePlugin::class)
-        ->and($instances[1]->source)->toBe('from-create');
+        ->and($instances[1])->toBeInstanceOf(StaticMakePlugin::class)
+        ->and($instances[1]->source)->toBe('from-make');
 });
 
-it('throws loudly when a stateless plugin requires constructor arguments without defaults or create()', function (): void {
+it('throws loudly when a stateless plugin requires constructor arguments without defaults or make()', function (): void {
     PluginDiscovery::overrideClasses([RequiredDependencyPlugin::class]);
 
     expect(fn () => PluginDiscovery::instantiate(AsValidationRulePlugin::class))

@@ -54,8 +54,8 @@ function assemblerStubPlugin(string $pluginName): OperationExecutorPluginInterfa
 
 it('assembles a StepExecutionWorker and CorrelationResumer from AsyncConfig defaults', function (): void {
     $assembler = new AsyncExecutionGraphAssembler(
-        Document::create(),
-        Expression::create(),
+        Document::make(),
+        Expression::make(),
         AsyncConfig::defaults(),
     );
 
@@ -64,7 +64,7 @@ it('assembles a StepExecutionWorker and CorrelationResumer from AsyncConfig defa
 });
 
 it('builds an isolated per-instance executor registry without reading global state', function (): void {
-    $unrelated = OperationExecutorRegistry::create();
+    $unrelated = OperationExecutorRegistry::make();
     $unrelated->register(assemblerStubPlugin('unrelated-http'));
 
     $localOverride = assemblerStubPlugin('local-custom');
@@ -73,8 +73,8 @@ it('builds an isolated per-instance executor registry without reading global sta
     );
 
     $assembler = new AsyncExecutionGraphAssembler(
-        Document::create(),
-        Expression::create(),
+        Document::make(),
+        Expression::make(),
         $config,
     );
 
@@ -82,5 +82,5 @@ it('builds an isolated per-instance executor registry without reading global sta
 
     expect($worker)->toBeInstanceOf(StepExecutionWorker::class)
         ->and($unrelated->all())->toHaveCount(1)
-        ->and(OperationExecutorRegistry::create()->all())->toBe([]);
+        ->and(OperationExecutorRegistry::make()->all())->toBe([]);
 });

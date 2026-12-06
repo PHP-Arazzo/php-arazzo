@@ -11,7 +11,7 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1395 | 0 | 21 | 1.00 |  |
+| `cli:Console` | 15 | 1396 | 0 | 21 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
@@ -22,14 +22,14 @@ targets. Regenerated before every commit.
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
-| `contracts:Interfaces` | 23 | 689 | 38 | 7 | 0.16 |  |
+| `contracts:Interfaces` | 23 | 689 | 37 | 7 | 0.16 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
 | `contracts:Spec` | 61 | 2953 | 48 | 2 | 0.04 |  |
 | `contracts:State` | 4 | 1238 | 16 | 2 | 0.11 |  |
 | `contracts:Support` | 5 | 180 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
-| `(core root)` | 3 | 328 | 1 | 8 | 0.89 |  |
+| `(core root)` | 3 | 328 | 1 | 7 | 0.88 |  |
 | `document:Parser` | 31 | 2451 | 4 | 2 | 0.33 |  |
 | `document:Plugins` | 55 | 3399 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1910**
+Total cross-module edges: **1912**
 
 ## Most entangled module pairs
 

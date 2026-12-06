@@ -42,12 +42,12 @@ final readonly class Runner implements RunnerInterface
         ?ExpressionInterface $expression = null,
         ?RunnerOptions $options = null,
     ) {
-        $this->document = $document ?? Document::create();
-        $this->expression = $expression ?? Expression::create();
+        $this->document = $document ?? Document::make();
+        $this->expression = $expression ?? Expression::make();
         $this->options = $options ?? new RunnerOptions();
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

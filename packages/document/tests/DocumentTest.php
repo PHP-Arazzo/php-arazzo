@@ -15,7 +15,7 @@ use Alama\Arazzo\Document\Parser\Exceptions\LoaderException;
 
 function createDocument(): Document
 {
-    return Document::create();
+    return Document::make();
 }
 
 it('loads and parses from YAML string via loadFromYaml', function (): void {

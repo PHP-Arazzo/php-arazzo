@@ -54,7 +54,7 @@ function createTestSingleStepRunner(array &$executedSteps): Runner
         }
     };
 
-    return Runner::create()->withExecutor($executor);
+    return Runner::make()->withExecutor($executor);
 }
 
 function singleStepFixtureDocument(): ArazzoDocument

@@ -10,14 +10,14 @@ use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 it('returns isolated per-instance registries from create()', function (): void {
-    $instance1 = SelectorPluginRegistry::create();
-    $instance2 = SelectorPluginRegistry::create();
+    $instance1 = SelectorPluginRegistry::make();
+    $instance2 = SelectorPluginRegistry::make();
 
     expect($instance1)->not->toBe($instance2);
 });
 
 it('pre-populates default plugins on creation', function (): void {
-    $registry = SelectorPluginRegistry::create();
+    $registry = SelectorPluginRegistry::make();
 
     expect($registry->has(ExpressionType::JsonPath))->toBeTrue()
         ->and($registry->has(ExpressionType::JsonPointer))->toBeTrue()
@@ -25,7 +25,7 @@ it('pre-populates default plugins on creation', function (): void {
 });
 
 it('isolates immutable copies via withPlugin() and snapshot()', function (): void {
-    $base = SelectorPluginRegistry::create();
+    $base = SelectorPluginRegistry::make();
     $customPlugin = new class() implements SelectorPluginInterface
     {
         public function supports(ExpressionType $type): bool
@@ -53,7 +53,7 @@ it('isolates immutable copies via withPlugin() and snapshot()', function (): voi
 });
 
 it('registers custom plugins with explicit ExpressionType (last-registered wins)', function (): void {
-    $registry = SelectorPluginRegistry::create();
+    $registry = SelectorPluginRegistry::make();
     $customPlugin = new class() implements SelectorPluginInterface
     {
         public function supports(ExpressionType $type): bool
@@ -78,7 +78,7 @@ it('registers custom plugins with explicit ExpressionType (last-registered wins)
 });
 
 it('registers plugins via #[AsSelectorPlugin] attribute (last-registered wins)', function (): void {
-    $registry = SelectorPluginRegistry::create();
+    $registry = SelectorPluginRegistry::make();
 
     $attributedPlugin = new #[AsSelectorPlugin(ExpressionType::JsonPath)] class() implements SelectorPluginInterface
     {

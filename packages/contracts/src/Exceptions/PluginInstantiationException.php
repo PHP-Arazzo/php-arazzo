@@ -21,7 +21,7 @@ final class PluginInstantiationException extends ArazzoException
     {
         return new self(
             "Plugin '{$class}' decorated with #[{$attributeClass}] cannot be auto-instantiated: "
-            .'constructor requires arguments without defaults and no zero-arg static create() factory exists.',
+            .'constructor requires arguments without defaults and no zero-arg static make() factory exists.',
             '',
             'plugin.unresolvable_constructor_arguments',
         );

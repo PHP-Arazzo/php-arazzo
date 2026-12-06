@@ -17,7 +17,7 @@ final readonly class DefaultNormalizers
     /**
      * @return array<string, SourceNormalizerInterface>
      */
-    public static function create(): array
+    public static function make(): array
     {
         return [
             SourceType::Openapi->value => new OpenApiSourceNormalizer(),

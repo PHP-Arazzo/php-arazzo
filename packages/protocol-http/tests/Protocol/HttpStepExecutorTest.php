@@ -212,7 +212,7 @@ it('validates response schema and fails fast on failure', function (): void {
     $executor = new HttpStepExecutor(
         $openApiExecutor,
         createMockDocumentResolver(),
-        Expression::create(),
+        Expression::make(),
         $outputExtractor,
         $validator,
         true, // strict default
@@ -255,7 +255,7 @@ it('validates response schema by default when the step does not opt out', functi
     $executor = new HttpStepExecutor(
         $openApiExecutor,
         createMockDocumentResolver(),
-        Expression::create(),
+        Expression::make(),
         $outputExtractor,
         $validator,
     );

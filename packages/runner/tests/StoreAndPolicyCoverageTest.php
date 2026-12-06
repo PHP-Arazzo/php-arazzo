@@ -98,7 +98,7 @@ it('covers InMemoryLockManager tryAcquire and release', function (): void {
 });
 
 it('extracts Selector, JSONPath, runtime Expression, and literal outputs via EvaluationOutputExtractor', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $extractor = new EvaluationOutputExtractor($engine);
 
     $step = new Step(
@@ -217,11 +217,11 @@ it('covers Runner::preflight() with workflowId inputs schema validation', functi
         [],
     );
 
-    $ok = Runner::create()->preflight($doc, 'wf', ['name' => 'alice']);
+    $ok = Runner::make()->preflight($doc, 'wf', ['name' => 'alice']);
     expect($ok->isValid())->toBeTrue()
         ->and($ok->inputs['limit'])->toBe(10);
 
-    $bad = Runner::create()->preflight($doc, 'wf', []);
+    $bad = Runner::make()->preflight($doc, 'wf', []);
     expect($bad->isValid())->toBeFalse();
 });
 
@@ -252,7 +252,7 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
     $definitions = new InMemoryDefinitionStore();
     $defId = $definitions->save($doc, 'pinned-v1');
     $queue = new SyncQueueDriver();
-    $engine = Expression::create();
+    $engine = Expression::make();
 
     $failingPreflightExecutor = new class() implements OperationExecutorPluginInterface
     {
@@ -279,7 +279,7 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
         }
     };
 
-    $async = AsyncRunner::create()
+    $async = AsyncRunner::make()
         ->withStore($store)
         ->withDefinitions($definitions)
         ->withQueueDriver($queue)
@@ -347,7 +347,7 @@ it('covers all AsyncRunner builders, preflight failure, missing-state resume, an
 it('exposes SubWorkflowStepExecutor metadata and preflights target workflow existence', function (): void {
     $sub = new SubWorkflowStepExecutor(
         Mockery::mock(WorkflowExecutor::class),
-        Expression::create(),
+        Expression::make(),
     );
 
     $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [], new Components([], [], [], []), []);

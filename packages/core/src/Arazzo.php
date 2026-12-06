@@ -9,9 +9,10 @@ use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Discovery\PluginDiscovery;
-use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
-use Alama\Arazzo\Runner\AsyncRunnerInterface;
-use Alama\Arazzo\Runner\RunnerInterface;
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Runner\AsyncRunner;
+use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Sources\SourcesInterface;
 use BadMethodCallException;
 use GuzzleHttp\Client;
@@ -26,20 +27,21 @@ use GuzzleHttp\Psr7\HttpFactory;
  * @method static ArazzoFactory withObservability(ObservabilityContext $observability)
  * @method static ArazzoFactory withProtocolPolicy(object $policy)
  * @method static ArazzoFactory withSources(SourcesInterface $sources)
- * @method static DocumentInterface document()
+ * @method static Document document()
+ * @method static Expression expression()
  * @method static SourcesInterface sources()
- * @method static RunnerInterface runner()
- * @method static AsyncRunnerInterface asyncRunner()
+ * @method static Runner runner()
+ * @method static AsyncRunner asyncRunner()
  */
 final class Arazzo
 {
     private static ?ArazzoFactory $instance = null;
 
-    public static function create(): ArazzoFactory
+    public static function make(): ArazzoFactory
     {
         return new ArazzoFactory(
             transport: TransportContext::fromPsrClient(new Client(), new HttpFactory()),
-            observability: ObservabilityContext::create(),
+            observability: ObservabilityContext::make(),
             customSources: null,
             extensions: array_values(array_filter(
                 PluginDiscovery::instantiate(AsProtocolPlugin::class),
@@ -51,7 +53,7 @@ final class Arazzo
 
     public static function getFacadeRoot(): ArazzoFactory
     {
-        return self::$instance ??= self::create();
+        return self::$instance ??= self::make();
     }
 
     public static function swap(ArazzoFactory $factory): void

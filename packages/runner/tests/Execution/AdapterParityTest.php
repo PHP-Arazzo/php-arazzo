@@ -60,7 +60,7 @@ function parityFixtures(): array
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 99])));
     $httpClient->enqueue(new Response(201, [], json_encode(['rideId' => 100])));
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $sources = new Sources(new class() implements SourceResolver
     {
         public function resolve(SourceDescription $description, string $basePath): SourceDocument
@@ -74,7 +74,7 @@ function parityFixtures(): array
         }
     });
 
-    $http = HttpProtocol::create($httpClient, new HttpFactory(), $sources, $engine, Expression::create());
+    $http = HttpProtocol::make($httpClient, new HttpFactory(), $sources, $engine, Expression::make());
 
     return [$document, $http->executor(strictValidation: false)];
 }
@@ -83,7 +83,7 @@ it('sync and queue-driven adapters agree on terminal status and step spend', fun
     [$document, $httpExecutor] = parityFixtures();
 
     // --- synchronous adapter ---
-    $syncResult = Runner::create()
+    $syncResult = Runner::make()
         ->withExecutor($httpExecutor)
         ->run($document, 'parity_wf', []);
 

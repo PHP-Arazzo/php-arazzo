@@ -32,9 +32,9 @@ final class RunExecutor
     public function execute(
         InputInterface $input,
         OutputInterface $output,
+        ArazzoFactory $arazzo,
         ?RunnerInterface $runner = null,
         ?DocumentInterface $document = null,
-        ?ArazzoFactory $arazzo = null,
     ): int {
         /** @var string|null $stepId */
         $stepId = $input->getOption('step');
@@ -46,7 +46,7 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
-        $app = $arazzo ?? arazzo();
+        $app = $arazzo;
         $documentFacade = $document ?? $app->document();
         /** @var string $file */
         $file = $input->getArgument('file');

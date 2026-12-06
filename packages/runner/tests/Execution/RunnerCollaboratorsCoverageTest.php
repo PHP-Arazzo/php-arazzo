@@ -109,7 +109,7 @@ it('falls through when WorkflowEngine encounters an unrecognized custom SuccessA
     $workflow = new Workflow('wf1', null, null, null, [], [$step], [], [], [], []);
     $document = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$workflow], new Components([], [], [], []), []);
 
-    $engine = new WorkflowEngine(Expression::create());
+    $engine = new WorkflowEngine(Expression::make());
     $state = ExecutionState::start('exec-1', 'def-1', 'wf1');
 
     $transition = $engine->transition($document, $workflow, $step, $state, criteriaMet: true);
@@ -148,7 +148,7 @@ it('switches active workflow on cross-workflow goto and throws UnknownWorkflowEx
     $wf2 = new Workflow('wf2', null, null, null, [], [$step2], [], [], [], []);
     $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$wf1, $wf2], new Components([], [], [], []), []);
 
-    $eval = Expression::create();
+    $eval = Expression::make();
     $executor = new WorkflowExecutor(
         new StepExecutor($eval, localExecutors: [makeStaticPlugin(200)]),
         new WorkflowEngine($eval),
@@ -188,7 +188,7 @@ it('replays prior step attempt counts when hydrating state in WorkerStateSynchro
 });
 
 it('handles terminal failure, workflow-only goto, and unknown follow-up workflow in StepExecutionWorker', function (): void {
-    $eval = Expression::create();
+    $eval = Expression::make();
     $queue = new class() implements QueueDriverInterface
     {
         /** @var list<ExecuteStepJob> */
@@ -217,7 +217,7 @@ it('handles terminal failure, workflow-only goto, and unknown follow-up workflow
     $defs = new InMemoryDefinitionStore();
     $defs->save($failDoc, 'def-fail');
     $events = new RecordingEventDispatcher();
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
     $registry->register(makeStaticPlugin(500));
 
     $worker = new StepExecutionWorker(
@@ -244,7 +244,7 @@ it('handles terminal failure, workflow-only goto, and unknown follow-up workflow
     $gotoDoc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$wf1, $wf2], new Components([], [], [], []), []);
     $defs->save($gotoDoc, 'def-goto');
 
-    $okRegistry = OperationExecutorRegistry::create();
+    $okRegistry = OperationExecutorRegistry::make();
     $okRegistry->register(makeStaticPlugin(200));
 
     $okWorker = new StepExecutionWorker(

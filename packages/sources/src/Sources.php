@@ -61,11 +61,11 @@ final readonly class Sources implements SourcesInterface
         $this->resolver = $resolver ?? DefaultSourceResolver::withDefaults(
             DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
         );
-        $this->normalizers = $normalizers !== [] ? $normalizers : DefaultNormalizers::create();
+        $this->normalizers = $normalizers !== [] ? $normalizers : DefaultNormalizers::make();
         $this->documents = $documents;
     }
 
-    public static function create(): self
+    public static function make(): self
     {
         return new self();
     }

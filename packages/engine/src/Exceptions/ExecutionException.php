@@ -49,7 +49,7 @@ class ExecutionException extends EngineException
     public static function noSupportingExecutor(string $stepId): self
     {
         return new self(
-            "No OperationExecutorPluginInterface supports step '{$stepId}'. Register a protocol executor plugin (e.g. HttpProtocol::create()->executor()).",
+            "No OperationExecutorPluginInterface supports step '{$stepId}'. Register a protocol executor plugin (e.g. HttpProtocol::make()->executor()).",
             '/',
             'execution.no_supporting_executor',
         );

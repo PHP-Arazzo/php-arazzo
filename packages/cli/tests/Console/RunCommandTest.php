@@ -63,14 +63,14 @@ function arazzoDoc(string $tmp): void
 
 function createTestSources(ClientInterface $client, RequestFactoryInterface $factory, array $openApi = PETSTORE_MINI): SourcesInterface
 {
-    return Sources::create()
+    return Sources::make()
         ->withHttpClient($client, $factory)
         ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.test/openapi.json', $openApi));
 }
 
 function createTestArazzo(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): ArazzoFactory
 {
-    return Arazzo::create()
+    return Arazzo::make()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))
         ->withSources($sources);
 }
@@ -149,9 +149,9 @@ it('exposes the facade result shape the CLI output rendering depends on', functi
     $doc = sys_get_temp_dir().'/arazzo-cli-shape-'.uniqid().'.yaml';
     arazzoDoc($doc);
 
-    $document = Document::create()->load($doc);
-    $http = HttpProtocol::create($client, $factory, $sources);
-    $runner = Runner::create()
+    $document = Document::make()->load($doc);
+    $http = HttpProtocol::make($client, $factory, $sources);
+    $runner = Runner::make()
         ->withExecutor($http->executor());
 
     unlink($doc);
@@ -1201,7 +1201,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             YAML);
 
         $asyncTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($asyncClient, $factory)),
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($asyncClient, $factory)),
         ));
         $asyncTester->execute(['file' => $asyncDoc]);
 
@@ -1246,7 +1246,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             YAML);
 
         $soapTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($soapClient, $factory)),
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($soapClient, $factory)),
         ));
         $soapTester->execute(['file' => $soapDoc]);
 
@@ -1290,7 +1290,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             YAML);
 
         $rpcTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::create()->withTransport(TransportContext::fromPsrClient($rpcClient, $factory)),
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($rpcClient, $factory)),
         ));
         $rpcTester->execute(['file' => $rpcDoc]);
 

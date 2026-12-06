@@ -25,7 +25,7 @@ function conditionContext(): WorkflowContext
 
 function evalCondition(string $condition): mixed
 {
-    $evaluator = new ConditionEvaluator(Expression::create());
+    $evaluator = new ConditionEvaluator(Expression::make());
 
     return $evaluator->evaluate($condition, new EvaluationContext(conditionContext(), 's1'));
 }
@@ -123,7 +123,7 @@ it('covers lexer expression delimiters, braced expression errors, and nested com
     };
 
     $evaluator = new ConditionEvaluator(
-        Expression::create(),
+        Expression::make(),
         parser: $stubParser,
     );
     expect(fn () => $evaluator->evaluate('x', new EvaluationContext(new WorkflowContext('def'))))

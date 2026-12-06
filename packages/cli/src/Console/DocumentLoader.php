@@ -20,7 +20,7 @@ final readonly class DocumentLoader
     public static function load(?ArazzoFactory $arazzo, string $file, OutputInterface $output): ?ArazzoDocument
     {
         try {
-            return ($arazzo ?? Arazzo::create())->document()->load($file);
+            return ($arazzo ?? Arazzo::make())->document()->load($file);
         } catch (ArazzoException $exception) {
             $output->writeln('<error>PARSE ERROR</error> '.$exception->getMessage());
 

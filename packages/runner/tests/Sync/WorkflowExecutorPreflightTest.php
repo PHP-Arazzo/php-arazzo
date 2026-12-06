@@ -58,8 +58,8 @@ it('guards the synchronous adapter before any side effect or event fires', funct
         specificationExtensions: [],
     );
 
-    $preflight = new Preflight(OperationExecutorRegistry::create());
-    $engine = Expression::create();
+    $preflight = new Preflight(OperationExecutorRegistry::make());
+    $engine = Expression::make();
 
     $executor = new WorkflowExecutor(
         new StepExecutor($engine),

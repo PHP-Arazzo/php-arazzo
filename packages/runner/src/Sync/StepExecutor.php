@@ -56,7 +56,7 @@ class StepExecutor
      */
     public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document): array
     {
-        $registry = $this->executors ?? OperationExecutorRegistry::create();
+        $registry = $this->executors ?? OperationExecutorRegistry::make();
         $plugin = $registry->resolve($step, $document, $this->localExecutors);
 
         if ($plugin === null) {

@@ -11,11 +11,11 @@ use Alama\Arazzo\Sources\Normalizer\AsyncApiSourceNormalizer;
 use Alama\Arazzo\Sources\Sources;
 use Symfony\Component\Yaml\Yaml;
 
-it('reports SourceType::Asyncapi and is seeded in Sources::create() without a global registry', function (): void {
+it('reports SourceType::Asyncapi and is seeded in Sources::make() without a global registry', function (): void {
     $normalizer = new AsyncApiSourceNormalizer();
 
     expect($normalizer->sourceType())->toBe(SourceType::Asyncapi)
-        ->and(Sources::create()->findNormalizer(SourceType::Asyncapi))->toBeInstanceOf(AsyncApiSourceNormalizer::class)
+        ->and(Sources::make()->findNormalizer(SourceType::Asyncapi))->toBeInstanceOf(AsyncApiSourceNormalizer::class)
         ->and(class_exists('Alama\\Arazzo\\Sources\\Registries\\SourceNormalizerRegistry'))->toBeFalse();
 });
 

@@ -18,7 +18,7 @@ flowchart LR
         S_contracts_Spec["contracts:Spec<br/><small>3014 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
-        S_cli_Console["cli:Console<br/><small>1410 LOC</small>"]:::supportingDomain
+        S_cli_Console["cli:Console<br/><small>1411 LOC</small>"]:::supportingDomain
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2482 LOC</small>"]:::supportingDomain
@@ -105,7 +105,7 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,014 | 0 | 7% |
-| Supporting | 8 | 6,820 | 0 | 15% |
+| Supporting | 8 | 6,821 | 0 | 15% |
 | Generic subdomain | 5 | 1,978 | 0 | 4% |
 | Unclassified | 60 | 34,336 | 0 | 74% |
 

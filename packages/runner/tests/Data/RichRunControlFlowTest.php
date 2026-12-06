@@ -65,7 +65,7 @@ test('run control flow hosts with* mutators (Tell, Dont Ask)', function (): void
     expect($withPolicy->queueDriver)->toBe($queue);
 
     // withPreflight returns a new instance with preflight set/replaced
-    $preflight = new Preflight(OperationExecutorRegistry::create());
+    $preflight = new Preflight(OperationExecutorRegistry::make());
     $withPreflight = $controlFlow->withPreflight($preflight);
     expect($withPreflight)->not->toBe($controlFlow);
     expect($withPreflight->preflight)->toBe($preflight);

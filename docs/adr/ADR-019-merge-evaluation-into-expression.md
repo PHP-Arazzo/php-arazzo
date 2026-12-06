@@ -23,7 +23,7 @@ All packages are at `1.0.0-alpha.1` and not yet published to Packagist, so the m
 1. **Merge.** `packages/evaluation` is removed. Its sources move to `packages/expression/src/Criteria/` and its tests to `packages/expression/tests/Criteria/`.
 2. **Namespace.** `Alama\Arazzo\Evaluation\*` becomes `Alama\Arazzo\Expression\Criteria\*`. The `Criteria` sub-namespace keeps the criterion semantics a distinct, cohesive module inside the package and avoids collisions (e.g. both packages had `Enum\TokenKind`).
 3. **Unified entry point.** `ExpressionEngine` + `EvaluationEngine` (and `ExpressionEngineInterface` + `EvaluationEngineInterface`) are unified into a single package facade matching `Document`, `Sources`, and `Runner`:
-   - `Alama\Arazzo\Expression\Expression` (`Expression::create()`)
+   - `Alama\Arazzo\Expression\Expression` (`Expression::make()`)
    - `Alama\Arazzo\Expression\ExpressionInterface`
    - Downstream consumers (`Runner`, `AsyncRunner`, `HttpProtocol`, `StepOutputExtractor`, `HttpRuntimeContext`, `CliRunner`) depend on `ExpressionInterface` once instead of wiring two engines.
    - Where a file also imports the spec DTO `Alama\Arazzo\Contracts\Spec\Expression`, the spec DTO is aliased as `SpecExpression`.
@@ -35,7 +35,7 @@ All packages are at `1.0.0-alpha.1` and not yet published to Packagist, so the m
 ## Consequences
 
 ### Positive
-- One package and one entry point (`Expression::create()` / `ExpressionInterface`) instead of two; eliminates `new CriteriaEngine(expression: new ExpressionEngine())` wiring across callers and tests.
+- One package and one entry point (`Expression::make()` / `ExpressionInterface`) instead of two; eliminates `new CriteriaEngine(expression: new ExpressionEngine())` wiring across callers and tests.
 - `StepOutputExtractor`, `HttpRuntimeContext`, and `HttpProtocol` drop redundant dual-engine parameters.
 - `engine`'s hidden dependency is fixed.
 - Phase 3 of the composition design (moving ports into `contracts`) now has one fewer package and one unified expression seam to coordinate.

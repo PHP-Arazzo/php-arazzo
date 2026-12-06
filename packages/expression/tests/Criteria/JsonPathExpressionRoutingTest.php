@@ -11,7 +11,7 @@ use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Plugins\Expression\JsonPathExpressionPlugin;
 
 it('claims only jsonpath expressions', function (string $raw, bool $expected): void {
-    $plugin = new JsonPathExpressionPlugin(Expression::create());
+    $plugin = new JsonPathExpressionPlugin(Expression::make());
 
     expect($plugin->supports(new SpecExpression($raw)))->toBe($expected);
 })->with([
@@ -47,8 +47,8 @@ it('evaluates every Arazzo runtime reference exactly like the expression engine'
         'response' => ['statusCode' => 200, 'headers' => [], 'body' => ['id' => 7]],
     ]);
     $input = new EvaluationContext($context, 's1');
-    $expression = Expression::create();
-    $facade = Expression::create();
+    $expression = Expression::make();
+    $facade = Expression::make();
 
     expect($facade->evaluate(new SpecExpression($raw), $input))
         ->toBe($expression->evaluate(new SpecExpression($raw), $input));

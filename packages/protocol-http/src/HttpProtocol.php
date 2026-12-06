@@ -44,10 +44,10 @@ final readonly class HttpProtocol
         private HttpRuntimeContext $runtime,
         private OutboundRateLimiter $rateLimiter = new OutboundRateLimiter(),
     ) {
-        $this->operationResolver = OpenApiOperationResolver::create($this->sources);
+        $this->operationResolver = OpenApiOperationResolver::make($this->sources);
     }
 
-    public static function create(
+    public static function make(
         ?ClientInterface $httpClient = null,
         ?RequestFactoryInterface $requestFactory = null,
         ?SourceResolverInterface $sources = null,
@@ -55,8 +55,8 @@ final readonly class HttpProtocol
     ): self {
         $resolvedClient = $httpClient ?? new Client();
         $resolvedFactory = $requestFactory ?? new HttpFactory();
-        $resolvedSources = $sources ?? Sources::create()->withHttpClient($resolvedClient, $resolvedFactory);
-        $runtime = new HttpRuntimeContext($expression ?? Expression::create());
+        $resolvedSources = $sources ?? Sources::make()->withHttpClient($resolvedClient, $resolvedFactory);
+        $runtime = new HttpRuntimeContext($expression ?? Expression::make());
 
         return new self($resolvedClient, $resolvedFactory, $resolvedSources, $runtime);
     }

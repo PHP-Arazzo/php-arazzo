@@ -7,14 +7,14 @@ namespace Alama\Arazzo\Tests\Expression;
 use Alama\Arazzo\Expression\Expression;
 
 it('validates correct expressions', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     expect($engine->test('$request.header.accept'))->toBeTrue();
     expect($engine->test('{$request.header.accept}'))->toBeTrue();
     expect($engine->test('${request.header.accept}'))->toBeTrue();
 });
 
 it('rejects invalid expressions', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     expect($engine->test('nonsensical string'))->toBeFalse();
     expect($engine->test('foobar'))->toBeFalse();
 });

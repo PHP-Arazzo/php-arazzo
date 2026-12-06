@@ -25,7 +25,7 @@ final class Application extends SymfonyApplication
     {
         parent::__construct('arazzo', '1.0.0-alpha');
 
-        $this->arazzo = $arazzo ?? Arazzo::create();
+        $this->arazzo = $arazzo ?? Arazzo::make();
 
         $this->getDefinition()->addOptions([
             new InputOption('--working-dir', '-d', InputOption::VALUE_REQUIRED, 'If specified, use the given directory as working directory.'),

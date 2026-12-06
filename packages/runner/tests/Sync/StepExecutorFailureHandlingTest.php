@@ -104,7 +104,7 @@ it('dispatches StepFailedEvent and RunFailedEvent with typed TransportException 
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$failingPlugin]);
     $workflowExecutor = new WorkflowExecutor(
@@ -173,7 +173,7 @@ it('honours onFailure retry on transport failure before failing', function (): v
         }
     };
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $events = new RecordingEventDispatcher();
     $stepExecutor = new StepExecutor($engine, localExecutors: [$retryingPlugin]);
     $workflowExecutor = new WorkflowExecutor(

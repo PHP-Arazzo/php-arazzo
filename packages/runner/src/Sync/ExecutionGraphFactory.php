@@ -39,7 +39,7 @@ final class ExecutionGraphFactory
      */
     private function assemble(?OperationExecutorRegistry $executors): array
     {
-        $base = $executors ?? OperationExecutorRegistry::create();
+        $base = $executors ?? OperationExecutorRegistry::make();
         $graphRegistry = $base->snapshot($this->options->executors);
 
         $stepExecutor = new StepExecutor(

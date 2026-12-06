@@ -48,7 +48,7 @@ final class QueueFixtureRunner extends ConformanceHarness
 
         $engine = $this->engine();
 
-        $executors = OperationExecutorRegistry::create();
+        $executors = OperationExecutorRegistry::make();
         $executors->register(new HttpStepExecutor(
             new DefaultOpenApiExecutor($this->http, new HttpFactory()),
             $runtime->operations,

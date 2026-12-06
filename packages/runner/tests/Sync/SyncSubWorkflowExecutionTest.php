@@ -110,7 +110,7 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
         new Operation([]),
     ));
 
-    $evaluation = Expression::create();
+    $evaluation = Expression::make();
     $httpPlugin = new HttpStepExecutor(
         new FakeOpenApiExecutor($response ?? new Response(200, ['Content-Type' => 'application/json'], '{"id":"ord_1"}')),
         $resolver,
@@ -127,7 +127,7 @@ function subWorkflowGraph(OperationExecutorRegistry $registry, ?Response $respon
 }
 
 it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not mutate the global singleton', function (): void {
-    $registry = OperationExecutorRegistry::create();
+    $registry = OperationExecutorRegistry::make();
 
     subWorkflowGraph($registry);
 
@@ -136,7 +136,7 @@ it('snapshots the registry so graph-scoped SubWorkflowStepExecutor does not muta
 
 it('runs a parent -> child workflow synchronously', function (): void {
     $document = subWorkflowDocument();
-    $result = subWorkflowGraph(OperationExecutorRegistry::create())
+    $result = subWorkflowGraph(OperationExecutorRegistry::make())
         ->execute($document->firstWorkflow(), $document, []);
 
     expect($result->status)->toBe(ExecutionStatus::Succeeded)
@@ -150,7 +150,7 @@ it('runs a parent -> child workflow synchronously', function (): void {
 it('fails the parent workflow step when a child workflow fails and successCriteria is omitted', function (): void {
     $document = subWorkflowDocument();
     $result = subWorkflowGraph(
-        OperationExecutorRegistry::create(),
+        OperationExecutorRegistry::make(),
         new Response(500, ['Content-Type' => 'application/json'], '{"error":"boom"}'),
     )->execute($document->firstWorkflow(), $document, []);
 

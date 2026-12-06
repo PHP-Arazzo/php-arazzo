@@ -63,10 +63,10 @@ final readonly class Expression implements ExpressionInterface
         ?EventDispatcherInterface $eventDispatcher = null,
         ?SelectorPluginRegistry $selectorRegistry = null,
     ) {
-        $this->selectorRegistry = $selectorRegistry ?? SelectorPluginRegistry::create();
+        $this->selectorRegistry = $selectorRegistry ?? SelectorPluginRegistry::make();
         $this->provider = new ExpressionDependencyProvider($this->selectorRegistry);
-        $this->expressionRegistry = $expressionRegistry ?? ExpressionEvaluatorRegistry::create($this);
-        $this->criterionRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::create($this);
+        $this->expressionRegistry = $expressionRegistry ?? ExpressionEvaluatorRegistry::make($this);
+        $this->criterionRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::make($this);
         $this->eventDispatcher = $eventDispatcher ?? new NullEventDispatcher();
 
         $this->criteriaEvaluator = new CriteriaEvaluator(
@@ -78,7 +78,7 @@ final readonly class Expression implements ExpressionInterface
         $this->stringInterpolator = new StringInterpolator($this);
     }
 
-    public static function create(?EventDispatcherInterface $eventDispatcher = null): self
+    public static function make(?EventDispatcherInterface $eventDispatcher = null): self
     {
         return new self(eventDispatcher: $eventDispatcher);
     }

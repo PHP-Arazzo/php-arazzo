@@ -17,7 +17,7 @@ use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
 use Alama\Arazzo\Expression\Expression;
 
 beforeEach(function () {
-    $this->evaluator = new CriteriaEvaluator(expression: Expression::create());
+    $this->evaluator = new CriteriaEvaluator(expression: Expression::make());
 });
 
 it('evaluates success criteria simple regex jsonpath', function () {

@@ -47,7 +47,7 @@ use Alama\Arazzo\Runner\Sync\ExecutionGraphFactory;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 
 it('rehydrates ExecutionState from persisted executionId payload and ignores non-array step records in StepExecutionWorker', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $store = new InMemoryExecutionStore();
     $definitions = new InMemoryDefinitionStore();
     $queue = new SyncQueueDriver();
@@ -66,7 +66,7 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
         'components' => [],
     ]);
 
-    $registry = OperationExecutorRegistry::create()->snapshot([
+    $registry = OperationExecutorRegistry::make()->snapshot([
         new class() implements OperationExecutorPluginInterface
         {
             public function protocol(): string
@@ -106,7 +106,7 @@ it('rehydrates ExecutionState from persisted executionId payload and ignores non
 });
 
 it('handles expression/literal outputs, reusable sub-workflow failure actions, call-stack merging, and downstream dispatch in StepOutcomeHandler', function (): void {
-    $engine = Expression::create();
+    $engine = Expression::make();
     $store = new InMemoryExecutionStore();
     $queue = new SyncQueueDriver();
 
@@ -157,7 +157,7 @@ it('handles expression/literal outputs, reusable sub-workflow failure actions, c
 });
 
 it('covers WorkflowEngine goto parameters, reusable validation errors, cycle/depth guards, dependency skipping, and failing output evaluation', function (): void {
-    $realEngine = Expression::create();
+    $realEngine = Expression::make();
     $wfEngine = new WorkflowEngine($realEngine);
 
     // 1. Goto with expression, literal, and Reusable parameters targeting a second workflow.
@@ -256,17 +256,17 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
     $mainWf = new Workflow('main', null, null, null, ['base'], [], [], [], [], []);
     $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [$emptyWf, $baseWf, $mainWf], new Components([], [], [], []), []);
 
-    $emptyRes = Runner::create()->withExecutor($stub)->run($doc, 'empty');
+    $emptyRes = Runner::make()->withExecutor($stub)->run($doc, 'empty');
     expect($emptyRes->isSucceeded())->toBeTrue()
         ->and($emptyRes->stepsSpent)->toBe(0);
 
     // Pre-populated dependency data is memoized and skipped.
-    $mainRes = Runner::create()->withExecutor($stub)->run($doc, 'main');
+    $mainRes = Runner::make()->withExecutor($stub)->run($doc, 'main');
     expect($mainRes->isSucceeded())->toBeTrue()
         ->and($stub->calls)->toBe(1);
 
     // Reusable SubWorkflowSuccessAction in StepOutcomeHandler + multi-workflow RetryAction target + memoized WorkflowExecutor dependency.
-    $engine = Expression::create();
+    $engine = Expression::make();
     $wfEngine = new WorkflowEngine($engine);
     $subOk = new SubWorkflowSuccessAction('callOk', 'base', [], []);
     $sOk = StepFactory::http('sOk', null, new StepFlow(onSuccess: [new Reusable('$components.successActions.okRef')]), new StepIo(), 'opOk');
@@ -295,7 +295,7 @@ it('handles diamond workflow dependency memoization and empty workflows in Runne
 
     // Memoized dependency workflow in WorkflowExecutor when caller context already carries dependency outputs.
     $wfExec = (new ExecutionGraphFactory(
-        Document::create(),
+        Document::make(),
         $engine,
         (new RunnerOptions())->withExecutor($stub),
     ))->createWorkflowExecutor();

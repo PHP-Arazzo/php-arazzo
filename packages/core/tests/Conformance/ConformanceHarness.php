@@ -99,20 +99,20 @@ abstract class ConformanceHarness
 
     protected function engine(): ExpressionInterface
     {
-        return Expression::create();
+        return Expression::make();
     }
 
     protected function runtime(DefaultSourceResolver $registry): object
     {
         return (object) [
-            'document' => Document::create(),
-            'operations' => OpenApiOperationResolver::create(new Sources($registry)),
+            'document' => Document::make(),
+            'operations' => OpenApiOperationResolver::make(new Sources($registry)),
         ];
     }
 
     protected function documents(DefaultSourceResolver $registry): DocumentInterface
     {
-        return Document::create();
+        return Document::make();
     }
 
     protected function resolver(object $runtime): ExpressionInterface

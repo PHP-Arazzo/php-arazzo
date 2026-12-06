@@ -81,7 +81,7 @@ function confExecutor(array $workflows, array $responses = []): array
         new Operation([]),
     ));
 
-    $engine = Expression::create();
+    $engine = Expression::make();
     $fake = new SequenceOpenApiExecutor($responses);
     $httpPlugin = new HttpStepExecutor(
         $fake,

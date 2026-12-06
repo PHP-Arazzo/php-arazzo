@@ -11,7 +11,7 @@ use ReflectionParameter;
 
 /**
  * Instantiates stateless attribute-annotated plugin classes via zero-arg
- * `static create()`, type-matched service injection, or zero-arg constructor.
+ * `static make()`, type-matched service injection, or zero-arg constructor.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -26,10 +26,10 @@ final class PluginInstantiator
     {
         $reflection = new ReflectionClass($class);
 
-        if ($reflection->hasMethod('create')) {
-            $create = $reflection->getMethod('create');
-            if ($create->isPublic() && $create->isStatic() && $create->getNumberOfRequiredParameters() === 0) {
-                $instance = $create->invoke(null);
+        if ($reflection->hasMethod('make')) {
+            $factory = $reflection->getMethod('make');
+            if ($factory->isPublic() && $factory->isStatic() && $factory->getNumberOfRequiredParameters() === 0) {
+                $instance = $factory->invoke(null);
                 if (is_object($instance)) {
                     return $instance;
                 }

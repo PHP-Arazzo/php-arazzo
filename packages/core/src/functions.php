@@ -7,16 +7,10 @@ use Alama\Arazzo\ArazzoFactory;
 
 if (!function_exists('arazzo')) {
     /**
-     * Return the active {@see ArazzoFactory} facade root, or swap/return a custom factory.
+     * Return the active {@see ArazzoFactory} facade root.
      */
-    function arazzo(?ArazzoFactory $factory = null): ArazzoFactory
+    function arazzo(): ArazzoFactory
     {
-        if ($factory !== null) {
-            Arazzo::swap($factory);
-
-            return $factory;
-        }
-
         return Arazzo::getFacadeRoot();
     }
 }

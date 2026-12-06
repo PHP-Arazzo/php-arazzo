@@ -31,7 +31,7 @@ quadrantChart
     contracts/Dependency: [0.286, 1]
     contracts/Discovery: [0.2, 1]
     contracts/Exceptions: [0.05, 1]
-    contracts/Interfaces: [0.156, 1]
+    contracts/Interfaces: [0.159, 1]
     contracts/Observability: [0, 1]
     contracts/Policy: [0, 1]
     contracts/Spec: [0.04, 1]

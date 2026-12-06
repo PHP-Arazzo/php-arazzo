@@ -45,7 +45,7 @@ it('evaluates the simple-conditions conformance corpus', function (array $entry)
         $context = $context->withStepResponse($stepId, $response);
     }
 
-    $result = (new ConditionEvaluator(Expression::create()))
+    $result = (new ConditionEvaluator(Expression::make()))
         ->evaluate($entry['condition'], new EvaluationContext($context, $stepId));
 
     expect($result)->toBe($entry['expected']);
