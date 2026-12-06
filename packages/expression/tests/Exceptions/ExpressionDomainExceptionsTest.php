@@ -48,6 +48,11 @@ it('covers expression domain exception factories, ExpressionEvaluator::jsonPoint
         {
             return null;
         }
+
+        public function matches(mixed $root, string $selector, ?string $version = null, ?array $namespaces = null): bool
+        {
+            return false;
+        }
     };
 
     expect(fn () => $registry->register($untypedPlugin))

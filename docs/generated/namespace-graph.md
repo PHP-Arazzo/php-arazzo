@@ -120,6 +120,7 @@ flowchart LR
     contracts_Composition --> contracts_Interfaces
     contracts_Composition --> contracts_Observability
     contracts_Data --> contracts_Spec
+    contracts_Data --> expression_Internal
     contracts_Dependency --> contracts_Spec
     contracts_Dependency --> contracts_State
     contracts_Discovery --> contracts_Exceptions
@@ -199,6 +200,7 @@ flowchart LR
     expression_Criteria --> contracts_Spec
     expression_Criteria --> contracts_State
     expression_Criteria --> contracts_Support
+    expression_Criteria --> expression_Internal
     expression_Criteria --> expression__
     expression_Data --> contracts_Exceptions
     expression_Data --> contracts_Spec
@@ -210,11 +212,13 @@ flowchart LR
     expression_Interfaces --> expression_Ast
     expression_Internal --> contracts_Data
     expression_Internal --> contracts_Exceptions
+    expression_Internal --> contracts_Interfaces
     expression_Internal --> contracts_Spec
     expression_Internal --> expression_Ast
     expression_Internal --> expression_Data
     expression_Internal --> expression_Enum
     expression_Internal --> expression_Interfaces
+    expression_Internal --> expression_Registries
     expression_Internal --> expression__
     expression_JsonPath --> contracts_Exceptions
     expression_JsonPath --> expression_Data
@@ -228,6 +232,7 @@ flowchart LR
     expression_Plugins --> expression_Data
     expression_Plugins --> expression_Interfaces
     expression_Plugins --> expression_Internal
+    expression_Plugins --> expression_JsonPath
     expression_Plugins --> expression_Registries
     expression_Plugins --> expression_Support
     expression_Plugins --> expression_Xpath
@@ -244,6 +249,7 @@ flowchart LR
     expression_Support --> expression_Enum
     expression_Xpath --> contracts_Exceptions
     expression_Xpath --> contracts_Spec
+    expression_Xpath --> expression_Internal
     expression__ --> contracts_Data
     expression__ --> contracts_Exceptions
     expression__ --> contracts_Interfaces

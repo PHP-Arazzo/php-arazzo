@@ -35,6 +35,28 @@ final class JsonPointerSelectorPlugin implements SelectorPluginInterface
         return JsonPointer::resolve($rootValue, $expression);
     }
 
+    public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+    {
+        if (!is_array($rootValue) || !JsonPointer::isValid($expression)) {
+            return false;
+        }
+
+        if ($expression === '') {
+            return true;
+        }
+
+        $current = $rootValue;
+        foreach (explode('/', substr($expression, 1)) as $segment) {
+            $key = str_replace(['~1', '~0'], ['/', '~'], $segment);
+            if (!is_array($current) || !array_key_exists($key, $current)) {
+                return false;
+            }
+            $current = $current[$key];
+        }
+
+        return true;
+    }
+
     public function supportedVersions(): array
     {
         return [];

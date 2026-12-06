@@ -9,6 +9,7 @@ use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Expression\Internal\ScalarStringifier;
 
 /**
  * @internal stays out of the advertised contract; consumed by the Expression facade.
@@ -56,7 +57,7 @@ class StringInterpolator
                 continue;
             }
 
-            $out .= is_scalar($result) ? (string) $result : (string) json_encode($result);
+            $out .= is_scalar($result) ? ScalarStringifier::stringify($result) : (string) json_encode($result);
         }
 
         return $out;

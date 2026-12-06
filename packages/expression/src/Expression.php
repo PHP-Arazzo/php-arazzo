@@ -29,6 +29,7 @@ use Alama\Arazzo\Expression\Criteria\PayloadReplacer;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\StringInterpolator;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -65,8 +66,9 @@ final readonly class Expression implements ExpressionInterface
     ) {
         $this->selectorRegistry = $selectorRegistry ?? SelectorPluginRegistry::make();
         $this->provider = new ExpressionDependencyProvider($this->selectorRegistry);
+        $selectorMatcher = new SelectorMatcher($this, $this->selectorRegistry);
         $this->expressionRegistry = $expressionRegistry ?? ExpressionEvaluatorRegistry::make($this);
-        $this->criterionRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::make($this);
+        $this->criterionRegistry = $criterionRegistry ?? CriterionEvaluatorRegistry::make($this, $selectorMatcher);
         $this->eventDispatcher = $eventDispatcher ?? new NullEventDispatcher();
 
         $this->criteriaEvaluator = new CriteriaEvaluator(
@@ -74,6 +76,7 @@ final readonly class Expression implements ExpressionInterface
             null,
             $this->criterionRegistry,
             $this->eventDispatcher,
+            $selectorMatcher,
         );
         $this->stringInterpolator = new StringInterpolator($this);
     }

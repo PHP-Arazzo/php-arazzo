@@ -49,7 +49,7 @@ contracts-Dependency,contracts-State,1
 contracts-Discovery,contracts-Exceptions,1
 contracts-Exceptions,contracts-Support,4
 contracts-Interfaces,contracts-Data,6
-contracts-Interfaces,contracts-Exceptions,4
+contracts-Interfaces,contracts-Exceptions,5
 contracts-Interfaces,contracts-Policy,1
 contracts-Interfaces,contracts-Spec,37
 contracts-Interfaces,contracts-State,2
@@ -121,6 +121,7 @@ expression-Criteria,contracts-Interfaces,10
 expression-Criteria,contracts-Spec,23
 expression-Criteria,contracts-State,1
 expression-Criteria,contracts-Support,3
+expression-Criteria,expression-Internal,5
 expression-Data,contracts-Exceptions,1
 expression-Data,contracts-Spec,1
 expression-Data,contracts-Validation,1
@@ -130,27 +131,30 @@ expression-Interfaces,contracts-Data,1
 expression-Interfaces,contracts-Exceptions,1
 expression-Interfaces,expression-Ast,1
 expression-Internal,contracts-Data,2
-expression-Internal,contracts-Exceptions,2
-expression-Internal,contracts-Spec,1
+expression-Internal,contracts-Exceptions,3
+expression-Internal,contracts-Interfaces,1
+expression-Internal,contracts-Spec,2
 expression-Internal,expression-Ast,23
 expression-Internal,expression-Data,3
 expression-Internal,expression-Enum,3
 expression-Internal,expression-Interfaces,1
+expression-Internal,expression-Registries,1
 expression-JsonPath,contracts-Exceptions,1
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,6
 expression-Plugins,contracts-Attributes,20
-expression-Plugins,contracts-Data,10
+expression-Plugins,contracts-Data,11
 expression-Plugins,contracts-Exceptions,5
 expression-Plugins,contracts-Interfaces,22
 expression-Plugins,contracts-Spec,37
 expression-Plugins,contracts-Validation,34
 expression-Plugins,expression-Data,1
 expression-Plugins,expression-Interfaces,12
-expression-Plugins,expression-Internal,2
+expression-Plugins,expression-Internal,4
+expression-Plugins,expression-JsonPath,1
 expression-Plugins,expression-Registries,2
 expression-Plugins,expression-Support,9
-expression-Plugins,expression-Xpath,3
+expression-Plugins,expression-Xpath,4
 expression-Plugins,expression-root,15
 expression-Registries,contracts-Attributes,1
 expression-Registries,contracts-Discovery,1
@@ -162,8 +166,9 @@ expression-Support,contracts-Validation,3
 expression-Support,expression-Ast,1
 expression-Support,expression-Data,2
 expression-Support,expression-Enum,2
-expression-Xpath,contracts-Exceptions,2
+expression-Xpath,contracts-Exceptions,3
 expression-Xpath,contracts-Spec,1
+expression-Xpath,expression-Internal,1
 expression-root,contracts-Data,7
 expression-root,contracts-Exceptions,6
 expression-root,contracts-Interfaces,4
@@ -176,7 +181,7 @@ expression-root,expression-Criteria,5
 expression-root,expression-Data,2
 expression-root,expression-Enum,2
 expression-root,expression-Interfaces,2
-expression-root,expression-Internal,6
+expression-root,expression-Internal,8
 expression-root,expression-JsonPath,1
 expression-root,expression-Registries,3
 expression-root,expression-Support,2
@@ -400,6 +405,7 @@ These references exist in the code but are not drawn: drawing them would close a
 
 | From | To | References |
 |---|---|---:|
+| `contracts-Data` | `expression-Internal` | 1 |
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
 | `document-Plugins` | `document-Validator` | 3 |
 | `expression-Criteria` | `expression-root` | 1 |

@@ -58,6 +58,7 @@ flowchart LR
     I_WorkflowStateRepositoryInterface["WorkflowStateRepositoryInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_WritableDefinitionRegistryInterface["WritableDefinitionRegistryInterface<br/><small>engine:Runtime</small>"]:::contract
     I_XpathEvaluator["XpathEvaluator<br/><small>expression:Xpath</small>"]:::contract
+    I_XpathMatchEvaluator["XpathMatchEvaluator<br/><small>expression:Xpath</small>"]:::contract
     C_contracts_contracts_Exceptions_AuthoringException["AuthoringException<br/><small>contracts:Exceptions</small>"]:::implCore
     C_contracts_contracts_Exceptions_AuthoringException -.->|implements| I_ArazzoExecutionExceptionInterface
     C_contracts_contracts_Exceptions_CriteriaException["CriteriaException<br/><small>contracts:Exceptions</small>"]:::implCore
@@ -268,6 +269,10 @@ flowchart LR
     C_expression_expression_Xpath_DomXpathEvaluator -.->|implements| I_XpathEvaluator
     C_expression_expression_Xpath_Xpath31Evaluator["Xpath31Evaluator<br/><small>expression:Xpath</small>"]:::implCore
     C_expression_expression_Xpath_Xpath31Evaluator -.->|implements| I_XpathEvaluator
+    C_expression_expression_Xpath_DomXpathEvaluator["DomXpathEvaluator<br/><small>expression:Xpath</small>"]:::implCore
+    C_expression_expression_Xpath_DomXpathEvaluator -.->|implements| I_XpathMatchEvaluator
+    C_expression_expression_Xpath_Xpath31Evaluator["Xpath31Evaluator<br/><small>expression:Xpath</small>"]:::implCore
+    C_expression_expression_Xpath_Xpath31Evaluator -.->|implements| I_XpathMatchEvaluator
     C_sources_sources_Normalizer_AsyncApi20Normalizer["AsyncApi20Normalizer<br/><small>sources:Normalizer</small>"]:::implCore
     C_sources_sources_Normalizer_AsyncApi20Normalizer -.->|implements| I_AsyncApiNormalizerInterface
     C_sources_sources_Normalizer_AsyncApi30Normalizer["AsyncApi30Normalizer<br/><small>sources:Normalizer</small>"]:::implCore

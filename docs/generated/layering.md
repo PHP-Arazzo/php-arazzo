@@ -151,6 +151,7 @@ flowchart TB
     M_contracts_Composition --> M_contracts_Interfaces
     M_contracts_Composition --> M_contracts_Observability
     M_contracts_Data --> M_contracts_Spec
+    M_contracts_Data -.->|violation| M_expression_Internal
     M_contracts_Dependency --> M_contracts_Spec
     M_contracts_Dependency --> M_contracts_State
     M_contracts_Discovery --> M_contracts_Exceptions
@@ -230,6 +231,7 @@ flowchart TB
     M_expression_Criteria --> M_contracts_Spec
     M_expression_Criteria --> M_contracts_State
     M_expression_Criteria --> M_contracts_Support
+    M_expression_Criteria --> M_expression_Internal
     M_expression_Criteria --> M_expression__
     M_expression_Data --> M_contracts_Exceptions
     M_expression_Data --> M_contracts_Spec
@@ -241,11 +243,13 @@ flowchart TB
     M_expression_Interfaces --> M_expression_Ast
     M_expression_Internal --> M_contracts_Data
     M_expression_Internal --> M_contracts_Exceptions
+    M_expression_Internal --> M_contracts_Interfaces
     M_expression_Internal --> M_contracts_Spec
     M_expression_Internal --> M_expression_Ast
     M_expression_Internal --> M_expression_Data
     M_expression_Internal --> M_expression_Enum
     M_expression_Internal --> M_expression_Interfaces
+    M_expression_Internal --> M_expression_Registries
     M_expression_Internal --> M_expression__
     M_expression_JsonPath --> M_contracts_Exceptions
     M_expression_JsonPath --> M_expression_Data
@@ -259,6 +263,7 @@ flowchart TB
     M_expression_Plugins --> M_expression_Data
     M_expression_Plugins --> M_expression_Interfaces
     M_expression_Plugins --> M_expression_Internal
+    M_expression_Plugins --> M_expression_JsonPath
     M_expression_Plugins --> M_expression_Registries
     M_expression_Plugins --> M_expression_Support
     M_expression_Plugins --> M_expression_Xpath
@@ -275,6 +280,7 @@ flowchart TB
     M_expression_Support --> M_expression_Enum
     M_expression_Xpath --> M_contracts_Exceptions
     M_expression_Xpath --> M_contracts_Spec
+    M_expression_Xpath --> M_expression_Internal
     M_expression__ --> M_contracts_Data
     M_expression__ --> M_contracts_Exceptions
     M_expression__ --> M_contracts_Interfaces
@@ -520,7 +526,11 @@ flowchart TB
 
 ## Package boundaries
 
-**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-http -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
+**1 package boundary violation(s):**
+
+| Package | ↑ depends on package | Refs | Modules involved |
+|---|---|---:|---|
+| `contracts` | `expression` | 1 | `contracts:Data -> expression:Internal` |
 
 ### All package edges (reference counts)
 
@@ -532,6 +542,7 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
+| `contracts` | `expression` | 1 |
 | `core` | `contracts` | 12 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
@@ -540,7 +551,7 @@ flowchart TB
 | `document` | `contracts` | 424 |
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
-| `expression` | `contracts` | 261 |
+| `expression` | `contracts` | 266 |
 | `protocol-http` | `contracts` | 102 |
 | `protocol-http` | `engine` | 20 |
 | `protocol-http` | `expression` | 2 |
@@ -558,4 +569,8 @@ flowchart TB
 
 ## Module-level detail
 
-**No module-level layering violations.**
+**1 module-level violation(s) found:**
+
+| From | ↑ depends on | Weight |
+|---|---|---:|
+| `contracts:Data` | `expression:Internal` | 1 |

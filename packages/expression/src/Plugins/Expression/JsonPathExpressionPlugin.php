@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\Expression;
 
 use Alama\Arazzo\Contracts\Attributes\AsExpressionPlugin;
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionEvaluatorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
@@ -51,12 +52,14 @@ final readonly class JsonPathExpressionPlugin implements ExpressionEvaluatorPlug
      */
     public function evaluate(Expression $expression, mixed $context): mixed
     {
+        $data = $context instanceof EvaluationContext ? $context->defaultRootBody() : $context;
+
         // Mirrors JsonPathCriterionPlugin: a context that cannot be queried has no
         // matches, which is what jsonPath() answers for an empty collection.
-        if (!is_array($context) && !is_object($context)) {
+        if (!is_array($data) && !is_object($data)) {
             return [];
         }
 
-        return $this->expression->jsonPath($expression->raw, $context);
+        return $this->expression->jsonPath($expression->raw, $data);
     }
 }

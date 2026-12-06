@@ -12,13 +12,19 @@ use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 
 #[AsCriterionPlugin(CriterionType::JsonPath)]
 final readonly class JsonPathCriterionPlugin implements CriterionEvaluatorPluginInterface
 {
+    private SelectorMatcher $matcher;
+
     public function __construct(
-        private ExpressionInterface $expression,
-    ) {}
+        ExpressionInterface $expression,
+        ?SelectorMatcher $matcher = null,
+    ) {
+        $this->matcher = $matcher ?? new SelectorMatcher($expression);
+    }
 
     public function name(): string
     {
@@ -41,21 +47,11 @@ final readonly class JsonPathCriterionPlugin implements CriterionEvaluatorPlugin
 
     public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool
     {
-        // Delegate through the raw selector seam so version validation runs
-        // consistently (failing fast even on non-array/object roots), while
-        // valid versions over scalar roots return null -> false.
-        $result = $this->expression->evaluateRawSelector(
+        return $this->matcher->matches(
             ExpressionType::JsonPath,
             $criterion->condition,
             $context,
             $criterion->version,
         );
-
-        // Truthiness: non-empty array or non-false/non-null scalar
-        if (is_array($result)) {
-            return $result !== [];
-        }
-
-        return (bool) $result;
     }
 }

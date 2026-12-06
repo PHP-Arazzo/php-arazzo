@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Expression;
 
 use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Policy\InterpolationPolicy;
+use Alama\Arazzo\Expression\Internal\ScalarStringifier;
 
 /**
  * @internal stays out of the advertised contract; consumed by the Expression facade.
@@ -124,7 +125,7 @@ final class Interpolator
     private static function stringify(mixed $value): string
     {
         if (is_scalar($value)) {
-            return (string) $value;
+            return ScalarStringifier::stringify($value);
         }
 
         if (is_array($value) || is_object($value)) {

@@ -25,6 +25,7 @@ use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Criteria\Interfaces\CriteriaEvaluatorInterface;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -57,12 +58,14 @@ class CriteriaEvaluator implements CriteriaEvaluatorInterface
         ?ConditionEvaluator $conditionEvaluator = null,
         ?CriterionEvaluatorRegistry $criterionRegistry = null,
         ?EventDispatcherInterface $eventDispatcher = null,
+        ?SelectorMatcher $selectorMatcher = null,
     ) {
         $this->conditionEvaluator = $conditionEvaluator ?? new ConditionEvaluator($expression);
         $this->criterionRegistry = $criterionRegistry;
         $this->builtIn = new BuiltInCriterionEvaluator(
             $this->expression,
             $this->conditionEvaluator,
+            $selectorMatcher,
         );
         $this->eventDispatcher = $eventDispatcher ?? new NullEventDispatcher();
     }

@@ -7,9 +7,11 @@ namespace Alama\Arazzo\Expression\Plugins\Selector;
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use Alama\Arazzo\Expression\Xpath\DomXpathEvaluator;
 use Alama\Arazzo\Expression\Xpath\Xpath31Evaluator;
 use Alama\Arazzo\Expression\Xpath\XpathEvaluator;
+use Alama\Arazzo\Expression\Xpath\XpathMatchEvaluator;
 
 /**
  * XPath selector plugin. Delegates to a bound {@see XpathEvaluator}.
@@ -36,6 +38,19 @@ final class XpathSelectorPlugin implements SelectorPluginInterface
     public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
     {
         return $this->evaluator->query($rootValue, $expression, $version ?? 'xpath-10', $namespaces);
+    }
+
+    public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+    {
+        $resolvedVersion = $version ?? 'xpath-10';
+
+        if ($this->evaluator instanceof XpathMatchEvaluator) {
+            return $this->evaluator->matches($rootValue, $expression, $resolvedVersion, $namespaces);
+        }
+
+        return SelectorMatcher::evaluateFallback(
+            $this->evaluator->query($rootValue, $expression, $resolvedVersion, $namespaces),
+        );
     }
 
     public function supportedVersions(): array

@@ -82,3 +82,17 @@ it('json encodes structured values returned by a custom stringify callback', fun
     ]);
     expect($result)->toBe('{"id":1}');
 });
+
+it('stringifies booleans as true and false by default', function (): void {
+    $engine = new Expression();
+    $result = $engine->interpolateTemplate(
+        'active={$inputs.active}&enabled={$inputs.enabled}',
+        fn (string $expr) => match ($expr) {
+            '$inputs.active' => true,
+            '$inputs.enabled' => false,
+            default => null,
+        },
+    );
+
+    expect($result)->toBe('active=true&enabled=false');
+});

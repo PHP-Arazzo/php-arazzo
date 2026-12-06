@@ -60,3 +60,26 @@ it('evaluates every Arazzo runtime reference exactly like the expression engine'
     '$method',
     '$message.payload',
 ]);
+
+it('queries response body not context internals', function (): void {
+    $context = (new WorkflowContext('def_1'))->withStepResponse('s1', [
+        'statusCode' => 200,
+        'headers' => [],
+        'body' => ['errorCount' => 0],
+    ]);
+    $evalContext = new EvaluationContext($context, 's1');
+    $engine = Expression::make();
+
+    $scalarBodyContext = new EvaluationContext(
+        (new WorkflowContext('def_1'))->withStepResponse('s1', [
+            'statusCode' => 200,
+            'headers' => [],
+            'body' => 'plain text',
+        ]),
+        's1',
+    );
+
+    expect($engine->evaluate(new SpecExpression('$.errorCount'), $evalContext))->toBe(0)
+        ->and($engine->evaluate(new SpecExpression('$.currentStepId'), $evalContext))->toBe([])
+        ->and($engine->evaluate(new SpecExpression('$.errorCount'), $scalarBodyContext))->toBe([]);
+});

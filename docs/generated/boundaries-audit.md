@@ -112,6 +112,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 
 | From package | Target | In package | Refs | Example site |
 |---|---|---|---:|---|
+| `contracts` | `ScalarStringifier` | `expression` | 1 | `EvaluationContext` |
 | `document` | `AsValidationRulePlugin` | `contracts` | 56 | `ActionDuplicateRule` |
 | `document` | `ErrorCollector` | `contracts` | 58 | `ActionDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
@@ -132,7 +133,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `CriterionResultCollection` | `contracts` | 3 | `CriteriaEvaluator` |
 | `expression` | `EmbeddedSegment` | `contracts` | 2 | `Expression` |
 | `expression` | `ErrorCollector` | `contracts` | 15 | `ActionOutputTargetExclusivityRule` |
-| `expression` | `EvaluationContext` | `contracts` | 8 | `BuiltInCriterionEvaluator` |
+| `expression` | `EvaluationContext` | `contracts` | 9 | `BuiltInCriterionEvaluator` |
 | `expression` | `ExpressionReference` | `contracts` | 14 | `ComponentRef` |
 | `expression` | `InterpolationPolicy` | `contracts` | 2 | `Expression` |
 | `expression` | `PluginDiscovery` | `contracts` | 3 | `CriterionEvaluatorRegistry` |

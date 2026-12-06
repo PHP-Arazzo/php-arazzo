@@ -286,6 +286,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `SelectorPluginInterface` interface
 - `public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed;`
+- `public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool;`
 - `public function supportedVersions(): array;`
 - `public function supports(ExpressionType $type): bool;`
 
@@ -938,7 +939,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function resolve(CriterionType|SuccessCriterion $criterion): ?CriterionEvaluatorPluginInterface`
 - `public function snapshot(): self`
 - `public function withPlugin(CriterionEvaluatorPluginInterface $plugin): self`
-- `public static function make(?ExpressionInterface $expression = null): self`
+- `public static function make(?ExpressionInterface $expression = null, ?SelectorMatcher $selectorMatcher = null, ): self`
 
 #### `ExpressionEvaluatorRegistry` class
 - `public function all(): array`
@@ -996,8 +997,9 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Expression\Plugins\Criterion`
 
 #### `JsonPathCriterionPlugin` class
-- `public function __construct(private ExpressionInterface $expression)`
+- `public function __construct(ExpressionInterface $expression, ?SelectorMatcher $matcher = null)`
 - `public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool`
+- `public function name(): string`
 - `public function priority(): int`
 - `public function supports(CriterionType|SuccessCriterion $criterion): bool`
 

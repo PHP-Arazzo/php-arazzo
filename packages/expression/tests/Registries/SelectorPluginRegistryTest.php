@@ -38,6 +38,11 @@ it('isolates immutable copies via withPlugin() and snapshot()', function (): voi
             return 'custom';
         }
 
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return true;
+        }
+
         public function supportedVersions(): array
         {
             return ['custom-1'];
@@ -66,6 +71,11 @@ it('registers custom plugins with explicit ExpressionType (last-registered wins)
             return 'custom';
         }
 
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return true;
+        }
+
         public function supportedVersions(): array
         {
             return ['custom-1'];
@@ -90,6 +100,11 @@ it('registers plugins via #[AsSelectorPlugin] attribute (last-registered wins)',
         public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
         {
             return 'attributed';
+        }
+
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return true;
         }
 
         public function supportedVersions(): array

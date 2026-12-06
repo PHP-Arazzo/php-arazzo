@@ -39,11 +39,11 @@ flowchart LR
         S_contracts_Attributes["contracts:Attributes<br/><small>100 LOC</small>"]:::unknownDomain
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
         S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
-        S_contracts_Data["contracts:Data<br/><small>807 LOC</small>"]:::unknownDomain
+        S_contracts_Data["contracts:Data<br/><small>808 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>490 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
-        S_contracts_Interfaces["contracts:Interfaces<br/><small>712 LOC</small>"]:::unknownDomain
+        S_contracts_Interfaces["contracts:Interfaces<br/><small>726 LOC</small>"]:::unknownDomain
         S_contracts_Observability["contracts:Observability<br/><small>108 LOC</small>"]:::unknownDomain
         S_contracts_Policy["contracts:Policy<br/><small>305 LOC</small>"]:::unknownDomain
         S_contracts_Validation["contracts:Validation<br/><small>504 LOC</small>"]:::unknownDomain
@@ -55,16 +55,16 @@ flowchart LR
         S_engine_Execution["engine:Execution<br/><small>1380 LOC</small>"]:::unknownDomain
         S_engine_Runtime["engine:Runtime<br/><small>1870 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>355 LOC</small>"]:::unknownDomain
-        S_expression_Criteria["expression:Criteria<br/><small>2242 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>2275 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>115 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>54 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>163 LOC</small>"]:::unknownDomain
         S_expression_Interfaces["expression:Interfaces<br/><small>22 LOC</small>"]:::unknownDomain
-        S_expression_Internal["expression:Internal<br/><small>885 LOC</small>"]:::unknownDomain
+        S_expression_Internal["expression:Internal<br/><small>977 LOC</small>"]:::unknownDomain
         S_expression_JsonPath["expression:JsonPath<br/><small>2210 LOC</small>"]:::unknownDomain
-        S_expression_Plugins["expression:Plugins<br/><small>1616 LOC</small>"]:::unknownDomain
+        S_expression_Plugins["expression:Plugins<br/><small>1674 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
-        S_expression_Xpath["expression:Xpath<br/><small>226 LOC</small>"]:::unknownDomain
+        S_expression_Xpath["expression:Xpath<br/><small>303 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
         S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>318 LOC</small>"]:::unknownDomain
         S_protocol_http_Execution["protocol-http:Execution<br/><small>2669 LOC</small>"]:::unknownDomain
@@ -104,10 +104,10 @@ flowchart LR
 
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
-| Core domain | 1 | 3,014 | 0 | 7% |
+| Core domain | 1 | 3,014 | 0 | 6% |
 | Supporting | 8 | 6,821 | 0 | 15% |
 | Generic subdomain | 5 | 1,978 | 0 | 4% |
-| Unclassified | 60 | 34,336 | 0 | 74% |
+| Unclassified | 60 | 34,611 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

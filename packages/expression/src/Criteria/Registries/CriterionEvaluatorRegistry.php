@@ -11,6 +11,7 @@ use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Expression\Criteria\Exceptions\RegistryInitializationException;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use ReflectionClass;
 
 /**
@@ -29,26 +30,31 @@ final class CriterionEvaluatorRegistry
     /** @var list<CriterionEvaluatorPluginInterface> */
     private array $explicitPlugins = [];
 
-    private function __construct(?ExpressionInterface $expression)
-    {
+    private function __construct(
+        ?ExpressionInterface $expression,
+        ?SelectorMatcher $selectorMatcher = null,
+    ) {
         if ($expression === null) {
             return;
         }
 
-        foreach (PluginDiscovery::instantiate(AsCriterionPlugin::class, [$expression]) as $plugin) {
+        $services = $selectorMatcher !== null ? [$expression, $selectorMatcher] : [$expression];
+        foreach (PluginDiscovery::instantiate(AsCriterionPlugin::class, $services) as $plugin) {
             if ($plugin instanceof CriterionEvaluatorPluginInterface) {
                 $this->register($plugin);
             }
         }
     }
 
-    public static function make(?ExpressionInterface $expression = null): self
-    {
+    public static function make(
+        ?ExpressionInterface $expression = null,
+        ?SelectorMatcher $selectorMatcher = null,
+    ): self {
         if ($expression === null) {
             throw RegistryInitializationException::missingExpression('CriterionEvaluatorRegistry');
         }
 
-        return new self($expression);
+        return new self($expression, $selectorMatcher);
     }
 
     public function snapshot(): self

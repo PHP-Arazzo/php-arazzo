@@ -18,11 +18,11 @@ targets. Regenerated before every commit.
 | `contracts:Attributes` | 5 | 95 | 9 | 2 | 0.18 |  |
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
-| `contracts:Data` | 14 | 793 | 21 | 1 | 0.05 |  |
+| `contracts:Data` | 14 | 794 | 21 | 2 | 0.09 |  |
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
-| `contracts:Interfaces` | 23 | 689 | 38 | 7 | 0.16 |  |
+| `contracts:Interfaces` | 23 | 703 | 39 | 7 | 0.15 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
 | `contracts:Spec` | 61 | 2953 | 48 | 2 | 0.04 |  |
@@ -42,18 +42,18 @@ targets. Regenerated before every commit.
 | `engine:Runtime` | 21 | 1849 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 340 | 4 | 1 | 0.20 |  |
-| `expression:Criteria` | 32 | 2210 | 1 | 9 | 0.90 |  |
+| `expression:Criteria` | 32 | 2243 | 1 | 10 | 0.91 |  |
 | `expression:Data` | 3 | 112 | 5 | 4 | 0.44 |  |
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
-| `expression:Internal` | 6 | 879 | 2 | 8 | 0.80 |  |
-| `expression:JsonPath` | 16 | 2194 | 1 | 3 | 0.75 |  |
-| `expression:Plugins` | 20 | 1596 | 0 | 13 | 1.00 |  |
-| `expression:Registries` | 1 | 127 | 2 | 5 | 0.71 |  |
+| `expression:Internal` | 8 | 969 | 5 | 10 | 0.67 |  |
+| `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
+| `expression:Plugins` | 20 | 1654 | 0 | 14 | 1.00 |  |
+| `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
-| `expression:Xpath` | 3 | 223 | 2 | 2 | 0.50 |  |
-| `(expression root)` | 9 | 1013 | 7 | 17 | 0.71 |  |
+| `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
+| `(expression root)` | 9 | 1017 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
 | `protocol-http:Execution` | 18 | 2651 | 3 | 14 | 0.82 | ⚠ unstable hub |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1912**
+Total cross-module edges: **1932**
 
 ## Most entangled module pairs
 

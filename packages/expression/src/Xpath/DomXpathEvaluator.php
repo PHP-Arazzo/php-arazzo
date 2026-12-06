@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Xpath;
 
 use Alama\Arazzo\Contracts\Exceptions\SelectorEvaluationException;
+use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use DOMDocument;
 use DOMNode;
 use DOMNodeList;
@@ -13,9 +14,41 @@ use DOMXPath;
 /**
  * @internal stays out of the advertised contract; consumed by the Expression facade.
  */
-final class DomXpathEvaluator implements XpathEvaluator
+final class DomXpathEvaluator implements XpathEvaluator, XpathMatchEvaluator
 {
     public function query(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): mixed
+    {
+        $result = $this->evaluateRaw($rootValue, $selector, $version, $namespaces);
+
+        if ($result instanceof DOMNodeList) {
+            return $this->extractNodeList($result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Evaluate the XPath expression using XPath boolean() semantics across all
+     * four XPath 1.0 result types (node-set, boolean, number, string).
+     *
+     * @param  array<string, string>|null  $namespaces
+     */
+    public function matches(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): bool
+    {
+        $result = $this->evaluateRaw($rootValue, $selector, $version, $namespaces);
+
+        return self::toXpathBoolean($result);
+    }
+
+    public function supportedVersions(): array
+    {
+        return ['xpath-10'];
+    }
+
+    /**
+     * @param  array<string, string>|null  $namespaces
+     */
+    private function evaluateRaw(mixed $rootValue, string $selector, string $version, ?array $namespaces = null): mixed
     {
         if (!in_array($version, $this->supportedVersions(), true)) {
             throw SelectorEvaluationException::unsupportedXpathVersion($version, $this->supportedVersions());
@@ -28,18 +61,16 @@ final class DomXpathEvaluator implements XpathEvaluator
             $xp->registerNamespace($prefix, $uri);
         }
 
-        $result = $this->evaluateExpression($xp, $selector, $contextNode);
-
-        if ($result instanceof DOMNodeList) {
-            return $this->extractNodeList($result);
-        }
-
-        return $result;
+        return $this->evaluateExpression($xp, $selector, $contextNode);
     }
 
-    public function supportedVersions(): array
+    private static function toXpathBoolean(mixed $result): bool
     {
-        return ['xpath-10'];
+        if ($result instanceof DOMNodeList) {
+            return $result->length > 0;
+        }
+
+        return SelectorMatcher::evaluateFallback($result);
     }
 
     /**

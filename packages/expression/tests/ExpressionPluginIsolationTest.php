@@ -32,6 +32,11 @@ it('immutably overrides selector plugins per Expression instance without mutatin
             return 'custom-xpath:'.$expression;
         }
 
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return true;
+        }
+
         public function supportedVersions(): array
         {
             return ['xpath-custom'];
@@ -143,6 +148,11 @@ it('rebinds expression and criterion plugins when overriding a JSONPath selector
         public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
         {
             return ['matched-by-custom-selector'];
+        }
+
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return true;
         }
 
         public function supportedVersions(): array
