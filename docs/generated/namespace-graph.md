@@ -191,11 +191,13 @@ flowchart LR
     expression_Criteria --> contracts_Support
     expression_Criteria --> expression_Data
     expression_Criteria --> expression_Exceptions
+    expression_Criteria --> expression_Internal
     expression_Criteria --> expression__
     expression_Data --> contracts_Spec
     expression_Data --> contracts_Validation
     expression_Data --> expression_Enum
     expression_Data --> expression_Exceptions
+    expression_Data --> expression_Internal
     expression_Exceptions --> contracts_Support
     expression_Interfaces --> contracts_Spec
     expression_Interfaces --> expression_Ast
@@ -208,6 +210,7 @@ flowchart LR
     expression_Internal --> expression_Enum
     expression_Internal --> expression_Exceptions
     expression_Internal --> expression_Interfaces
+    expression_Internal --> expression_Registries
     expression_Internal --> expression__
     expression_JsonPath --> expression_Data
     expression_JsonPath --> expression_Exceptions
@@ -220,6 +223,7 @@ flowchart LR
     expression_Plugins --> expression_Exceptions
     expression_Plugins --> expression_Interfaces
     expression_Plugins --> expression_Internal
+    expression_Plugins --> expression_JsonPath
     expression_Plugins --> expression_Registries
     expression_Plugins --> expression_Support
     expression_Plugins --> expression_Xpath
@@ -236,6 +240,7 @@ flowchart LR
     expression_Support --> expression_Enum
     expression_Xpath --> contracts_Spec
     expression_Xpath --> expression_Exceptions
+    expression_Xpath --> expression_Internal
     expression__ --> contracts_Spec
     expression__ --> contracts_State
     expression__ --> contracts_Support

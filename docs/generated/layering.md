@@ -220,11 +220,13 @@ flowchart TB
     M_expression_Criteria --> M_contracts_Support
     M_expression_Criteria --> M_expression_Data
     M_expression_Criteria --> M_expression_Exceptions
+    M_expression_Criteria --> M_expression_Internal
     M_expression_Criteria --> M_expression__
     M_expression_Data --> M_contracts_Spec
     M_expression_Data --> M_contracts_Validation
     M_expression_Data --> M_expression_Enum
     M_expression_Data --> M_expression_Exceptions
+    M_expression_Data --> M_expression_Internal
     M_expression_Exceptions --> M_contracts_Support
     M_expression_Interfaces --> M_contracts_Spec
     M_expression_Interfaces --> M_expression_Ast
@@ -237,6 +239,7 @@ flowchart TB
     M_expression_Internal --> M_expression_Enum
     M_expression_Internal --> M_expression_Exceptions
     M_expression_Internal --> M_expression_Interfaces
+    M_expression_Internal --> M_expression_Registries
     M_expression_Internal --> M_expression__
     M_expression_JsonPath --> M_expression_Data
     M_expression_JsonPath --> M_expression_Exceptions
@@ -249,6 +252,7 @@ flowchart TB
     M_expression_Plugins --> M_expression_Exceptions
     M_expression_Plugins --> M_expression_Interfaces
     M_expression_Plugins --> M_expression_Internal
+    M_expression_Plugins --> M_expression_JsonPath
     M_expression_Plugins --> M_expression_Registries
     M_expression_Plugins --> M_expression_Support
     M_expression_Plugins --> M_expression_Xpath
@@ -265,6 +269,7 @@ flowchart TB
     M_expression_Support --> M_expression_Enum
     M_expression_Xpath --> M_contracts_Spec
     M_expression_Xpath --> M_expression_Exceptions
+    M_expression_Xpath --> M_expression_Internal
     M_expression__ --> M_contracts_Spec
     M_expression__ --> M_contracts_State
     M_expression__ --> M_contracts_Support
@@ -563,7 +568,7 @@ flowchart TB
 | `engine` | `contracts` | 56 |
 | `engine` | `document` | 1 |
 | `engine` | `expression` | 2 |
-| `expression` | `contracts` | 190 |
+| `expression` | `contracts` | 191 |
 | `protocol-http` | `contracts` | 85 |
 | `protocol-http` | `document` | 3 |
 | `protocol-http` | `engine` | 20 |

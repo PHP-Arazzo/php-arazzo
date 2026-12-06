@@ -112,6 +112,7 @@ expression-Criteria,contracts-State,1
 expression-Criteria,contracts-Support,3
 expression-Criteria,expression-Data,4
 expression-Criteria,expression-Exceptions,3
+expression-Criteria,expression-Internal,3
 expression-Criteria,expression-root,8
 expression-Data,contracts-Spec,4
 expression-Data,contracts-Validation,1
@@ -121,28 +122,30 @@ expression-Exceptions,contracts-Support,3
 expression-Interfaces,contracts-Spec,1
 expression-Interfaces,expression-Ast,1
 expression-Interfaces,expression-Data,1
-expression-Interfaces,expression-Exceptions,1
+expression-Interfaces,expression-Exceptions,2
 expression-Interfaces,expression-Registries,1
-expression-Internal,contracts-Spec,1
+expression-Internal,contracts-Spec,2
 expression-Internal,expression-Ast,23
 expression-Internal,expression-Data,5
 expression-Internal,expression-Enum,3
-expression-Internal,expression-Exceptions,2
+expression-Internal,expression-Exceptions,3
 expression-Internal,expression-Interfaces,1
+expression-Internal,expression-Registries,1
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,7
 expression-Plugins,contracts-Attributes,20
 expression-Plugins,contracts-Interfaces,17
 expression-Plugins,contracts-Spec,37
 expression-Plugins,contracts-Validation,34
-expression-Plugins,expression-Data,3
+expression-Plugins,expression-Data,4
 expression-Plugins,expression-Enum,8
 expression-Plugins,expression-Exceptions,5
 expression-Plugins,expression-Interfaces,15
-expression-Plugins,expression-Internal,2
+expression-Plugins,expression-Internal,4
+expression-Plugins,expression-JsonPath,1
 expression-Plugins,expression-Registries,2
 expression-Plugins,expression-Support,9
-expression-Plugins,expression-Xpath,3
+expression-Plugins,expression-Xpath,4
 expression-Plugins,expression-root,17
 expression-Registries,contracts-Attributes,1
 expression-Registries,contracts-Discovery,1
@@ -154,7 +157,8 @@ expression-Support,expression-Ast,1
 expression-Support,expression-Data,2
 expression-Support,expression-Enum,2
 expression-Xpath,contracts-Spec,1
-expression-Xpath,expression-Exceptions,2
+expression-Xpath,expression-Exceptions,3
+expression-Xpath,expression-Internal,1
 expression-root,contracts-Spec,19
 expression-root,contracts-State,2
 expression-root,contracts-Support,1
@@ -163,7 +167,7 @@ expression-root,expression-Data,11
 expression-root,expression-Enum,2
 expression-root,expression-Exceptions,8
 expression-root,expression-Interfaces,2
-expression-root,expression-Internal,6
+expression-root,expression-Internal,7
 expression-root,expression-JsonPath,1
 expression-root,expression-Policy,3
 expression-root,expression-Registries,3
@@ -424,7 +428,8 @@ These references exist in the code but are not drawn: drawing them would close a
 |---|---|---:|
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
 | `document-Plugins` | `document-Validator` | 3 |
-| `expression-Internal` | `expression-root` | 2 |
+| `expression-Data` | `expression-Internal` | 1 |
+| `expression-Internal` | `expression-root` | 3 |
 | `expression-Registries` | `expression-Interfaces` | 1 |
 | `expression-root` | `expression-Criteria` | 8 |
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |

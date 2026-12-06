@@ -216,3 +216,19 @@ it('forwards $document so {$self} and {$sourceDescriptions.*} interpolate proper
         ->and($engine->resolveValue(new SpecExpression('$self'), $evalContext))
         ->toBe('https://example.com/workflows/pets.arazzo.yaml');
 });
+
+it('stringifies booleans as true and false during interpolation and header lookup', function () {
+    $workflowContext = (new WorkflowContext('wf1', ['active' => true, 'enabled' => false]))
+        ->withStepResponse('step1', [
+            'statusCode' => 200,
+            'headers' => ['X-Active' => true, 'X-Disabled' => false],
+            'body' => [],
+        ]);
+    $evalContext = new EvaluationContext($workflowContext, 'step1');
+    $engine = Expression::create();
+
+    expect($engine->interpolate('active={$inputs.active} enabled={$inputs.enabled}', $evalContext))
+        ->toBe('active=true enabled=false')
+        ->and($evalContext->stepResponseHeader('step1', 'X-Active'))->toBe('true')
+        ->and($evalContext->stepResponseHeader('step1', 'X-Disabled'))->toBe('false');
+});

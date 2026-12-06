@@ -921,8 +921,9 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Expression\Plugins\Criterion`
 
 #### `JsonPathCriterionPlugin` class
-- `public function __construct(private ExpressionInterface $expression)`
+- `public function __construct(ExpressionInterface $expression)`
 - `public function evaluate(SuccessCriterion $criterion, mixed $context, Step $step, WorkflowContextInterface $workflowContext): bool`
+- `public function name(): string`
 - `public function priority(): int`
 - `public function supports(CriterionType|SuccessCriterion $criterion): bool`
 
