@@ -11,7 +11,6 @@ use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
-use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
@@ -128,9 +127,7 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
         $headers = [];
         $parameters = new ReusableParameterResolver()->resolve($step->io->parameters, $document);
         foreach ($parameters as $parameter) {
-            $value = $parameter->value instanceof SpecExpression
-                ? $this->expression->evaluate($parameter->value, $evaluationContext)
-                : $parameter->value;
+            $value = $this->expression->resolveValue($parameter->value, $evaluationContext);
 
             if ($parameter->in?->value === 'header') {
                 $headers[$parameter->name] = self::stringify($value);
@@ -215,14 +212,16 @@ final class AsyncApiStepExecutor implements OperationExecutorPluginInterface
     private function buildPayload(Step $step, EvaluationContext $context): array
     {
         $requestBody = $step->io->requestBody;
+        $workflowContext = $context->workflowContext instanceof WorkflowContext
+            ? $context->workflowContext
+            : null;
 
         return $requestBody !== null && is_array($requestBody->payload)
             ? $this->expression->replacePayload(
                 $step,
                 $requestBody->payload,
-                fn (PayloadReplacement $replacement) => $replacement->value instanceof SpecExpression
-                    ? $this->expression->evaluate($replacement->value, $context)
-                    : $replacement->value,
+                fn (PayloadReplacement $replacement) => $this->expression->resolveValue($replacement->value, $context),
+                $workflowContext,
             )
             : [];
     }

@@ -47,16 +47,16 @@ targets. Regenerated before every commit.
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
-| `expression:Internal` | 8 | 969 | 5 | 10 | 0.67 |  |
+| `expression:Internal` | 8 | 990 | 5 | 10 | 0.67 |  |
 | `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
 | `expression:Plugins` | 20 | 1654 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
 | `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
-| `(expression root)` | 9 | 1017 | 7 | 17 | 0.71 |  |
+| `(expression root)` | 9 | 1018 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 312 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 18 | 2651 | 3 | 14 | 0.82 | ⚠ unstable hub |
+| `protocol-http:Execution` | 18 | 2650 | 3 | 14 | 0.82 | ⚠ unstable hub |
 | `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
 | `protocol-http:Policy` | 7 | 674 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 6 | 608 | 3 | 10 | 0.77 |  |
@@ -108,6 +108,6 @@ Total cross-module edges: **1932**
 | `expression:Plugins` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Validation` | 34 |
 | `runner:Sync` → `contracts:Spec` | 34 |
-| `protocol-http:Execution` → `contracts:Spec` | 33 |
+| `protocol-http:Execution` → `contracts:Spec` | 32 |
 | `runner:Async` → `contracts:Spec` | 29 |
 | `expression:Criteria` → `contracts:Spec` | 23 |

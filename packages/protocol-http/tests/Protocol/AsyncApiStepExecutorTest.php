@@ -170,6 +170,51 @@ it('compiles parameters and requestBody replacements into the message', function
         ->and($client->lastRequest->getHeaderLine('X-Trace'))->toBe('trace-123');
 });
 
+it('resolves bare and interpolated runtime expressions in AsyncAPI send parameters and replacements with native types', function (): void {
+    $client = new AsyncApiExecutorMockClient();
+    $httpFactory = new HttpFactory();
+    $executor = new AsyncApiStepExecutor(
+        new AsyncApiExecutorMockPendingCorrelations(),
+        Expression::make(),
+        $client,
+        $httpFactory,
+        $httpFactory,
+        $httpFactory,
+    );
+
+    $step = new Step(
+        'publish-audit',
+        null,
+        StepTarget::async('send', 'https://broker.local/publish/audit'),
+        new StepFlow(),
+        new StepIo(
+            parameters: [
+                new Parameter('source', ParameterIn::Query, '$inputs.origin'),
+                new Parameter('X-Trace', ParameterIn::Header, 'trace-{$inputs.orderId}'),
+            ],
+            requestBody: new RequestBody(
+                'application/json',
+                ['total' => 0, 'label' => ''],
+                [
+                    new PayloadReplacement('/total', '$inputs.total'),
+                    new PayloadReplacement('/label', 'order-{$inputs.orderId}'),
+                ],
+            ),
+        ),
+    );
+    $context = new WorkflowContext('def_1', ['origin' => 'rpc', 'orderId' => 'ord_42', 'total' => 15], [], [], 'wf_1', 'exec_1');
+
+    $outcome = $executor->execute($step, $context, asyncApiExecutorDocument(), 'exec_1');
+
+    expect($outcome->statusCode)->toBe(202)
+        ->and((string) $client->lastRequest?->getUri())->toContain('source=rpc')
+        ->and($client->lastRequest?->getHeaderLine('X-Trace'))->toBe('trace-ord_42')
+        ->and(json_decode((string) $client->lastRequest?->getBody()->getContents(), true))->toBe([
+            'total' => 15,
+            'label' => 'order-ord_42',
+        ]);
+});
+
 it('writes a PendingCorrelation and suspends for action receive', function (): void {
     $pendingCorrelations = new AsyncApiExecutorMockPendingCorrelations();
     $executor = new AsyncApiStepExecutor(

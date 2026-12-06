@@ -159,9 +159,10 @@ final readonly class Expression implements ExpressionInterface
 
         // A whole value may instead be a bare runtime expression (`$inputs.x`).
         // A bare `$` carries no closing delimiter, so it is only meaningful
-        // when it is the entire value.
+        // when it is the entire value. Evaluating it directly preserves native
+        // types (ints, bools, arrays) instead of stringifying via interpolation.
         if (preg_match('/^\$[A-Za-z]/', $value) === 1 && !str_contains($value, ' ')) {
-            return $this->interpolate('{'.$value.'}', $context);
+            return $this->evaluate(new SpecExpression($value), $context);
         }
 
         return $value;

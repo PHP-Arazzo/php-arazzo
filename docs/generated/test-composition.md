@@ -161,9 +161,9 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core — 42 test files
+    title Core — 43 test files
     "Module-scoped": 22
-    "Feature": 7
+    "Feature": 8
     "Conformance": 4
     "Unit": 4
     "Root": 3
@@ -173,10 +173,10 @@ pie showData
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 52% |
-| Feature | 7 | 17% |
-| Conformance | 4 | 10% |
-| Unit | 4 | 10% |
+| Module-scoped | 22 | 51% |
+| Feature | 8 | 19% |
+| Conformance | 4 | 9% |
+| Unit | 4 | 9% |
 | Root | 3 | 7% |
 | Architecture | 1 | 2% |
 | Property | 1 | 2% |
@@ -185,9 +185,9 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core (integration) — 42 test files
+    title Core (integration) — 43 test files
     "Module-scoped": 22
-    "Feature": 7
+    "Feature": 8
     "Conformance": 4
     "Unit": 4
     "Root": 3
@@ -197,10 +197,10 @@ pie showData
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 52% |
-| Feature | 7 | 17% |
-| Conformance | 4 | 10% |
-| Unit | 4 | 10% |
+| Module-scoped | 22 | 51% |
+| Feature | 8 | 19% |
+| Conformance | 4 | 9% |
+| Unit | 4 | 9% |
 | Root | 3 | 7% |
 | Architecture | 1 | 2% |
 | Property | 1 | 2% |

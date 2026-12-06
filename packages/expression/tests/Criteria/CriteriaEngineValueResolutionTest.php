@@ -47,6 +47,18 @@ it('normalises the bare $inputs.x spelling into the template form', function ():
     expect(valueEngine()->resolveValue('$inputs.name', $context))->toBe('Ada');
 });
 
+it('preserves native types when resolving bare runtime expressions', function (): void {
+    $context = new EvaluationContext(
+        new WorkflowContext('def-1', ['count' => 15, 'enabled' => true, 'tags' => ['a', 'b']], [], [], 'wf-1', 'exec-1'),
+        'step-a',
+    );
+
+    expect(valueEngine()->resolveValue('$inputs.count', $context))->toBe(15)
+        ->and(valueEngine()->resolveValue('$inputs.enabled', $context))->toBeTrue()
+        ->and(valueEngine()->resolveValue('$inputs.tags', $context))->toBe(['a', 'b'])
+        ->and(valueEngine()->resolveValue('$inputs.missing', $context))->toBeNull();
+});
+
 it('forwards the ${inputs.x} spelling to the interpolator', function (): void {
     $context = new EvaluationContext(new WorkflowContext('def-1', ['name' => 'Ada'], [], [], 'wf-1', 'exec-1'), 'step-a');
 
