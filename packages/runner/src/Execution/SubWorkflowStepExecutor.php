@@ -8,7 +8,6 @@ use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -67,9 +66,7 @@ final class SubWorkflowStepExecutor implements OperationExecutorPluginInterface
         $parameters = (new ReusableParameterResolver())->resolve($step->io->parameters, $document);
 
         foreach ($parameters as $parameter) {
-            $bound[$parameter->name] = $parameter->value instanceof Expression
-                ? $this->expression->evaluate($parameter->value, $evaluationContext)
-                : $parameter->value;
+            $bound[$parameter->name] = $this->expression->resolveValue($parameter->value, $evaluationContext);
         }
 
         $child = WorkflowContext::forChildInvocation($context, $target, $bound);

@@ -92,7 +92,7 @@ class StepExecutionWorker
         $this->logger = $controlFlow->observability->logger;
         $this->tracer = $controlFlow->observability->tracer;
         $this->clock = $controlFlow->observability->clock;
-        $this->synchronizer = new WorkerStateSynchronizer($ports->store);
+        $this->synchronizer = new WorkerStateSynchronizer($ports->store, $this->expression, $ports->outputExtractor);
     }
 
     public function handle(ExecuteStepJob $job): void
@@ -162,7 +162,7 @@ class StepExecutionWorker
             return;
         }
 
-        $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt);
+        $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt, $document);
         $criteriaMet = $this->expression->evaluateSuccessCriteria($step, $contextWithResult, $document);
         $this->store->markStarted($executionId, $contextWithResult->getDefinitionId(), $workflow->workflowId);
 
@@ -182,7 +182,7 @@ class StepExecutionWorker
             $workflow->workflowId,
             $step->stepId,
             $outcome->statusCode ?? 0,
-            $outcome->outputs,
+            $contextWithResult->getStepOutputs($step->stepId),
             $criteriaMet,
             $this->clock->now(),
         ));
