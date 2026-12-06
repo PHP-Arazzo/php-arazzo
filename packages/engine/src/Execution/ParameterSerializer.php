@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Engine\Execution;
 
 use Alama\Arazzo\Document\Parser\Exceptions\UnsupportedSerializationStyleException;
-use Stringable;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
@@ -66,36 +65,15 @@ class ParameterSerializer
         if (is_array($value)) {
             // associative vs sequential
             if (array_is_list($value)) {
-                $mapped = array_map(fn ($v) => self::asString($v), $value);
+                $mapped = array_map(fn ($v) => ParameterValueFormatter::stringify($v), $value);
 
                 return implode(',', $mapped);
             }
-            $parts = [];
-            foreach ($value as $k => $v) {
-                if ($explode) {
-                    $parts[] = self::asString($k).'='.self::asString($v);
-                } else {
-                    $parts[] = self::asString($k).','.self::asString($v);
-                }
-            }
 
-            return implode(',', $parts);
+            return implode(',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ',', false));
         }
 
-        return self::asString($value);
-    }
-
-    private function asString(mixed $val): string
-    {
-        if (is_scalar($val)) {
-            return (string) $val;
-        }
-
-        if ($val instanceof Stringable) {
-            return (string) $val;
-        }
-
-        return is_array($val) || is_object($val) ? json_encode($val) ?: '' : '';
+        return ParameterValueFormatter::stringify($value);
     }
 
     private function serializeForm(string $name, mixed $value, bool $explode): string
@@ -104,32 +82,21 @@ class ParameterSerializer
             if (array_is_list($value)) {
                 if ($explode) {
                     // ?id=3&id=4&id=5
-                    $parts = array_map(fn ($v) => urlencode($name).'='.urlencode(self::asString($v)), $value);
+                    $parts = array_map(fn ($v) => urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($v)), $value);
 
                     return implode('&', $parts);
                 }
 
                 // ?id=3,4,5
-                return urlencode($name).'='.implode(',', array_map(fn ($v) => urlencode(self::asString($v)), $value));
-            }
-            // associative
-            if ($explode) {
-                $parts = [];
-                foreach ($value as $k => $v) {
-                    $parts[] = urlencode(self::asString($k)).'='.urlencode(self::asString($v));
-                }
-
-                return implode('&', $parts);
-            }
-            $parts = [];
-            foreach ($value as $k => $v) {
-                $parts[] = urlencode(self::asString($k)).','.urlencode(self::asString($v));
+                return urlencode($name).'='.implode(',', array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
             }
 
-            return urlencode($name).'='.implode(',', $parts);
+            return $explode
+                ? implode('&', ParameterValueFormatter::assocParts($value, '', '='))
+                : urlencode($name).'='.implode(',', ParameterValueFormatter::assocParts($value, '', ','));
         }
 
-        return urlencode($name).'='.urlencode(self::asString($value));
+        return urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($value));
     }
 
     private function serializeMatrix(string $name, mixed $value, bool $explode): string
@@ -137,52 +104,33 @@ class ParameterSerializer
         if (is_array($value)) {
             if (array_is_list($value)) {
                 if ($explode) {
-                    $parts = array_map(fn ($v) => ';'.urlencode($name).'='.urlencode(self::asString($v)), $value);
+                    $parts = array_map(fn ($v) => ';'.urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($v)), $value);
 
                     return implode('', $parts);
                 }
 
-                return ';'.urlencode($name).'='.implode(',', array_map(fn ($v) => urlencode(self::asString($v)), $value));
+                return ';'.urlencode($name).'='.implode(',', array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
             }
 
-            if ($explode) {
-                $parts = [];
-                foreach ($value as $k => $v) {
-                    $parts[] = ';'.urlencode(self::asString($k)).'='.urlencode(self::asString($v));
-                }
-
-                return implode('', $parts);
-            }
-            $parts = [];
-            foreach ($value as $k => $v) {
-                $parts[] = urlencode(self::asString($k)).','.urlencode(self::asString($v));
-            }
-
-            return ';'.urlencode($name).'='.implode(',', $parts);
+            return $explode
+                ? implode('', ParameterValueFormatter::assocParts($value, ';', '='))
+                : ';'.urlencode($name).'='.implode(',', ParameterValueFormatter::assocParts($value, '', ','));
         }
 
-        return ';'.urlencode($name).'='.urlencode(self::asString($value));
+        return ';'.urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($value));
     }
 
     private function serializeLabel(mixed $value, bool $explode): string
     {
         if (is_array($value)) {
             if (array_is_list($value)) {
-                return '.'.implode($explode ? '.' : ',', array_map(fn ($v) => urlencode(self::asString($v)), $value));
-            }
-            $parts = [];
-            foreach ($value as $k => $v) {
-                if ($explode) {
-                    $parts[] = urlencode(self::asString($k)).'='.urlencode(self::asString($v));
-                } else {
-                    $parts[] = urlencode(self::asString($k)).','.urlencode(self::asString($v));
-                }
+                return '.'.implode($explode ? '.' : ',', array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
             }
 
-            return '.'.implode($explode ? '.' : ',', $parts);
+            return '.'.implode($explode ? '.' : ',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ','));
         }
 
-        return '.'.urlencode(self::asString($value));
+        return '.'.urlencode(ParameterValueFormatter::stringify($value));
     }
 
     /**
@@ -193,12 +141,12 @@ class ParameterSerializer
     {
         if (!is_array($value) || array_is_list($value)) {
             // Non-object values degrade to a plain form pair.
-            return urlencode($name).'='.urlencode(self::asString($value));
+            return urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($value));
         }
 
         $parts = [];
         foreach ($value as $k => $v) {
-            foreach (self::deepObjectPairs(urlencode($name).'['.urlencode(self::asString($k)).']', $v) as $pair) {
+            foreach (self::deepObjectPairs(urlencode($name).'['.urlencode(ParameterValueFormatter::stringify($k)).']', $v) as $pair) {
                 $parts[] = $pair;
             }
         }
@@ -215,7 +163,7 @@ class ParameterSerializer
             /** @var list<string> $pairs */
             $pairs = [];
             foreach ($value as $k => $v) {
-                foreach (self::deepObjectPairs($prefix.'['.urlencode(self::asString($k)).']', $v) as $pair) {
+                foreach (self::deepObjectPairs($prefix.'['.urlencode(ParameterValueFormatter::stringify($k)).']', $v) as $pair) {
                     $pairs[] = $pair;
                 }
             }
@@ -223,7 +171,7 @@ class ParameterSerializer
             return $pairs;
         }
 
-        return [$prefix.'='.urlencode(self::asString($value))];
+        return [$prefix.'='.urlencode(ParameterValueFormatter::stringify($value))];
     }
 
     private function serializeDelimited(string $name, mixed $value, bool $explode, string $delimiter): string
@@ -231,14 +179,14 @@ class ParameterSerializer
         $encodedDelimiter = urlencode($delimiter);
         if (is_array($value)) {
             if ($explode) {
-                $parts = array_map(fn ($v) => urlencode($name).'='.urlencode(self::asString($v)), $value);
+                $parts = array_map(fn ($v) => urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($v)), $value);
 
                 return implode('&', $parts);
             }
 
-            return urlencode($name).'='.implode($encodedDelimiter, array_map(fn ($v) => urlencode(self::asString($v)), $value));
+            return urlencode($name).'='.implode($encodedDelimiter, array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
         }
 
-        return urlencode($name).'='.urlencode(self::asString($value));
+        return urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($value));
     }
 }
