@@ -58,10 +58,10 @@ flowchart LR
         S_expression_Data["expression:Data<br/><small>408 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>79 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>311 LOC</small>"]:::unknownDomain
-        S_expression_Interfaces["expression:Interfaces<br/><small>92 LOC</small>"]:::unknownDomain
-        S_expression_Internal["expression:Internal<br/><small>977 LOC</small>"]:::unknownDomain
+        S_expression_Interfaces["expression:Interfaces<br/><small>77 LOC</small>"]:::unknownDomain
+        S_expression_Internal["expression:Internal<br/><small>976 LOC</small>"]:::unknownDomain
         S_expression_JsonPath["expression:JsonPath<br/><small>2210 LOC</small>"]:::unknownDomain
-        S_expression_Plugins["expression:Plugins<br/><small>1653 LOC</small>"]:::unknownDomain
+        S_expression_Plugins["expression:Plugins<br/><small>1673 LOC</small>"]:::unknownDomain
         S_expression_Policy["expression:Policy<br/><small>37 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>113 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>303 LOC</small>"]:::unknownDomain
@@ -109,7 +109,7 @@ flowchart LR
 | Core domain | 1 | 2,996 | 0 | 7% |
 | Supporting | 8 | 6,760 | 0 | 15% |
 | Generic subdomain | 5 | 1,978 | 0 | 4% |
-| Unclassified | 62 | 33,876 | 0 | 74% |
+| Unclassified | 62 | 33,880 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

@@ -16,7 +16,7 @@ use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
 use Alama\Arazzo\Expression\Criteria\Enum\CriterionOutcome;
 use Alama\Arazzo\Expression\Criteria\Enum\CriterionReason;
 use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
+use Alama\Arazzo\Expression\Plugins\Selector\JsonPointerSelectorPlugin;
 use Alama\Arazzo\Expression\Plugins\Selector\XpathSelectorPlugin;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Alama\Arazzo\Expression\Xpath\XpathEvaluator;
@@ -156,27 +156,7 @@ it('handles escaped regex delimiters and booleans', function (): void {
     }
 });
 
-it('falls back gracefully when a custom selector plugin or custom XpathEvaluator does not implement match semantics', function (mixed $returnValue, CriterionOutcome $expected): void {
-    $customJsonPlugin = new class($returnValue) implements SelectorPluginInterface
-    {
-        public function __construct(private mixed $value) {}
-
-        public function supports(ExpressionType $type): bool
-        {
-            return $type === ExpressionType::JsonPath;
-        }
-
-        public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
-        {
-            return $this->value;
-        }
-
-        public function supportedVersions(): array
-        {
-            return ['rfc9535'];
-        }
-    };
-
+it('falls back gracefully when a custom XpathEvaluator does not implement XpathMatchEvaluator', function (mixed $returnValue, CriterionOutcome $expected): void {
     $customXpathEvaluator = new class($returnValue) implements XpathEvaluator
     {
         public function __construct(private mixed $value) {}
@@ -194,19 +174,13 @@ it('falls back gracefully when a custom selector plugin or custom XpathEvaluator
 
     try {
         SelectorPluginRegistry::reset();
-        $registry = SelectorPluginRegistry::create();
-        $registry->register(ExpressionType::JsonPath, $customJsonPlugin);
-        $registry->register(ExpressionType::XPath, new XpathSelectorPlugin($customXpathEvaluator));
+        SelectorPluginRegistry::create()->register(ExpressionType::XPath, new XpathSelectorPlugin($customXpathEvaluator));
 
         $engine = Expression::create();
-        $jsonCriterion = new SuccessCriterion('$response.body', '$.x', CriterionType::JsonPath);
         $xpathCriterion = new SuccessCriterion('$response.body', '//x', CriterionType::XPath, 'xpath-10');
-
-        $jsonOutcome = $engine->evaluateCriteria([$jsonCriterion], criteriaStep([$jsonCriterion]), criteriaContext(['x' => 1]))->results[0]->outcome;
         $xpathOutcome = $engine->evaluateCriteria([$xpathCriterion], criteriaStep([$xpathCriterion]), criteriaContext('<root/>'))->results[0]->outcome;
 
-        expect($jsonOutcome)->toBe($expected)
-            ->and($xpathOutcome)->toBe($expected);
+        expect($xpathOutcome)->toBe($expected);
     } finally {
         SelectorPluginRegistry::reset();
     }
@@ -223,3 +197,17 @@ it('falls back gracefully when a custom selector plugin or custom XpathEvaluator
     'empty string' => ['', CriterionOutcome::Failed],
     'null' => [null, CriterionOutcome::Failed],
 ]);
+
+it('evaluates JsonPointerSelectorPlugin matches for falsy, empty, and missing targets', function (): void {
+    $plugin = new JsonPointerSelectorPlugin();
+    $doc = ['zero' => 0, 'flag' => false, 'nil' => null, 'nested' => ['a/b' => '']];
+
+    expect($plugin->matches($doc, '', null))->toBeTrue()
+        ->and($plugin->matches($doc, '/zero', null))->toBeTrue()
+        ->and($plugin->matches($doc, '/flag', null))->toBeTrue()
+        ->and($plugin->matches($doc, '/nil', null))->toBeTrue()
+        ->and($plugin->matches($doc, '/nested/a~1b', null))->toBeTrue()
+        ->and($plugin->matches($doc, '/missing', null))->toBeFalse()
+        ->and($plugin->matches($doc, 'invalid', null))->toBeFalse()
+        ->and($plugin->matches('scalar', '/zero', null))->toBeFalse();
+});

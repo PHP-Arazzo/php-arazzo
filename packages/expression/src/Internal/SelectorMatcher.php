@@ -7,13 +7,12 @@ namespace Alama\Arazzo\Expression\Internal;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
 use Alama\Arazzo\Expression\ExpressionInterface;
-use Alama\Arazzo\Expression\Interfaces\SelectorMatchPluginInterface;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 
 /**
  * Evaluates criterion match existence against registered selector plugins,
- * falling back to {@see ExpressionInterface::evaluateRawSelector()} when a
- * custom plugin only implements value extraction.
+ * falling back to {@see ExpressionInterface::evaluateRawSelector()} when no
+ * plugin is registered for the type.
  *
  * @internal stays out of the advertised contract; consumed by criterion evaluators.
  */
@@ -33,7 +32,7 @@ final readonly class SelectorMatcher
         ?string $version = null,
     ): bool {
         $plugin = SelectorPluginRegistry::create()->get($type);
-        if ($plugin instanceof SelectorMatchPluginInterface) {
+        if ($plugin !== null) {
             return $plugin->matches($data, $selector, $version);
         }
 

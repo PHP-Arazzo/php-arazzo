@@ -43,7 +43,6 @@ flowchart LR
     I_ResponseValidatorInterface["ResponseValidatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_RunnerInterface["RunnerInterface<br/><small>(runner root)</small>"]:::contract
     I_SelectorContext["SelectorContext<br/><small>expression:JsonPath</small>"]:::contract
-    I_SelectorMatchPluginInterface["SelectorMatchPluginInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_SelectorPluginInterface["SelectorPluginInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_SourceFetcher["SourceFetcher<br/><small>sources:Resolver</small>"]:::contract
     I_SourceFetcherInterface["SourceFetcherInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -115,10 +114,6 @@ flowchart LR
     C_expression_expression_Plugins_JsonPathCriterionPlugin -.->|implements| I_CriterionEvaluatorPluginInterface
     C_expression_expression_Plugins_JsonPathExpressionPlugin["JsonPathExpressionPlugin<br/><small>expression:Plugins</small>"]:::implCore
     C_expression_expression_Plugins_JsonPathExpressionPlugin -.->|implements| I_ExpressionEvaluatorPluginInterface
-    C_expression_expression_Plugins_JsonPathSelectorPlugin["JsonPathSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore
-    C_expression_expression_Plugins_JsonPathSelectorPlugin -.->|implements| I_SelectorMatchPluginInterface
-    C_expression_expression_Plugins_XpathSelectorPlugin["XpathSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore
-    C_expression_expression_Plugins_XpathSelectorPlugin -.->|implements| I_SelectorMatchPluginInterface
     C_expression_expression_Plugins_JsonPathSelectorPlugin["JsonPathSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore
     C_expression_expression_Plugins_JsonPathSelectorPlugin -.->|implements| I_SelectorPluginInterface
     C_expression_expression_Plugins_JsonPointerSelectorPlugin["JsonPointerSelectorPlugin<br/><small>expression:Plugins</small>"]:::implCore

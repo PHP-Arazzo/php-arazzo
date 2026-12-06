@@ -129,7 +129,7 @@ expression-Internal,expression-Ast,23
 expression-Internal,expression-Data,5
 expression-Internal,expression-Enum,3
 expression-Internal,expression-Exceptions,3
-expression-Internal,expression-Interfaces,2
+expression-Internal,expression-Interfaces,1
 expression-Internal,expression-Registries,1
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,7
@@ -140,7 +140,7 @@ expression-Plugins,contracts-Validation,34
 expression-Plugins,expression-Data,4
 expression-Plugins,expression-Enum,8
 expression-Plugins,expression-Exceptions,5
-expression-Plugins,expression-Interfaces,17
+expression-Plugins,expression-Interfaces,15
 expression-Plugins,expression-Internal,4
 expression-Plugins,expression-JsonPath,1
 expression-Plugins,expression-Registries,2

@@ -131,7 +131,7 @@ quadrantChart
 | `expression/Data` | 0.22 | 42 | 6 | 100% |
 | `expression/Enum` | 0.00 | 11 | 3 | 100% |
 | `expression/Exceptions` | 0.09 | 23 | 6 | 100% |
-| `expression/Interfaces` | 0.56 | 10 | 3 | 100% |
+| `expression/Interfaces` | 0.56 | 9 | 2 | 100% |
 | `expression/Internal` | 0.61 | 1 | 8 | 12% |
 | `expression/JsonPath` | 0.50 | 68 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 29 | 20 | 100% |

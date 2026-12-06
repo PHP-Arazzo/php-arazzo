@@ -7,7 +7,6 @@ namespace Alama\Arazzo\Expression\Plugins\Selector;
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Expression\Exceptions\SelectorEvaluationException;
-use Alama\Arazzo\Expression\Interfaces\SelectorMatchPluginInterface;
 use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\JsonPath\Rfc9535Engine;
 use Alama\Arazzo\Expression\JsonPathEvaluator;
@@ -18,7 +17,7 @@ use Alama\Arazzo\Expression\JsonPathEvaluator;
  * @internal stays out of the advertised contract; not part of the public API surface.
  */
 #[AsSelectorPlugin(ExpressionType::JsonPath)]
-final class JsonPathSelectorPlugin implements SelectorMatchPluginInterface, SelectorPluginInterface
+final class JsonPathSelectorPlugin implements SelectorPluginInterface
 {
     private ?Rfc9535Engine $matchEngine = null;
 

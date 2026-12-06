@@ -44,10 +44,10 @@ targets. Regenerated before every commit.
 | `expression:Data` | 6 | 402 | 18 | 5 | 0.22 |  |
 | `expression:Enum` | 3 | 76 | 7 | 0 | 0.00 |  |
 | `expression:Exceptions` | 6 | 305 | 10 | 1 | 0.09 |  |
-| `expression:Interfaces` | 3 | 89 | 4 | 5 | 0.56 |  |
-| `expression:Internal` | 8 | 969 | 5 | 8 | 0.62 |  |
+| `expression:Interfaces` | 2 | 75 | 4 | 5 | 0.56 |  |
+| `expression:Internal` | 8 | 968 | 5 | 8 | 0.62 |  |
 | `expression:JsonPath` | 16 | 2194 | 2 | 2 | 0.50 |  |
-| `expression:Plugins` | 20 | 1633 | 0 | 14 | 1.00 |  |
+| `expression:Plugins` | 20 | 1653 | 0 | 14 | 1.00 |  |
 | `expression:Policy` | 1 | 36 | 1 | 0 | 0.00 |  |
 | `expression:Registries` | 1 | 112 | 4 | 5 | 0.56 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
@@ -94,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 884 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 333 | 5 | 11 | 0.69 |  |
 
-Total cross-module edges: **1918**
+Total cross-module edges: **1915**
 
 ## Most entangled module pairs
 

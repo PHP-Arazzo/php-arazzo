@@ -12,12 +12,12 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["document:Validator", "cli:Console", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "document:Parser", "expression:Interfaces", "engine:Execution", "expression:Data", "contracts:Interfaces"]
+    x-axis ["document:Validator", "cli:Console", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "expression:Data", "engine:Execution", "contracts:Interfaces"]
     y-axis "Touches" 0 --> 70
-    bar [57, 56, 35, 32, 30, 28, 25, 21, 21, 18, 18, 17]
+    bar [57, 56, 35, 32, 30, 28, 25, 22, 21, 19, 18, 17]
 ```
 
-Analyzed 693 total file-touches across 76 modules.
+Analyzed 699 total file-touches across 76 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -28,24 +28,24 @@ Analyzed 693 total file-touches across 76 modules.
 | `runner:Sync` | 30 | 4% | 1,507 | 19.9 |
 | `runner:Async` | 28 | 4% | 1,461 | 19.2 |
 | `sources:Normalizer` | 25 | 4% | 950 | 26.3 |
+| `expression:Interfaces` | 22 | 3% | 77 | 285.7 |
 | `document:Parser` | 21 | 3% | 2,482 | 8.5 |
-| `expression:Interfaces` | 21 | 3% | 92 | 228.3 |
+| `expression:Data` | 19 | 3% | 408 | 46.6 |
 | `engine:Execution` | 18 | 3% | 1,380 | 13 |
-| `expression:Data` | 18 | 3% | 408 | 44.1 |
 | `contracts:Interfaces` | 17 | 2% | 416 | 40.9 |
 | `sources:Resolver` | 17 | 2% | 899 | 18.9 |
-| `expression:Plugins` | 15 | 2% | 1,653 | 9.1 |
+| `expression:Plugins` | 16 | 2% | 1,673 | 9.6 |
 | `protocol-http:Plugins` | 15 | 2% | 391 | 38.4 |
 | `protocol-http:Execution` | 14 | 2% | 2,257 | 6.2 |
 | `protocol-soap:Execution` | 12 | 2% | 445 | 27 |
+| `expression:Internal` | 11 | 2% | 976 | 11.3 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
-| `expression:Internal` | 10 | 1% | 977 | 10.2 |
 | `document:Plugins` | 9 | 1% | 3,454 | 2.6 |
 | `expression:Exceptions` | 9 | 1% | 311 | 28.9 |
+| `expression:Xpath` | 9 | 1% | 303 | 29.7 |
 | `protocol-http:Resolver` | 9 | 1% | 616 | 14.6 |
 | `protocol-rpc:Execution` | 9 | 1% | 177 | 50.8 |
 | `contracts:State` | 8 | 1% | 1,242 | 6.4 |
-| `expression:Xpath` | 8 | 1% | 303 | 26.4 |
 | `contracts:Exceptions` | 7 | 1% | 378 | 18.5 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
@@ -63,9 +63,9 @@ Analyzed 693 total file-touches across 76 modules.
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Attributes` | 5 | 1% | 106 | 47.2 |
 | `expression:Ast` | 5 | 1% | 355 | 14.1 |
+| `expression:Criteria` | 5 | 1% | 2,360 | 2.1 |
 | `expression:Enum` | 5 | 1% | 79 | 63.3 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
-| `expression:Criteria` | 4 | 1% | 2,360 | 1.7 |
 | `expression:Support` | 4 | 1% | 339 | 11.8 |
 | `protocol-http:Exceptions` | 4 | 1% | 313 | 12.8 |
 | `protocol-http:Policy` | 4 | 1% | 679 | 5.9 |

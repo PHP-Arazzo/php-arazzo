@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Expression\Plugins\Selector;
 
 use Alama\Arazzo\Contracts\Attributes\AsSelectorPlugin;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
-use Alama\Arazzo\Expression\Interfaces\SelectorMatchPluginInterface;
 use Alama\Arazzo\Expression\Interfaces\SelectorPluginInterface;
 use Alama\Arazzo\Expression\Internal\SelectorMatcher;
 use Alama\Arazzo\Expression\Xpath\DomXpathEvaluator;
@@ -24,7 +23,7 @@ use Alama\Arazzo\Expression\Xpath\XpathMatchEvaluator;
  * @internal stays out of the advertised contract; not part of the public API surface.
  */
 #[AsSelectorPlugin(ExpressionType::XPath)]
-final class XpathSelectorPlugin implements SelectorMatchPluginInterface, SelectorPluginInterface
+final class XpathSelectorPlugin implements SelectorPluginInterface
 {
     public function __construct(private XpathEvaluator $evaluator = new Xpath31Evaluator()) {}
 
