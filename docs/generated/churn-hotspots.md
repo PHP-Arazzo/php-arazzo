@@ -14,14 +14,14 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
     y-axis "Touches" 0 --> 80
-    bar [61, 58, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
+    bar [63, 58, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
 ```
 
-Analyzed 805 total file-touches across 74 modules.
+Analyzed 807 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 61 | 8% | 1,411 | 43.2 |
+| `cli:Console` | 63 | 8% | 1,474 | 42.7 |
 | `document:Validator` | 58 | 7% | 790 | 73.4 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 35 | 4% | 3,037 | 11.5 |
