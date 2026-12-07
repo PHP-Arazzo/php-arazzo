@@ -56,14 +56,6 @@ flowchart TB
         M_document_Validator["document:Validator"]:::node
         M_document__["(document package root)"]:::node
     end
-    subgraph PKG_M_engine["engine"]
-        M_engine_Data["engine:Data"]:::node
-        M_engine_Enum["engine:Enum"]:::node
-        M_engine_Exceptions["engine:Exceptions"]:::node
-        M_engine_Execution["engine:Execution"]:::node
-        M_engine_Runtime["engine:Runtime"]:::node
-        M_engine__["(engine package root)"]:::node
-    end
     subgraph PKG_M_sources["sources"]
         M_sources_Exceptions["sources:Exceptions"]:::node
         M_sources_Inspection["sources:Inspection"]:::node
@@ -71,6 +63,14 @@ flowchart TB
         M_sources_Policy["sources:Policy"]:::node
         M_sources_Resolver["sources:Resolver"]:::node
         M_sources__["(sources package root)"]:::node
+    end
+    subgraph PKG_M_engine["engine"]
+        M_engine_Data["engine:Data"]:::node
+        M_engine_Enum["engine:Enum"]:::node
+        M_engine_Exceptions["engine:Exceptions"]:::node
+        M_engine_Execution["engine:Execution"]:::node
+        M_engine_Runtime["engine:Runtime"]:::node
+        M_engine__["(engine package root)"]:::node
     end
     subgraph PKG_M_protocol_rpc["protocol-rpc"]
         M_protocol_rpc_Exceptions["protocol-rpc:Exceptions"]:::node

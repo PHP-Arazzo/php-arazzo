@@ -6,10 +6,18 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
         "php-arazzo/arazzo-contracts": "@dev",
+        "php-arazzo/arazzo-document": "@dev",
         "php-arazzo/arazzo-expression": "@dev",
+        "cebe/php-openapi": "^1.7",
         "open-telemetry/api": "^1.1",
-        "psr/clock": "^1.0"
+        "open-telemetry/context": "^1.0",
+        "open-telemetry/exporter-otlp": "^1.0",
+        "open-telemetry/sdk": "^1.0",
+        "psr/clock": "^1.0",
+        "psr/http-message": "^1.0||^2.0"
     },
     "require-dev": {
         "pestphp/pest": "^5.0",

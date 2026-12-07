@@ -16,6 +16,7 @@
         "php-arazzo/arazzo-sources": "@dev",
         "cebe/php-openapi": "^1.7",
         "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/psr7": "^2.7",
         "open-telemetry/api": "^1.0",
         "open-telemetry/exporter-otlp": "^1.0",
         "open-telemetry/sdk": "^1.0",

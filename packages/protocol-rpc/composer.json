@@ -38,6 +38,7 @@
     ],
     "require": {
         "php": "^8.4",
+        "ext-ctype": "*",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-engine": "@dev",
         "psr/http-client": "^1.0",
