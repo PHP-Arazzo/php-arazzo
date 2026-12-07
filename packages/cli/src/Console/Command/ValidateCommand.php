@@ -109,16 +109,18 @@ final class ValidateCommand extends Command
 
         if ($resolveSources) {
             try {
-                $inspection = $app->sources()->inspectSources($document, (string) dirname($file));
+                $inspection = $app->sources()->inspectSources($document, dirname($file));
                 $knownOperations = $inspection->knownOperations;
                 $sourceResolutions = $inspection->resolutions;
-            } catch (Throwable) {
-                // Degrade gracefully
+            } catch (Throwable $e) {
+                $output->writeln('<error>SOURCE RESOLUTION ERROR</error> '.$e->getMessage());
+
+                return Command::FAILURE;
             }
         } else {
             try {
                 $offlinePolicy = FetchPolicy::default()->withAllowedSchemes(['file']);
-                $knownOperations = $app->sources()->withPolicy($offlinePolicy)->knownOperations($document, (string) dirname($file));
+                $knownOperations = $app->sources()->withPolicy($offlinePolicy)->knownOperations($document, dirname($file));
             } catch (Throwable) {
                 // Degrade gracefully
             }
