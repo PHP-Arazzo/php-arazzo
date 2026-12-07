@@ -14,15 +14,15 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
     y-axis "Touches" 0 --> 80
-    bar [61, 58, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
+    bar [61, 59, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
 ```
 
-Analyzed 805 total file-touches across 74 modules.
+Analyzed 807 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 61 | 8% | 1,411 | 43.2 |
-| `document:Validator` | 58 | 7% | 790 | 73.4 |
+| `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 35 | 4% | 3,037 | 11.5 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
@@ -41,10 +41,10 @@ Analyzed 805 total file-touches across 74 modules.
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
+| `document:Plugins` | 11 | 1% | 3,513 | 3.1 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
-| `document:Plugins` | 10 | 1% | 3,454 | 2.9 |
 | `expression:Xpath` | 10 | 1% | 303 | 33 |
 | `contracts:Attributes` | 9 | 1% | 100 | 90 |
 | `contracts:Exceptions` | 9 | 1% | 526 | 17.1 |
@@ -96,4 +96,4 @@ Analyzed 805 total file-touches across 74 modules.
 | `runner:Queue` | 1 | 0% | 25 | 40 |
 | `runner:Store` | 1 | 0% | 138 | 7.2 |
 
-**Hotspots** (highest touches-per-KLOC with meaningful size/churn): `expression:Data` (173.9), `contracts:Attributes` (90), `document:Validator` (73.4)
+**Hotspots** (highest touches-per-KLOC with meaningful size/churn): `expression:Data` (173.9), `contracts:Attributes` (90), `expression:Registries` (70.3)

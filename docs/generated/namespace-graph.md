@@ -31,7 +31,7 @@ flowchart LR
     document_Parser["Alama\Arazzo\Document\Parser"]:::coreNode
     document_Plugins["Alama\Arazzo\Document\Plugins\ValidationRule"]:::coreNode
     document_Registries["Alama\Arazzo\Document\Registries"]:::coreNode
-    document_Validator["Alama\Arazzo\Document\Validator"]:::coreNode
+    document_Validator["Alama\Arazzo\Document\Validator\Schema"]:::coreNode
     document__["(document package root)"]:::coreNode
     engine_Data["Alama\Arazzo\Engine\Data"]:::coreNode
     engine_Enum["Alama\Arazzo\Engine\Enum"]:::coreNode

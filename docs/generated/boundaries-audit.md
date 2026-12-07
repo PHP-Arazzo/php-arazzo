@@ -37,8 +37,8 @@ when a boundary consciously moves.
 | contracts | `contracts:Support` | `Psr` | 4 |
 | core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
-| document | `document:Plugins` | `JsonSchema` | 4 |
-| document | `document:Validator` | `JsonSchema` | 3 |
+| document | `document:Plugins` | `JsonSchema` | 3 |
+| document | `document:Validator` | `JsonSchema` | 4 |
 | engine | `engine:Execution` | `Psr` | 4 |
 | engine | `engine:Execution` | `cebe` | 4 |
 | engine | `engine:Runtime` | `OpenTelemetry` | 26 |
@@ -74,8 +74,8 @@ when a boundary consciously moves.
 - `contracts:Discovery` imports `Composer\*` (1 refs)
 - `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
-- `document:Plugins` imports `JsonSchema\*` (4 refs)
-- `document:Validator` imports `JsonSchema\*` (3 refs)
+- `document:Plugins` imports `JsonSchema\*` (3 refs)
+- `document:Validator` imports `JsonSchema\*` (4 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
 - `protocol-http:Execution` imports `GuzzleHttp\*` (6 refs)
