@@ -40,9 +40,7 @@ final class RunExecutor
         $stepId = $input->getOption('step');
         $noDeps = (bool) $input->getOption('no-deps');
 
-        if ($noDeps && $stepId === null) {
-            $output->writeln('<error>The "--no-deps" option requires "--step" to be specified.</error>');
-
+        if (!$this->validateStepFlags($stepId, $noDeps, $output)) {
             return Command::FAILURE;
         }
 
@@ -67,8 +65,11 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
+        $previousCwd = null;
+
         try {
             $activeRunner = $runner ?? $this->policyBuilder->applyTo($input, $app)->runner();
+            $previousCwd = $this->enterDocumentDir($file);
 
             $result = $stepId !== null
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, (string) $workflow->workflowId, ExecutionPolicy::default()->withNoDeps($noDeps))
@@ -81,10 +82,46 @@ final class RunExecutor
             $output->writeln('<error>'.$exception->getMessage().'</error>');
 
             return Command::FAILURE;
+        } finally {
+            $this->restoreDirectory($previousCwd);
         }
 
         $this->renderer->render($output, $result, (bool) $input->getOption('parallel'));
 
         return $result->isSucceeded() ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    private function validateStepFlags(?string $stepId, bool $noDeps, OutputInterface $output): bool
+    {
+        if ($noDeps && $stepId === null) {
+            $output->writeln('<error>The "--no-deps" option requires "--step" to be specified.</error>');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Temporarily switches to the document's parent directory so protocol
+     * resolvers can load relative `sourceDescriptions[*].url` paths.
+     */
+    private function enterDocumentDir(string $file): ?string
+    {
+        $previousCwd = getcwd();
+        $docDir = dirname($file);
+
+        if ($previousCwd === false || $docDir === '' || $docDir === '.' || !is_dir($docDir)) {
+            return null;
+        }
+
+        return chdir($docDir) ? $previousCwd : null;
+    }
+
+    private function restoreDirectory(?string $previousCwd): void
+    {
+        if ($previousCwd !== null) {
+            chdir($previousCwd);
+        }
     }
 }
