@@ -151,7 +151,6 @@ flowchart TB
     M_contracts_Composition --> M_contracts_Interfaces
     M_contracts_Composition --> M_contracts_Observability
     M_contracts_Data --> M_contracts_Spec
-    M_contracts_Data -.->|violation| M_expression_Internal
     M_contracts_Dependency --> M_contracts_Spec
     M_contracts_Dependency --> M_contracts_State
     M_contracts_Discovery --> M_contracts_Exceptions
@@ -526,11 +525,7 @@ flowchart TB
 
 ## Package boundaries
 
-**1 package boundary violation(s):**
-
-| Package | ↑ depends on package | Refs | Modules involved |
-|---|---|---:|---|
-| `contracts` | `expression` | 1 | `contracts:Data -> expression:Internal` |
+**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-http -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
 
 ### All package edges (reference counts)
 
@@ -542,7 +537,6 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `contracts` | `expression` | 1 |
 | `core` | `contracts` | 12 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
@@ -569,8 +563,4 @@ flowchart TB
 
 ## Module-level detail
 
-**1 module-level violation(s) found:**
-
-| From | ↑ depends on | Weight |
-|---|---|---:|
-| `contracts:Data` | `expression:Internal` | 1 |
+**No module-level layering violations.**

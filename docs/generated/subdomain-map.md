@@ -39,7 +39,7 @@ flowchart LR
         S_contracts_Attributes["contracts:Attributes<br/><small>100 LOC</small>"]:::unknownDomain
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
         S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
-        S_contracts_Data["contracts:Data<br/><small>808 LOC</small>"]:::unknownDomain
+        S_contracts_Data["contracts:Data<br/><small>807 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>490 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,037 | 0 | 7% |
 | Supporting | 8 | 6,821 | 0 | 15% |
 | Generic subdomain | 5 | 1,983 | 0 | 4% |
-| Unclassified | 60 | 34,722 | 0 | 75% |
+| Unclassified | 60 | 34,721 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

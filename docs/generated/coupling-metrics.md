@@ -18,7 +18,7 @@ targets. Regenerated before every commit.
 | `contracts:Attributes` | 5 | 95 | 9 | 2 | 0.18 |  |
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
-| `contracts:Data` | 14 | 794 | 21 | 2 | 0.09 |  |
+| `contracts:Data` | 14 | 793 | 21 | 1 | 0.05 |  |
 | `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
@@ -47,7 +47,7 @@ targets. Regenerated before every commit.
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
-| `expression:Internal` | 8 | 990 | 5 | 10 | 0.67 |  |
+| `expression:Internal` | 8 | 990 | 4 | 10 | 0.71 |  |
 | `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
 | `expression:Plugins` | 20 | 1654 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1934**
+Total cross-module edges: **1933**
 
 ## Most entangled module pairs
 
