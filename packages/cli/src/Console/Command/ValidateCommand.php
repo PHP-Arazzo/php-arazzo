@@ -10,7 +10,6 @@ use Alama\Arazzo\Cli\Console\Config\ValidateConfigLoader;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
 use Alama\Arazzo\Contracts\Validation\Warning;
-use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
