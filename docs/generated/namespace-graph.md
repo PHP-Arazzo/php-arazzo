@@ -120,7 +120,6 @@ flowchart LR
     contracts_Composition --> contracts_Interfaces
     contracts_Composition --> contracts_Observability
     contracts_Data --> contracts_Spec
-    contracts_Data --> expression_Internal
     contracts_Dependency --> contracts_Spec
     contracts_Dependency --> contracts_State
     contracts_Discovery --> contracts_Exceptions

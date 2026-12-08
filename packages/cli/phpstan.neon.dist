@@ -12,6 +12,7 @@ parameters:
         - ../contracts/src
         - ../core/src
         - ../document/src
+        - ../engine/src
         - ../expression/src
         - ../protocol-http/src
         - ../runner/src

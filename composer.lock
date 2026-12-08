@@ -1235,7 +1235,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cli",
-                "reference": "86e0f4626957222c3a03a940c893eeb6e72cd907"
+                "reference": "8c97091bdfef5565fe28402ef9887915b53d48cb"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1246,10 +1246,12 @@
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-core": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
+                "php-arazzo/arazzo-engine": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-protocol-http": "@dev",
                 "php-arazzo/arazzo-runner": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
+                "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.0||^2.0",
@@ -1288,14 +1290,16 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "9ee2bf94bf341fdd39b04e33413630687477f99e"
+                "reference": "3213a25d759da6dac0aac132d64c88effd05224d"
             },
             "require": {
+                "composer-runtime-api": "^2.0",
                 "php": "^8.4",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
@@ -1333,11 +1337,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "af63240edb5f41889340414669b057124e4efe2b"
+                "reference": "7867505a36cbf73fd32bbcb13ce3ed2bbd91421e"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
                 "guzzlehttp/guzzle": "^7.9",
+                "guzzlehttp/psr7": "^2.7",
                 "open-telemetry/api": "^1.0",
                 "open-telemetry/exporter-otlp": "^1.0",
                 "open-telemetry/sdk": "^1.0",
@@ -1461,14 +1466,22 @@
             "dist": {
                 "type": "path",
                 "url": "packages/engine",
-                "reference": "ab543c84d02a4e717df4a5ae65fa1139f17abd08"
+                "reference": "acdfee5e8986954bca7d09e404ad0a13c28a3229"
             },
             "require": {
+                "cebe/php-openapi": "^1.7",
+                "ext-filter": "*",
+                "ext-mbstring": "*",
                 "open-telemetry/api": "^1.1",
+                "open-telemetry/context": "^1.0",
+                "open-telemetry/exporter-otlp": "^1.0",
+                "open-telemetry/sdk": "^1.0",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
+                "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
-                "psr/clock": "^1.0"
+                "psr/clock": "^1.0",
+                "psr/http-message": "^1.0||^2.0"
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
@@ -1501,9 +1514,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expression",
-                "reference": "02a0cf12ef45de67c4604063888f3cb3821f21ae"
+                "reference": "c933cb48fbe2cf89672c1eb86cf6b7a0e4b17c8d"
             },
             "require": {
+                "ext-ctype": "*",
+                "ext-dom": "*",
+                "ext-libxml": "*",
+                "ext-mbstring": "*",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "psr/event-dispatcher": "^1.0",
@@ -1554,17 +1571,21 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "fa9893e3880aa44c05d67e67cc710d60dc4840e8"
+                "reference": "08980a3f8ad5c3af24b5fa16de9367156bc0bf0a"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
+                "ext-ctype": "*",
+                "ext-filter": "*",
                 "guzzlehttp/guzzle": "^7.8||^8.0",
+                "guzzlehttp/psr7": "^2.7",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
+                "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
@@ -1614,9 +1635,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "08b0c36403ac1c861a7d14ab3ccb5be3953079f6"
+                "reference": "c3c47033468870867aaf2c564d80e258fd58a4a5"
             },
             "require": {
+                "ext-ctype": "*",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
@@ -1780,21 +1802,24 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sources",
-                "reference": "cc99678c09b69e94af08955f7c333663a5dae530"
+                "reference": "79fa81ba9a943004dfc6c2876cab3d4b24ecc9aa"
             },
             "require": {
                 "ext-dom": "*",
                 "ext-libxml": "*",
                 "guzzlehttp/guzzle": "^7.9",
+                "guzzlehttp/psr7": "^2.7",
                 "justinrainbow/json-schema": "^6.0",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0",
-                "psr/simple-cache": "^3.0"
+                "psr/simple-cache": "^3.0",
+                "symfony/yaml": "^7.0"
             },
             "require-dev": {
                 "larastan/larastan": "^3.0",

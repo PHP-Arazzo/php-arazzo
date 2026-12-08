@@ -230,3 +230,70 @@ it('test_phpunit_has_no_duplicate_suites_or_directories', function () {
         $coverageDirs[] = $dirPath;
     }
 });
+
+test('it_does_not_scan_undeclared_sibling_packages', function (): void {
+    $repo = dirname(__DIR__, 2);
+    $configs = glob($repo.'/packages/*/phpstan.neon.dist') ?: [];
+    sort($configs);
+
+    expect($configs)->not->toBeEmpty();
+
+    $violations = [];
+
+    foreach ($configs as $configFile) {
+        $packageDir = dirname($configFile);
+        $packageSlug = basename($packageDir);
+        /** @var array{name: string, require?: array<string, string>} $manifest */
+        $manifest = json_decode((string) file_get_contents($packageDir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+        $declaredRequires = array_map('strtolower', array_keys($manifest['require'] ?? []));
+
+        /** @var array{parameters?: array{scanDirectories?: list<string>, scanFiles?: list<string>}} $yaml */
+        $yaml = Yaml::parseFile($configFile);
+        $scanEntries = array_merge(
+            $yaml['parameters']['scanDirectories'] ?? [],
+            $yaml['parameters']['scanFiles'] ?? [],
+        );
+
+        foreach ($scanEntries as $entry) {
+            $resolved = realpath($packageDir.'/'.$entry);
+            $normalized = str_replace('\\', '/', $resolved !== false ? $resolved : $packageDir.'/'.$entry);
+
+            if (preg_match('#/packages/([^/]+)(?:/|$)#', $normalized, $matches) !== 1) {
+                continue;
+            }
+
+            $scannedSlug = $matches[1];
+            if ($scannedSlug === $packageSlug) {
+                continue;
+            }
+
+            $siblingManifestFile = $repo.'/packages/'.$scannedSlug.'/composer.json';
+            if (!is_file($siblingManifestFile)) {
+                $violations[] = sprintf(
+                    'packages/%s/phpstan.neon.dist scans missing sibling package "%s" (%s)',
+                    $packageSlug,
+                    $scannedSlug,
+                    $entry,
+                );
+
+                continue;
+            }
+
+            /** @var array{name: string} $siblingManifest */
+            $siblingManifest = json_decode((string) file_get_contents($siblingManifestFile), true, 512, JSON_THROW_ON_ERROR);
+            $siblingPackageName = $siblingManifest['name'];
+
+            if (!in_array(strtolower($siblingPackageName), $declaredRequires, true)) {
+                $violations[] = sprintf(
+                    'packages/%s/phpstan.neon.dist scans "%s" (%s), which is not declared in packages/%s/composer.json require',
+                    $packageSlug,
+                    $entry,
+                    $siblingPackageName,
+                    $packageSlug,
+                );
+            }
+        }
+    }
+
+    expect($violations)->toBe([]);
+});

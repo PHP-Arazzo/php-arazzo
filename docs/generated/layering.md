@@ -56,14 +56,6 @@ flowchart TB
         M_document_Validator["document:Validator"]:::node
         M_document__["(document package root)"]:::node
     end
-    subgraph PKG_M_engine["engine"]
-        M_engine_Data["engine:Data"]:::node
-        M_engine_Enum["engine:Enum"]:::node
-        M_engine_Exceptions["engine:Exceptions"]:::node
-        M_engine_Execution["engine:Execution"]:::node
-        M_engine_Runtime["engine:Runtime"]:::node
-        M_engine__["(engine package root)"]:::node
-    end
     subgraph PKG_M_sources["sources"]
         M_sources_Exceptions["sources:Exceptions"]:::node
         M_sources_Inspection["sources:Inspection"]:::node
@@ -71,6 +63,14 @@ flowchart TB
         M_sources_Policy["sources:Policy"]:::node
         M_sources_Resolver["sources:Resolver"]:::node
         M_sources__["(sources package root)"]:::node
+    end
+    subgraph PKG_M_engine["engine"]
+        M_engine_Data["engine:Data"]:::node
+        M_engine_Enum["engine:Enum"]:::node
+        M_engine_Exceptions["engine:Exceptions"]:::node
+        M_engine_Execution["engine:Execution"]:::node
+        M_engine_Runtime["engine:Runtime"]:::node
+        M_engine__["(engine package root)"]:::node
     end
     subgraph PKG_M_protocol_rpc["protocol-rpc"]
         M_protocol_rpc_Exceptions["protocol-rpc:Exceptions"]:::node
@@ -151,7 +151,6 @@ flowchart TB
     M_contracts_Composition --> M_contracts_Interfaces
     M_contracts_Composition --> M_contracts_Observability
     M_contracts_Data --> M_contracts_Spec
-    M_contracts_Data -.->|violation| M_expression_Internal
     M_contracts_Dependency --> M_contracts_Spec
     M_contracts_Dependency --> M_contracts_State
     M_contracts_Discovery --> M_contracts_Exceptions
@@ -526,11 +525,7 @@ flowchart TB
 
 ## Package boundaries
 
-**1 package boundary violation(s):**
-
-| Package | ↑ depends on package | Refs | Modules involved |
-|---|---|---:|---|
-| `contracts` | `expression` | 1 | `contracts:Data -> expression:Internal` |
+**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-http -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
 
 ### All package edges (reference counts)
 
@@ -542,7 +537,6 @@ flowchart TB
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
 | `cli` | `sources` | 1 |
-| `contracts` | `expression` | 1 |
 | `core` | `contracts` | 12 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
@@ -569,8 +563,4 @@ flowchart TB
 
 ## Module-level detail
 
-**1 module-level violation(s) found:**
-
-| From | ↑ depends on | Weight |
-|---|---|---:|
-| `contracts:Data` | `expression:Internal` | 1 |
+**No module-level layering violations.**

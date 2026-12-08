@@ -6,6 +6,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-ctype": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
         "php-arazzo/arazzo-contracts": "@dev",
         "psr/event-dispatcher": "^1.0",
         "softcreatr/jsonpath": "^0.10.0"

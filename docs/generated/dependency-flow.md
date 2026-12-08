@@ -405,7 +405,6 @@ These references exist in the code but are not drawn: drawing them would close a
 
 | From | To | References |
 |---|---|---:|
-| `contracts-Data` | `expression-Internal` | 1 |
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
 | `document-Plugins` | `document-Validator` | 2 |
 | `expression-Criteria` | `expression-root` | 1 |

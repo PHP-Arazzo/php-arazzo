@@ -71,6 +71,7 @@ Analyzed 836 total file-touches across 74 modules.
 | `protocol-http:Policy` | 5 | 1% | 681 | 7.3 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
+| `contracts:Data` | 4 | 0% | 807 | 5 |
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |

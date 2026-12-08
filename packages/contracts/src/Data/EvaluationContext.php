@@ -7,7 +7,6 @@ namespace Alama\Arazzo\Contracts\Data;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
-use Alama\Arazzo\Expression\Internal\ScalarStringifier;
 
 final readonly class EvaluationContext
 {
@@ -167,7 +166,7 @@ final readonly class EvaluationContext
 
         foreach ($headers as $key => $value) {
             if (is_string($key) && strcasecmp($key, $name) === 0 && is_scalar($value)) {
-                return ScalarStringifier::stringify($value);
+                return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
             }
         }
 

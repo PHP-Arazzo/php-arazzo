@@ -10,8 +10,5 @@ parameters:
         - tests
     scanDirectories:
         - ../contracts/src
-        - ../expression/src
-        - ../document/src
         - ../engine/src
-        - ../sources/src
     reportUnmatchedIgnoredErrors: true
