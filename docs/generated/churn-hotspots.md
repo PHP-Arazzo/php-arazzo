@@ -12,28 +12,29 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "contracts:Interfaces", "document:Plugins"]
     y-axis "Touches" 0 --> 80
-    bar [62, 59, 40, 36, 35, 34, 27, 24, 23, 20, 20, 20]
+    bar [65, 59, 40, 36, 35, 34, 27, 27, 24, 24, 20, 20]
 ```
 
-Analyzed 814 total file-touches across 74 modules.
+Analyzed 836 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 62 | 8% | 1,403 | 44.2 |
+| `cli:Console` | 65 | 8% | 1,474 | 44.1 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
+| `expression:Plugins` | 27 | 3% | 1,762 | 15.3 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
+| `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
-| `document:Parser` | 23 | 3% | 2,475 | 9.3 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
+| `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
-| `expression:Plugins` | 20 | 2% | 1,762 | 11.4 |
 | `protocol-http:Execution` | 20 | 2% | 2,668 | 7.5 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
 | `sources:Resolver` | 20 | 2% | 930 | 21.5 |
@@ -41,7 +42,6 @@ Analyzed 814 total file-touches across 74 modules.
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
-| `document:Plugins` | 11 | 1% | 3,859 | 2.9 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
@@ -77,6 +77,7 @@ Analyzed 814 total file-touches across 74 modules.
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
 | `expression:Support` | 4 | 0% | 339 | 11.8 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
+| `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |
@@ -85,7 +86,6 @@ Analyzed 814 total file-touches across 74 modules.
 | `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
 | `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
-| `sources:Inspection` | 2 | 0% | 158 | 12.7 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
 | `cli:Exceptions` | 1 | 0% | 51 | 19.6 |
 | `contracts:Clock` | 1 | 0% | 20 | 50 |

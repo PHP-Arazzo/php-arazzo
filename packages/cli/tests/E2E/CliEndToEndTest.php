@@ -360,3 +360,122 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
         cliE2eCleanup($dir);
     }
 });
+
+it('handles nested relative workflows, @input files, --working-dir, and --resolve-sources failures end-to-end', function (): void {
+    $root = sys_get_temp_dir().'/arazzo_cli_e2e_rel_'.uniqid();
+    mkdir($root.'/workflows', 0777, true);
+    mkdir($root.'/inputs', 0777, true);
+
+    $previousCwd = getcwd() ?: '.';
+
+    try {
+        file_put_contents($root.'/workflows/openapi.yaml', <<<'YAML'
+            openapi: "3.0.3"
+            info: { title: Nested API, version: "1.0" }
+            servers: [{ url: https://nested.test }]
+            paths:
+              /greet:
+                get:
+                  operationId: greet
+                  parameters:
+                    - name: username
+                      in: query
+                      required: true
+                      schema: { type: string }
+                  responses:
+                    "200": { description: OK }
+            YAML);
+
+        file_put_contents($root.'/workflows/checkout.yaml', <<<'YAML'
+            arazzo: "1.0.0"
+            info: { title: Nested Checkout, version: "1.0" }
+            sourceDescriptions:
+              - { name: api, url: ./openapi.yaml, type: openapi }
+            workflows:
+              - workflowId: checkout
+                inputs:
+                  type: object
+                  required: [username]
+                  properties:
+                    username: { type: string }
+                steps:
+                  - stepId: greet
+                    operationPath: "{$sourceDescriptions.api.url}#/paths/~1greet/get"
+                    parameters:
+                      - { name: username, in: query, value: "$inputs.username" }
+                    successCriteria: [{ condition: "$statusCode == 200" }]
+            YAML);
+
+        file_put_contents($root.'/workflows/missing-source.yaml', <<<'YAML'
+            arazzo: "1.0.0"
+            info: { title: Missing Source, version: "1.0" }
+            sourceDescriptions:
+              - { name: api, url: ./does-not-exist.yaml, type: openapi }
+            workflows:
+              - workflowId: wf
+                steps:
+                  - stepId: s1
+                    operationId: api.op
+            YAML);
+
+        file_put_contents($root.'/inputs/data.json', '{"username": "alice"}');
+        file_put_contents($root.'/inputs/invalid-schema.json', '{"username": 123}');
+
+        // 1. Subprocess: missing @file fails cleanly with exit 1 and zero PHP warnings on stderr.
+        $missingInput = runArazzoCliSubprocess(['run', 'workflows/checkout.yaml', '--input=@inputs/missing.json'], $root);
+        expect($missingInput['exitCode'])->toBe(Command::FAILURE)
+            ->and($missingInput['stdout'])->toContain('Input file not found or not readable: inputs/missing.json')
+            ->and($missingInput['stderr'])->toBeEmpty();
+
+        // 2. Subprocess: relative @file is read from caller CWD (reaching schema validation) with zero stderr warnings.
+        $schemaFail = runArazzoCliSubprocess(['run', 'workflows/checkout.yaml', '--input=@inputs/invalid-schema.json'], $root);
+        expect($schemaFail['exitCode'])->toBe(Command::FAILURE)
+            ->and($schemaFail['stdout'])->toContain('string is required')
+            ->and($schemaFail['stderr'])->toBeEmpty();
+
+        // 3. Subprocess: validate --resolve-sources exits 1 on unreadable source without reporting valid.
+        $badResolve = runArazzoCliSubprocess(['validate', 'workflows/missing-source.yaml', '--resolve-sources'], $root);
+        expect($badResolve['exitCode'])->toBe(Command::FAILURE)
+            ->and($badResolve['stdout'])->toContain('source.unreadable')
+            ->and($badResolve['stdout'])->not->toContain('✔ valid')
+            ->and($badResolve['stderr'])->toBeEmpty();
+
+        // 4. Full Application via --working-dir: resolves relative @inputs/data.json + relative ./openapi.yaml and preserves working dir.
+        $client = new CliE2eHttpClient([
+            new Response(200, ['Content-Type' => 'application/json'], '{}'),
+        ]);
+        $factory = new HttpFactory();
+        $app = new Application(
+            Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, $factory)),
+        );
+        $app->setAutoExit(false);
+
+        $tester = new ApplicationTester($app);
+        $exitCode = $tester->run([
+            'command' => 'run',
+            '--working-dir' => $root,
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs/data.json',
+        ]);
+
+        $display = preg_replace('/\x1b\[[0-9;]*[mGKH]/', '', $tester->getDisplay());
+
+        expect($exitCode)->toBe(Command::SUCCESS)
+            ->and($display)->toContain('checkout: succeeded')
+            ->and($display)->toContain('✔ greet')
+            ->and($client->requests)->toHaveCount(1)
+            ->and((string) $client->requests[0]->getUri())->toBe('https://nested.test/greet?username=alice')
+            ->and(realpath(getcwd()) ?: getcwd())->toBe(realpath($root));
+    } finally {
+        chdir($previousCwd);
+        foreach ([$root.'/workflows', $root.'/inputs'] as $sub) {
+            if (is_dir($sub)) {
+                array_map('unlink', glob($sub.'/*') ?: []);
+                @rmdir($sub);
+            }
+        }
+        if (is_dir($root)) {
+            @rmdir($root);
+        }
+    }
+});

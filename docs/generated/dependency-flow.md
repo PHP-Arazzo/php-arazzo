@@ -34,6 +34,7 @@ cli-Console,runner-Preflight,1
 cli-Console,runner-Queue,1
 cli-Console,runner-Store,1
 cli-Console,runner-root,8
+cli-Console,sources-Policy,1
 cli-Exceptions,engine-Exceptions,1
 cli-Generator,cli-Exceptions,1
 cli-Generator,contracts-Interfaces,2
