@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Tests\Console\Command;
 
+use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Command\ValidateCommand;
+use Alama\Arazzo\Sources\SourcesInterface;
+use Mockery;
+use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -538,5 +542,48 @@ YAML);
     } finally {
         array_map('unlink', glob($tempDir.'/*') ?: []);
         @rmdir($tempDir);
+    }
+});
+
+it('fails instead of swallowing errors when resolve sources throws', function (): void {
+    $tempDir = sys_get_temp_dir().'/arazzo_val_throw_'.uniqid();
+    mkdir($tempDir);
+    $file = createDocWithSourcesTest($tempDir, './openapi.yaml', 'openapi');
+
+    $sources = Mockery::mock(SourcesInterface::class);
+    $sources->shouldReceive('withNormalizer')->andReturnSelf();
+    $sources->shouldReceive('withPolicy')->andReturnSelf();
+    $sources->shouldReceive('inspectSources')
+        ->once()
+        ->andThrow(new RuntimeException('Source resolver boom'));
+    $sources->shouldReceive('knownOperations')
+        ->once()
+        ->andThrow(new RuntimeException('Offline resolver boom'));
+
+    try {
+        $tester = new CommandTester(new ValidateCommand(
+            arazzo: Arazzo::make()->withSources($sources),
+        ));
+
+        $resolveStatus = $tester->execute([
+            'file' => $file,
+            '--resolve-sources' => true,
+        ]);
+
+        expect($resolveStatus)->toBe(Command::FAILURE)
+            ->and($tester->getDisplay())->toContain('SOURCE RESOLUTION ERROR')
+            ->and($tester->getDisplay())->toContain('Source resolver boom')
+            ->and($tester->getDisplay())->not->toContain('✔ valid');
+
+        // Without --resolve-sources, offline fallback still degrades gracefully
+        $offlineStatus = $tester->execute([
+            'file' => $file,
+        ]);
+
+        expect($offlineStatus)->toBe(Command::SUCCESS)
+            ->and($tester->getDisplay())->toContain('✔ valid');
+    } finally {
+        unlink($file);
+        rmdir($tempDir);
     }
 });
