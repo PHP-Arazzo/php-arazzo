@@ -85,7 +85,7 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
             return;
         }
 
-        if (!$symbols->knownOperations->has($sourceName, $ptr)) {
+        if (!$this->isOperationKnown($symbols, $sourceName, $ptr)) {
             $errors->error(
                 $this->code(),
                 "Step '{$s->stepId}' uses unresolved operationPath '{$operationPath}'.",
@@ -142,6 +142,28 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
     private function sourceExists(SymbolTable $symbols, string $sourceName): bool
     {
         return isset($symbols->sourceDescriptions[$sourceName]);
+    }
+
+    private function isOperationKnown(SymbolTable $symbols, string $sourceName, string $ptr): bool
+    {
+        $pointerWithHash = '#'.$ptr;
+        $normalizedPtr = $this->lowercaseMethod($ptr);
+        $normalizedWithHash = '#'.$normalizedPtr;
+
+        return $symbols->knownOperations->has($sourceName, $ptr)
+            || $symbols->knownOperations->has($sourceName, $pointerWithHash)
+            || $symbols->knownOperations->has($sourceName, $normalizedPtr)
+            || $symbols->knownOperations->has($sourceName, $normalizedWithHash);
+    }
+
+    private function lowercaseMethod(string $ptr): string
+    {
+        $lastSlash = strrpos($ptr, '/');
+        if ($lastSlash === false) {
+            return $ptr;
+        }
+
+        return substr($ptr, 0, $lastSlash + 1).strtolower(substr($ptr, $lastSlash + 1));
     }
 
     public function code(): string
