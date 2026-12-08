@@ -39,13 +39,25 @@ final class StepOperationIdResolvesRule implements ValidationRuleInterface
                 }
 
                 if (!isset($symbols->sourceDescriptions[$sourceName])) {
-                    $errors->error(
-                        $this->code(),
-                        "Step '{$s->stepId}' uses unknown source qualifier '{$sourceName}' in operationId '{$operationId}'.",
-                        "/workflows/{$wi}/steps/{$si}/operationId",
-                    );
+                    // Source names are case-insensitive per Arazzo spec;
+                    // fall back to a case-insensitive lookup.
+                    $matched = null;
+                    foreach ($symbols->sourceDescriptions as $declaredName => $_) {
+                        if (strtolower($declaredName) === strtolower($sourceName)) {
+                            $matched = $declaredName;
+                            break;
+                        }
+                    }
+                    if ($matched === null) {
+                        $errors->error(
+                            $this->code(),
+                            "Step '{$s->stepId}' uses unknown source qualifier '{$sourceName}' in operationId '{$operationId}'.",
+                            "/workflows/{$wi}/steps/{$si}/operationId",
+                        );
 
-                    continue;
+                        continue;
+                    }
+                    $sourceName = $matched;
                 }
 
                 if (!$symbols->knownOperations->covers($sourceName)) {

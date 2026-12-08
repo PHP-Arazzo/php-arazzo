@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\ValidationRule;
 
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -67,6 +68,16 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
 
     private function sourceName(string $source, SpecVersion $version): ?string
     {
+        // Bare runtime expressions start with '$' and are not wrapped in '{}'.
+        // Handle them directly via the parser instead of the embedded splitter.
+        if (str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
+            $reference = $this->parser->projectReferences($source);
+
+            return $reference !== null && $reference->kind === ReferenceKind::Source
+                ? $reference->target
+                : null;
+        }
+
         try {
             $segments = $this->splitter->split($source, $version);
         } catch (ExpressionSyntaxException) {
@@ -86,7 +97,7 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
 
         $reference = $this->parser->projectReferences($segment->text);
 
-        return $reference !== null && $reference->isSourceUrl()
+        return $reference !== null && $reference->kind === ReferenceKind::Source
             ? $reference->target
             : null;
     }

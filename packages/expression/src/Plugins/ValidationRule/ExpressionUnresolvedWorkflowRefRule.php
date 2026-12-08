@@ -27,6 +27,21 @@ final class ExpressionUnresolvedWorkflowRefRule implements ValidationRuleInterfa
 
     public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void
     {
+        // Build a map of workflow (by Symbols identity) -> list of workflowIds
+        // it invokes via step-level workflowId. A step with workflowId:
+        // otherWf creates a dependency from the containing workflow to
+        // otherWf.
+        $invokedByWorkflow = [];
+        foreach ($doc->workflows as $wf) {
+            $invoked = [];
+            foreach ($wf->steps as $s) {
+                if ($s->target->workflowId !== null) {
+                    $invoked[$s->target->workflowId] = true;
+                }
+            }
+            $invokedByWorkflow[spl_object_id($symbols->workflows[$wf->workflowId] ?? null)] = $invoked;
+        }
+
         foreach ($this->walker->walk($doc, $symbols) as $site) {
             $ref = $this->parser->projectReferences($site->expression->raw);
             if ($ref === null || $ref->kind !== ReferenceKind::Workflow) {
@@ -39,7 +54,10 @@ final class ExpressionUnresolvedWorkflowRefRule implements ValidationRuleInterfa
 
                 continue;
             }
-            if ($site->workflow !== null && !isset($site->workflow->dependsOn[$ref->target])) {
+            $invoked = $site->workflow !== null
+                ? ($invokedByWorkflow[spl_object_id($site->workflow)] ?? [])
+                : [];
+            if (!isset($site->workflow->dependsOn[$ref->target]) && !isset($invoked[$ref->target])) {
                 $errors->error($this->code(), "Expression references workflow '{$ref->target}' which is not in dependsOn.", $site->pointer);
 
                 continue;

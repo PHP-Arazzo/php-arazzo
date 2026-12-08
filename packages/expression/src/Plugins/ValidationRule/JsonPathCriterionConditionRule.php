@@ -71,6 +71,10 @@ final class JsonPathCriterionConditionRule implements ValidationRuleInterface
 
     /**
      * Reports whether the condition parses as a JSONPath query.
+     *
+     * Arazzo allows jsonpath criterion conditions to include a comparison
+     * operator (e.g. `$.status == 'accepted'`). The JSONPath portion is
+     * everything before the first comparison operator.
      */
     private function isJsonPathQuery(string $condition): bool
     {
@@ -80,8 +84,11 @@ final class JsonPathCriterionConditionRule implements ValidationRuleInterface
             return false;
         }
 
+        // Strip any trailing comparison operator and operand: `$.status == 'accepted'` -> `$.status`
+        $jsonPath = preg_split('/\s*(==|!=|<=|>=|<|>)\s*/', $condition, 2)[0];
+
         try {
-            $this->jsonPathEvaluator->evaluate($condition, []);
+            $this->jsonPathEvaluator->evaluate($jsonPath, []);
         } catch (\Throwable) {
             return false;
         }
