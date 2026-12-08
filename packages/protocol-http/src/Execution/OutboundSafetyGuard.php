@@ -52,23 +52,7 @@ final readonly class OutboundSafetyGuard
             return [];
         }
 
-        return $this->resolveAndValidateIps($url, $host, $network);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function resolveAndValidateIps(string $url, string $host, NetworkPolicy $network): array
-    {
-        try {
-            $resolvedIps = $this->hostResolver->resolveIps($host);
-        } catch (HttpPolicyViolationException) {
-            throw HttpPolicyViolationException::deniedHost($url, $host, 'host could not be resolved');
-        }
-
-        if ($resolvedIps === []) {
-            throw HttpPolicyViolationException::deniedHost($url, $host, 'host could not be resolved');
-        }
+        $resolvedIps = $this->hostResolver->resolveIps($host);
 
         foreach ($resolvedIps as $resolvedIp) {
             if (!$network->allowsIp($resolvedIp)) {

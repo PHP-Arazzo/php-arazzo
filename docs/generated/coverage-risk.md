@@ -39,7 +39,7 @@ quadrantChart
     contracts/Support: [0, 1]
     contracts/Validation: [0.105, 1]
     document/Parser: [0.333, 1]
-    document/Plugins: [0.875, 1]
+    document/Plugins: [0.875, 0.966]
     document/Registries: [0.8, 1]
     document/Validator: [0.75, 1]
     engine/Data: [0.75, 1]
@@ -92,7 +92,7 @@ quadrantChart
     sources/Exceptions: [0, 1]
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.778, 0.533]
-    sources/Policy: [0.2, 1]
+    sources/Policy: [0.25, 1]
     sources/Resolver: [0.6, 1]
 ```
 
@@ -117,7 +117,7 @@ quadrantChart
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 109 | 10 | 100% |
 | `document/Parser` | 0.33 | 66 | 31 | 100% |
-| `document/Plugins` | 0.88 | 56 | 55 | 100% |
+| `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
 | `document/Validator` | 0.75 | 28 | 8 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
@@ -170,7 +170,7 @@ quadrantChart
 | `sources/Exceptions` | 0.00 | 13 | 9 | 100% |
 | `sources/Inspection` | 0.83 | 0 | 1 | 0% |
 | `sources/Normalizer` | 0.78 | 8 | 15 | 53% |
-| `sources/Policy` | 0.20 | 6 | 1 | 100% |
+| `sources/Policy` | 0.25 | 6 | 1 | 100% |
 | `sources/Resolver` | 0.60 | 29 | 15 | 100% |
 
 **Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`

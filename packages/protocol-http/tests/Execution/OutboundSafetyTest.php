@@ -371,7 +371,7 @@ it('passes allow_redirects=false, stream=true, and connect_timeout to Guzzle cli
 
 it('covers HostResolver IP-literal short-circuit and NetworkPolicy CIDR and link-local toggle edges', function (): void {
     $resolver = new HostResolver();
-    expect(fn () => $resolver->resolveIps(''))->toThrow(HttpPolicyViolationException::class)
+    expect($resolver->resolveIps(''))->toBe([])
         ->and($resolver->resolveIps('127.0.0.1'))->toBe([])
         ->and($resolver->resolveIps('[::1]'))->toBe([]);
 

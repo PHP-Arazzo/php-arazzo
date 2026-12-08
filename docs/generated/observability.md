@@ -50,7 +50,9 @@ _No catalog found (LedgerAppendingListener not found)._
 | `SourceUnparseableRule` <small>core</small> | `error` | 1 |
 | `SourceUnreadableRule` <small>core</small> | `error` | 1 |
 | `SourceUrlSyntaxRule` <small>core</small> | `error` | 2 |
+| `StepAsyncSourceReferenceRule` <small>core</small> | `error` | 1 |
 | `StepAtLeastOneRule` <small>core</small> | `error` | 1 |
+| `StepChannelPathExpressionRule` <small>core</small> | `error` | 1 |
 | `StepCriteriaTypeContextRule` <small>core</small> | `error` | 1 |
 | `StepDependsOnNoCycleRule` <small>core</small> | `error` | 2 |
 | `StepIdPatternRule` <small>core</small> | `error` | 1 |
@@ -67,6 +69,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `StepRequestBodyReplacementsDuplicateRule` <small>core</small> | `error` | 1 |
 | `StepRequestBodyReplacementsTargetRule` <small>core</small> | `error` | 1 |
 | `StepRequestBodyWorkflowRule` <small>core</small> | `error` | 1 |
+| `StepSourceTypeCompatibilityRule` <small>core</small> | `error` | 3 |
 | `StepSuccessCriteriaConditionRule` <small>core</small> | `error` | 3 |
 | `StepTimeoutRequires11Rule` <small>core</small> | `error` | 2 |
 | `StepUniqueIdRule` <small>core</small> | `error` | 1 |
@@ -110,7 +113,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `HttpFetcher` <small>core</small> | `debug` · `warning` | 4 |
 | `Sources` <small>core</small> | `warning` | 1 |
 
-159 logging calls total. PSR-14 events are dispatched independently (see events.md).
+164 logging calls total. PSR-14 events are dispatched independently (see events.md).
 
 ## Persistence adapters
 

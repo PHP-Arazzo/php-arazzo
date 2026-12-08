@@ -141,7 +141,6 @@ flowchart TB
     M_cli_Console --> M_runner_Queue
     M_cli_Console --> M_runner_Store
     M_cli_Console --> M_runner__
-    M_cli_Console --> M_sources_Policy
     M_cli_Exceptions --> M_engine_Exceptions
     M_cli_Generator --> M_cli_Exceptions
     M_cli_Generator --> M_contracts_Interfaces
@@ -540,17 +539,16 @@ flowchart TB
 | `cli` | `engine` | 3 |
 | `cli` | `protocol-http` | 3 |
 | `cli` | `runner` | 15 |
-| `cli` | `sources` | 1 |
 | `contracts` | `expression` | 1 |
 | `core` | `contracts` | 12 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
 | `core` | `runner` | 4 |
 | `core` | `sources` | 3 |
-| `document` | `contracts` | 428 |
+| `document` | `contracts` | 449 |
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
-| `expression` | `contracts` | 267 |
+| `expression` | `contracts` | 269 |
 | `protocol-http` | `contracts` | 101 |
 | `protocol-http` | `engine` | 19 |
 | `protocol-http` | `expression` | 2 |

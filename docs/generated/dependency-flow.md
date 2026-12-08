@@ -34,7 +34,6 @@ cli-Console,runner-Preflight,1
 cli-Console,runner-Queue,1
 cli-Console,runner-Store,1
 cli-Console,runner-root,8
-cli-Console,sources-Policy,1
 cli-Exceptions,engine-Exceptions,1
 cli-Generator,cli-Exceptions,1
 cli-Generator,contracts-Interfaces,2
@@ -70,12 +69,12 @@ core-root,runner-root,4
 core-root,sources-root,3
 document-Parser,contracts-Spec,58
 document-Parser,contracts-Support,2
-document-Plugins,contracts-Attributes,55
+document-Plugins,contracts-Attributes,58
 document-Plugins,contracts-Dependency,1
-document-Plugins,contracts-Interfaces,55
-document-Plugins,contracts-Spec,110
+document-Plugins,contracts-Interfaces,58
+document-Plugins,contracts-Spec,119
 document-Plugins,contracts-Support,1
-document-Plugins,contracts-Validation,113
+document-Plugins,contracts-Validation,119
 document-Registries,contracts-Attributes,1
 document-Registries,contracts-Discovery,1
 document-Registries,contracts-Interfaces,1
@@ -143,7 +142,7 @@ expression-JsonPath,contracts-Exceptions,1
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,6
 expression-Plugins,contracts-Attributes,20
-expression-Plugins,contracts-Data,11
+expression-Plugins,contracts-Data,13
 expression-Plugins,contracts-Exceptions,5
 expression-Plugins,contracts-Interfaces,22
 expression-Plugins,contracts-Spec,37
@@ -198,7 +197,7 @@ protocol-http-Execution,contracts-State,3
 protocol-http-Execution,engine-Exceptions,1
 protocol-http-Execution,engine-Execution,13
 protocol-http-Execution,protocol-http-Enum,1
-protocol-http-Execution,protocol-http-Exceptions,7
+protocol-http-Execution,protocol-http-Exceptions,6
 protocol-http-Execution,protocol-http-Policy,11
 protocol-http-Execution,protocol-http-Resolver,11
 protocol-http-Plugins,contracts-Attributes,1

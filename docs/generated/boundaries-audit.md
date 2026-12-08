@@ -113,13 +113,13 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | From package | Target | In package | Refs | Example site |
 |---|---|---|---:|---|
 | `contracts` | `ScalarStringifier` | `expression` | 1 | `EvaluationContext` |
-| `document` | `AsValidationRulePlugin` | `contracts` | 56 | `ActionDuplicateRule` |
-| `document` | `ErrorCollector` | `contracts` | 58 | `ActionDuplicateRule` |
+| `document` | `AsValidationRulePlugin` | `contracts` | 59 | `ActionDuplicateRule` |
+| `document` | `ErrorCollector` | `contracts` | 61 | `ActionDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
 | `document` | `KnownOperations` | `contracts` | 2 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
 | `document` | `SourceResolutionCollection` | `contracts` | 2 | `Document` |
-| `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
+| `document` | `SymbolTable` | `contracts` | 61 | `ActionDuplicateRule` |
 | `document` | `ValidationResult` | `contracts` | 2 | `Document` |
 | `document` | `ValidatorPolicy` | `contracts` | 3 | `Document` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |

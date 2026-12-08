@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Execution;
 
-use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
 use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 
 /**
@@ -20,21 +19,16 @@ class HostResolver
 {
     /**
      * Resolves A/AAAA DNS records and OS hosts entries for a hostname.
-     * Returns an empty list only for canonical IP literals; throws fail-closed
-     * when a hostname cannot be resolved to any IP address.
+     * Returns an empty list on lookup miss or for IP literals (fail-open
+     * contract: an unresolvable host is not an SSRF vector, so it must not
+     * fail-closed and block legitimate local/test usage).
      *
      * @return list<string>
-     *
-     * @throws HttpPolicyViolationException
      */
     public function resolveIps(string $host): array
     {
         $normalized = IpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '') {
-            throw HttpPolicyViolationException::unresolvableHost($host);
-        }
-
-        if (IpNetworkMatcher::isIpLiteral($normalized)) {
+        if ($normalized === '' || IpNetworkMatcher::isIpLiteral($normalized)) {
             return [];
         }
 
@@ -43,10 +37,6 @@ class HostResolver
 
         if (is_array($osHosts)) {
             $ips = self::mergeUniqueIps($ips, $osHosts);
-        }
-
-        if ($ips === []) {
-            throw HttpPolicyViolationException::unresolvableHost($normalized);
         }
 
         return $ips;

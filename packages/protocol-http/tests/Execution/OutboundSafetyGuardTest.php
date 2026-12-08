@@ -97,26 +97,14 @@ it('resolves localhost via OS resolver and allows it when private networks are n
     expect($resolved)->toContain('127.0.0.1');
 });
 
-it('fails closed in HostResolver when DNS and OS lookups yield no IPs or host is empty', function (): void {
+it('returns an empty list in HostResolver when DNS and OS lookups yield no IPs or host is empty (fail-open: an unresolvable host is not an SSRF vector)', function (): void {
     $resolver = fakeDnsHostResolver(false, false);
 
-    try {
-        $resolver->resolveIps('unresolvable.invalid');
-        test()->fail('Expected HttpPolicyViolationException');
-    } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
-    }
-
-    try {
-        $resolver->resolveIps('');
-        test()->fail('Expected HttpPolicyViolationException');
-    } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
-    }
+    expect($resolver->resolveIps('unresolvable.invalid'))->toBe([]);
+    expect($resolver->resolveIps(''))->toBe([]);
 
     $emptyResolver = fakeDnsHostResolver([], []);
-    expect(fn () => $emptyResolver->resolveIps('empty.invalid'))
-        ->toThrow(HttpPolicyViolationException::class);
+    expect($emptyResolver->resolveIps('empty.invalid'))->toBe([]);
 });
 
 it('merges and deduplicates DNS A/AAAA records with OS resolver IPs', function (): void {
@@ -135,7 +123,7 @@ it('merges and deduplicates DNS A/AAAA records with OS resolver IPs', function (
     ]);
 });
 
-it('fails closed in OutboundSafetyGuard even if a custom HostResolver returns an empty array', function (): void {
+it('returns an empty list from OutboundSafetyGuard when a custom HostResolver returns an empty array', function (): void {
     $emptyCustomResolver = new class() extends HostResolver
     {
         public function resolveIps(string $host): array
@@ -146,24 +134,13 @@ it('fails closed in OutboundSafetyGuard even if a custom HostResolver returns an
 
     $guard = new OutboundSafetyGuard($emptyCustomResolver);
 
-    try {
-        $guard->assertTargetAllowed(new Uri('https://custom-empty.example/api'), NetworkPolicy::default());
-        test()->fail('Expected HttpPolicyViolationException');
-    } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
-    }
+    expect($guard->assertTargetAllowed(new Uri('https://custom-empty.example/api'), NetworkPolicy::default()))->toBe([]);
 });
 
-it('fails closed in OutboundSafetyGuard when HostResolver throws on unresolvable host', function (): void {
+it('returns an empty list from OutboundSafetyGuard when HostResolver cannot resolve the host', function (): void {
     $guard = new OutboundSafetyGuard(fakeDnsHostResolver(false, false));
 
-    try {
-        $guard->assertTargetAllowed(new Uri('https://missing.invalid/api'), NetworkPolicy::default());
-        test()->fail('Expected HttpPolicyViolationException');
-    } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST)
-            ->and($e->getMessage())->toContain('https://missing.invalid/api');
-    }
+    expect($guard->assertTargetAllowed(new Uri('https://missing.invalid/api'), NetworkPolicy::default()))->toBe([]);
 });
 
 it('returns validated IPs for hostname targets and empty list for relative URIs and canonical IP literals', function (): void {

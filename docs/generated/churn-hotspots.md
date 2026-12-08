@@ -12,36 +12,36 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "contracts:Interfaces"]
     y-axis "Touches" 0 --> 80
-    bar [61, 59, 40, 36, 35, 34, 27, 24, 23, 20, 20, 20]
+    bar [64, 59, 40, 36, 35, 34, 27, 27, 24, 24, 22, 20]
 ```
 
-Analyzed 811 total file-touches across 74 modules.
+Analyzed 839 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 61 | 8% | 1,411 | 43.2 |
+| `cli:Console` | 64 | 8% | 1,403 | 45.6 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
+| `expression:Plugins` | 27 | 3% | 1,762 | 15.3 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
+| `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
-| `document:Parser` | 23 | 3% | 2,475 | 9.3 |
+| `protocol-http:Execution` | 22 | 3% | 2,798 | 7.9 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
+| `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
-| `protocol-http:Execution` | 20 | 2% | 2,668 | 7.5 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
 | `sources:Resolver` | 20 | 2% | 930 | 21.5 |
-| `expression:Plugins` | 19 | 2% | 1,674 | 11.4 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 14 | 2% | 998 | 14 |
-| `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
+| `protocol-http:Resolver` | 14 | 2% | 616 | 22.7 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
-| `document:Plugins` | 12 | 1% | 3,541 | 3.4 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
@@ -56,19 +56,19 @@ Analyzed 811 total file-touches across 74 modules.
 | `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
 | `protocol-rpc:Plugins` | 8 | 1% | 166 | 48.2 |
 | `runner:Policy` | 8 | 1% | 177 | 45.2 |
+| `contracts:Dependency` | 7 | 1% | 501 | 14 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
-| `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
 | `expression:Ast` | 6 | 1% | 355 | 16.9 |
+| `protocol-http:Exceptions` | 6 | 1% | 327 | 18.3 |
+| `protocol-http:Policy` | 6 | 1% | 685 | 8.8 |
 | `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Composition` | 5 | 1% | 319 | 15.7 |
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
-| `protocol-http:Exceptions` | 5 | 1% | 318 | 15.7 |
-| `protocol-http:Policy` | 5 | 1% | 681 | 7.3 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
@@ -76,6 +76,7 @@ Analyzed 811 total file-touches across 74 modules.
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
 | `expression:Support` | 4 | 0% | 339 | 11.8 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
+| `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `contracts:Data` | 3 | 0% | 808 | 3.7 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
@@ -85,7 +86,6 @@ Analyzed 811 total file-touches across 74 modules.
 | `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
 | `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
-| `sources:Inspection` | 2 | 0% | 158 | 12.7 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
 | `cli:Exceptions` | 1 | 0% | 51 | 19.6 |
 | `contracts:Clock` | 1 | 0% | 20 | 50 |
