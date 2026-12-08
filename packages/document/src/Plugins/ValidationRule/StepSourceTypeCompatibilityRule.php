@@ -107,9 +107,19 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
             return null; // Cannot look up operation type without source content
         }
 
-        $opAction = $this->getOperationAction($resolution->document->content, $operationName);
-        if ($opAction === null || $opAction === $action) {
-            return null; // Action matches or cannot be determined
+        $content = $resolution->document->content;
+        $operations = $content['operations'] ?? null;
+        if (!is_array($operations) || !isset($operations[$operationName])) {
+            return null; // Operation not found in source content
+        }
+
+        $opEntry = $operations[$operationName];
+        if (!is_array($opEntry)) {
+            return null;
+        }
+        $opAction = $opEntry['action'] ?? null;
+        if ($opAction !== null && $opAction !== $action) {
+            return null; // Action does not match
         }
 
         return "Step '{$stepId}' declares action '{$action}' but AsyncAPI operation '{$operationName}' is a '{$opAction}' operation.";
@@ -126,21 +136,6 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
         return $dot === false ? $rest : substr($rest, $dot + 1);
     }
 
-    private function getOperationAction(array $content, string $operationName): ?string
-    {
-        $operations = $content['operations'] ?? null;
-        if (!is_array($operations) || !isset($operations[$operationName])) {
-            return null;
-        }
-
-        $opEntry = $operations[$operationName];
-        if (!is_array($opEntry)) {
-            return null;
-        }
-
-        return $opEntry['action'] ?? null;
-    }
-
     /**
      * Extract source names referenced by operationId/operationPath.
      *
@@ -150,7 +145,7 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
     {
         $sources = [];
         foreach ([$target->operationId, $target->operationPath] as $ref) {
-            if ($ref === null || !is_string($ref) || !str_starts_with($ref, '$sourceDescriptions.')) {
+            if ($ref === null || !str_starts_with($ref, '$sourceDescriptions.')) {
                 continue;
             }
             $rest = substr($ref, strlen('$sourceDescriptions.'));
