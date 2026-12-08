@@ -305,7 +305,6 @@ flowchart LR
     protocol_http_Resolver --> sources__
     protocol_http__ --> contracts_Interfaces
     protocol_http__ --> contracts_Observability
-    protocol_http__ --> engine_Execution
     protocol_http__ --> expression__
     protocol_http__ --> protocol_http_Execution
     protocol_http__ --> protocol_http_Policy

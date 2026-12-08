@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Conformance;
 
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
-use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Executes a fixture through the SYNCHRONOUS adapter (WorkflowExecutor
@@ -33,7 +31,7 @@ final class FixtureRunner extends ConformanceHarness
         $engine = $this->engine();
 
         $httpPlugin = new HttpStepExecutor(
-            new DefaultOpenApiExecutor($this->http, new HttpFactory()),
+            $this->openApiExecutor(),
             $runtime->operations,
             $engine,
             $this->outputExtractor($runtime),

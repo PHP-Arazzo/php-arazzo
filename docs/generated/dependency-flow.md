@@ -198,7 +198,7 @@ protocol-http-Execution,contracts-State,3
 protocol-http-Execution,engine-Exceptions,1
 protocol-http-Execution,engine-Execution,13
 protocol-http-Execution,protocol-http-Enum,1
-protocol-http-Execution,protocol-http-Exceptions,6
+protocol-http-Execution,protocol-http-Exceptions,7
 protocol-http-Execution,protocol-http-Policy,11
 protocol-http-Execution,protocol-http-Resolver,11
 protocol-http-Plugins,contracts-Attributes,1
@@ -222,7 +222,6 @@ protocol-http-Resolver,sources-Resolver,1
 protocol-http-Resolver,sources-root,2
 protocol-http-root,contracts-Interfaces,4
 protocol-http-root,contracts-Observability,1
-protocol-http-root,engine-Execution,1
 protocol-http-root,expression-root,1
 protocol-http-root,protocol-http-Execution,8
 protocol-http-root,protocol-http-Policy,1

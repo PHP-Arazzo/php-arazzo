@@ -21,6 +21,7 @@ use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
@@ -503,7 +504,14 @@ it('executes a workflow end-to-end', function () {
     $outputExtractor = new StepOutputExtractor($operations, $engine);
     $schemaValidator = new ResponseSchemaValidator($operations);
 
-    $openApiExecutor = new DefaultOpenApiExecutor($httpClient, $requestFactory);
+    $hostResolver = new class() extends HostResolver
+    {
+        public function resolveIps(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    };
+    $openApiExecutor = (new DefaultOpenApiExecutor($httpClient, $requestFactory))->withHostResolver($hostResolver);
     $httpPlugin = new HttpStepExecutor($openApiExecutor, $operations, $engine, $outputExtractor, $schemaValidator);
     $stepExecutor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
 

@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Alama\Arazzo\Tests\Protocol\Http\Execution;
+
+use Alama\Arazzo\Protocol\Http\Execution\IpNetworkMatcher;
+
+test('it_detects_ipv4_compatible_and_nat64_embedded_addresses', function (): void {
+    // IPv4-compatible IPv6 (::/96)
+    expect(IpNetworkMatcher::isLinkLocal('::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::169.254.169.254'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::127.0.0.1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::93.184.216.34'))->toBeFalse();
+
+    // NAT64 well-known prefix (64:ff9b::/96)
+    expect(IpNetworkMatcher::isLinkLocal('64:ff9b::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b::a9fe:a9fe'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::93.184.216.34'))->toBeFalse();
+
+    // NAT64 local-use prefix (64:ff9b:1::/48)
+    expect(IpNetworkMatcher::isLinkLocal('64:ff9b:1::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b:1::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b:1::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b:1::93.184.216.34'))->toBeFalse();
+
+    // IPv4-translated prefix (::ffff:0:0:0/96)
+    expect(IpNetworkMatcher::isLinkLocal('::ffff:0:169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:0:127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::ffff:0:93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:0:93.184.216.34'))->toBeFalse();
+
+    // 6to4 prefix (2002::/16)
+    expect(IpNetworkMatcher::isLinkLocal('2002:a9fe:a9fe::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:7f00:0001::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:0a00:0001::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('2002:5db8:d822::1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:5db8:d822::1'))->toBeFalse();
+
+    // IPv4-mapped prefix (::ffff:0:0/96)
+    expect(IpNetworkMatcher::isLinkLocal('::ffff:169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:127.0.0.1'))->toBeTrue();
+});
+
+it('preserves unspecified :: as link-local only and loopback ::1 as private only', function (): void {
+    expect(IpNetworkMatcher::isLinkLocal('::'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isLinkLocal('[::]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('[::1]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('[::1]'))->toBeFalse();
+});
+
+it('identifies non-canonical IPv4 literals without false positives on canonical IPs or hostnames', function (): void {
+    $nonCanonical = [
+        '2852039166',
+        '2130706433',
+        '0',
+        '127.1',
+        '127.0.1',
+        '169.254.43518',
+        '0177.0.0.1',
+        '0177.0000.0000.0001',
+        '0251.0376.0251.0376',
+        '0x7f000001',
+        '0X7F000001',
+        '0x7f.0.0.1',
+        '0x7f.1',
+        '0177.0x0.0.1',
+        '127.1.',
+        '127.0.0.256',
+    ];
+
+    foreach ($nonCanonical as $host) {
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
+            ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4");
+    }
+
+    $validOrNonIpv4 = [
+        '',
+        '127.0.0.1',
+        '169.254.169.254',
+        '93.184.216.34',
+        '::1',
+        '[::1]',
+        'localhost',
+        'api.example.com',
+        '123.example.com',
+        '0x123.example.com',
+        '1.2.3.4.5',
+    ];
+
+    foreach ($validOrNonIpv4 as $host) {
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
+            ->toBeFalse("Expected '{$host}' NOT to be flagged as non-canonical IPv4");
+    }
+});
+
+it('detects localhost and localhost subdomains case-insensitively with trailing dots', function (): void {
+    expect(IpNetworkMatcher::isLocalhost('localhost'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('LOCALHOST.'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('sub.localhost'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('a.b.localhost.'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('notlocalhost'))->toBeFalse()
+        ->and(IpNetworkMatcher::isLocalhost('localhost.example.com'))->toBeFalse();
+});

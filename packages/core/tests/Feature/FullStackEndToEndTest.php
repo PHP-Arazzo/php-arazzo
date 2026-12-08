@@ -206,7 +206,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Rest API', 'version' => '1.0'],
-                'servers' => [['url' => 'https://rest.test']],
+                'servers' => [['url' => 'https://198.51.100.10']],
                 'paths' => [
                     '/seed' => ['get' => ['operationId' => 'getSeed', 'responses' => ['200' => ['description' => 'OK']]]],
                     '/fallback' => ['post' => ['operationId' => 'recordFallback', 'responses' => ['200' => ['description' => 'OK']]]],
@@ -328,7 +328,7 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Rest', 'version' => '1.0'],
-                'servers' => [['url' => 'https://rest.test']],
+                'servers' => [['url' => 'https://198.51.100.10']],
                 'paths' => ['/ping' => ['get' => ['operationId' => 'ping', 'responses' => ['200' => ['description' => 'OK']]]]],
             ],
         );

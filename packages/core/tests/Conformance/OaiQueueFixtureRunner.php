@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Tests\Conformance;
 
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Parser\Decoders\SymfonyYamlDecoder;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -22,7 +21,6 @@ use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
 use Alama\Arazzo\Tests\Support\FakeLockManager;
-use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Queued-adapter counterpart of OaiFixtureRunner: documents containing
@@ -80,7 +78,7 @@ final class OaiQueueFixtureRunner extends ConformanceHarness
         $executors = OperationExecutorRegistry::make();
         $httpPlugin = new HttpStepExecutor(
             new FakerOpenApiExecutor(
-                new DefaultOpenApiExecutor($this->http, new HttpFactory()),
+                $this->openApiExecutor(),
                 FakerOpenApiExecutor::referencedBodyFields((string) file_get_contents($path)),
             ),
             $runtime->operations,

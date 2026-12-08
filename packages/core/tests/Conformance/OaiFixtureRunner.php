@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Conformance;
 
 use Alama\Arazzo\Document\Parser\Decoders\SymfonyYamlDecoder;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
-use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Runs a corpus document (by file path) through the synchronous conformance
@@ -62,7 +60,7 @@ final class OaiFixtureRunner extends ConformanceHarness
 
         $httpPlugin = new HttpStepExecutor(
             new FakerOpenApiExecutor(
-                new DefaultOpenApiExecutor($this->http, new HttpFactory()),
+                $this->openApiExecutor(),
                 FakerOpenApiExecutor::referencedBodyFields((string) file_get_contents($path)),
             ),
             $runtime->operations,

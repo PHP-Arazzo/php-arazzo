@@ -36,7 +36,7 @@ use GuzzleHttp\Psr7\Response;
  */
 function parityFixtures(): array
 {
-    $openapiJson = '{"openapi":"3.0.0","servers":[{"url":"https://api.test"}],"paths":{"/rides":{"post":{"operationId":"createRide","responses":{"201":{"description":"Created"}}}}}}';
+    $openapiJson = '{"openapi":"3.0.0","servers":[{"url":"https://198.51.100.1"}],"paths":{"/rides":{"post":{"operationId":"createRide","responses":{"201":{"description":"Created"}}}}}}';
     $openapiFile = tempnam(sys_get_temp_dir(), 'parity_').'.json';
     file_put_contents($openapiFile, $openapiJson);
 

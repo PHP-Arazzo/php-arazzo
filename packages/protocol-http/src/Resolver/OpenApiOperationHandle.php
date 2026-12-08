@@ -11,6 +11,8 @@ use cebe\openapi\spec\Operation;
 /**
  * The cebe-facing view of a resolved operation. The three OpenAPI-specific
  * consumers in protocol-http receive this instead of the model type.
+ *
+ * @internal stays out of the advertised contract; not part of the public API surface
  */
 final readonly class OpenApiOperationHandle extends ResolvedOperation
 {

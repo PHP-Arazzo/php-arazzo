@@ -53,8 +53,8 @@ final readonly class SafeHttpDispatcher
         $hops = 0;
 
         while (true) {
-            $this->safetyGuard->assertTargetAllowed($currentRequest->getUri(), $safety->network);
-            $response = $this->sendSingleHop($currentRequest, $safety->transfer, $timeoutSeconds);
+            $resolvedIps = $this->safetyGuard->assertTargetAllowed($currentRequest->getUri(), $safety->network);
+            $response = $this->sendSingleHop($currentRequest, $safety->transfer, $timeoutSeconds, $resolvedIps);
 
             $location = trim($response->getHeaderLine('Location'));
             $statusCode = $response->getStatusCode();
@@ -83,10 +83,14 @@ final readonly class SafeHttpDispatcher
         }
     }
 
+    /**
+     * @param  list<string>  $resolvedIps
+     */
     private function sendSingleHop(
         RequestInterface $request,
         TransferPolicy $transfer,
         ?float $timeoutSeconds,
+        array $resolvedIps,
     ): ResponseInterface {
         if ($this->httpClient instanceof GuzzleClientInterface) {
             $headers = array_map(
@@ -107,6 +111,11 @@ final readonly class SafeHttpDispatcher
                 $options['timeout'] = $timeoutSeconds;
             }
 
+            $curlResolve = self::buildCurlResolve($request, $resolvedIps);
+            if ($curlResolve !== null) {
+                $options['curl'] = [CURLOPT_RESOLVE => [$curlResolve]];
+            }
+
             return $this->httpClient->request(
                 $request->getMethod(),
                 (string) $request->getUri(),
@@ -115,6 +124,31 @@ final readonly class SafeHttpDispatcher
         }
 
         return $this->httpClient->sendRequest($request);
+    }
+
+    /**
+     * @param  list<string>  $resolvedIps
+     */
+    private static function buildCurlResolve(RequestInterface $request, array $resolvedIps): ?string
+    {
+        if ($resolvedIps === []) {
+            return null;
+        }
+
+        $uri = $request->getUri();
+        $host = strtolower(trim($uri->getHost()));
+        if ($host === '') {
+            return null;
+        }
+
+        $scheme = strtolower($uri->getScheme());
+        $port = $uri->getPort() ?? ($scheme === 'https' ? 443 : 80);
+        $formatted = array_map(
+            static fn (string $ip): string => str_contains($ip, ':') && !str_starts_with($ip, '[') ? "[{$ip}]" : $ip,
+            $resolvedIps,
+        );
+
+        return "{$host}:{$port}:".implode(',', $formatted);
     }
 
     /**

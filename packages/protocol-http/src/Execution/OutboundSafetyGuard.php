@@ -25,14 +25,19 @@ final readonly class OutboundSafetyGuard
         private HostResolver $hostResolver = new HostResolver(),
     ) {}
 
-    public function assertTargetAllowed(UriInterface $uri, NetworkPolicy $network): void
+    /**
+     * Validates scheme, host, and resolved IP addresses against {@see NetworkPolicy}.
+     *
+     * @return list<string> Validated resolved IPs for hostname targets, or empty list for relative URIs and IP literals
+     */
+    public function assertTargetAllowed(UriInterface $uri, NetworkPolicy $network): array
     {
         $url = (string) $uri;
         [$scheme, $host] = self::resolveAuthority($uri, $url);
 
         // OpenAPI 3.x permits omitting `servers` (defaulting to relative path `/...`).
         if ($scheme === '' && $host === '') {
-            return;
+            return [];
         }
 
         if (!$network->allowsScheme($scheme)) {
@@ -44,14 +49,34 @@ final readonly class OutboundSafetyGuard
         }
 
         if (IpNetworkMatcher::isIpLiteral($host)) {
-            return;
+            return [];
         }
 
-        foreach ($this->hostResolver->resolveIps($host) as $resolvedIp) {
+        return $this->resolveAndValidateIps($url, $host, $network);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resolveAndValidateIps(string $url, string $host, NetworkPolicy $network): array
+    {
+        try {
+            $resolvedIps = $this->hostResolver->resolveIps($host);
+        } catch (HttpPolicyViolationException) {
+            throw HttpPolicyViolationException::deniedHost($url, $host, 'host could not be resolved');
+        }
+
+        if ($resolvedIps === []) {
+            throw HttpPolicyViolationException::deniedHost($url, $host, 'host could not be resolved');
+        }
+
+        foreach ($resolvedIps as $resolvedIp) {
             if (!$network->allowsIp($resolvedIp)) {
                 throw HttpPolicyViolationException::deniedHost($url, $host, "resolved IP '{$resolvedIp}' is blocked");
             }
         }
+
+        return $resolvedIps;
     }
 
     /**

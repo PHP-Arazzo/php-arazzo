@@ -9,7 +9,6 @@ use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
-use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpRuntimeContext;
@@ -102,20 +101,8 @@ final readonly class HttpProtocol
         );
     }
 
-    public function withRateLimiter(OutboundRateLimiter $rateLimiter): self
-    {
-        return new self(
-            $this->httpClient,
-            $this->requestFactory,
-            $this->sources,
-            $this->runtime,
-            $rateLimiter,
-        );
-    }
-
     public function executor(
         ?bool $strictValidation = null,
-        ?IdempotencyKeyInjector $idempotencyInjector = null,
     ): OperationExecutorPluginInterface {
         $policy = $strictValidation !== null
             ? $this->runtime->policy->withStrictValidation($strictValidation)
@@ -136,7 +123,6 @@ final readonly class HttpProtocol
             outputExtractor: $this->outputExtractor(),
             schemaValidator: new ResponseSchemaValidator($this->operationResolver),
             strictDefault: $policy->strictValidation,
-            injector: $idempotencyInjector,
             requestValidator: new RequestSchemaValidator($this->operationResolver),
         ))->withPipeline(new HttpStepPipeline($this->runtime->expression, $policy));
     }

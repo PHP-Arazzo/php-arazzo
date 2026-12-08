@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Conformance;
 
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Runner\Async\StepExecutionWorker;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -18,7 +17,6 @@ use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Tests\Support\FakeLockManager;
-use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Executes a fixture through the QUEUED adapter: every step runs through
@@ -50,7 +48,7 @@ final class QueueFixtureRunner extends ConformanceHarness
 
         $executors = OperationExecutorRegistry::make();
         $executors->register(new HttpStepExecutor(
-            new DefaultOpenApiExecutor($this->http, new HttpFactory()),
+            $this->openApiExecutor(),
             $runtime->operations,
             $engine,
             $this->outputExtractor($runtime),

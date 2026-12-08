@@ -117,17 +117,17 @@ pie showData
 
 ```mermaid
 pie showData
-    title Protocol-http — 18 test files
-    "Module-scoped": 16
+    title Protocol-http — 21 test files
+    "Module-scoped": 19
     "Architecture": 1
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 16 | 89% |
-| Architecture | 1 | 6% |
-| Root | 1 | 6% |
+| Module-scoped | 19 | 90% |
+| Architecture | 1 | 5% |
+| Root | 1 | 5% |
 
 ## Protocol-rpc package
 

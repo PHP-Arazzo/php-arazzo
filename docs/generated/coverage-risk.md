@@ -45,7 +45,7 @@ quadrantChart
     engine/Data: [0.75, 1]
     engine/Enum: [0, 1]
     engine/Exceptions: [0.091, 1]
-    engine/Execution: [0.467, 1]
+    engine/Execution: [0.5, 1]
     engine/Runtime: [0.6, 1]
     expression/Ast: [0.2, 0.8]
     expression/Criteria: [0.909, 1]
@@ -123,7 +123,7 @@ quadrantChart
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
 | `engine/Exceptions` | 0.09 | 15 | 8 | 100% |
-| `engine/Execution` | 0.47 | 18 | 12 | 100% |
+| `engine/Execution` | 0.50 | 17 | 12 | 100% |
 | `engine/Runtime` | 0.60 | 28 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
 | `expression/Criteria` | 0.91 | 97 | 32 | 100% |
@@ -138,10 +138,10 @@ quadrantChart
 | `expression/Support` | 0.71 | 5 | 3 | 100% |
 | `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
-| `protocol-http/Exceptions` | 0.33 | 7 | 6 | 100% |
-| `protocol-http/Execution` | 0.82 | 38 | 18 | 100% |
+| `protocol-http/Exceptions` | 0.33 | 8 | 6 | 100% |
+| `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
-| `protocol-http/Policy` | 0.38 | 7 | 7 | 100% |
+| `protocol-http/Policy` | 0.38 | 9 | 7 | 100% |
 | `protocol-http/Resolver` | 0.77 | 23 | 6 | 100% |
 | `protocol-rpc/Exceptions` | 0.25 | 2 | 4 | 50% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |

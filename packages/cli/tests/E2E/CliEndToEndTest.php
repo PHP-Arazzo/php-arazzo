@@ -300,7 +300,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Seed', 'version' => '1.0'],
-                'servers' => [['url' => 'https://seed.test']],
+                'servers' => [['url' => 'https://198.51.100.2']],
                 'paths' => ['/seed' => ['get' => ['operationId' => 'getSeed', 'responses' => ['200' => ['description' => 'OK']]]]],
             ],
         );

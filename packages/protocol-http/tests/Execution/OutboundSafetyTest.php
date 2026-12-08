@@ -72,7 +72,7 @@ function stubHostResolver(array $map = []): HostResolver
 
         public function resolveIps(string $host): array
         {
-            return $this->map[strtolower($host)] ?? [];
+            return $this->map[strtolower($host)] ?? ['93.184.216.34'];
         }
     };
 }
@@ -371,7 +371,7 @@ it('passes allow_redirects=false, stream=true, and connect_timeout to Guzzle cli
 
 it('covers HostResolver IP-literal short-circuit and NetworkPolicy CIDR and link-local toggle edges', function (): void {
     $resolver = new HostResolver();
-    expect($resolver->resolveIps(''))->toBe([])
+    expect(fn () => $resolver->resolveIps(''))->toThrow(HttpPolicyViolationException::class)
         ->and($resolver->resolveIps('127.0.0.1'))->toBe([])
         ->and($resolver->resolveIps('[::1]'))->toBe([]);
 

@@ -68,6 +68,15 @@ final class HttpPolicyViolationException extends EngineException
         );
     }
 
+    public static function unresolvableHost(string $host): self
+    {
+        return new self(
+            "Outbound HTTP host '{$host}' could not be resolved to any IP address.",
+            '/',
+            self::CODE_DENIED_HOST,
+        );
+    }
+
     public function getErrorCode(): string
     {
         return $this->codeId;
