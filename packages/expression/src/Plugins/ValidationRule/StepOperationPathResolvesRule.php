@@ -69,7 +69,7 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
             return;
         }
 
-        if (!isset($symbols->sourceDescriptions[$sourceName])) {
+        if (!$this->sourceExists($symbols, $sourceName)) {
             $errors->error(
                 $this->code(),
                 "Step '{$s->stepId}' uses unknown source qualifier '{$sourceName}' in operationPath '{$operationPath}'.",
@@ -85,7 +85,7 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
             return;
         }
 
-        if (!$this->isOperationKnown($symbols, $sourceName, $ptr)) {
+        if (!$symbols->knownOperations->has($sourceName, $ptr)) {
             $errors->error(
                 $this->code(),
                 "Step '{$s->stepId}' uses unresolved operationPath '{$operationPath}'.",
@@ -94,31 +94,29 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
         }
     }
 
-    private function isOperationKnown(SymbolTable $symbols, string $sourceName, string $ptr): bool
-    {
-        $pointerWithHash = '#'.$ptr;
-        $normalizedPtr = $this->lowercaseMethod($ptr);
-        $normalizedWithHash = '#'.$normalizedPtr;
-
-        return $symbols->knownOperations->has($sourceName, $ptr)
-            || $symbols->knownOperations->has($sourceName, $pointerWithHash)
-            || $symbols->knownOperations->has($sourceName, $normalizedPtr)
-            || $symbols->knownOperations->has($sourceName, $normalizedWithHash);
-    }
-
     private function sourceName(string $source, SpecVersion $version): ?string
     {
         // Bare runtime expressions start with '$' and are not wrapped in '{}'.
         // This spelling is only valid in 1.0.x; in 1.1+ only {$...} is an embedded
         // expression, so ${...} is literal text.
         if ($version === SpecVersion::V1_0 && str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
-            $reference = $this->parser->projectReferences($source);
-
-            return $reference !== null && $reference->kind === ReferenceKind::Source
-                ? $reference->target
-                : null;
+            return $this->sourceNameFromBareExpression($source);
         }
 
+        return $this->sourceNameFromEmbeddedExpression($source, $version);
+    }
+
+    private function sourceNameFromBareExpression(string $source): ?string
+    {
+        $reference = $this->parser->projectReferences($source);
+
+        return $reference !== null && $reference->kind === ReferenceKind::Source
+            ? $reference->target
+            : null;
+    }
+
+    private function sourceNameFromEmbeddedExpression(string $source, SpecVersion $version): ?string
+    {
         try {
             $segments = $this->splitter->split($source, $version);
         } catch (ExpressionSyntaxException) {
@@ -141,14 +139,9 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
             : null;
     }
 
-    private function lowercaseMethod(string $ptr): string
+    private function sourceExists(SymbolTable $symbols, string $sourceName): bool
     {
-        $lastSlash = strrpos($ptr, '/');
-        if ($lastSlash === false) {
-            return $ptr;
-        }
-
-        return substr($ptr, 0, $lastSlash + 1).strtolower(substr($ptr, $lastSlash + 1));
+        return isset($symbols->sourceDescriptions[$sourceName]);
     }
 
     public function code(): string

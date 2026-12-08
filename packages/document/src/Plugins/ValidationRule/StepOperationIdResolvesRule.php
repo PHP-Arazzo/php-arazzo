@@ -110,7 +110,7 @@ final class StepOperationIdResolvesRule implements ValidationRuleInterface
 
     private function findCaseInsensitiveSource(SymbolTable $symbols, string $sourceName): ?string
     {
-        foreach ($symbols->sourceDescriptions as $declaredName => $_) {
+        foreach (array_keys($symbols->sourceDescriptions) as $declaredName) {
             if (strtolower($declaredName) === strtolower($sourceName)) {
                 return $declaredName;
             }

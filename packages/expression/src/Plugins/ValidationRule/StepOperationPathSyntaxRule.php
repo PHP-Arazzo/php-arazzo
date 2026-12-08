@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
+use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Expression\Interfaces\ParserInterface;
@@ -72,21 +73,29 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
         // This spelling is only valid in 1.0.x; in 1.1+ only {$...} is an embedded
         // expression, so ${...} is literal text.
         if ($version === SpecVersion::V1_0 && str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
-            $reference = $this->parser->projectReferences($source);
-
-            return $reference !== null && $reference->kind === ReferenceKind::Source
-                ? $reference->target
-                : null;
+            return $this->sourceNameFromBareExpression($source);
         }
 
+        return $this->sourceNameFromEmbeddedExpression($source, $version);
+    }
+
+    private function sourceNameFromBareExpression(string $source): ?string
+    {
+        $reference = $this->parser->projectReferences($source);
+
+        return $reference !== null && $reference->kind === ReferenceKind::Source
+            ? $reference->target
+            : null;
+    }
+
+    private function sourceNameFromEmbeddedExpression(string $source, SpecVersion $version): ?string
+    {
         try {
             $segments = $this->splitter->split($source, $version);
         } catch (ExpressionSyntaxException) {
             return null;
         }
 
-        // The source part must be exactly one embedded expression, not a
-        // template that merely contains one.
         if (count($segments) !== 1) {
             return null;
         }
