@@ -76,4 +76,19 @@ final readonly class SourcesRuntimeConfig
             customHttpFetcher: true,
         );
     }
+
+    public function withoutCustomHttpFetcher(): self
+    {
+        if (!$this->customHttpFetcher) {
+            return $this;
+        }
+
+        return new self(
+            logger: $this->logger,
+            tracer: $this->tracer,
+            httpClient: $this->httpClient,
+            requestFactory: $this->requestFactory,
+            customHttpFetcher: false,
+        );
+    }
 }

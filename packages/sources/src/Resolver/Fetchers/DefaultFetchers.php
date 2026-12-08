@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Sources\Resolver\Fetchers;
 
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
 
 /**
  * Factory for standard default fetchers (http, https, file).
@@ -14,30 +17,43 @@ use GuzzleHttp\Client;
  */
 final readonly class DefaultFetchers
 {
-    private const float HTTP_CONNECT_TIMEOUT = 2.0;
-
-    private const float HTTP_REQUEST_TIMEOUT = 5.0;
-
     public static function httpClient(
-        float $connectTimeout = self::HTTP_CONNECT_TIMEOUT,
-        float $timeout = self::HTTP_REQUEST_TIMEOUT,
+        ?float $connectTimeout = null,
+        ?float $timeout = null,
     ): Client {
         return new Client([
-            'connect_timeout' => $connectTimeout,
-            'timeout' => $timeout,
+            'connect_timeout' => $connectTimeout ?? FetchPolicy::DEFAULT_CONNECT_TIMEOUT,
+            'timeout' => $timeout ?? FetchPolicy::DEFAULT_TIMEOUT,
         ]);
+    }
+
+    public static function httpFetcher(
+        ?FetchPolicy $policy = null,
+        ?SourcesRuntimeConfig $runtime = null,
+    ): HttpFetcher {
+        $policy ??= FetchPolicy::default();
+        $runtime ??= new SourcesRuntimeConfig();
+        $client = $runtime->httpClient ?? self::httpClient(
+            $policy->connectTimeout,
+            $policy->timeout,
+        );
+        $factory = $runtime->requestFactory ?? new HttpFactory();
+
+        return new HttpFetcher($client, $factory, $policy, $runtime->logger, $runtime->tracer);
     }
 
     /**
      * @return array<string, SourceFetcherInterface>
      */
-    public static function make(?Client $client = null): array
-    {
-        $client ??= self::httpClient();
+    public static function make(
+        ?FetchPolicy $policy = null,
+        ?SourcesRuntimeConfig $runtime = null,
+    ): array {
+        $httpFetcher = self::httpFetcher($policy, $runtime);
 
         return [
-            'http' => new HttpFetcher($client),
-            'https' => new HttpFetcher($client),
+            'http' => $httpFetcher,
+            'https' => $httpFetcher,
             'file' => new LocalFetcher(),
         ];
     }
