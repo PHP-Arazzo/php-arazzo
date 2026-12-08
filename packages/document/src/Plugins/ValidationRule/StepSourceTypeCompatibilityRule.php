@@ -56,9 +56,12 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
                     }
                 }
 
-                // channelPath must be a valid runtime expression (start with '$')
-                // per the Arazzo runtime-expression ABNF.
-                if ($target->channelPath !== null && !str_starts_with($target->channelPath, '$')) {
+                // channelPath must be a valid runtime expression per the
+                // Arazzo runtime-expression ABNF: either `$expression` or
+                // `{$expression}` embedded form.
+                if ($target->channelPath !== null
+                    && !str_starts_with($target->channelPath, '$')
+                    && !str_starts_with($target->channelPath, '{$')) {
                     $errors->error(
                         $this->code(),
                         "Step '{$s->stepId}' field 'channelPath' must be a runtime expression starting with '\$'.",
