@@ -35,34 +35,84 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
                         continue;
                     }
                     if ($target->action !== null) {
-                        continue; // operationId is a selector within an async action
+                        // action is set on an asyncapi source: check that the
+                        // action type matches the operation's declared action.
+                        $this->checkAsyncActionMatch(
+                            $doc,
+                            $symbols,
+                            $srcName,
+                            $target->operationId ?? $target->operationPath ?? '',
+                            $target->action,
+                            $errors,
+                            "/workflows/{$wi}/steps/{$si}",
+                            $s->stepId,
+                        );
+                    } else {
+                        $errors->error(
+                            $this->code(),
+                            "Step '{$s->stepId}' references asyncapi source '{$srcName}' via operationId/operationPath; asyncapi steps use action/channelPath instead.",
+                            "/workflows/{$wi}/steps/{$si}",
+                        );
                     }
-                    $errors->error(
-                        $this->code(),
-                        "Step '{$s->stepId}' references asyncapi source '{$srcName}' via operationId/operationPath; asyncapi steps use action/channelPath instead.",
-                        "/workflows/{$wi}/steps/{$si}",
-                    );
                 }
 
-                // An OpenAPI source must not be referenced via operationId/operationPath
-                // while the step also declares async action/channelPath.
-                $hasHttpTarget = $target->operationId !== null || $target->operationPath !== null;
-                $hasAsyncTarget = $target->action !== null || $target->channelPath !== null;
-                if ($hasHttpTarget && $hasAsyncTarget) {
-                    foreach ($httpSources as $srcName) {
-                        $source = $doc->sourceDescriptionsCollection()->findSource($srcName);
-                        if ($source !== null && $source->type === SourceType::Openapi) {
-                            $errors->error(
-                                $this->code(),
-                                "Step '{$s->stepId}' mixes openapi operationId/operationPath with async action/channelPath on source '{$srcName}'.",
-                                "/workflows/{$wi}/steps/{$si}",
-                            );
-                            break;
-                        }
-                    }
+                // channelPath must be a valid runtime expression (start with '$')
+                // per the Arazzo runtime-expression ABNF.
+                if ($target->channelPath !== null && !str_starts_with($target->channelPath, '$')) {
+                    $errors->error(
+                        $this->code(),
+                        "Step '{$s->stepId}' field 'channelPath' must be a runtime expression starting with '\$'.",
+                        "/workflows/{$wi}/steps/{$si}/channelPath",
+                    );
                 }
             }
         }
+    }
+
+    /**
+     * When an async step references an AsyncAPI operation via operationId
+     * (rather than channelPath), the declared action must match the
+     * operation's action in the AsyncAPI source (e.g. send vs receive).
+     */
+    private function checkAsyncActionMatch(
+        ArazzoDocument $doc,
+        SymbolTable $symbols,
+        string $sourceName,
+        string $operationRef,
+        string $action,
+        ErrorCollector $errors,
+        string $path,
+        string $stepId,
+    ): void {
+        // Extract the operation name from $sourceDescriptions.name.operationId
+        $rest = $operationRef;
+        if (str_starts_with($rest, '$sourceDescriptions.')) {
+            $rest = substr($rest, strlen('$sourceDescriptions.'));
+        }
+        $dot = strrpos($rest, '.');
+        $operationName = $dot === false ? $rest : substr($rest, $dot + 1);
+
+        $resolution = $symbols->sourceResolutions->get($sourceName);
+        if ($resolution === null || $resolution->document === null) {
+            return; // Cannot look up operation type without source content
+        }
+
+        $content = $resolution->document->content;
+        $operations = $content['operations'] ?? null;
+        if (!is_array($operations) || !isset($operations[$operationName])) {
+            return; // Operation not found in source content
+        }
+
+        $opAction = $operations[$operationName]['action'] ?? null;
+        if ($opAction === null || $opAction === $action) {
+            return; // Action matches or cannot be determined
+        }
+
+        $errors->error(
+            $this->code(),
+            "Step '{$stepId}' declares action '{$action}' but AsyncAPI operation '{$operationName}' is a '{$opAction}' operation.",
+            $path,
+        );
     }
 
     /**

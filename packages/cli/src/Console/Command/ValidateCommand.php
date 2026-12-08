@@ -107,15 +107,15 @@ final class ValidateCommand extends Command
         $knownOperations = null;
         $sourceResolutions = null;
 
-        if ($resolveSources) {
-            try {
-                $inspection = $app->sources()->inspectSources($document, (string) dirname($file));
-                $knownOperations = $inspection->knownOperations;
-                $sourceResolutions = $inspection->resolutions;
-            } catch (Throwable) {
-                // Degrade gracefully
-            }
-        } else {
+        // Always resolve sources so that validation rules can access source
+        // document content (e.g. AsyncAPI operation action types). Degrade
+        // gracefully if resolution fails.
+        try {
+            $inspection = $app->sources()->inspectSources($document, (string) dirname($file));
+            $knownOperations = $inspection->knownOperations;
+            $sourceResolutions = $inspection->resolutions;
+        } catch (Throwable) {
+            // Degrade gracefully: fall back to offline known-operations only.
             try {
                 $offlinePolicy = FetchPolicy::default()->withAllowedSchemes(['file']);
                 $knownOperations = $app->sources()->withPolicy($offlinePolicy)->knownOperations($document, (string) dirname($file));
