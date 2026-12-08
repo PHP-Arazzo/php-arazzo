@@ -75,7 +75,7 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
             return $this->sourceNameFromBareExpression($source);
         }
 
-        return $this->sourceNameFromEmbeddedExpression($source, $version);
+        return $this->sourceNameFromEmbedded($source, $version);
     }
 
     private function sourceNameFromBareExpression(string $source): ?string
@@ -87,7 +87,7 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
             : null;
     }
 
-    private function sourceNameFromEmbeddedExpression(string $source, SpecVersion $version): ?string
+    private function sourceNameFromEmbedded(string $source, SpecVersion $version): ?string
     {
         try {
             $segments = $this->splitter->split($source, $version);
