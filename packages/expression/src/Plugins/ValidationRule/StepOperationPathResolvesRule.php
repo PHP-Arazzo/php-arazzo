@@ -109,8 +109,9 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
     private function sourceName(string $source, SpecVersion $version): ?string
     {
         // Bare runtime expressions start with '$' and are not wrapped in '{}'.
-        // Handle them directly via the parser instead of the embedded splitter.
-        if (str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
+        // This spelling is only valid in 1.0.x; in 1.1+ only {$...} is an embedded
+        // expression, so ${...} is literal text.
+        if ($version === SpecVersion::V1_0 && str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
             $reference = $this->parser->projectReferences($source);
 
             return $reference !== null && $reference->kind === ReferenceKind::Source

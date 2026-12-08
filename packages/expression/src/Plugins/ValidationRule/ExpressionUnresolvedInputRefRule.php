@@ -37,13 +37,6 @@ final class ExpressionUnresolvedInputRefRule implements ValidationRuleInterface
             if ($syms === null) {
                 continue;
             }
-
-            // If the workflow declares no inputs at all, runtime inputs may be
-            // provided ad hoc; only validate against declared inputs when the
-            // workflow actually declares some.
-            if ($syms->inputs === []) {
-                continue;
-            }
             if (!isset($syms->inputs[$ref->target]) && !isset($syms->parameters[$ref->target])) {
                 $errors->error(
                     $this->code(),
