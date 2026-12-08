@@ -35,17 +35,6 @@ final readonly class SourceInspector
         $knownOperations = KnownOperations::none();
 
         foreach ($document->sourceDescriptions as $source) {
-            // Skip remote URLs to avoid HTTP timeouts during validation.
-            // Remote source content cannot be used for action-type checking anyway.
-            if (str_starts_with($source->url, 'http://') || str_starts_with($source->url, 'https://')) {
-                $resolutions[$source->name] = SourceResolution::unreadable(
-                    $source->name,
-                    $source->url,
-                    'Remote source not resolved during validation.'
-                );
-                continue;
-            }
-
             if ($source->type !== null && !$source->type->isJsonOrYaml()) {
                 [$resolution, $operationKeys] = $this->inspectRawSource($source, $document, $effectiveBasePath);
             } else {
