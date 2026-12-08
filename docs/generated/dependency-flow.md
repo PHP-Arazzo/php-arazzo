@@ -34,6 +34,7 @@ cli-Console,runner-Preflight,1
 cli-Console,runner-Queue,1
 cli-Console,runner-Store,1
 cli-Console,runner-root,8
+cli-Console,sources-Policy,1
 cli-Exceptions,engine-Exceptions,1
 cli-Generator,cli-Exceptions,1
 cli-Generator,contracts-Interfaces,2
@@ -385,7 +386,7 @@ sources-Resolver,contracts-Observability,4
 sources-Resolver,contracts-Spec,7
 sources-Resolver,document-Parser,2
 sources-Resolver,sources-Exceptions,9
-sources-Resolver,sources-Policy,1
+sources-Resolver,sources-Policy,2
 sources-root,contracts-Data,6
 sources-root,contracts-Interfaces,6
 sources-root,contracts-Observability,2
@@ -403,7 +404,6 @@ These references exist in the code but are not drawn: drawing them would close a
 
 | From | To | References |
 |---|---|---:|
-| `contracts-Data` | `expression-Internal` | 1 |
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
 | `document-Plugins` | `document-Validator` | 2 |
 | `expression-Criteria` | `expression-root` | 1 |

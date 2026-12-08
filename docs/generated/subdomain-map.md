@@ -18,14 +18,14 @@ flowchart LR
         S_contracts_Spec["contracts:Spec<br/><small>3034 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
-        S_cli_Console["cli:Console<br/><small>1403 LOC</small>"]:::supportingDomain
+        S_cli_Console["cli:Console<br/><small>1474 LOC</small>"]:::supportingDomain
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2475 LOC</small>"]:::supportingDomain
         S_document_Validator["document:Validator<br/><small>1154 LOC</small>"]:::supportingDomain
         S_protocol_http_Resolver["protocol-http:Resolver<br/><small>616 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>136 LOC</small>"]:::supportingDomain
-        S_sources_Resolver["sources:Resolver<br/><small>930 LOC</small>"]:::supportingDomain
+        S_sources_Resolver["sources:Resolver<br/><small>953 LOC</small>"]:::supportingDomain
     end
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
@@ -39,7 +39,7 @@ flowchart LR
         S_contracts_Attributes["contracts:Attributes<br/><small>100 LOC</small>"]:::unknownDomain
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
         S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
-        S_contracts_Data["contracts:Data<br/><small>808 LOC</small>"]:::unknownDomain
+        S_contracts_Data["contracts:Data<br/><small>807 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>501 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
@@ -105,9 +105,9 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,034 | 0 | 6% |
-| Supporting | 8 | 7,172 | 0 | 15% |
+| Supporting | 8 | 7,266 | 0 | 15% |
 | Generic subdomain | 5 | 1,980 | 0 | 4% |
-| Unclassified | 60 | 35,369 | 0 | 74% |
+| Unclassified | 60 | 35,368 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

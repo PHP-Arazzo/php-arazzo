@@ -27,10 +27,7 @@ final class RunPreflight
         OutputInterface $output,
     ): ?ArazzoDocument {
         try {
-            $doc = $facade->load($file);
-            chdir(dirname($file));
-
-            return $doc;
+            return $facade->load($file);
         } catch (ArazzoException $e) {
             $output->writeln('<error>PARSE ERROR</error> '.$e->getMessage());
 
@@ -140,7 +137,11 @@ final class RunPreflight
             return [];
         }
 
-        $json = str_starts_with($rawInput, '@') ? (string) file_get_contents(substr($rawInput, 1)) : $rawInput;
+        $json = $this->readInputJson($rawInput, $output);
+        if ($json === null) {
+            return null;
+        }
+
         /** @var array<string, mixed>|null $decoded */
         $decoded = json_decode($json, true);
 
@@ -151,5 +152,28 @@ final class RunPreflight
         }
 
         return $decoded;
+    }
+
+    private function readInputJson(string $rawInput, OutputInterface $output): ?string
+    {
+        if (!str_starts_with($rawInput, '@')) {
+            return $rawInput;
+        }
+
+        $path = substr($rawInput, 1);
+        if ($path === '' || !is_file($path) || !is_readable($path)) {
+            $output->writeln('<error>Input file not found or not readable: '.$path.'</error>');
+
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+        if ($contents === false) {
+            $output->writeln('<error>Input file not found or not readable: '.$path.'</error>');
+
+            return null;
+        }
+
+        return $contents;
     }
 }

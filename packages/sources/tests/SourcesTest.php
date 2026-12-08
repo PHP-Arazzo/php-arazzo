@@ -24,15 +24,21 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
+use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
+use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
+use ReflectionProperty;
 
 it('creates a Sources instance implementing SourcesInterface', function (): void {
     $sources = Sources::make();
@@ -488,4 +494,357 @@ it('fetches raw source content relative to basePath and enforces FetchPolicy all
 
     expect(fn () => (new Sources($nonFetcherResolver))->fetch('https://example.test/service.wsdl'))
         ->toThrow(SourceFetchException::class);
+});
+
+it('honors fetch policy and runtime config in constructor', function (): void {
+    $logs = [];
+    $spyLogger = new class($logs) extends AbstractLogger
+    {
+        /** @param list<array{level: string, message: string}> $logs */
+        public function __construct(public array &$logs) {}
+
+        public function log($level, string|\Stringable $message, array $context = []): void
+        {
+            $this->logs[] = ['level' => (string) $level, 'message' => (string) $message];
+        }
+    };
+
+    $spans = [];
+    $spyTracer = new class($spans) implements TracerInterface
+    {
+        /** @param list<string> $spans */
+        public function __construct(public array &$spans) {}
+
+        public function startSpan(string $name, array $attributes = []): SpanInterface
+        {
+            $this->spans[] = $name;
+
+            return new NullSpan();
+        }
+
+        public function injectContext(array &$carrier): void
+        {
+            $carrier['traceparent'] = '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01';
+        }
+
+        public function extractContext(array $carrier): ?array
+        {
+            return null;
+        }
+    };
+
+    $factoryCalls = 0;
+    $spyFactory = new class($factoryCalls) implements RequestFactoryInterface
+    {
+        public function __construct(public int &$calls) {}
+
+        public function createRequest(string $method, $uri): RequestInterface
+        {
+            $this->calls++;
+
+            return new Request($method, $uri, ['X-Custom-Factory' => 'used']);
+        }
+    };
+
+    // Payload larger than FetchPolicy::DEFAULT_MAX_BYTES (5 MiB) but under 20 MiB
+    $largePayload = '{"openapi":"3.0.3","info":{"title":"Large","version":"1.0","description":"'.str_repeat('a', 6_000_000).'"},"paths":{}}';
+    $clientCalls = 0;
+    $capturedTraceparent = null;
+    $capturedFactoryHeader = null;
+
+    $spyClient = new class($largePayload, $clientCalls, $capturedTraceparent, $capturedFactoryHeader) implements ClientInterface
+    {
+        public function __construct(
+            private readonly string $body,
+            public int &$calls,
+            public ?string &$traceparent,
+            public ?string &$factoryHeader,
+        ) {}
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            $this->calls++;
+            $this->traceparent = $request->getHeaderLine('traceparent');
+            $this->factoryHeader = $request->getHeaderLine('X-Custom-Factory');
+
+            return new Response(200, ['Content-Type' => 'application/json'], $this->body);
+        }
+    };
+
+    $sources = new Sources(
+        policy: new FetchPolicy(connectTimeout: 1.0, timeout: 10.0, maxBytes: 20_000_000),
+        runtime: new SourcesRuntimeConfig(
+            logger: $spyLogger,
+            tracer: $spyTracer,
+            httpClient: $spyClient,
+            requestFactory: $spyFactory,
+        ),
+    );
+
+    $doc = $sources->resolve(new SourceDescription('large-api', 'https://api.example.test/large.json', SourceType::Openapi));
+
+    expect($doc->name)->toBe('large-api')
+        ->and($doc->content['info']['title'])->toBe('Large')
+        ->and($clientCalls)->toBe(1)
+        ->and($factoryCalls)->toBe(1)
+        ->and($capturedFactoryHeader)->toBe('used')
+        ->and($capturedTraceparent)->toBe('00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01')
+        ->and($spans)->toContain('arazzo.source.resolve')
+        ->and($spans)->toContain('arazzo.source.fetch')
+        ->and(array_column($logs, 'message'))->toContain('Fetched remote source.');
+
+    // Custom smaller maxBytes, allowedSchemes, and strictReachability also take effect via constructor
+    $smallLogs = [];
+    $smallLogger = new class($smallLogs) extends AbstractLogger
+    {
+        /** @param list<string> $logs */
+        public function __construct(public array &$logs) {}
+
+        public function log($level, string|\Stringable $message, array $context = []): void
+        {
+            $this->logs[] = (string) $message;
+        }
+    };
+    $oversizedClient = new class() implements ClientInterface
+    {
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            return new Response(200, [], '{"openapi":"3.0.3","info":{"title":"TooBig","version":"1.0","description":"'.str_repeat('b', 256).'"},"paths":{}}');
+        }
+    };
+
+    $strictTiny = new Sources(
+        policy: new FetchPolicy(
+            connectTimeout: 1.0,
+            timeout: 10.0,
+            maxBytes: 128,
+            allowedSchemes: ['https'],
+            strictReachability: true,
+        ),
+        runtime: new SourcesRuntimeConfig(
+            logger: $smallLogger,
+            httpClient: $oversizedClient,
+        ),
+    );
+
+    expect(fn () => $strictTiny->resolve(new SourceDescription('too-big', 'https://api.example.test/big.json', SourceType::Openapi)))
+        ->toThrow(SourceFetchException::class, 'exceeded maximum size of 128 bytes')
+        ->and($smallLogs)->toContain('HTTP source response exceeded FetchPolicy::maxBytes.');
+
+    expect(fn () => $strictTiny->resolve(new SourceDescription('insecure', 'http://api.example.test/spec.json', SourceType::Openapi)))
+        ->toThrow(SourceFetchException::class, "Scheme 'http' is disallowed by FetchPolicy");
+
+    $strictDoc = new ArazzoDocument(
+        arazzo: '1.1.0',
+        info: new Info('Strict', null, null, '1.0.0'),
+        sourceDescriptions: [new SourceDescription('too-big', 'https://api.example.test/big.json', SourceType::Openapi)],
+        workflows: [],
+        components: new Components([], [], [], []),
+        specificationExtensions: [],
+    );
+
+    expect(fn () => $strictTiny->normalizeSources($strictDoc))
+        ->toThrow(SourceFetchException::class, 'exceeded maximum size of 128 bytes');
+});
+
+it('produces identical runtime wiring between constructor injection and fluent with* builders (C1)', function (): void {
+    $policy = new FetchPolicy(
+        connectTimeout: 1.0,
+        timeout: 10.0,
+        maxBytes: 20_000_000,
+        allowedSchemes: ['https'],
+    );
+    $payload = '{"openapi":"3.0.3","info":{"title":"Parity","version":"1.0","description":"'.str_repeat('p', 5_500_000).'"},"paths":{}}';
+
+    $makeRecorder = static function (string $body): array {
+        $logs = [];
+        $spans = [];
+        $requests = [];
+
+        $logger = new class($logs) extends AbstractLogger
+        {
+            /** @param list<string> $logs */
+            public function __construct(public array &$logs) {}
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->logs[] = (string) $message;
+            }
+        };
+
+        $tracer = new class($spans) implements TracerInterface
+        {
+            /** @param list<string> $spans */
+            public function __construct(public array &$spans) {}
+
+            public function startSpan(string $name, array $attributes = []): SpanInterface
+            {
+                $this->spans[] = $name;
+
+                return new NullSpan();
+            }
+
+            public function injectContext(array &$carrier): void
+            {
+                $carrier['traceparent'] = '00-11111111111111111111111111111111-2222222222222222-01';
+            }
+
+            public function extractContext(array $carrier): ?array
+            {
+                return null;
+            }
+        };
+
+        $factory = new class() implements RequestFactoryInterface
+        {
+            public function createRequest(string $method, $uri): RequestInterface
+            {
+                return new Request($method, $uri, ['X-Parity' => 'yes']);
+            }
+        };
+
+        $client = new class($body, $requests) implements ClientInterface
+        {
+            /** @param list<array{uri: string, traceparent: string, parity: string}> $requests */
+            public function __construct(private readonly string $body, public array &$requests) {}
+
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                $this->requests[] = [
+                    'uri' => (string) $request->getUri(),
+                    'traceparent' => $request->getHeaderLine('traceparent'),
+                    'parity' => $request->getHeaderLine('X-Parity'),
+                ];
+
+                return new Response(200, ['Content-Type' => 'application/json'], $this->body);
+            }
+        };
+
+        return [
+            'logger' => $logger,
+            'tracer' => $tracer,
+            'factory' => $factory,
+            'client' => $client,
+            'logs' => &$logs,
+            'spans' => &$spans,
+            'requests' => &$requests,
+        ];
+    };
+
+    $ctorRec = $makeRecorder($payload);
+    $fluentRec = $makeRecorder($payload);
+
+    $ctorSources = new Sources(
+        policy: $policy,
+        runtime: new SourcesRuntimeConfig(
+            logger: $ctorRec['logger'],
+            tracer: $ctorRec['tracer'],
+            httpClient: $ctorRec['client'],
+            requestFactory: $ctorRec['factory'],
+        ),
+    );
+
+    $fluentSources = Sources::make()
+        ->withPolicy($policy)
+        ->withLogger($fluentRec['logger'])
+        ->withTracer($fluentRec['tracer'])
+        ->withHttpClient($fluentRec['client'], $fluentRec['factory']);
+
+    $source = new SourceDescription('parity', 'https://parity.example.test/openapi.json', SourceType::Openapi);
+    $ctorDoc = $ctorSources->resolve($source);
+    $fluentDoc = $fluentSources->resolve($source);
+
+    expect($ctorDoc->name)->toBe($fluentDoc->name)
+        ->and($ctorDoc->canonicalUri)->toBe($fluentDoc->canonicalUri)
+        ->and($ctorDoc->content['info']['title'])->toBe($fluentDoc->content['info']['title'])
+        ->and($ctorRec['requests'])->toBe($fluentRec['requests'])
+        ->and($ctorRec['spans'])->toBe($fluentRec['spans'])
+        ->and($ctorRec['logs'])->toBe($fluentRec['logs']);
+
+    // Default Guzzle client timeouts also match identically when no custom httpClient is provided
+    $ctorDefaultClient = new Sources(policy: new FetchPolicy(connectTimeout: 1.0, timeout: 10.0));
+    $fluentDefaultClient = Sources::make()->withPolicy(new FetchPolicy(connectTimeout: 1.0, timeout: 10.0));
+
+    $extractHttpConfigs = static function (Sources $sources): array {
+        $resolver = (new ReflectionProperty(Sources::class, 'resolver'))->getValue($sources);
+        expect($resolver)->toBeInstanceOf(DefaultSourceResolver::class);
+        $fetchers = (new ReflectionProperty(DefaultSourceResolver::class, 'fetchers'))->getValue($resolver);
+        expect($fetchers['http'])->toBeInstanceOf(HttpFetcher::class)
+            ->and($fetchers['https'])->toBe($fetchers['http']);
+        $client = (new ReflectionProperty(HttpFetcher::class, 'client'))->getValue($fetchers['http']);
+        expect($client)->toBeInstanceOf(Client::class);
+
+        return $client->getConfig();
+    };
+
+    $ctorConfig = $extractHttpConfigs($ctorDefaultClient);
+    $fluentConfig = $extractHttpConfigs($fluentDefaultClient);
+
+    expect($ctorConfig['connect_timeout'])->toBe(1.0)
+        ->and($ctorConfig['timeout'])->toBe(10.0)
+        ->and($fluentConfig['connect_timeout'])->toBe(1.0)
+        ->and($fluentConfig['timeout'])->toBe(10.0);
+});
+
+it('preserves explicit resolver, seeds constructor documents for $self lookup, and resets stale customHttpFetcher when resolver is null', function (): void {
+    // 1. Explicit resolver is never overwritten by constructor policy/runtime
+    $clientCalled = false;
+    $spyClient = new class($clientCalled) implements ClientInterface
+    {
+        public function __construct(public bool &$called) {}
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            $this->called = true;
+
+            return new Response(200, [], '{"openapi":"3.0.3","info":{"title":"Spy","version":"1"},"paths":{}}');
+        }
+    };
+
+    $explicitOffline = new Sources(
+        resolver: new DefaultSourceResolver([]),
+        policy: new FetchPolicy(maxBytes: 20_000_000),
+        runtime: new SourcesRuntimeConfig(httpClient: $spyClient),
+    );
+
+    expect(fn () => $explicitOffline->resolve(new SourceDescription('remote', 'https://example.test/api.json', SourceType::Openapi)))
+        ->toThrow(SourceFetchException::class, "No fetcher configured for scheme 'https'.")
+        ->and($clientCalled)->toBeFalse();
+
+    // 2. Constructor-seeded documents support $self URI identity lookup identically to withDocument()
+    $seeded = new SourceDocument(
+        name: 'remote-cache',
+        type: SourceType::Openapi,
+        canonicalUri: 'https://cache.example.com/openapi.json',
+        content: ['openapi' => '3.0.3', 'info' => ['title' => 'Seeded', 'version' => '1.0'], 'paths' => []],
+        selfUri: 'https://specs.example.com/canonical-openapi.json',
+    );
+    $seededSources = new Sources(documents: [$seeded->name => $seeded]);
+    $aliased = new SourceDescription('aliased', 'https://specs.example.com/canonical-openapi.json', SourceType::Openapi);
+
+    expect($seededSources->resolve($aliased))->toBe($seeded);
+
+    // 3. Stale customHttpFetcher: true on constructor runtime when resolver is null still wires default HttpFetcher and allows subsequent withPolicy() rebinding
+    $responseBody = '{"openapi":"3.0.3","info":{"title":"Rebindable","version":"1.0","description":"'.str_repeat('r', 200).'"},"paths":{}}';
+    $rebindClient = new class($responseBody) implements ClientInterface
+    {
+        public function __construct(private readonly string $body) {}
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            return new Response(200, [], $this->body);
+        }
+    };
+
+    $staleFlagSources = new Sources(
+        policy: new FetchPolicy(maxBytes: 20_000_000),
+        runtime: new SourcesRuntimeConfig(httpClient: $rebindClient, customHttpFetcher: true),
+    );
+
+    $resolved = $staleFlagSources->resolve(new SourceDescription('rebindable', 'https://rebind.example.test/api.json', SourceType::Openapi));
+    expect($resolved->content['info']['title'])->toBe('Rebindable');
+
+    $tightened = $staleFlagSources->withPolicy(new FetchPolicy(maxBytes: 64));
+    expect(fn () => $tightened->resolve(new SourceDescription('rebindable-2', 'https://rebind.example.test/api2.json', SourceType::Openapi)))
+        ->toThrow(SourceFetchException::class, 'exceeded maximum size of 64 bytes');
 });

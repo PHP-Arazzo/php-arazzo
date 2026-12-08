@@ -110,6 +110,7 @@ flowchart LR
     cli_Console --> runner_Queue
     cli_Console --> runner_Store
     cli_Console --> runner__
+    cli_Console --> sources_Policy
     cli_Exceptions --> engine_Exceptions
     cli_Generator --> cli_Exceptions
     cli_Generator --> contracts_Interfaces
@@ -119,7 +120,6 @@ flowchart LR
     contracts_Composition --> contracts_Interfaces
     contracts_Composition --> contracts_Observability
     contracts_Data --> contracts_Spec
-    contracts_Data --> expression_Internal
     contracts_Dependency --> contracts_Spec
     contracts_Dependency --> contracts_State
     contracts_Discovery --> contracts_Exceptions

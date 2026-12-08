@@ -11,14 +11,14 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1388 | 0 | 20 | 1.00 |  |
+| `cli:Console` | 15 | 1459 | 0 | 21 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
 | `contracts:Attributes` | 5 | 95 | 9 | 2 | 0.18 |  |
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
-| `contracts:Data` | 14 | 794 | 21 | 2 | 0.09 |  |
+| `contracts:Data` | 14 | 793 | 21 | 1 | 0.05 |  |
 | `contracts:Dependency` | 3 | 498 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
@@ -47,7 +47,7 @@ targets. Regenerated before every commit.
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
-| `expression:Internal` | 8 | 990 | 5 | 10 | 0.67 |  |
+| `expression:Internal` | 8 | 990 | 4 | 10 | 0.71 |  |
 | `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
 | `expression:Plugins` | 20 | 1742 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
@@ -89,11 +89,11 @@ targets. Regenerated before every commit.
 | `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
 | `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
-| `sources:Policy` | 1 | 124 | 3 | 1 | 0.25 |  |
-| `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
-| `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
+| `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
+| `sources:Resolver` | 15 | 938 | 4 | 6 | 0.60 |  |
+| `(sources root)` | 2 | 357 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1958**
+Total cross-module edges: **1959**
 
 ## Most entangled module pairs
 

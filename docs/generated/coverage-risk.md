@@ -27,7 +27,7 @@ quadrantChart
     contracts/Attributes: [0.182, 1]
     contracts/Clock: [0, 1]
     contracts/Composition: [0.333, 1]
-    contracts/Data: [0.087, 1]
+    contracts/Data: [0.045, 1]
     contracts/Dependency: [0.286, 1]
     contracts/Discovery: [0.2, 1]
     contracts/Exceptions: [0.05, 1]
@@ -53,7 +53,7 @@ quadrantChart
     expression/Enum: [0, 1]
     expression/Exceptions: [0.333, 1]
     expression/Interfaces: [0.5, 1]
-    expression/Internal: [0.667, 0.125]
+    expression/Internal: [0.714, 0.125]
     expression/JsonPath: [0.6, 1]
     expression/Plugins: [1, 1]
     expression/Registries: [0.625, 1]
@@ -92,7 +92,7 @@ quadrantChart
     sources/Exceptions: [0, 1]
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.778, 0.533]
-    sources/Policy: [0.25, 1]
+    sources/Policy: [0.2, 1]
     sources/Resolver: [0.6, 1]
 ```
 
@@ -105,7 +105,7 @@ quadrantChart
 | `contracts/Attributes` | 0.18 | 14 | 5 | 100% |
 | `contracts/Clock` | 0.00 | 5 | 1 | 100% |
 | `contracts/Composition` | 0.33 | 25 | 7 | 100% |
-| `contracts/Data` | 0.09 | 61 | 14 | 100% |
+| `contracts/Data` | 0.04 | 61 | 14 | 100% |
 | `contracts/Dependency` | 0.29 | 7 | 3 | 100% |
 | `contracts/Discovery` | 0.20 | 7 | 3 | 100% |
 | `contracts/Exceptions` | 0.05 | 37 | 12 | 100% |
@@ -131,7 +131,7 @@ quadrantChart
 | `expression/Enum` | 0.00 | 4 | 2 | 100% |
 | `expression/Exceptions` | 0.33 | 4 | 4 | 100% |
 | `expression/Interfaces` | 0.50 | 7 | 1 | 100% |
-| `expression/Internal` | 0.67 | 1 | 8 | 12% |
+| `expression/Internal` | 0.71 | 1 | 8 | 12% |
 | `expression/JsonPath` | 0.60 | 69 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 29 | 20 | 100% |
 | `expression/Registries` | 0.62 | 5 | 1 | 100% |
@@ -170,7 +170,7 @@ quadrantChart
 | `sources/Exceptions` | 0.00 | 13 | 9 | 100% |
 | `sources/Inspection` | 0.83 | 0 | 1 | 0% |
 | `sources/Normalizer` | 0.78 | 8 | 15 | 53% |
-| `sources/Policy` | 0.25 | 6 | 1 | 100% |
+| `sources/Policy` | 0.20 | 7 | 1 | 100% |
 | `sources/Resolver` | 0.60 | 29 | 15 | 100% |
 
 **Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`

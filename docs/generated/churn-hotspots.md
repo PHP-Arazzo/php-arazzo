@@ -12,16 +12,16 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "contracts:Interfaces"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [64, 59, 40, 36, 35, 34, 27, 27, 24, 24, 22, 20]
+    bar [65, 59, 40, 36, 35, 34, 27, 27, 24, 24, 22, 21]
 ```
 
-Analyzed 839 total file-touches across 74 modules.
+Analyzed 842 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 64 | 8% | 1,403 | 45.6 |
+| `cli:Console` | 65 | 8% | 1,474 | 44.1 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
@@ -32,12 +32,12 @@ Analyzed 839 total file-touches across 74 modules.
 | `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
 | `protocol-http:Execution` | 22 | 3% | 2,798 | 7.9 |
+| `sources:Resolver` | 21 | 2% | 953 | 22 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
-| `sources:Resolver` | 20 | 2% | 930 | 21.5 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 14 | 2% | 616 | 22.7 |
@@ -71,13 +71,13 @@ Analyzed 839 total file-touches across 74 modules.
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
+| `contracts:Data` | 4 | 0% | 807 | 5 |
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
 | `expression:Support` | 4 | 0% | 339 | 11.8 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
-| `contracts:Data` | 3 | 0% | 808 | 3.7 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |

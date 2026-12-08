@@ -10,6 +10,4 @@ parameters:
         - tests
     scanDirectories:
         - ../contracts/src
-        - ../expression/src
-        - ../sources/src
     reportUnmatchedIgnoredErrors: true

@@ -23,14 +23,6 @@ use Throwable;
  */
 final class DefaultSourceResolver implements SourceFetcherInterface, SourceResolver
 {
-    /**
-     * Remote sources are advisory during validation (R5), so an unreachable
-     * host must not stall the process until the caller's own timeout fires.
-     */
-    private const float HTTP_CONNECT_TIMEOUT = 2.0;
-
-    private const float HTTP_REQUEST_TIMEOUT = 5.0;
-
     /** @var array<string, SourceDocument> */
     private array $seeded = [];
 
@@ -99,8 +91,8 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
      * seconds before the loader skips it; Guzzle's defaults wait forever.
      */
     public static function defaultHttpClient(
-        float $connectTimeout = self::HTTP_CONNECT_TIMEOUT,
-        float $timeout = self::HTTP_REQUEST_TIMEOUT,
+        ?float $connectTimeout = null,
+        ?float $timeout = null,
     ): Client {
         return DefaultFetchers::httpClient($connectTimeout, $timeout);
     }

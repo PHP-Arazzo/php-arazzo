@@ -1304,3 +1304,231 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
         @rmdir($dir);
     }
 });
+
+/**
+ * Helper to create a nested project root for relative path / CWD tests.
+ *
+ * @return array{root: string, workflow: string, input: string}
+ */
+function createRelativeProjectFixture(): array
+{
+    $root = sys_get_temp_dir().'/arazzo-cli-rel-'.uniqid();
+    mkdir($root.'/workflows', 0o777, true);
+    mkdir($root.'/inputs', 0o777, true);
+
+    file_put_contents($root.'/workflows/openapi.yaml', <<<'YAML'
+        openapi: "3.0.3"
+        info:
+          title: Relative API
+          version: "1.0.0"
+        servers:
+          - url: https://mini.test
+        paths:
+          /greet:
+            get:
+              operationId: greet
+              parameters:
+                - name: username
+                  in: query
+                  required: true
+                  schema:
+                    type: string
+              responses:
+                "200":
+                  description: ok
+        YAML);
+
+    $workflow = $root.'/workflows/checkout.yaml';
+    file_put_contents($workflow, <<<'YAML'
+        arazzo: "1.0.0"
+        info:
+          title: Checkout CLI
+          version: "1"
+        sourceDescriptions:
+          - name: api
+            url: ./openapi.yaml
+            type: openapi
+        workflows:
+          - workflowId: checkout
+            inputs:
+              type: object
+              required: [username]
+              properties:
+                username:
+                  type: string
+            steps:
+              - stepId: greet
+                operationPath: "{$sourceDescriptions.api.url}#/paths/~1greet/get"
+                parameters:
+                  - name: username
+                    in: query
+                    value: "$inputs.username"
+                successCriteria:
+                  - condition: "$statusCode == 200"
+        YAML);
+
+    $input = $root.'/inputs/data.json';
+    file_put_contents($input, '{"username": "alice"}');
+
+    return ['root' => $root, 'workflow' => $workflow, 'input' => $input];
+}
+
+function cleanupRelativeProjectFixture(string $root): void
+{
+    foreach ([$root.'/workflows', $root.'/inputs'] as $sub) {
+        if (is_dir($sub)) {
+            array_map('unlink', glob($sub.'/*') ?: []);
+            @rmdir($sub);
+        }
+    }
+
+    if (is_dir($root)) {
+        @rmdir($root);
+    }
+}
+
+it('resolves relative at input files from caller working directory', function (): void {
+    $fixture = createRelativeProjectFixture();
+    $originalCwd = getcwd() ?: '.';
+    $warnings = [];
+
+    chdir($fixture['root']);
+    $expectedCwd = getcwd();
+
+    set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+        $warnings[] = $message;
+
+        return true;
+    });
+
+    try {
+        $client = new CliRecordingHttpClient([
+            new Response(200, ['Content-Type' => 'application/json'], '{}'),
+        ]);
+        $factory = new HttpFactory();
+
+        $command = new RunCommand(
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, $factory)),
+        );
+        $tester = new CommandTester($command);
+        $tester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs/data.json',
+        ]);
+
+        $cwdAfter = getcwd();
+
+        expect($warnings)->toBe([])
+            ->and($tester->getStatusCode())->toBe(0)
+            ->and($tester->getDisplay())->toContain('checkout: succeeded')
+            ->and($client->requests)->toHaveCount(1)
+            ->and((string) $client->requests[0]->getUri())->toBe('https://mini.test/greet?username=alice')
+            ->and($cwdAfter)->toBe($expectedCwd);
+    } finally {
+        restore_error_handler();
+        chdir($originalCwd);
+        cleanupRelativeProjectFixture($fixture['root']);
+    }
+});
+
+it('fails cleanly with zero PHP warnings when --input @file is missing or a directory', function (): void {
+    $fixture = createRelativeProjectFixture();
+    $originalCwd = getcwd() ?: '.';
+    $warnings = [];
+
+    chdir($fixture['root']);
+    $expectedCwd = getcwd();
+
+    set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+        $warnings[] = $message;
+
+        return true;
+    });
+
+    try {
+        $factory = new HttpFactory();
+        $command = new RunCommand(
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient(okClient(), $factory)),
+        );
+        $tester = new CommandTester($command);
+
+        $tester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs/missing.json',
+        ]);
+
+        expect($warnings)->toBe([])
+            ->and($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('Input file not found or not readable: inputs/missing.json')
+            ->and(getcwd())->toBe($expectedCwd);
+
+        $tester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs',
+        ]);
+
+        expect($warnings)->toBe([])
+            ->and($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('Input file not found or not readable: inputs')
+            ->and(getcwd())->toBe($expectedCwd);
+
+        $tester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@',
+        ]);
+
+        expect($warnings)->toBe([])
+            ->and($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('Input file not found or not readable:')
+            ->and(getcwd())->toBe($expectedCwd);
+    } finally {
+        restore_error_handler();
+        chdir($originalCwd);
+        cleanupRelativeProjectFixture($fixture['root']);
+    }
+});
+
+it('restores caller working directory even when workflow execution fails or throws', function (): void {
+    $fixture = createRelativeProjectFixture();
+    $originalCwd = getcwd() ?: '.';
+
+    chdir($fixture['root']);
+    $expectedCwd = getcwd();
+
+    try {
+        // 1. Workflow returns a failed execution status (HTTP 500)
+        $failingClient = new CliRecordingHttpClient([
+            new Response(500, ['Content-Type' => 'application/json'], '{}'),
+        ]);
+        $factory = new HttpFactory();
+
+        $failTester = new CommandTester(new RunCommand(
+            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($failingClient, $factory)),
+        ));
+        $failTester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs/data.json',
+        ]);
+
+        expect($failTester->getStatusCode())->toBe(1)
+            ->and($failTester->getDisplay())->toContain('checkout: failed')
+            ->and(getcwd())->toBe($expectedCwd);
+
+        // 2. Runner throws an unexpected RuntimeException
+        $throwingRunner = Mockery::mock(RunnerInterface::class);
+        $throwingRunner->shouldReceive('run')
+            ->once()
+            ->andThrow(new RuntimeException('runner boom'));
+
+        $throwTester = new CommandTester(new RunCommand(runner: $throwingRunner));
+
+        expect(fn () => $throwTester->execute([
+            'file' => 'workflows/checkout.yaml',
+            '--input' => '@inputs/data.json',
+        ]))->toThrow(RuntimeException::class, 'runner boom')
+            ->and(getcwd())->toBe($expectedCwd);
+    } finally {
+        chdir($originalCwd);
+        cleanupRelativeProjectFixture($fixture['root']);
+    }
+});
