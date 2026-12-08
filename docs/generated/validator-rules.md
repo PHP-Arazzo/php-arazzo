@@ -9,7 +9,7 @@ prefixes). Regenerated before every commit.
 
 ```mermaid
 flowchart TD
-    ROOT["Validator rules (72)"]
+    ROOT["Validator rules (75)"]
     G_Actions["Actions — 8"]
     ROOT --> G_Actions
     R_ActionDuplicateRule["ActionDuplicate"]
@@ -118,12 +118,16 @@ flowchart TD
     ROOT --> G_Specification_extensions
     R_ExtensionsXPrefixRule["ExtensionsXPrefix"]
     G_Specification_extensions --> R_ExtensionsXPrefixRule
-    G_Step_level["Step-level — 24"]
+    G_Step_level["Step-level — 27"]
     ROOT --> G_Step_level
     R_InteractionStepRule["InteractionStep"]
     G_Step_level --> R_InteractionStepRule
+    R_StepAsyncSourceReferenceRule["StepAsyncSourceReference"]
+    G_Step_level --> R_StepAsyncSourceReferenceRule
     R_StepAtLeastOneRule["StepAtLeastOne"]
     G_Step_level --> R_StepAtLeastOneRule
+    R_StepChannelPathExpressionRule["StepChannelPathExpression"]
+    G_Step_level --> R_StepChannelPathExpressionRule
     R_StepCriteriaTypeContextRule["StepCriteriaTypeContext"]
     G_Step_level --> R_StepCriteriaTypeContextRule
     R_StepDependsOnNoCycleRule["StepDependsOnNoCycle"]
@@ -160,6 +164,8 @@ flowchart TD
     G_Step_level --> R_StepRequestBodyReplacementsTargetRule
     R_StepRequestBodyWorkflowRule["StepRequestBodyWorkflow"]
     G_Step_level --> R_StepRequestBodyWorkflowRule
+    R_StepSourceTypeCompatibilityRule["StepSourceTypeCompatibility"]
+    G_Step_level --> R_StepSourceTypeCompatibilityRule
     R_StepSuccessCriteriaConditionRule["StepSuccessCriteriaCondition"]
     G_Step_level --> R_StepSuccessCriteriaConditionRule
     R_StepTimeoutRequires11Rule["StepTimeoutRequires11"]
@@ -198,5 +204,5 @@ flowchart TD
 | **Selectors** | `SelectorTypeSupportedRule` <small>expression</small> |
 | **Sources** | `SelfUriSyntaxRule` <small>document</small>, `SourceTypeInferenceFailedRule` <small>document</small>, `SourceTypeMatchesRule` <small>document</small>, `SourceUniqueNameRule` <small>document</small>, `SourceUnparseableRule` <small>document</small>, `SourceUnreadableRule` <small>document</small>, `SourceUrlSyntaxRule` <small>document</small> |
 | **Specification extensions** | `ExtensionsXPrefixRule` <small>document</small> |
-| **Step-level** | `InteractionStepRule` <small>document</small>, `StepAtLeastOneRule` <small>document</small>, `StepCriteriaTypeContextRule` <small>document</small>, `StepDependsOnNoCycleRule` <small>document</small>, `StepIdPatternRule` <small>document</small>, `StepNestedWorkflowExistsRule` <small>document</small>, `StepNestedWorkflowNoCycleRule` <small>document</small>, `StepOperationIdResolvesRule` <small>document</small>, `StepOperationIdSourceScopedRule` <small>document</small>, `StepOperationPathResolvesRule` <small>expression</small>, `StepOperationPathSyntaxRule` <small>expression</small>, `StepOperationTargetPresentRule` <small>document</small>, `StepOutputsUniqueRule` <small>document</small>, `StepParameterDuplicateRule` <small>document</small>, `StepParameterInValidRule` <small>document</small>, `StepParameterRequiresInRule` <small>document</small>, `StepParametersHaveNameRule` <small>document</small>, `StepRequestBodyReplacementsDuplicateRule` <small>document</small>, `StepRequestBodyReplacementsTargetRule` <small>document</small>, `StepRequestBodyWorkflowRule` <small>document</small>, `StepSuccessCriteriaConditionRule` <small>document</small>, `StepTimeoutRequires11Rule` <small>document</small>, `StepUniqueIdRule` <small>document</small>, `SuccessCriteriaVersionSupportedRule` <small>expression</small> |
+| **Step-level** | `InteractionStepRule` <small>document</small>, `StepAsyncSourceReferenceRule` <small>document</small>, `StepAtLeastOneRule` <small>document</small>, `StepChannelPathExpressionRule` <small>document</small>, `StepCriteriaTypeContextRule` <small>document</small>, `StepDependsOnNoCycleRule` <small>document</small>, `StepIdPatternRule` <small>document</small>, `StepNestedWorkflowExistsRule` <small>document</small>, `StepNestedWorkflowNoCycleRule` <small>document</small>, `StepOperationIdResolvesRule` <small>document</small>, `StepOperationIdSourceScopedRule` <small>document</small>, `StepOperationPathResolvesRule` <small>expression</small>, `StepOperationPathSyntaxRule` <small>expression</small>, `StepOperationTargetPresentRule` <small>document</small>, `StepOutputsUniqueRule` <small>document</small>, `StepParameterDuplicateRule` <small>document</small>, `StepParameterInValidRule` <small>document</small>, `StepParameterRequiresInRule` <small>document</small>, `StepParametersHaveNameRule` <small>document</small>, `StepRequestBodyReplacementsDuplicateRule` <small>document</small>, `StepRequestBodyReplacementsTargetRule` <small>document</small>, `StepRequestBodyWorkflowRule` <small>document</small>, `StepSourceTypeCompatibilityRule` <small>document</small>, `StepSuccessCriteriaConditionRule` <small>document</small>, `StepTimeoutRequires11Rule` <small>document</small>, `StepUniqueIdRule` <small>document</small>, `SuccessCriteriaVersionSupportedRule` <small>expression</small> |
 | **Workflow-level** | `WorkflowAtLeastOneRule` <small>document</small>, `WorkflowDependsOnExistsRule` <small>document</small>, `WorkflowDependsOnNoCycleRule` <small>document</small>, `WorkflowIdPatternRule` <small>document</small>, `WorkflowInputsValidSchemaRule` <small>document</small>, `WorkflowUniqueIdRule` <small>document</small> |

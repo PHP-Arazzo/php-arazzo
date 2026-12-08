@@ -10,11 +10,9 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Contracts\Validation\ValidationPhase;
-use Alama\Arazzo\Document\Validator\Schema\DefectRepairs;
-use Alama\Arazzo\Document\Validator\Schema\RefHoister;
+use Alama\Arazzo\Document\Validator\Schema\PreparedSchema;
 use JsonSchema\Constraints\Constraint;
 use JsonSchema\Exception\ValidationException;
-use JsonSchema\SchemaStorage;
 use JsonSchema\Validator as JsonSchemaValidator;
 
 /**
@@ -30,12 +28,6 @@ use JsonSchema\Validator as JsonSchemaValidator;
 #[AsValidationRulePlugin(ValidationPhase::Schema)]
 final class OfficialSchemaRule implements ValidationRuleInterface
 {
-    private const SCHEMA_FILES = [
-        '1.0' => __DIR__.'/../../../resources/schemas/arazzo-1.0.schema.json',
-        '1.1' => __DIR__.'/../../../resources/schemas/arazzo-1.1.schema.json',
-        '1.2' => __DIR__.'/../../../resources/schemas/arazzo-1.2.schema.json',
-    ];
-
     public function __construct() {}
 
     public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void
@@ -45,10 +37,10 @@ final class OfficialSchemaRule implements ValidationRuleInterface
             return; // parser-built documents (tests) carry no raw payload
         }
 
-        $schema = self::loadSchema($doc->arazzo, $symbols->conformance);
+        $prepared = PreparedSchema::load($doc->arazzo, $symbols->conformance);
 
-        if ($schema !== null) {
-            $data = json_decode(json_encode($raw) ?: '{}');
+        if ($prepared !== null) {
+            $data = $prepared->normalizer->normalize($raw);
             if (!is_object($data) && !is_array($data)) {
                 $errors->error('schema.invalid', 'Raw document is not a JSON object.', '/');
 
@@ -60,7 +52,7 @@ final class OfficialSchemaRule implements ValidationRuleInterface
             try {
                 $validator->validate(
                     $data,
-                    $schema,
+                    $prepared->schema,
                     Constraint::CHECK_MODE_APPLY_DEFAULTS | Constraint::CHECK_MODE_DISABLE_FORMAT,
                 );
             } catch (ValidationException) {
@@ -77,70 +69,16 @@ final class OfficialSchemaRule implements ValidationRuleInterface
         self::applyProseOverrides($raw, $doc->arazzo, $errors);
     }
 
-    /**
-     * Loads and prepares the official schema for the document's minor version,
-     * returning null when the schema cannot be used offline.
-     */
-    private static function loadSchema(string $arazzo, bool $conformance = false): ?object
-    {
-        $minor = match (true) {
-            str_starts_with($arazzo, '1.0') => '1.0',
-            str_starts_with($arazzo, '1.2') => '1.2',
-            default => '1.1',
-        };
-        $schemaFile = self::SCHEMA_FILES[$minor];
-        if (!is_file($schemaFile)) {
-            return null;
-        }
-
-        $decoded = json_decode((string) file_get_contents($schemaFile), true);
-        if (!is_array($decoded) || !is_string($decoded['$id'] ?? null)) {
-            return null;
-        }
-
-        $schemaId = $decoded['$id'];
-
-        $defs = $decoded['$defs'] ?? null;
-        if (!is_array($defs) || !is_array($defs['schema'] ?? null)) {
-            return null;
-        }
-
-        // Neutralize remote refs into the 2020-12 metaschema (workflow inputs)
-        // so validation works fully offline.
-        $defs['schema'] = ['type' => 'object'];
-        $decoded['$defs'] = $defs;
-
-        // Repair defects in the vendored schema where it disagrees with the
-        // spec prose. Each repair names the section it enforces.
-        $decoded = DefectRepairs::apply($decoded, $minor, $conformance);
-
-        // The official schemas are written for draft 2020-12, where $ref may
-        // appear alongside sibling keywords. Justinrainbow treats a $ref as
-        // exclusive (draft-7 style), which silently skips "required" checks.
-        // Hoist every sibling $ref into allOf to restore correct semantics.
-        $decoded = RefHoister::hoist($decoded);
-
-        $schemaData = json_decode((string) json_encode($decoded));
-        if (!$schemaData instanceof \stdClass) {
-            return null;
-        }
-
-        $storage = new SchemaStorage();
-        $storage->addSchema($schemaId, $schemaData);
-
-        $resolved = $storage->getSchema($schemaId);
-
-        return is_object($resolved) ? $resolved : null;
-    }
-
     private static function reportErrors(JsonSchemaValidator $validator, ErrorCollector $errors): void
     {
         /** @var array{property: string, message: string, pointer: string} $error */
         foreach (array_slice($validator->getErrors(), 0, 25) as $error) {
+            $pointer = $error['pointer'];
+            $path = $pointer === '' ? '/' : '/'.ltrim($pointer, '/');
             $errors->error(
                 'schema.invalid',
                 sprintf('[%s] %s', $error['property'] !== '' ? $error['property'] : '(root)', $error['message']),
-                '/'.$error['pointer'],
+                $path,
             );
         }
     }
@@ -152,17 +90,87 @@ final class OfficialSchemaRule implements ValidationRuleInterface
      *   1.0 schema also accepts booleans, numbers, arrays, objects, and null.
      *   The 1.1 typing is contested by the conformance suite and left unscored.
      *
+     * Scoped strictly to Arazzo 1.0 Reusable Object slots (never walking
+     * `requestBody.payload`, `replacements`, `inputs`, `outputs`, or `x-*`).
+     *
      * @param  array<array-key, mixed>  $raw
      */
-    private function applyProseOverrides(array $raw, string $arazzo, ErrorCollector $errors): void
+    private static function applyProseOverrides(array $raw, string $arazzo, ErrorCollector $errors): void
     {
         if (!str_starts_with($arazzo, '1.0')) {
             return;
         }
 
-        self::walkRaw($raw, '', static function (array $node, string $path) use ($errors): void {
-            self::checkReusableStringValue($node, $path, $errors);
-        });
+        $workflows = $raw['workflows'] ?? null;
+        if (!is_array($workflows)) {
+            return;
+        }
+
+        foreach ($workflows as $wi => $workflow) {
+            if (!is_array($workflow)) {
+                continue;
+            }
+
+            self::checkWorkflowReusables($workflow, "/workflows/{$wi}", $errors);
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $workflow
+     */
+    private static function checkWorkflowReusables(array $workflow, string $basePath, ErrorCollector $errors): void
+    {
+        self::checkReusableList($workflow['parameters'] ?? null, "{$basePath}/parameters", $errors);
+        self::checkActionList($workflow['successActions'] ?? null, "{$basePath}/successActions", $errors);
+        self::checkActionList($workflow['failureActions'] ?? null, "{$basePath}/failureActions", $errors);
+
+        $steps = $workflow['steps'] ?? null;
+        if (!is_array($steps)) {
+            return;
+        }
+
+        foreach ($steps as $si => $step) {
+            if (!is_array($step)) {
+                continue;
+            }
+
+            $stepPath = "{$basePath}/steps/{$si}";
+            self::checkReusableList($step['parameters'] ?? null, "{$stepPath}/parameters", $errors);
+            self::checkActionList($step['onSuccess'] ?? null, "{$stepPath}/onSuccess", $errors);
+            self::checkActionList($step['onFailure'] ?? null, "{$stepPath}/onFailure", $errors);
+        }
+    }
+
+    private static function checkActionList(mixed $list, string $path, ErrorCollector $errors): void
+    {
+        if (!is_array($list)) {
+            return;
+        }
+
+        foreach ($list as $i => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $itemPath = "{$path}/{$i}";
+            self::checkReusableStringValue($item, $itemPath, $errors);
+            self::checkReusableList($item['parameters'] ?? null, "{$itemPath}/parameters", $errors);
+        }
+    }
+
+    private static function checkReusableList(mixed $list, string $path, ErrorCollector $errors): void
+    {
+        if (!is_array($list)) {
+            return;
+        }
+
+        foreach ($list as $i => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            self::checkReusableStringValue($item, "{$path}/{$i}", $errors);
+        }
     }
 
     /**
@@ -183,24 +191,6 @@ final class OfficialSchemaRule implements ValidationRuleInterface
             'Reusable Object value MUST be a string (Arazzo 1.0.1 Reusable Object).',
             $path.'/value',
         );
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $node
-     * @param  callable(array<array-key, mixed>, string): void  $visit
-     */
-    private static function walkRaw(array $node, string $path, callable $visit): void
-    {
-        $visit($node, $path);
-
-        foreach ($node as $key => $value) {
-            if (!is_array($value)) {
-                continue;
-            }
-
-            $segment = str_replace(['~', '/'], ['~0', '~1'], (string) $key);
-            self::walkRaw($value, $path.'/'.$segment, $visit);
-        }
     }
 
     public function code(): string

@@ -126,10 +126,6 @@ final readonly class Document implements DocumentInterface
 
     private function resolveValidator(): Validator
     {
-        if ($this->validator !== null) {
-            return $this->validator;
-        }
-
         $ruleSet = RuleSet::default($this->validatorPolicy);
         foreach ($this->extraRules as $rule) {
             $ruleSet = $ruleSet->withRule($rule);

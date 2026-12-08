@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\ValidationRule;
 
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -67,14 +68,33 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
 
     private function sourceName(string $source, SpecVersion $version): ?string
     {
+        // Bare runtime expressions start with '$' and are not wrapped in '{}'.
+        // This spelling is only valid in 1.0.x; in 1.1+ only {$...} is an embedded
+        // expression, so ${...} is literal text.
+        if ($version === SpecVersion::V1_0 && str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
+            return $this->sourceNameFromBareExpression($source);
+        }
+
+        return $this->sourceNameFromEmbedded($source, $version);
+    }
+
+    private function sourceNameFromBareExpression(string $source): ?string
+    {
+        $reference = $this->parser->projectReferences($source);
+
+        return $reference !== null && $reference->kind === ReferenceKind::Source
+            ? $reference->target
+            : null;
+    }
+
+    private function sourceNameFromEmbedded(string $source, SpecVersion $version): ?string
+    {
         try {
             $segments = $this->splitter->split($source, $version);
         } catch (ExpressionSyntaxException) {
             return null;
         }
 
-        // The source part must be exactly one embedded expression, not a
-        // template that merely contains one.
         if (count($segments) !== 1) {
             return null;
         }
@@ -86,7 +106,7 @@ final class StepOperationPathSyntaxRule implements ValidationRuleInterface
 
         $reference = $this->parser->projectReferences($segment->text);
 
-        return $reference !== null && $reference->isSourceUrl()
+        return $reference !== null && $reference->kind === ReferenceKind::Source
             ? $reference->target
             : null;
     }

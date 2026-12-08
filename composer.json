@@ -82,6 +82,9 @@
         "symplify/monorepo-builder": "^12.0"
     },
     "autoload": {
+        "files": [
+            "packages/core/src/functions.php"
+        ],
         "psr-4": {
             "Alama\\Arazzo\\": "packages/core/src/",
             "Alama\\Arazzo\\Document\\": "packages/document/src/",

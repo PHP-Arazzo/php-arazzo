@@ -164,7 +164,13 @@ final class ImplicitDependencies
             return [];
         }
 
-        return $m[1];
+        // '$steps.previous' is a relative runtime reference (previous step in
+        // execution order), not a concrete stepId. Skip it here so it isn't
+        // treated as an unresolvable dependency.
+        return array_values(array_filter(
+            $m[1],
+            fn (string $id): bool => $id !== 'previous',
+        ));
     }
 
     /**
@@ -213,8 +219,13 @@ final class ImplicitDependencies
 
         $refs = [];
         foreach ($m as $match) {
+            $stepId = $match[1];
+            // '$steps.previous' is a relative runtime reference, skip it.
+            if ($stepId === 'previous') {
+                continue;
+            }
             $refs[] = [
-                'stepId' => $match[1],
+                'stepId' => $stepId,
                 'outputKey' => $match[2] ?? null,
             ];
         }

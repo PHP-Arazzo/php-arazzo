@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-06T15:36:46+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-08T18:16:13+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,113 +23,51 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-<details>
-<summary><code>npm.@usearazzo/cli</code> — 2</summary>
-
-- `2026-12-06` [@usearazzo/cli@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/cli@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/parser</code> — 2</summary>
-
-- `2026-12-06` [@usearazzo/parser@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/parser@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/resolver</code> — 2</summary>
-
-- `2026-12-06` [@usearazzo/resolver@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/resolver@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/runner</code> — 2</summary>
-
-- `2026-12-06` [@usearazzo/runner@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/runner@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/validator</code> — 2</summary>
-
-- `2026-12-06` [@usearazzo/validator@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/validator@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
-
-<details>
-<summary><code>usearazzo/arazzo-toolkit</code> — 2</summary>
-
-- `2026-12-06` [v1.0.1-alpha.44](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.44) — version → `1.0.1-alpha.44`
-- `2026-12-05` [v1.0.1-alpha.43](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.43) — version → `1.0.1-alpha.43`
-
-</details>
+_No peer releases in this window._
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 49 collapsed
+## Watch — 33 collapsed
 
 <details>
-<summary>49 topic-matched items — click to expand</summary>
+<summary>33 topic-matched items — click to expand</summary>
 
-- `2026-12-06` [fix(cli): address the reviews of the Node.js 22.15 floor](https://github.com/usearazzo/arazzo-toolkit/pull/421) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `merged`
-- `2026-12-05` [feat: require Node.js 22.15 or newer](https://github.com/usearazzo/arazzo-toolkit/pull/420) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `merged`
-- `2026-12-06` [@usearazzo/validator@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.44) — `npm.@usearazzo/validator` · `package.version` · version → `1.0.1-alpha.44` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-06` [v1.0.1-alpha.44](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.44) — `usearazzo/arazzo-toolkit` · `release.published` · version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/validator@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.43) — `npm.@usearazzo/validator` · `package.version` · version → `1.0.1-alpha.43` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-05` [v1.0.1-alpha.43](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.43) — `usearazzo/arazzo-toolkit` · `release.published` · version → `1.0.1-alpha.43`
-- `2026-12-06` [cli: add a dereference command](https://github.com/usearazzo/arazzo-toolkit/issues/430) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-06` [cli: add a junit output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/433) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `xml` → `spec:plugin-stack-oms-multiprotocol`
-- `2026-12-06` [@usearazzo/runner@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.44) — `npm.@usearazzo/runner` · `package.version` · version → `1.0.1-alpha.44` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-06` [@usearazzo/parser@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.44) — `npm.@usearazzo/parser` · `package.version` · version → `1.0.1-alpha.44` · topics `criterion-regex` → `plan:expression-evaluation-parity-hardening`
-- `2026-12-06` [@usearazzo/cli@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.44) — `npm.@usearazzo/cli` · `package.version` · version → `1.0.1-alpha.44` · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-05` [@usearazzo/runner@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.43) — `npm.@usearazzo/runner` · `package.version` · version → `1.0.1-alpha.43` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-05` [@usearazzo/parser@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.43) — `npm.@usearazzo/parser` · `package.version` · version → `1.0.1-alpha.43` · topics `criterion-regex` → `plan:expression-evaluation-parity-hardening`
-- `2026-12-05` [@usearazzo/cli@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.43) — `npm.@usearazzo/cli` · `package.version` · version → `1.0.1-alpha.43` · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-06` [runner: operationPath with raw braces fails with a misleading registry error](https://github.com/usearazzo/arazzo-toolkit/issues/426) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-05` [1.1.0: the example's two AsyncAPI steps pair `operationPath` with `action`, which the 1.1 schema refuses](https://github.com/OAI/Arazzo-Specification/issues/657) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
-- `2026-12-06` [@usearazzo/resolver@1.0.1-alpha.44](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.44) — `npm.@usearazzo/resolver` · `package.version` · version → `1.0.1-alpha.44`
-- `2026-12-05` [@usearazzo/resolver@1.0.1-alpha.43](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.43) — `npm.@usearazzo/resolver` · `package.version` · version → `1.0.1-alpha.43`
-- `2026-12-06` [feat(faq): render product page FAQs from front matter](https://github.com/usearazzo/website/commit/d1a0ddd1791109721d9dcc84b3ee5e814c126cf5) — `usearazzo/website` · `entity.created` · entity.created · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-06` [fix(products): lead product heroes with the problem (#41)](https://github.com/usearazzo/website/commit/7d80decc5e78cc5df2973ea43a2fb7d4eb6f26f1) — `usearazzo/website` · `entity.created` · entity.created · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-06` [CLI - format conversion JSON/YAML](https://github.com/usearazzo/arazzo-toolkit/issues/441) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a codeframe output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/428) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a github-actions output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/427) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add an html output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/437) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a bundle command](https://github.com/usearazzo/arazzo-toolkit/issues/429) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a sarif output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/434) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a pretty output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/432) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a markdown output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/438) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a teamcity output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/436) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add code-climate and gitlab output formats to validate](https://github.com/usearazzo/arazzo-toolkit/issues/435) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: add a text output format to validate](https://github.com/usearazzo/arazzo-toolkit/issues/431) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: one stdout --format and repeatable --reporter files in validate and run-workflow](https://github.com/usearazzo/arazzo-toolkit/issues/439) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: validate -o overwrites a configuration file](https://github.com/usearazzo/arazzo-toolkit/issues/440) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [cli: validate formatters assume Diagnostic.message is a string](https://github.com/usearazzo/arazzo-toolkit/issues/425) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [validator: unsupported Arazzo 1.x versions pass with no diagnostics](https://github.com/usearazzo/arazzo-toolkit/issues/423) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-06` [feat(aeo): add answer-engine polish from usearazzo#2 item 13](https://github.com/usearazzo/website/commit/a9b6d87211b7e163e91a3ea19637f75e2073b895) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [feat(analytics): count visits with GoatCounter](https://github.com/usearazzo/website/commit/a7bb988e2c61d1bc3757b9bb21e5ecdb0089b006) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [fix(ecosystem): apply clarity and adversarial review findings](https://github.com/usearazzo/website/commit/d151d0a1cf6d21d0974112c08883a519458d7156) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [fix(ecosystem): apply clarity and adversarial review findings](https://github.com/usearazzo/website/commit/d151d0a1cf6d21d0974112c08883a519458d7156) — `usearazzo/website.ecosystem.atom` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): order own tools alphabetically, promise no position](https://github.com/usearazzo/website/commit/0dd189c40e19df815dcfd0c70f35cba60c495a27) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): order own tools alphabetically, promise no position](https://github.com/usearazzo/website/commit/0dd189c40e19df815dcfd0c70f35cba60c495a27) — `usearazzo/website.ecosystem.atom` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): drop the own-tools sentence from the Tools intro](https://github.com/usearazzo/website/commit/8fc347f4f90603eb492de82c74db3dc6b2d178fd) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): drop the own-tools sentence from the Tools intro](https://github.com/usearazzo/website/commit/8fc347f4f90603eb492de82c74db3dc6b2d178fd) — `usearazzo/website.ecosystem.atom` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): list UseArazzo's own tools under the same rules](https://github.com/usearazzo/website/commit/657c7395980821b83324e82566197f66242cdbfa) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [feat(ecosystem): list UseArazzo's own tools under the same rules](https://github.com/usearazzo/website/commit/657c7395980821b83324e82566197f66242cdbfa) — `usearazzo/website.ecosystem.atom` · `entity.created` · entity.created
-- `2026-12-06` [fix(layout): center sidebar pages on wide screens](https://github.com/usearazzo/website/commit/9fff59efafee7790790897906777a3ca1b090c0f) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [feat(cli): say run-workflow always checks its inputs](https://github.com/usearazzo/website/commit/a0647e624528f4de1aaa585b1ab3254de8232951) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-05` [feat(cli): give each command its own section on the CLI page](https://github.com/usearazzo/website/commit/17f491ef1eafc3d76ed262b449c6723797629324) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-06` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-07` [fix(mcp): bound the pre-start drain and count drained calls against the queue limit](https://github.com/strefethen/arazzo-cli/commit/4c0f69579c3c102edfff75d38e1a264c5756182e) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-07` [fix(mcp): remove a cancelled queued tool call before it starts](https://github.com/strefethen/arazzo-cli/commit/ddb5a65bad028dbfaffa0f543a54786657ba1712) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-08` [cli: support running usearazzo on Deno](https://github.com/usearazzo/arazzo-toolkit/issues/450) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
+- `2026-12-08` [cli: support running usearazzo with Bun](https://github.com/usearazzo/arazzo-toolkit/issues/449) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
+- `2026-12-08` [cli: support running usearazzo with Yarn](https://github.com/usearazzo/arazzo-toolkit/issues/448) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
+- `2026-12-08` [cli: support running usearazzo with pnpm](https://github.com/usearazzo/arazzo-toolkit/issues/447) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
+- `2026-12-07` [fix(runtime): count inherited workflow retries beside step failure actions](https://github.com/strefethen/arazzo-cli/commit/7bc4bc0e6b1a47fb34d33f979ed787466c24006e) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `loop`, `retry-outputs`, `runner` → `plan:phase-e-runner-oms`
+- `2026-12-07` [Can You Trust a Tool With Your API Keys?](https://usearazzo.com/blog/can-you-trust-a-tool-with-your-api-keys/) — `usearazzo/website.feed` · `entity.created` · entity.created · topics `runner` → `plan:phase-e-runner-oms`
+- `2026-12-07` [fix(generate): refuse OpenAPI documents nested deeper than 48 levels](https://github.com/strefethen/arazzo-cli/commit/94943c2ee78413b70274a78346eebaa5d786fd9e) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-07` [feat(blog): add the post on trusting a tool with your API keys](https://github.com/usearazzo/website/commit/07b5c0aa4489043aa2fe9d36a1f1e8efd6d5bc83) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-07` [fix(spec): meter the typed YAML parse against the admission budgets](https://github.com/strefethen/arazzo-cli/commit/c77b58b62440d96908de3621980d273a15db8e99) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-07` [fix(cli): redact schema-declared secret inputs in the run export](https://github.com/strefethen/arazzo-cli/commit/6a1ce2f0b348630a7af7eed3bf4cba4a7e59ad81) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-07` [fix(spec): lower the YAML node budget to 2 nodes per input byte](https://github.com/strefethen/arazzo-cli/commit/d06136c97aa8defd252100220422d616aa781a26) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-07` [fix(spec): bound the text YAML aliases materialize with a byte budget](https://github.com/strefethen/arazzo-cli/commit/8233b9fd6df3438bc46bd1a829434b330bf7dccb) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-08` [v3.3: move some path parameter constraints outside a schema-dependent conditional](https://github.com/OAI/OpenAPI-Specification/pull/5621) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-08` [v3.2: move some path parameter constraints outside a schema-dependent conditional](https://github.com/OAI/OpenAPI-Specification/pull/5622) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[v3.1-dev\] Add required true to style-defaults path parameter](https://github.com/OAI/OpenAPI-Specification/issues/5606) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [\[test suite\] Pass test cases contain Link targets that do not conform to the spec](https://github.com/OAI/OpenAPI-Specification/issues/5620) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[v3.1-dev\] Make allowReserved fail fixtures isolate the 3.1 rule](https://github.com/OAI/OpenAPI-Specification/issues/5610) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [Clarify whether allowReserved is invalid outside applicable parameters](https://github.com/OAI/OpenAPI-Specification/issues/5615) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[v3.2-dev\] Clarify whether allowReserved is invalid outside applicable parameters](https://github.com/OAI/OpenAPI-Specification/issues/5614) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [\[v3.1-dev\] Clarify whether allowReserved is invalid outside query parameters](https://github.com/OAI/OpenAPI-Specification/issues/5613) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [\[v3.1-dev\] Specify RFC 9110 field-name syntax for header names](https://github.com/OAI/OpenAPI-Specification/issues/5617) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [Add normative field-name requirement for header names](https://github.com/OAI/OpenAPI-Specification/issues/5619) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[v3.2-dev\] Add normative field-name requirement for header names](https://github.com/OAI/OpenAPI-Specification/issues/5618) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [\[v3.1-dev\] Enforce required on path parameters using content](https://github.com/OAI/OpenAPI-Specification/issues/5607) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [\[v3.3-dev\] Enforce required on path parameters using content](https://github.com/OAI/OpenAPI-Specification/issues/5609) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [Enforce required on path parameters using content](https://github.com/OAI/OpenAPI-Specification/issues/5608) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [Fix unresolved defaultMapping in mega pass fixture](https://github.com/OAI/OpenAPI-Specification/issues/5612) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[v3.2-dev\] Fix unresolved defaultMapping in mega pass fixture](https://github.com/OAI/OpenAPI-Specification/issues/5611) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-07` [Add support for recursive deletions of references](https://github.com/OAI/Overlay-Specification/issues/431) — `OAI/Overlay-Specification` · `entity.created` · state → `open`
+- `2026-12-07` [\[3.0.x\] Specify RFC 9110 field-name syntax for header names](https://github.com/OAI/OpenAPI-Specification/issues/5616) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-08` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 13 dependency/CI noise
+suppressed: 12 bot PRs, 6 dependency/CI noise

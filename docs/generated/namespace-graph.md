@@ -31,7 +31,7 @@ flowchart LR
     document_Parser["Alama\Arazzo\Document\Parser"]:::coreNode
     document_Plugins["Alama\Arazzo\Document\Plugins\ValidationRule"]:::coreNode
     document_Registries["Alama\Arazzo\Document\Registries"]:::coreNode
-    document_Validator["Alama\Arazzo\Document\Validator"]:::coreNode
+    document_Validator["Alama\Arazzo\Document\Validator\Schema"]:::coreNode
     document__["(document package root)"]:::coreNode
     engine_Data["Alama\Arazzo\Engine\Data"]:::coreNode
     engine_Enum["Alama\Arazzo\Engine\Enum"]:::coreNode
@@ -110,7 +110,6 @@ flowchart LR
     cli_Console --> runner_Queue
     cli_Console --> runner_Store
     cli_Console --> runner__
-    cli_Console --> sources_Policy
     cli_Exceptions --> engine_Exceptions
     cli_Generator --> cli_Exceptions
     cli_Generator --> contracts_Interfaces

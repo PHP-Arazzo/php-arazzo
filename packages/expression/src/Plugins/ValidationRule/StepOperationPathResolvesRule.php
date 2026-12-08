@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Plugins\ValidationRule;
 
 use Alama\Arazzo\Contracts\Attributes\AsValidationRulePlugin;
+use Alama\Arazzo\Contracts\Data\ReferenceKind;
 use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -68,7 +69,7 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
             return;
         }
 
-        if (!isset($symbols->sourceDescriptions[$sourceName])) {
+        if (!$this->sourceExists($symbols, $sourceName)) {
             $errors->error(
                 $this->code(),
                 "Step '{$s->stepId}' uses unknown source qualifier '{$sourceName}' in operationPath '{$operationPath}'.",
@@ -93,19 +94,28 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
         }
     }
 
-    private function isOperationKnown(SymbolTable $symbols, string $sourceName, string $ptr): bool
+    private function sourceName(string $source, SpecVersion $version): ?string
     {
-        $pointerWithHash = '#'.$ptr;
-        $normalizedPtr = $this->lowercaseMethod($ptr);
-        $normalizedWithHash = '#'.$normalizedPtr;
+        // Bare runtime expressions start with '$' and are not wrapped in '{}'.
+        // This spelling is only valid in 1.0.x; in 1.1+ only {$...} is an embedded
+        // expression, so ${...} is literal text.
+        if ($version === SpecVersion::V1_0 && str_starts_with($source, '$') && !str_starts_with($source, '{$')) {
+            return $this->sourceNameFromBareExpression($source);
+        }
 
-        return $symbols->knownOperations->has($sourceName, $ptr)
-            || $symbols->knownOperations->has($sourceName, $pointerWithHash)
-            || $symbols->knownOperations->has($sourceName, $normalizedPtr)
-            || $symbols->knownOperations->has($sourceName, $normalizedWithHash);
+        return $this->sourceNameFromEmbedded($source, $version);
     }
 
-    private function sourceName(string $source, SpecVersion $version): ?string
+    private function sourceNameFromBareExpression(string $source): ?string
+    {
+        $reference = $this->parser->projectReferences($source);
+
+        return $reference !== null && $reference->kind === ReferenceKind::Source
+            ? $reference->target
+            : null;
+    }
+
+    private function sourceNameFromEmbedded(string $source, SpecVersion $version): ?string
     {
         try {
             $segments = $this->splitter->split($source, $version);
@@ -124,9 +134,26 @@ final class StepOperationPathResolvesRule implements ValidationRuleInterface
 
         $reference = $this->parser->projectReferences($segment->text);
 
-        return $reference !== null && $reference->isSourceUrl()
+        return $reference !== null && $reference->kind === ReferenceKind::Source
             ? $reference->target
             : null;
+    }
+
+    private function sourceExists(SymbolTable $symbols, string $sourceName): bool
+    {
+        return isset($symbols->sourceDescriptions[$sourceName]);
+    }
+
+    private function isOperationKnown(SymbolTable $symbols, string $sourceName, string $ptr): bool
+    {
+        $pointerWithHash = '#'.$ptr;
+        $normalizedPtr = $this->lowercaseMethod($ptr);
+        $normalizedWithHash = '#'.$normalizedPtr;
+
+        return $symbols->knownOperations->has($sourceName, $ptr)
+            || $symbols->knownOperations->has($sourceName, $pointerWithHash)
+            || $symbols->knownOperations->has($sourceName, $normalizedPtr)
+            || $symbols->knownOperations->has($sourceName, $normalizedWithHash);
     }
 
     private function lowercaseMethod(string $ptr): string
