@@ -110,7 +110,6 @@ flowchart LR
     cli_Console --> runner_Queue
     cli_Console --> runner_Store
     cli_Console --> runner__
-    cli_Console --> sources_Policy
     cli_Exceptions --> engine_Exceptions
     cli_Generator --> cli_Exceptions
     cli_Generator --> contracts_Interfaces

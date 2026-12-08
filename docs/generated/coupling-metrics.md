@@ -11,7 +11,7 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1396 | 0 | 21 | 1.00 |  |
+| `cli:Console` | 15 | 1388 | 0 | 20 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
@@ -19,7 +19,7 @@ targets. Regenerated before every commit.
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
 | `contracts:Data` | 14 | 794 | 21 | 2 | 0.09 |  |
-| `contracts:Dependency` | 3 | 487 | 5 | 2 | 0.29 |  |
+| `contracts:Dependency` | 3 | 498 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
 | `contracts:Interfaces` | 23 | 703 | 39 | 7 | 0.15 |  |
@@ -31,7 +31,7 @@ targets. Regenerated before every commit.
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
 | `(core root)` | 3 | 328 | 1 | 8 | 0.89 |  |
 | `document:Parser` | 31 | 2444 | 4 | 2 | 0.33 |  |
-| `document:Plugins` | 55 | 3486 | 1 | 7 | 0.88 |  |
+| `document:Plugins` | 58 | 3801 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
 | `document:Validator` | 8 | 1146 | 2 | 6 | 0.75 |  |
 | `(document root)` | 3 | 154 | 2 | 6 | 0.75 |  |
@@ -49,7 +49,7 @@ targets. Regenerated before every commit.
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
 | `expression:Internal` | 8 | 990 | 5 | 10 | 0.67 |  |
 | `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
-| `expression:Plugins` | 20 | 1654 | 0 | 14 | 1.00 |  |
+| `expression:Plugins` | 20 | 1742 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 336 | 2 | 5 | 0.71 |  |
 | `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
@@ -89,21 +89,21 @@ targets. Regenerated before every commit.
 | `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
 | `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
-| `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
-| `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
-| `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
+| `sources:Policy` | 1 | 124 | 3 | 1 | 0.25 |  |
+| `sources:Resolver` | 15 | 938 | 4 | 6 | 0.60 |  |
+| `(sources root)` | 2 | 357 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1937**
+Total cross-module edges: **1960**
 
 ## Most entangled module pairs
 
 | From → To | References |
 |---|---:|
-| `document:Plugins` → `contracts:Validation` | 113 |
-| `document:Plugins` → `contracts:Spec` | 110 |
+| `document:Plugins` → `contracts:Spec` | 119 |
+| `document:Plugins` → `contracts:Validation` | 119 |
 | `document:Parser` → `contracts:Spec` | 58 |
-| `document:Plugins` → `contracts:Attributes` | 55 |
-| `document:Plugins` → `contracts:Interfaces` | 55 |
+| `document:Plugins` → `contracts:Attributes` | 58 |
+| `document:Plugins` → `contracts:Interfaces` | 58 |
 | `contracts:Interfaces` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Spec` | 37 |
 | `expression:Plugins` → `contracts:Validation` | 34 |
