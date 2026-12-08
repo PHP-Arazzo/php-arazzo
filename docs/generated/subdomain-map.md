@@ -25,7 +25,7 @@ flowchart LR
         S_document_Validator["document:Validator<br/><small>1154 LOC</small>"]:::supportingDomain
         S_protocol_http_Resolver["protocol-http:Resolver<br/><small>614 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>136 LOC</small>"]:::supportingDomain
-        S_sources_Resolver["sources:Resolver<br/><small>930 LOC</small>"]:::supportingDomain
+        S_sources_Resolver["sources:Resolver<br/><small>953 LOC</small>"]:::supportingDomain
     end
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
@@ -105,7 +105,7 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,034 | 0 | 6% |
-| Supporting | 8 | 7,241 | 0 | 15% |
+| Supporting | 8 | 7,264 | 0 | 15% |
 | Generic subdomain | 5 | 1,980 | 0 | 4% |
 | Unclassified | 60 | 35,225 | 0 | 74% |
 

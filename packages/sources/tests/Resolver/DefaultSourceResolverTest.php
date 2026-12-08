@@ -12,8 +12,15 @@ use Alama\Arazzo\Document\Parser\YamlPolicy;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Exceptions\UnresolvableReferenceException;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
+use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
+use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
+use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceFetcher;
+use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
+use GuzzleHttp\Client;
+use ReflectionProperty;
 
 it('resolves http url using http fetcher and decodes json', function (): void {
     $httpFetcher = new class() implements SourceFetcher
@@ -390,4 +397,24 @@ it('fetches raw content via configured scheme fetcher, memoizes by canonical URI
 
     expect(fn () => $resolver->fetch('ftp://example.test/billing.wsdl', ''))
         ->toThrow(SourceFetchException::class);
+});
+
+it('builds default fetchers with FetchPolicy timeouts and shared HttpFetcher instance', function (): void {
+    $defaultConfig = DefaultFetchers::httpClient()->getConfig();
+    expect($defaultConfig['connect_timeout'])->toBe(FetchPolicy::DEFAULT_CONNECT_TIMEOUT)
+        ->and($defaultConfig['timeout'])->toBe(FetchPolicy::DEFAULT_TIMEOUT);
+
+    $policy = new FetchPolicy(connectTimeout: 1.5, timeout: 12.5, maxBytes: 10_000_000);
+    $fetchers = DefaultFetchers::make($policy, new SourcesRuntimeConfig());
+
+    expect($fetchers)->toHaveKeys(['http', 'https', 'file'])
+        ->and($fetchers['http'])->toBeInstanceOf(HttpFetcher::class)
+        ->and($fetchers['https'])->toBe($fetchers['http'])
+        ->and($fetchers['file'])->toBeInstanceOf(LocalFetcher::class);
+
+    $client = (new ReflectionProperty(HttpFetcher::class, 'client'))->getValue($fetchers['http']);
+    expect($client)->toBeInstanceOf(Client::class);
+    $config = $client->getConfig();
+    expect($config['connect_timeout'])->toBe(1.5)
+        ->and($config['timeout'])->toBe(12.5);
 });

@@ -12,9 +12,9 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "contracts:Interfaces", "document:Plugins"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "sources:Resolver", "contracts:Interfaces"]
     y-axis "Touches" 0 --> 80
-    bar [65, 59, 40, 36, 35, 34, 27, 27, 24, 24, 20, 20]
+    bar [65, 59, 40, 36, 35, 34, 27, 27, 24, 24, 21, 20]
 ```
 
 Analyzed 836 total file-touches across 74 modules.
@@ -31,13 +31,13 @@ Analyzed 836 total file-touches across 74 modules.
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
+| `sources:Resolver` | 21 | 3% | 953 | 22 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
 | `protocol-http:Execution` | 20 | 2% | 2,668 | 7.5 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
-| `sources:Resolver` | 20 | 2% | 930 | 21.5 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
@@ -78,6 +78,7 @@ Analyzed 836 total file-touches across 74 modules.
 | `expression:Support` | 4 | 0% | 339 | 11.8 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
+| `contracts:Data` | 3 | 0% | 808 | 3.7 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |

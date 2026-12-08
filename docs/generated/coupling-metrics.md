@@ -90,10 +90,10 @@ targets. Regenerated before every commit.
 | `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
 | `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
 | `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
-| `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
-| `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
+| `sources:Resolver` | 15 | 938 | 4 | 6 | 0.60 |  |
+| `(sources root)` | 2 | 357 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1959**
+Total cross-module edges: **1961**
 
 ## Most entangled module pairs
 

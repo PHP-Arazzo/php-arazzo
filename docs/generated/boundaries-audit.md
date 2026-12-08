@@ -64,12 +64,11 @@ when a boundary consciously moves.
 | sources | `sources:Inspection` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Symfony` | 1 |
-| sources | `sources:Resolver` | `GuzzleHttp` | 5 |
+| sources | `sources:Resolver` | `GuzzleHttp` | 6 |
 | sources | `sources:Resolver` | `Psr` | 10 |
-| sources | `sources:_` | `GuzzleHttp` | 1 |
 | sources | `sources:_` | `Psr` | 6 |
 
-**15 library boundary violation(s):**
+**14 library boundary violation(s):**
 - `cli:Console` imports `Symfony\*` (42 refs)
 - `contracts:Discovery` imports `Composer\*` (1 refs)
 - `core:_` imports `GuzzleHttp\*` (2 refs)
@@ -83,8 +82,7 @@ when a boundary consciously moves.
 - `protocol-http:Resolver` imports `cebe\*` (7 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
 - `sources:Normalizer` imports `Symfony\*` (1 refs)
-- `sources:Resolver` imports `GuzzleHttp\*` (5 refs)
-- `sources:_` imports `GuzzleHttp\*` (1 refs)
+- `sources:Resolver` imports `GuzzleHttp\*` (6 refs)
 
 ## Core aggregator emptiness
 

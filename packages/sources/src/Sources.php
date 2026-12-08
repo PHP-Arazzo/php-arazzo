@@ -22,10 +22,9 @@ use Alama\Arazzo\Sources\Normalizer\DefaultNormalizers;
 use Alama\Arazzo\Sources\Normalizer\SourceOperationsNormalizer;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
-use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
+use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
 use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
-use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Log\LoggerInterface;
@@ -57,9 +56,12 @@ final readonly class Sources implements SourcesInterface
         ?SourcesRuntimeConfig $runtime = null,
     ) {
         $this->policy = $policy ?? FetchPolicy::default();
-        $this->runtime = $runtime ?? new SourcesRuntimeConfig();
-        $this->resolver = $resolver ?? DefaultSourceResolver::withDefaults(
-            DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
+        $baseRuntime = $runtime ?? new SourcesRuntimeConfig();
+        $this->runtime = $resolver === null ? $baseRuntime->withoutCustomHttpFetcher() : $baseRuntime;
+        $this->resolver = $resolver ?? new DefaultSourceResolver(
+            fetchers: DefaultFetchers::make($this->policy, $this->runtime),
+            decodePolicy: DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
+            seeded: $documents,
         );
         $this->normalizers = $normalizers !== [] ? $normalizers : DefaultNormalizers::make();
         $this->documents = $documents;
@@ -246,12 +248,7 @@ final readonly class Sources implements SourcesInterface
         $resolver = $resolver->withDecodePolicy(DecodePolicy::default()->withMaxBytes($policy->maxBytes));
 
         if (!$runtime->customHttpFetcher) {
-            $client = $runtime->httpClient ?? DefaultSourceResolver::defaultHttpClient(
-                $policy->connectTimeout,
-                $policy->timeout,
-            );
-            $factory = $runtime->requestFactory ?? new HttpFactory();
-            $httpFetcher = new HttpFetcher($client, $factory, $policy, $runtime->logger, $runtime->tracer);
+            $httpFetcher = DefaultFetchers::httpFetcher($policy, $runtime);
             $resolver = $resolver
                 ->withFetcher('http', $httpFetcher)
                 ->withFetcher('https', $httpFetcher);

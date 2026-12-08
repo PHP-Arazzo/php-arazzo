@@ -387,7 +387,7 @@ sources-Resolver,contracts-Observability,4
 sources-Resolver,contracts-Spec,7
 sources-Resolver,document-Parser,2
 sources-Resolver,sources-Exceptions,9
-sources-Resolver,sources-Policy,1
+sources-Resolver,sources-Policy,2
 sources-root,contracts-Data,6
 sources-root,contracts-Interfaces,6
 sources-root,contracts-Observability,2
