@@ -57,30 +57,23 @@ final class StepParser extends FieldParser
         $graphqlOperation = $this->parseOptionalNode($obj, 'graphqlOperation', $ctx, $this->extensions->parseGraphQlOperation(...));
         $interaction = $this->parseOptionalNode($obj, 'interaction', $ctx, $this->extensions->parseInteraction(...));
 
-        return match (true) {
-            $workflowId !== null => StepTarget::workflow($workflowId),
-            $action !== null && $channelPath !== null => StepTarget::async($action, $channelPath, $correlationId),
-            $operationId !== null || $operationPath !== null => new StepTarget(
-                operationId: $operationId,
-                operationPath: $operationPath,
-                workflowId: $workflowId,
-                action: $action,
-                channelPath: $channelPath,
-                correlationId: $correlationId,
-                operationName: $operationName,
-                rpcMethod: $rpcMethod,
-                rpcProtocol: $rpcProtocol,
-                graphqlOperation: $graphqlOperation,
-                interaction: $interaction,
-            ),
-            default => new StepTarget(
-                operationName: $operationName,
-                rpcMethod: $rpcMethod,
-                rpcProtocol: $rpcProtocol,
-                graphqlOperation: $graphqlOperation,
-                interaction: $interaction,
-            ),
-        };
+        // Always preserve every authored target field on StepTarget so that
+        // validation rules (StepOperationTargetPresentRule, AsyncApiFieldsRequire11Rule,
+        // etc.) can inspect the full AST and report exact specification violations
+        // instead of silently accepting steps the parser discarded.
+        return new StepTarget(
+            operationId: $operationId,
+            operationPath: $operationPath,
+            workflowId: $workflowId,
+            action: $action,
+            channelPath: $channelPath,
+            correlationId: $correlationId,
+            operationName: $operationName,
+            rpcMethod: $rpcMethod,
+            rpcProtocol: $rpcProtocol,
+            graphqlOperation: $graphqlOperation,
+            interaction: $interaction,
+        );
     }
 
     /** @param array<string,mixed> $obj */
