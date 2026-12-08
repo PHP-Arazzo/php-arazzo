@@ -70,12 +70,12 @@ core-root,runner-root,4
 core-root,sources-root,3
 document-Parser,contracts-Spec,58
 document-Parser,contracts-Support,2
-document-Plugins,contracts-Attributes,55
+document-Plugins,contracts-Attributes,58
 document-Plugins,contracts-Dependency,1
-document-Plugins,contracts-Interfaces,55
-document-Plugins,contracts-Spec,106
+document-Plugins,contracts-Interfaces,58
+document-Plugins,contracts-Spec,119
 document-Plugins,contracts-Support,1
-document-Plugins,contracts-Validation,113
+document-Plugins,contracts-Validation,119
 document-Registries,contracts-Attributes,1
 document-Registries,contracts-Discovery,1
 document-Registries,contracts-Interfaces,1
@@ -143,7 +143,7 @@ expression-JsonPath,contracts-Exceptions,1
 expression-JsonPath,expression-Data,3
 expression-JsonPath,expression-Exceptions,6
 expression-Plugins,contracts-Attributes,20
-expression-Plugins,contracts-Data,11
+expression-Plugins,contracts-Data,13
 expression-Plugins,contracts-Exceptions,5
 expression-Plugins,contracts-Interfaces,22
 expression-Plugins,contracts-Spec,37
@@ -407,7 +407,7 @@ These references exist in the code but are not drawn: drawing them would close a
 |---|---|---:|
 | `contracts-Data` | `expression-Internal` | 1 |
 | `contracts-Spec` | `contracts-Interfaces` | 1 |
-| `document-Plugins` | `document-Validator` | 3 |
+| `document-Plugins` | `document-Validator` | 2 |
 | `expression-Criteria` | `expression-root` | 1 |
 | `expression-Internal` | `expression-root` | 2 |
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |

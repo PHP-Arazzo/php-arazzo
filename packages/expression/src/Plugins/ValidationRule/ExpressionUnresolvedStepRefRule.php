@@ -62,6 +62,12 @@ final class ExpressionUnresolvedStepRefRule implements ValidationRuleInterface
 
         $target = $workflow->stepsById[$targetStepId] ?? null;
         if ($target === null) {
+            // '$steps.previous' is a relative runtime reference (previous step
+            // in execution order), not a concrete stepId. It resolves at
+            // runtime and cannot be validated statically.
+            if ($targetStepId === 'previous') {
+                return;
+            }
             $errors->error($this->code(), "Expression references unknown step '{$targetStepId}'.", $site->pointer);
 
             return;

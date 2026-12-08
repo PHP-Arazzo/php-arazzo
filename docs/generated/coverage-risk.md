@@ -20,7 +20,7 @@ quadrantChart
     quadrant-2 Solid & stable
     quadrant-3 Stable but untested
     quadrant-4 Untested churn
-    cli/Console: [1, 0.733]
+    cli/Console: [1, 0.8]
     cli/Exceptions: [0.333, 0.333]
     cli/Generator: [1, 1]
     cli/Renderer: [0.5, 1]
@@ -39,7 +39,7 @@ quadrantChart
     contracts/Support: [0, 1]
     contracts/Validation: [0.105, 1]
     document/Parser: [0.333, 1]
-    document/Plugins: [0.875, 1]
+    document/Plugins: [0.875, 0.966]
     document/Registries: [0.8, 1]
     document/Validator: [0.75, 1]
     engine/Data: [0.75, 1]
@@ -98,7 +98,7 @@ quadrantChart
 
 | Module | Instability | Test files | Src files | Density |
 |---|---:|---:|---:|---:|
-| `cli/Console` | 1.00 | 11 | 15 | 73% |
+| `cli/Console` | 1.00 | 12 | 15 | 80% |
 | `cli/Exceptions` | 0.33 | 1 | 3 | 33% |
 | `cli/Generator` | 1.00 | 2 | 2 | 100% |
 | `cli/Renderer` | 0.50 | 6 | 3 | 100% |
@@ -112,14 +112,14 @@ quadrantChart
 | `contracts/Interfaces` | 0.15 | 94 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 17 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 348 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 349 | 61 | 100% |
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
-| `contracts/Validation` | 0.10 | 108 | 10 | 100% |
+| `contracts/Validation` | 0.10 | 109 | 10 | 100% |
 | `document/Parser` | 0.33 | 66 | 31 | 100% |
-| `document/Plugins` | 0.88 | 55 | 55 | 100% |
+| `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
-| `document/Validator` | 0.75 | 28 | 6 | 100% |
+| `document/Validator` | 0.75 | 28 | 8 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
 | `engine/Exceptions` | 0.09 | 15 | 8 | 100% |

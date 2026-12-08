@@ -37,8 +37,8 @@ when a boundary consciously moves.
 | contracts | `contracts:Support` | `Psr` | 4 |
 | core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
-| document | `document:Plugins` | `JsonSchema` | 4 |
-| document | `document:Validator` | `JsonSchema` | 3 |
+| document | `document:Plugins` | `JsonSchema` | 3 |
+| document | `document:Validator` | `JsonSchema` | 4 |
 | engine | `engine:Execution` | `Psr` | 4 |
 | engine | `engine:Execution` | `cebe` | 4 |
 | engine | `engine:Runtime` | `OpenTelemetry` | 26 |
@@ -74,8 +74,8 @@ when a boundary consciously moves.
 - `contracts:Discovery` imports `Composer\*` (1 refs)
 - `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
-- `document:Plugins` imports `JsonSchema\*` (4 refs)
-- `document:Validator` imports `JsonSchema\*` (3 refs)
+- `document:Plugins` imports `JsonSchema\*` (3 refs)
+- `document:Validator` imports `JsonSchema\*` (4 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
 - `protocol-http:Execution` imports `GuzzleHttp\*` (6 refs)
@@ -113,13 +113,13 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | From package | Target | In package | Refs | Example site |
 |---|---|---|---:|---|
 | `contracts` | `ScalarStringifier` | `expression` | 1 | `EvaluationContext` |
-| `document` | `AsValidationRulePlugin` | `contracts` | 56 | `ActionDuplicateRule` |
-| `document` | `ErrorCollector` | `contracts` | 58 | `ActionDuplicateRule` |
+| `document` | `AsValidationRulePlugin` | `contracts` | 59 | `ActionDuplicateRule` |
+| `document` | `ErrorCollector` | `contracts` | 61 | `ActionDuplicateRule` |
 | `document` | `ImplicitDependencies` | `contracts` | 1 | `StepDependsOnNoCycleRule` |
 | `document` | `KnownOperations` | `contracts` | 2 | `Document` |
 | `document` | `PluginDiscovery` | `contracts` | 1 | `ValidationRuleRegistry` |
 | `document` | `SourceResolutionCollection` | `contracts` | 2 | `Document` |
-| `document` | `SymbolTable` | `contracts` | 58 | `ActionDuplicateRule` |
+| `document` | `SymbolTable` | `contracts` | 61 | `ActionDuplicateRule` |
 | `document` | `ValidationResult` | `contracts` | 2 | `Document` |
 | `document` | `ValidatorPolicy` | `contracts` | 3 | `Document` |
 | `document` | `WorkflowSymbols` | `contracts` | 1 | `ActionGotoTargetResolvesRule` |

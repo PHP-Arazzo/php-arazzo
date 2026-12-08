@@ -458,11 +458,14 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
             '--input' => '@inputs/data.json',
         ]);
 
+        $display = preg_replace('/\x1b\[[0-9;]*[mGKH]/', '', $tester->getDisplay());
+
         expect($exitCode)->toBe(Command::SUCCESS)
-            ->and($tester->getDisplay())->toContain('checkout: succeeded')
+            ->and($display)->toContain('checkout: succeeded')
+            ->and($display)->toContain('✔ greet')
             ->and($client->requests)->toHaveCount(1)
             ->and((string) $client->requests[0]->getUri())->toBe('https://nested.test/greet?username=alice')
-            ->and(getcwd())->toBe(realpath($root));
+            ->and(realpath(getcwd()) ?: getcwd())->toBe(realpath($root));
     } finally {
         chdir($previousCwd);
         foreach ([$root.'/workflows', $root.'/inputs'] as $sub) {

@@ -619,6 +619,11 @@ this file on a commit is a public API change — review it deliberately.
 - `public function isRegex(): bool`
 - `public function isXPath(): bool`
 
+#### `Workflow` class
+- `public function __construct(string $workflowId, ?string $summary, ?string $description, ?array $inputs, array|StringList $dependsOn, array|StepCollection $steps, array|ActionCollection $successActions, array|ActionCollection $failureActions, array|OutputMap $outputs, array|ParameterCollection $parameters)`
+- `public function findStep(string $stepId): ?Step`
+- `public function firstStep(): ?Step`
+
 #### `WorkflowCollection` class
 - `public function __construct(private array $workflows = [])`
 - `public function all(): array`

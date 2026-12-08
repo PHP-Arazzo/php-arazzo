@@ -205,8 +205,12 @@ flowchart LR
     C_document_document_Plugins_SourceUnreadableRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_SourceUrlSyntaxRule["SourceUrlSyntaxRule<br/><small>document:Plugins</small>"]:::implCore
     C_document_document_Plugins_SourceUrlSyntaxRule -.->|implements| I_ValidationRuleInterface
+    C_document_document_Plugins_StepAsyncSourceReferenceRule["StepAsyncSourceReferenceRule<br/><small>document:Plugins</small>"]:::implCore
+    C_document_document_Plugins_StepAsyncSourceReferenceRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepAtLeastOneRule["StepAtLeastOneRule<br/><small>document:Plugins</small>"]:::implCore
     C_document_document_Plugins_StepAtLeastOneRule -.->|implements| I_ValidationRuleInterface
+    C_document_document_Plugins_StepChannelPathExpressionRule["StepChannelPathExpressionRule<br/><small>document:Plugins</small>"]:::implCore
+    C_document_document_Plugins_StepChannelPathExpressionRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepCriteriaTypeContextRule["StepCriteriaTypeContextRule<br/><small>document:Plugins</small>"]:::implCore
     C_document_document_Plugins_StepCriteriaTypeContextRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepDependsOnNoCycleRule["StepDependsOnNoCycleRule<br/><small>document:Plugins</small>"]:::implCore
@@ -239,6 +243,8 @@ flowchart LR
     C_document_document_Plugins_StepRequestBodyReplacementsTargetRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepRequestBodyWorkflowRule["StepRequestBodyWorkflowRule<br/><small>document:Plugins</small>"]:::implCore
     C_document_document_Plugins_StepRequestBodyWorkflowRule -.->|implements| I_ValidationRuleInterface
+    C_document_document_Plugins_StepSourceTypeCompatibilityRule["StepSourceTypeCompatibilityRule<br/><small>document:Plugins</small>"]:::implCore
+    C_document_document_Plugins_StepSourceTypeCompatibilityRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepSuccessCriteriaConditionRule["StepSuccessCriteriaConditionRule<br/><small>document:Plugins</small>"]:::implCore
     C_document_document_Plugins_StepSuccessCriteriaConditionRule -.->|implements| I_ValidationRuleInterface
     C_document_document_Plugins_StepTimeoutRequires11Rule["StepTimeoutRequires11Rule<br/><small>document:Plugins</small>"]:::implCore

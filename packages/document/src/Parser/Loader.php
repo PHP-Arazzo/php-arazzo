@@ -112,7 +112,7 @@ final class Loader
             throw LoaderException::decodeFailed($path, $e);
         }
 
-        if (!is_array($data) || (array_is_list($data) && $data !== [])) {
+        if (!is_array($data) || array_is_list($data)) {
             throw LoaderException::rootNotObject($path);
         }
 

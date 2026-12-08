@@ -27,6 +27,8 @@ final class ExpressionUnresolvedWorkflowRefRule implements ValidationRuleInterfa
 
     public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void
     {
+        $invokedByWorkflow = $this->buildInvokedMap($doc, $symbols);
+
         foreach ($this->walker->walk($doc, $symbols) as $site) {
             $ref = $this->parser->projectReferences($site->expression->raw);
             if ($ref === null || $ref->kind !== ReferenceKind::Workflow) {
@@ -39,16 +41,45 @@ final class ExpressionUnresolvedWorkflowRefRule implements ValidationRuleInterfa
 
                 continue;
             }
-            if ($site->workflow !== null && !isset($site->workflow->dependsOn[$ref->target])) {
+
+            $invoked = $site->workflow !== null
+                ? ($invokedByWorkflow[spl_object_id($site->workflow)] ?? [])
+                : [];
+
+            if (!isset($site->workflow->dependsOn[$ref->target]) && !isset($invoked[$ref->target])) {
                 $errors->error($this->code(), "Expression references workflow '{$ref->target}' which is not in dependsOn.", $site->pointer);
 
                 continue;
             }
+
             $bag = $ref->part === 'inputs' ? $target->inputs : $target->outputs;
             if (!isset($bag[$ref->name])) {
                 $errors->error($this->code(), "Workflow '{$ref->target}' has no {$ref->part}.{$ref->name}.", $site->pointer);
             }
         }
+    }
+
+    /**
+     * @return array<int, array<string, true>>
+     */
+    private function buildInvokedMap(ArazzoDocument $doc, SymbolTable $symbols): array
+    {
+        $invokedByWorkflow = [];
+        foreach ($doc->workflows as $wf) {
+            $workflowSymbols = $symbols->workflows[$wf->workflowId] ?? null;
+            if ($workflowSymbols === null) {
+                continue;
+            }
+            $invoked = [];
+            foreach ($wf->steps as $s) {
+                if ($s->target->workflowId !== null) {
+                    $invoked[$s->target->workflowId] = true;
+                }
+            }
+            $invokedByWorkflow[spl_object_id($workflowSymbols)] = $invoked;
+        }
+
+        return $invokedByWorkflow;
     }
 
     public function code(): string

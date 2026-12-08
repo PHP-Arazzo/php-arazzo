@@ -250,6 +250,6 @@ final class StepDependsOnNoCycleRule implements ValidationRuleInterface
 
     public function code(): string
     {
-        return 'step.dependson_validation';
+        return 'step.dependson_no_cycle';
     }
 }
