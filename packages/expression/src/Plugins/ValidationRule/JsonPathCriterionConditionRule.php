@@ -71,6 +71,10 @@ final class JsonPathCriterionConditionRule implements ValidationRuleInterface
 
     /**
      * Reports whether the condition parses as a JSONPath query.
+     *
+     * The ENTIRE condition must be valid JSONPath - comparison operators like
+     * `!=`, `==`, etc. are NOT valid JSONPath syntax and must be expressed as
+     * JSONPath filter selectors (e.g. `$[?(@.access_token != null)]`).
      */
     private function isJsonPathQuery(string $condition): bool
     {
