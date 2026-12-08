@@ -73,7 +73,7 @@ document-Parser,contracts-Support,2
 document-Plugins,contracts-Attributes,55
 document-Plugins,contracts-Dependency,1
 document-Plugins,contracts-Interfaces,55
-document-Plugins,contracts-Spec,108
+document-Plugins,contracts-Spec,110
 document-Plugins,contracts-Support,1
 document-Plugins,contracts-Validation,113
 document-Registries,contracts-Attributes,1

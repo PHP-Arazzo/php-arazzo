@@ -7,9 +7,6 @@ namespace Alama\Arazzo\Contracts\Spec;
 use Alama\Arazzo\Contracts\Spec\Action\FailureAction;
 use Alama\Arazzo\Contracts\Spec\Action\SuccessAction;
 
-/**
- * @internal stays out of the advertised contract; not part of the public API surface
- */
 final readonly class Workflow
 {
     public string $workflowId;
