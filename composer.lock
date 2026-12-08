@@ -1571,11 +1571,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "08980a3f8ad5c3af24b5fa16de9367156bc0bf0a"
+                "reference": "1bb573b071704ef8aa00a650edc3e94e17f973bc"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
                 "ext-ctype": "*",
+                "ext-curl": "*",
                 "ext-filter": "*",
                 "guzzlehttp/guzzle": "^7.8||^8.0",
                 "guzzlehttp/psr7": "^2.7",

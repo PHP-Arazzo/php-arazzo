@@ -222,7 +222,6 @@ protocol-http-Resolver,sources-Resolver,1
 protocol-http-Resolver,sources-root,2
 protocol-http-root,contracts-Interfaces,4
 protocol-http-root,contracts-Observability,1
-protocol-http-root,engine-Execution,1
 protocol-http-root,expression-root,1
 protocol-http-root,protocol-http-Execution,8
 protocol-http-root,protocol-http-Policy,1

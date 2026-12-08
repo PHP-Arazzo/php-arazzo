@@ -72,7 +72,7 @@ function stubHostResolver(array $map = []): HostResolver
 
         public function resolveIps(string $host): array
         {
-            return $this->map[strtolower($host)] ?? [];
+            return $this->map[strtolower($host)] ?? ['93.184.216.34'];
         }
     };
 }

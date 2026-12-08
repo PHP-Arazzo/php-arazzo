@@ -14,6 +14,8 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\Parser\Parser;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
@@ -27,6 +29,7 @@ use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Tests\Support\FakePsr18Client;
 use Alama\Arazzo\Tests\Support\RecordingEventDispatcher;
+use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use RuntimeException;
 
@@ -128,6 +131,19 @@ abstract class ConformanceHarness
     protected function schemaValidator(object $runtime): ResponseSchemaValidator
     {
         return new ResponseSchemaValidator($runtime->operations);
+    }
+
+    protected function openApiExecutor(): DefaultOpenApiExecutor
+    {
+        $resolver = new class() extends HostResolver
+        {
+            public function resolveIps(string $host): array
+            {
+                return ['93.184.216.34'];
+            }
+        };
+
+        return (new DefaultOpenApiExecutor($this->http, new HttpFactory()))->withHostResolver($resolver);
     }
 
     /**

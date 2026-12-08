@@ -335,7 +335,6 @@ flowchart TB
     M_protocol_http_Resolver --> M_sources__
     M_protocol_http__ --> M_contracts_Interfaces
     M_protocol_http__ --> M_contracts_Observability
-    M_protocol_http__ --> M_engine_Execution
     M_protocol_http__ --> M_expression__
     M_protocol_http__ --> M_protocol_http_Execution
     M_protocol_http__ --> M_protocol_http_Policy
@@ -547,7 +546,7 @@ flowchart TB
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 269 |
 | `protocol-http` | `contracts` | 101 |
-| `protocol-http` | `engine` | 20 |
+| `protocol-http` | `engine` | 19 |
 | `protocol-http` | `expression` | 2 |
 | `protocol-http` | `sources` | 10 |
 | `protocol-rpc` | `contracts` | 42 |

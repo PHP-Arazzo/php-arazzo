@@ -32,6 +32,13 @@ final readonly class IpNetworkMatcher
         'fc00::/7',
     ];
 
+    /** @var list<string> */
+    private const array TAIL_IPV4_PREFIXES = [
+        "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff", // ::ffff:0:0/96 (IPv4-mapped)
+        "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00", // 64:ff9b::/96 (NAT64 well-known)
+        "\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\x00\x00", // ::ffff:0:0:0/96 (IPv4-translated)
+    ];
+
     public static function normalizeHost(string $host): string
     {
         $trimmed = strtolower(trim($host));
@@ -45,6 +52,22 @@ final readonly class IpNetworkMatcher
     public static function isIpLiteral(string $host): bool
     {
         return filter_var(self::normalizeHost($host), FILTER_VALIDATE_IP) !== false;
+    }
+
+    public static function isLocalhost(string $host): bool
+    {
+        $normalized = self::normalizeHost($host);
+
+        return $normalized === 'localhost' || str_ends_with($normalized, '.localhost');
+    }
+
+    public static function isNonCanonicalIpv4(string $host): bool
+    {
+        $normalized = self::normalizeHost($host);
+
+        return $normalized !== ''
+            && filter_var($normalized, FILTER_VALIDATE_IP) === false
+            && preg_match('/^(?:[0-9]+|0x[0-9a-f]+)(?:\.(?:[0-9]+|0x[0-9a-f]+)){0,3}$/', $normalized) === 1;
     }
 
     public static function isLinkLocal(string $ip): bool
@@ -109,7 +132,7 @@ final readonly class IpNetworkMatcher
         return false;
     }
 
-    public static function matchesCidr(string $ip, string $cidr): bool
+    private static function matchesCidr(string $ip, string $cidr): bool
     {
         $parts = explode('/', $cidr, 2);
         if (count($parts) !== 2 || !ctype_digit($parts[1])) {
@@ -156,13 +179,28 @@ final readonly class IpNetworkMatcher
             return $normalized;
         }
 
-        // RFC 4291 IPv4-mapped IPv6 prefix ::ffff:0:0/96
-        if (substr($bin, 0, 12) !== "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff") {
+        $embedded = self::extractEmbeddedIpv4($bin);
+        if ($embedded === null) {
             return $normalized;
         }
 
-        $ipv4 = @inet_ntop(substr($bin, 12, 4));
+        $ipv4 = @inet_ntop($embedded);
 
         return $ipv4 !== false ? $ipv4 : $normalized;
+    }
+
+    private static function extractEmbeddedIpv4(string $bin): ?string
+    {
+        $prefix12 = substr($bin, 0, 12);
+        $tail = substr($bin, 12, 4);
+
+        return match (true) {
+            in_array($prefix12, self::TAIL_IPV4_PREFIXES, true),
+            substr($bin, 0, 6) === "\x00\x64\xff\x9b\x00\x01" => $tail,
+            $prefix12 === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+                && !in_array($tail, ["\x00\x00\x00\x00", "\x00\x00\x00\x01"], true) => $tail,
+            substr($bin, 0, 2) === "\x20\x02" => substr($bin, 2, 4),
+            default => null,
+        };
     }
 }

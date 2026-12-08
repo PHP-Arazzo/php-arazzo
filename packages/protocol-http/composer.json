@@ -36,6 +36,7 @@
     "require": {
         "php": "^8.4",
         "ext-ctype": "*",
+        "ext-curl": "*",
         "ext-filter": "*",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",

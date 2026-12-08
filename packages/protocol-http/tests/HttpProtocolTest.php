@@ -19,7 +19,6 @@ use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy;
@@ -173,7 +172,7 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
     $petStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.petstore.listPets');
     $petCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
         SourcePolicy::default()
-            ->withServer('https://petstore.staging.test')
+            ->withServer('https://198.51.100.11')
             ->withCredential('api_key', Credential::apiKey('petstore-key'))
             ->withHeader('X-Env', 'staging'),
     );
@@ -182,7 +181,7 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
     $payStep = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.payments.listCharges');
     $payCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
         SourcePolicy::default()
-            ->withServer('https://payments.staging.test')
+            ->withServer('https://198.51.100.12')
             ->withCredential('api_key', Credential::apiKey('payments-key')),
     );
     $outcome2 = $executor->execute($payStep, $payCtx, $doc, 'exec-1');
@@ -197,11 +196,11 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
         ->and($outcome3->isFailed())->toBeTrue()
         ->and($outcome3->failureCategory)->toBe('transport')
         ->and($outcome3->exception)->toBeInstanceOf(Throwable::class)
-        ->and((string) $capturedRequests[0]->getUri())->toBe('https://petstore.staging.test/pets')
+        ->and((string) $capturedRequests[0]->getUri())->toBe('https://198.51.100.11/pets')
         ->and($capturedRequests[0]->getHeaderLine('X-API-Key'))->toBe('petstore-key')
         ->and($capturedRequests[0]->getHeaderLine('X-Env'))->toBe('staging')
         ->and($capturedRequests[0]->getHeaderLine('traceparent'))->toBe('00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01')
-        ->and((string) $capturedRequests[1]->getUri())->toBe('https://payments.staging.test/charges')
+        ->and((string) $capturedRequests[1]->getUri())->toBe('https://198.51.100.12/charges')
         ->and($capturedRequests[1]->getHeaderLine('X-API-Key'))->toBe('payments-key')
         ->and($capturedRequests[1]->hasHeader('X-Env'))->toBeFalse()
         ->and($logs)->toContain('Executed HTTP operation.')
@@ -232,7 +231,7 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
     $openApi = [
         'openapi' => '3.0.3',
         'info' => ['title' => 'Orders', 'version' => '1.0'],
-        'servers' => [['url' => 'https://orders.test']],
+        'servers' => [['url' => 'https://198.51.100.13']],
         'paths' => [
             '/orders' => ['post' => ['operationId' => 'createOrder', 'responses' => ['201' => ['description' => 'created']]]],
         ],
@@ -246,8 +245,7 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
             HttpPolicy::default()
                 ->withStrictValidation(false)
                 ->withIdempotency(IdempotencyPolicy::enabled('X-Order-Idemp')),
-        )
-        ->withRateLimiter(new OutboundRateLimiter());
+        );
 
     $doc = new ArazzoDocument(
         arazzo: '1.0.1',
@@ -309,8 +307,8 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
     ];
 
     $sources = Sources::make()
-        ->withDocument(new SourceDocument('lenientApi', SourceType::Openapi, 'https://lenient.test/openapi.json', $openApi('lenient.test', 'createLenient')))
-        ->withDocument(new SourceDocument('strictApi', SourceType::Openapi, 'https://strict.test/openapi.json', $openApi('strict.test', 'createStrict')));
+        ->withDocument(new SourceDocument('lenientApi', SourceType::Openapi, 'https://lenient.test/openapi.json', $openApi('198.51.100.14', 'createLenient')))
+        ->withDocument(new SourceDocument('strictApi', SourceType::Openapi, 'https://strict.test/openapi.json', $openApi('198.51.100.15', 'createStrict')));
 
     $policy = HttpPolicy::default()
         ->withStrictValidation(true)

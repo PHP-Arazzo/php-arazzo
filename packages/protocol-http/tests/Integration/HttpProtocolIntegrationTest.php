@@ -9,12 +9,11 @@ use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
-use Alama\Arazzo\Protocol\Http\Execution\OutboundRateLimiter;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\RateLimitPolicy;
@@ -59,7 +58,7 @@ function httpIntegrationOpenApiSource(): SourceDocument
         content: [
             'openapi' => '3.0.3',
             'info' => ['title' => 'Shop API', 'version' => '1.0.0'],
-            'servers' => [['url' => 'https://shop.test/v1']],
+            'servers' => [['url' => 'https://198.51.100.20/v1']],
             'paths' => [
                 '/tenants/{tenantId}/orders' => [
                     'post' => [
@@ -164,7 +163,8 @@ it('executes OpenAPI schema-driven parameter placement, idempotency injection, a
     $sources = Sources::make()->withDocument(httpIntegrationOpenApiSource());
 
     $strictExecutor = HttpProtocol::make($client, $factory, $sources)
-        ->executor(strictValidation: true, idempotencyInjector: new IdempotencyKeyInjector(true, 'Idempotency-Key'));
+        ->withPolicy(HttpPolicy::default()->withIdempotency(IdempotencyPolicy::enabled('Idempotency-Key')))
+        ->executor(strictValidation: true);
 
     $strictExecutor->preflight($step, $arazzoDoc);
     $okOutcome = $strictExecutor->execute($step, $context, $arazzoDoc, 'exec-shop-1');
@@ -172,7 +172,7 @@ it('executes OpenAPI schema-driven parameter placement, idempotency injection, a
     expect($okOutcome->isFailed())->toBeFalse()
         ->and($okOutcome->statusCode)->toBe(201)
         ->and($okOutcome->responseBody)->toBe(['orderId' => 'ord-101', 'total' => 300])
-        ->and((string) $client->requests[0]->getUri())->toBe('https://shop.test/v1/tenants/acme/orders?dryRun=false')
+        ->and((string) $client->requests[0]->getUri())->toBe('https://198.51.100.20/v1/tenants/acme/orders?dryRun=false')
         ->and($client->requests[0]->getHeaderLine('X-Trace'))->toBe('tr-acme')
         ->and($client->requests[0]->getHeaderLine('Cookie'))->toContain('session=sess-99')
         ->and($client->requests[0]->hasHeader('Idempotency-Key'))->toBeTrue()
@@ -211,7 +211,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
 
     // 1. Cross-origin redirect strips Authorization header on hopped request.
     $redirectClient = new HttpIntegrationClient([
-        new Response(302, ['Location' => 'https://cdn.other.test/final']),
+        new Response(302, ['Location' => 'https://203.0.113.20/final']),
         new Response(200, ['Content-Type' => 'application/json'], '{"ok":true}'),
     ]);
     $redirectExec = HttpProtocol::make($redirectClient, $factory, $sources)
@@ -226,7 +226,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
 
     // 2. HTTPS -> HTTP downgrade redirect is refused.
     $downgradeClient = new HttpIntegrationClient([
-        new Response(302, ['Location' => 'http://shop.test/insecure']),
+        new Response(302, ['Location' => 'http://198.51.100.20/insecure']),
     ]);
     $downgradeExec = HttpProtocol::make($downgradeClient, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withSafety(
@@ -237,11 +237,11 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
     expect($downgradeOutcome->isFailed())->toBeTrue()
         ->and($downgradeClient->requests)->toHaveCount(1);
 
-    // 3. SSRF NetworkPolicy denies shop.test when placed in deniedHosts with zero outbound requests.
+    // 3. SSRF NetworkPolicy denies 198.51.100.20 when placed in deniedHosts with zero outbound requests.
     $ssrfClient = new HttpIntegrationClient();
     $ssrfExec = HttpProtocol::make($ssrfClient, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withSafety(
-            OutboundSafetyPolicy::default()->withNetwork(new NetworkPolicy(deniedHosts: ['shop.test'])),
+            OutboundSafetyPolicy::default()->withNetwork(new NetworkPolicy(deniedHosts: ['198.51.100.20'])),
         ))
         ->executor();
     $ssrfOutcome = $ssrfExec->execute($step, $ctx, $doc, 'exec-ssrf');
@@ -269,7 +269,6 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
         ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withRateLimit(
             new RateLimitPolicy(requestsPerSecond: 0.01, burst: 1, failFast: true),
         ))
-        ->withRateLimiter(new OutboundRateLimiter())
         ->executor();
     $first = $rlExec->execute($step, $ctx, $doc, 'exec-rl-1');
     $second = $rlExec->execute($step, $ctx, $doc, 'exec-rl-2');

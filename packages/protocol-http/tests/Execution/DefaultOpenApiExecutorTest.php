@@ -11,6 +11,7 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
+use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceResolver;
 use cebe\openapi\Reader;
@@ -23,6 +24,17 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+
+function executorTestHostResolver(): HostResolver
+{
+    return new class() extends HostResolver
+    {
+        public function resolveIps(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    };
+}
 
 it('builds and sends an openapi request using the schema to route parameters', function () {
     $openapiJson = <<<'JSON'
@@ -65,11 +77,11 @@ it('builds and sends an openapi request using the schema to route parameters', f
         return new Request($method, $uri);
     });
 
-    $executor = new DefaultOpenApiExecutor(
+    $executor = (new DefaultOpenApiExecutor(
         $httpClient,
         $requestFactory,
         new NullLogger(),
-    );
+    ))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(
         auto: ['userId' => '42', 'limit' => '10', 'X-Auth' => 'token123'],
@@ -147,7 +159,7 @@ it('logs and falls back to the raw value when a parameter cannot be cast to its 
     $logger = Mockery::mock(LoggerInterface::class);
     $logger->shouldReceive('warning')->once()->with(Mockery::pattern("/^Failed to cast value to schema type 'integer'/"));
     $logger->shouldReceive('debug')->zeroOrMoreTimes();
-    $executor = new DefaultOpenApiExecutor($httpClient, $requestFactory, $logger);
+    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, $logger))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(auto: ['limit' => 'not-a-number']);
 
@@ -212,7 +224,7 @@ it('compiles an indexed expression into the request path', function () {
         return new Request($method, $uri);
     });
 
-    $executor = new DefaultOpenApiExecutor($httpClient, $requestFactory, new NullLogger());
+    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, new NullLogger()))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(auto: ['petId' => '1']);
 
@@ -297,7 +309,7 @@ it('handles cookies, request body, scalar/form body, schema casting types, and G
         return true;
     })->andReturn(new Response(201));
 
-    $executor = new DefaultOpenApiExecutor($guzzle, new HttpFactory());
+    $executor = (new DefaultOpenApiExecutor($guzzle, new HttpFactory()))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(
         auto: ['sid' => 'abc', 'ratio' => '1.5', 'active' => 'true', 'tags' => ['a'], 'extra' => 'raw', 'untyped' => 'keep'],
@@ -322,7 +334,7 @@ it('handles cookies, request body, scalar/form body, schema casting types, and G
         return true;
     })->andReturn(new Response(200));
 
-    $formExecutor = new DefaultOpenApiExecutor($psr18, new HttpFactory());
+    $formExecutor = (new DefaultOpenApiExecutor($psr18, new HttpFactory()))->withHostResolver(executorTestHostResolver());
     $formExecutor->execute($resolved, new OpenApiPayload(body: ['a' => '1'], bodyMediaType: 'application/x-www-form-urlencoded'));
 
     expect($capturedFormBody)->toBe('a=1');

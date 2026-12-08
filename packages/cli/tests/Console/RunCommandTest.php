@@ -29,7 +29,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 const PETSTORE_MINI = [
     'openapi' => '3.0.3',
     'info' => ['title' => 'Mini', 'version' => '1'],
-    'servers' => [['url' => 'https://mini.test']],
+    'servers' => [['url' => 'https://198.51.100.1']],
     'paths' => [
         '/ping' => [
             'get' => [
@@ -358,7 +358,7 @@ final class CliRecordingHttpClient implements ClientInterface
 const REAL_HTTP_OPENAPI = [
     'openapi' => '3.0.3',
     'info' => ['title' => 'Pet API', 'version' => '1'],
-    'servers' => [['url' => 'https://mini.test']],
+    'servers' => [['url' => 'https://198.51.100.1']],
     'paths' => [
         '/pets' => [
             'get' => [
@@ -501,7 +501,7 @@ it('sends the real request through the injected HTTP client (method, URL, path, 
     $request = $client->requests[0];
 
     expect($request->getMethod())->toBe('POST')
-        ->and((string) $request->getUri())->toBe('https://mini.test/pets/42?limit=10')
+        ->and((string) $request->getUri())->toBe('https://198.51.100.1/pets/42?limit=10')
         ->and($request->getHeaderLine('X-Trace'))->toBe('trace-1')
         ->and($request->getHeaderLine('Content-Type'))->toBe('application/json')
         ->and(json_decode((string) $request->getBody(), true))->toBe(['name' => 'Fido', 'age' => 3]);
@@ -555,7 +555,7 @@ it('exposes step outputs to downstream steps and workflow outputs', function ():
         ->and($tester->getDisplay())->toContain('✔ fetch')
         ->and($tester->getDisplay())->toContain('petId = 7')
         ->and($client->requests)->toHaveCount(2)
-        ->and((string) $client->requests[1]->getUri())->toBe('https://mini.test/pets/7');
+        ->and((string) $client->requests[1]->getUri())->toBe('https://198.51.100.1/pets/7');
 });
 
 it('fails the run and renders the violation when a response breaks its schema', function (): void {

@@ -86,7 +86,7 @@ function integrationOpenApiOperandsDoc(): SourceDocument
         content: [
             'openapi' => '3.0.3',
             'info' => ['title' => 'Operands API', 'version' => '1.0'],
-            'servers' => [['url' => 'https://rest.test']],
+            'servers' => [['url' => 'https://198.51.100.10']],
             'paths' => [
                 '/operands' => [
                     'get' => [
@@ -254,7 +254,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
             ->and($result->isSucceeded())->toBeTrue()
             ->and($result->outputs)->toBe(['finalTotal' => 15])
             ->and($client->requests)->toHaveCount(4)
-            ->and((string) $client->requests[0]->getUri())->toBe('https://rest.test/operands')
+            ->and((string) $client->requests[0]->getUri())->toBe('https://198.51.100.10/operands')
             ->and((string) $client->requests[1]->getUri())->toBe('http://localhost:8080/soap/calculator')
             ->and($client->bodies[1])->toContain('<a>4</a>')->toContain('<b>6</b>')
             ->and((string) $client->requests[2]->getUri())->toBe('https://rpc.test/twirp/demo.calculator.CalculatorService/Add')

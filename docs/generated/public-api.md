@@ -1250,11 +1250,10 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Protocol\Http`
 
 #### `HttpProtocol` class
-- `public function executor(?bool $strictValidation = null, ?IdempotencyKeyInjector $idempotencyInjector = null, ): OperationExecutorPluginInterface`
+- `public function executor(?bool $strictValidation = null, ): OperationExecutorPluginInterface`
 - `public function outputExtractor(): OutputExtractorInterface`
 - `public function withLogger(LoggerInterface $logger): self`
 - `public function withPolicy(HttpPolicy $policy): self`
-- `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
 - `public function withTracer(TracerInterface $tracer): self`
 - `public static function make(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?SourceResolverInterface $sources = null, ?ExpressionInterface $expression = null, ): self`
 
@@ -1272,6 +1271,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function redirectLimitExceeded(string $url, int $maxRedirects): self`
 - `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
 - `public static function schemeRefused(string $url, string $scheme): self`
+- `public static function unresolvableHost(string $host): self`
 
 #### `InvalidHttpPolicyException` class
 - `public static function emptyAllowedSchemes(): self`
@@ -1353,11 +1353,6 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withConnectTimeout(float $seconds): self`
 - `public function withMaxResponseBytes(int $maxResponseBytes): self`
 - `public static function default(): self`
-
-### `Alama\Arazzo\Protocol\Http\Resolver`
-
-#### `OpenApiOperationHandle` class
-- `public function __construct(ResolvedOperation $operation, public readonly OpenApi $openApi, public readonly Operation $cebeOperation)`
 
 ## protocol-rpc
 

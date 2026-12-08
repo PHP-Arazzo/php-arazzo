@@ -64,7 +64,11 @@ final readonly class NetworkPolicy
     public function allowsHost(string $host): bool
     {
         $normalized = IpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '') {
+        if ($normalized === '' || IpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
+            return false;
+        }
+
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isLocalhost($normalized)) {
             return false;
         }
 

@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Protocol\Http\Execution;
 use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 
 /**
- * Concrete DNS host resolver used by {@see OutboundSafetyGuard} to verify
+ * Concrete DNS and OS host resolver used by {@see OutboundSafetyGuard} to verify
  * resolved IP addresses against {@see NetworkPolicy}.
  *
  * Intentionally non-final so test suites can substitute deterministic resolvers
@@ -18,8 +18,10 @@ use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 class HostResolver
 {
     /**
-     * Resolves A and AAAA DNS records for a hostname.
-     * Returns an empty list on lookup miss (fail-open contract).
+     * Resolves A/AAAA DNS records and OS hosts entries for a hostname.
+     * Returns an empty list on lookup miss or for IP literals (fail-open
+     * contract: an unresolvable host is not an SSRF vector, so it must not
+     * fail-closed and block legitimate local/test usage).
      *
      * @return list<string>
      */
@@ -30,7 +32,38 @@ class HostResolver
             return [];
         }
 
-        $records = @dns_get_record($normalized, DNS_A | DNS_AAAA);
+        $ips = self::extractRecordIps($this->queryDnsRecords($normalized));
+        $osHosts = $this->queryOsHosts($normalized);
+
+        if (is_array($osHosts)) {
+            $ips = self::mergeUniqueIps($ips, $osHosts);
+        }
+
+        return $ips;
+    }
+
+    /**
+     * @return list<array<mixed>>|false
+     */
+    protected function queryDnsRecords(string $host): array|false
+    {
+        return @dns_get_record($host, DNS_A | DNS_AAAA);
+    }
+
+    /**
+     * @return list<string>|false
+     */
+    protected function queryOsHosts(string $host): array|false
+    {
+        return @gethostbynamel($host);
+    }
+
+    /**
+     * @param  list<array<mixed>>|false  $records
+     * @return list<string>
+     */
+    private static function extractRecordIps(array|false $records): array
+    {
         if (!is_array($records)) {
             return [];
         }
@@ -44,5 +77,21 @@ class HostResolver
         }
 
         return $ips;
+    }
+
+    /**
+     * @param  list<string>  $existing
+     * @param  list<string>  $candidates
+     * @return list<string>
+     */
+    private static function mergeUniqueIps(array $existing, array $candidates): array
+    {
+        foreach ($candidates as $ip) {
+            if ($ip !== '' && !in_array($ip, $existing, true)) {
+                $existing[] = $ip;
+            }
+        }
+
+        return $existing;
     }
 }
