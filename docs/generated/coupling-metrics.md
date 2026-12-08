@@ -31,9 +31,9 @@ targets. Regenerated before every commit.
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
 | `(core root)` | 3 | 328 | 1 | 8 | 0.89 |  |
 | `document:Parser` | 31 | 2451 | 4 | 2 | 0.33 |  |
-| `document:Plugins` | 55 | 3399 | 1 | 7 | 0.88 |  |
+| `document:Plugins` | 55 | 3458 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
-| `document:Validator` | 6 | 784 | 2 | 6 | 0.75 |  |
+| `document:Validator` | 8 | 1146 | 2 | 6 | 0.75 |  |
 | `(document root)` | 3 | 158 | 2 | 6 | 0.75 |  |
 | `engine:Data` | 2 | 97 | 1 | 3 | 0.75 |  |
 | `engine:Enum` | 1 | 16 | 1 | 0 | 0.00 |  |
@@ -93,14 +93,14 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 15 | 915 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 360 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1934**
+Total cross-module edges: **1935**
 
 ## Most entangled module pairs
 
 | From → To | References |
 |---|---:|
 | `document:Plugins` → `contracts:Validation` | 113 |
-| `document:Plugins` → `contracts:Spec` | 106 |
+| `document:Plugins` → `contracts:Spec` | 108 |
 | `document:Parser` → `contracts:Spec` | 58 |
 | `document:Plugins` → `contracts:Attributes` | 55 |
 | `document:Plugins` → `contracts:Interfaces` | 55 |

@@ -22,7 +22,7 @@ flowchart LR
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2482 LOC</small>"]:::supportingDomain
-        S_document_Validator["document:Validator<br/><small>790 LOC</small>"]:::supportingDomain
+        S_document_Validator["document:Validator<br/><small>1154 LOC</small>"]:::supportingDomain
         S_protocol_http_Resolver["protocol-http:Resolver<br/><small>614 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>136 LOC</small>"]:::supportingDomain
         S_sources_Resolver["sources:Resolver<br/><small>930 LOC</small>"]:::supportingDomain
@@ -47,7 +47,7 @@ flowchart LR
         S_contracts_Observability["contracts:Observability<br/><small>108 LOC</small>"]:::unknownDomain
         S_contracts_Policy["contracts:Policy<br/><small>305 LOC</small>"]:::unknownDomain
         S_contracts_Validation["contracts:Validation<br/><small>504 LOC</small>"]:::unknownDomain
-        S_document_Plugins["document:Plugins<br/><small>3454 LOC</small>"]:::unknownDomain
+        S_document_Plugins["document:Plugins<br/><small>3513 LOC</small>"]:::unknownDomain
         S_document_Registries["document:Registries<br/><small>97 LOC</small>"]:::unknownDomain
         S_engine_Data["engine:Data<br/><small>99 LOC</small>"]:::unknownDomain
         S_engine_Enum["engine:Enum<br/><small>17 LOC</small>"]:::unknownDomain
@@ -104,10 +104,10 @@ flowchart LR
 
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
-| Core domain | 1 | 3,037 | 0 | 7% |
-| Supporting | 8 | 6,821 | 0 | 15% |
+| Core domain | 1 | 3,037 | 0 | 6% |
+| Supporting | 8 | 7,185 | 0 | 15% |
 | Generic subdomain | 5 | 1,983 | 0 | 4% |
-| Unclassified | 60 | 34,722 | 0 | 75% |
+| Unclassified | 60 | 34,781 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`
