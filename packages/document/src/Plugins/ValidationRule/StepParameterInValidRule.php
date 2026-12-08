@@ -47,6 +47,10 @@ final class StepParameterInValidRule implements ValidationRuleInterface
         $isConformance = $this->conformance || $symbols->conformance;
 
         foreach ($doc->workflows as $wi => $w) {
+            // Workflow-level parameters (Arazzo 1.1)
+            foreach ($w->parameters as $pi => $p) {
+                $this->checkParameter($p, $doc, $errors, "/workflows/{$wi}/parameters/{$pi}/in", $isConformance);
+            }
             foreach ($w->steps as $si => $s) {
                 foreach ($s->io->parameters as $pi => $p) {
                     $this->checkParameter($p, $doc, $errors, "/workflows/{$wi}/steps/{$si}/parameters/{$pi}/in", $isConformance);

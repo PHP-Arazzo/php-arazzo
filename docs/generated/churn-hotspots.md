@@ -14,22 +14,22 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Interfaces", "document:Parser", "contracts:Interfaces", "engine:Execution", "expression:Data"]
     y-axis "Touches" 0 --> 80
-    bar [61, 59, 40, 35, 35, 34, 27, 24, 22, 20, 20, 20]
+    bar [61, 59, 40, 36, 35, 34, 27, 24, 23, 20, 20, 20]
 ```
 
-Analyzed 807 total file-touches across 74 modules.
+Analyzed 811 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 61 | 8% | 1,411 | 43.2 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
-| `contracts:Spec` | 35 | 4% | 3,037 | 11.5 |
+| `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
-| `document:Parser` | 22 | 3% | 2,482 | 8.9 |
+| `document:Parser` | 23 | 3% | 2,475 | 9.3 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
@@ -41,7 +41,7 @@ Analyzed 807 total file-touches across 74 modules.
 | `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-http:Resolver` | 13 | 2% | 614 | 21.2 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
-| `document:Plugins` | 11 | 1% | 3,513 | 3.1 |
+| `document:Plugins` | 12 | 1% | 3,541 | 3.4 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
@@ -59,13 +59,13 @@ Analyzed 807 total file-touches across 74 modules.
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
 | `contracts:Dependency` | 6 | 1% | 490 | 12.2 |
+| `contracts:Support` | 6 | 1% | 182 | 33 |
 | `expression:Ast` | 6 | 1% | 355 | 16.9 |
 | `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Composition` | 5 | 1% | 319 | 15.7 |
-| `contracts:Support` | 5 | 1% | 185 | 27 |
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
 | `protocol-http:Exceptions` | 5 | 1% | 318 | 15.7 |
 | `protocol-http:Policy` | 5 | 1% | 681 | 7.3 |

@@ -16,7 +16,7 @@ use Alama\Arazzo\Contracts\Validation\SymbolTable;
 #[AsValidationRulePlugin]
 final class DocUnknownFieldRule implements ValidationRuleInterface
 {
-    private const array KNOWN = ['arazzo', 'info', 'sourceDescriptions', 'workflows', 'components', '$self'];
+    private const array KNOWN = ['arazzo', 'info', 'sourceDescriptions', 'workflows', 'components'];
 
     public function __construct(public readonly bool $strict = true) {}
 
@@ -30,6 +30,10 @@ final class DocUnknownFieldRule implements ValidationRuleInterface
             // strings so a numeric top-level field is reported instead of skipped.
             $k = (string) $rawKey;
             if (in_array($k, self::KNOWN, true) || str_starts_with($k, 'x-')) {
+                continue;
+            }
+            // $self is only valid on Arazzo 1.1.0+
+            if ($k === '$self' && str_starts_with($doc->arazzo, '1.1')) {
                 continue;
             }
             $msg = "Unknown top-level field '{$k}'.";

@@ -21,6 +21,8 @@ final class ActionReusableRefResolvesRule implements ValidationRuleInterface
     {
         foreach ($doc->workflows as $wi => $w) {
             $this->checkList($w->parameters->all(), 'parameters', $symbols, $errors, "/workflows/{$wi}/parameters");
+            $this->checkList($w->successActions->all(), 'successActions', $symbols, $errors, "/workflows/{$wi}/successActions");
+            $this->checkList($w->failureActions->all(), 'failureActions', $symbols, $errors, "/workflows/{$wi}/failureActions");
 
             foreach ($w->steps as $si => $s) {
                 $this->checkList($s->io->parameters, 'parameters', $symbols, $errors, "/workflows/{$wi}/steps/{$si}/parameters");
