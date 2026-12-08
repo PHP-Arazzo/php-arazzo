@@ -11,7 +11,7 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1388 | 0 | 20 | 1.00 |  |
+| `cli:Console` | 15 | 1459 | 0 | 21 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
@@ -89,11 +89,11 @@ targets. Regenerated before every commit.
 | `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
 | `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
-| `sources:Policy` | 1 | 124 | 3 | 1 | 0.25 |  |
+| `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
 | `sources:Resolver` | 15 | 938 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 357 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1960**
+Total cross-module edges: **1961**
 
 ## Most entangled module pairs
 
