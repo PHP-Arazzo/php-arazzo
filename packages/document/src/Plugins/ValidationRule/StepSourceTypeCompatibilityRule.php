@@ -144,7 +144,6 @@ final class StepSourceTypeCompatibilityRule implements ValidationRuleInterface
     /**
      * Extract source names referenced by operationId/operationPath.
      *
-     * @param  StepTarget $target
      * @return list<string>
      */
     private function httpSources(StepTarget $target): array
