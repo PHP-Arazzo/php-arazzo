@@ -14,14 +14,14 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [65, 59, 40, 36, 35, 34, 27, 27, 24, 24, 22, 21]
+    bar [66, 59, 40, 36, 35, 34, 27, 27, 24, 24, 23, 21]
 ```
 
-Analyzed 842 total file-touches across 74 modules.
+Analyzed 846 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 65 | 8% | 1,474 | 44.1 |
+| `cli:Console` | 66 | 8% | 1,474 | 44.8 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
 | `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
@@ -31,7 +31,7 @@ Analyzed 842 total file-touches across 74 modules.
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
-| `protocol-http:Execution` | 22 | 3% | 2,798 | 7.9 |
+| `protocol-http:Execution` | 23 | 3% | 2,803 | 8.2 |
 | `sources:Resolver` | 21 | 2% | 953 | 22 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
@@ -59,10 +59,10 @@ Analyzed 842 total file-touches across 74 modules.
 | `contracts:Dependency` | 7 | 1% | 501 | 14 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
+| `protocol-http:Exceptions` | 7 | 1% | 343 | 20.4 |
+| `protocol-http:Policy` | 7 | 1% | 708 | 9.9 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
 | `expression:Ast` | 6 | 1% | 355 | 16.9 |
-| `protocol-http:Exceptions` | 6 | 1% | 327 | 18.3 |
-| `protocol-http:Policy` | 6 | 1% | 685 | 8.8 |
 | `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |

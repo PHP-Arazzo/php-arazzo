@@ -446,7 +446,7 @@ it('executes a workflow end-to-end', function () {
     $step = StepFactory::http(
         stepId: 'create-ride',
         description: 'Creates a ride',
-        flow: new StepFlow(),
+        flow: new StepFlow(timeout: 5000),
         io: new StepIo(
             parameters: [
                 new Parameter('customerId', ParameterIn::Query, new SpecExpression('{$inputs.customerId}')),

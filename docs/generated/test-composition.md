@@ -117,15 +117,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Protocol-http — 21 test files
-    "Module-scoped": 19
+    title Protocol-http — 22 test files
+    "Module-scoped": 20
     "Architecture": 1
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 19 | 90% |
+| Module-scoped | 20 | 91% |
 | Architecture | 1 | 5% |
 | Root | 1 | 5% |
 

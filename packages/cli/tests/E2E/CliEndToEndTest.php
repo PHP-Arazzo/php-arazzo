@@ -111,10 +111,12 @@ function cliE2eCreateFixtures(): string
             summary: REST -> SOAP -> AsyncAPI
             steps:
               - stepId: fetchSeed
+                timeout: 5000
                 operationId: "$sourceDescriptions.rest.getSeed"
                 successCriteria: [{ condition: "$statusCode == 200" }]
                 outputs: { a: "$response.body#/a", b: "$response.body#/b" }
               - stepId: computeSoap
+                timeout: 5000
                 operationName: "$sourceDescriptions.soap.Add"
                 parameters:
                   - { name: a, in: body, value: "$steps.fetchSeed.outputs.a" }
@@ -126,6 +128,7 @@ function cliE2eCreateFixtures(): string
                     selector: "//*[local-name()='result']/text()"
                     type: xpath
               - stepId: notifyAudit
+                timeout: 5000
                 action: send
                 channelPath: "$sourceDescriptions.events#/channels/audit"
                 dependsOn: [computeSoap]
@@ -257,10 +260,12 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
               - workflowId: fullRun
                 steps:
                   - stepId: restSeed
+                    timeout: 5000
                     operationId: "\$sourceDescriptions.rest.getSeed"
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                     outputs: { a: "\$response.body#/a", b: "\$response.body#/b" }
                   - stepId: soapSum
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters:
                       - { name: a, value: "\$steps.restSeed.outputs.a" }
@@ -272,6 +277,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
                         selector: "//*[local-name()='result']/text()"
                         type: xpath
                   - stepId: rpcFinal
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
@@ -282,6 +288,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
                     outputs:
                       total: "\$response.body#/result"
                   - stepId: asyncNotify
+                    timeout: 5000
                     action: send
                     channelPath: https://broker.test/done
                     dependsOn: [rpcFinal]
@@ -400,6 +407,7 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
                     username: { type: string }
                 steps:
                   - stepId: greet
+                    timeout: 5000
                     operationPath: "{$sourceDescriptions.api.url}#/paths/~1greet/get"
                     parameters:
                       - { name: username, in: query, value: "$inputs.username" }
@@ -415,6 +423,7 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
               - workflowId: wf
                 steps:
                   - stepId: s1
+                    timeout: 5000
                     operationId: api.op
             YAML);
 

@@ -31,6 +31,7 @@
                 "steps": [
                     {
                         "stepId": "createRide",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1rides/post",
                         "requestBody": {
                             "contentType": "application/json",
@@ -49,6 +50,7 @@
                     },
                     {
                         "stepId": "getRide",
+                        "timeout": 5000,
                         "dependsOn": [
                             "createRide"
                         ],

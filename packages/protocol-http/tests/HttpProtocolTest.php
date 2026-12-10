@@ -22,6 +22,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -170,18 +171,20 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
     );
 
     $petStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.petstore.listPets');
-    $petCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
+    $petCtx = ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(
         SourcePolicy::default()
             ->withServer('https://198.51.100.11')
+            ->withTimeoutSeconds(5.0)
             ->withCredential('api_key', Credential::apiKey('petstore-key'))
             ->withHeader('X-Env', 'staging'),
     );
     $outcome1 = $executor->execute($petStep, $petCtx, $doc, 'exec-1');
 
     $payStep = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.payments.listCharges');
-    $payCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
+    $payCtx = ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(
         SourcePolicy::default()
             ->withServer('https://198.51.100.12')
+            ->withTimeoutSeconds(5.0)
             ->withCredential('api_key', Credential::apiKey('payments-key')),
     );
     $outcome2 = $executor->execute($payStep, $payCtx, $doc, 'exec-1');
@@ -257,7 +260,7 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
     );
 
     $step = StepFactory::http('create', null, new StepFlow(), new StepIo(), operationId: 'createOrder');
-    $outcome = $http->executor()->execute($step, new WorkflowContext('wf'), $doc, 'exec-1');
+    $outcome = $http->executor()->execute($step, ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1');
 
     expect($outcome->statusCode)->toBe(201)
         ->and($captured)->toHaveCount(1)
@@ -336,13 +339,23 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
     );
 
     $lenientStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.lenientApi.createLenient');
-    $lenientOutcome = $executor->execute($lenientStep, new WorkflowContext('wf'), $doc, 'exec-1');
+    $lenientOutcome = $executor->execute($lenientStep, (new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1');
 
     expect($lenientOutcome->statusCode)->toBe(200)
         ->and($captured[0]->hasHeader('X-Lenient-Idemp'))->toBeTrue();
 
     $strictStep = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.strictApi.createStrict');
-    expect(fn () => $executor->execute($strictStep, new WorkflowContext('wf'), $doc, 'exec-1'))
+    expect(fn () => $executor->execute($strictStep, (new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1'))
         ->toThrow(SchemaValidationException::class)
         ->and($captured[1]->hasHeader('X-Lenient-Idemp'))->toBeFalse();
+});
+
+it('creates the default Guzzle client with finite connect and total timeouts', function (): void {
+    $protocol = HttpProtocol::make();
+    $property = new ReflectionProperty($protocol, 'httpClient');
+    $property->setAccessible(true);
+    $client = $property->getValue($protocol);
+
+    expect($client->getConfig('connect_timeout'))->toBe(TransferPolicy::DEFAULT_CONNECT_TIMEOUT)
+        ->and($client->getConfig('timeout'))->toBe(TransferPolicy::DEFAULT_TOTAL_TIMEOUT);
 });
