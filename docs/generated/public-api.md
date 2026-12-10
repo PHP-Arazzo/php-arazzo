@@ -1268,6 +1268,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function getErrorCode(): string`
 - `public static function deniedHost(string $url, string $host, string $reason): self`
 - `public static function downgradeRefused(string $fromUrl, string $toUrl): self`
+- `public static function nonGuzzleCannotEnforceTimeout(string $url): self`
 - `public static function redirectLimitExceeded(string $url, int $maxRedirects): self`
 - `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
 - `public static function schemeRefused(string $url, string $scheme): self`
@@ -1282,6 +1283,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function nestedSourceOverrides(string $sourceName): self`
 - `public static function nonPositiveLimit(string $field, int|float $value): self`
 - `public static function nonPositiveRequestsPerSecond(float $value): self`
+- `public static function totalBelowConnectTimeout(float $totalTimeout, float $connectTimeout): self`
 
 ### `Alama\Arazzo\Protocol\Http\Plugins\Protocol`
 
@@ -1348,10 +1350,11 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function default(): self`
 
 #### `TransferPolicy` class
-- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT)`
+- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $totalTimeout = self::DEFAULT_TOTAL_TIMEOUT)`
 - `public function exceedsResponseCap(int $byteCount): bool`
 - `public function withConnectTimeout(float $seconds): self`
 - `public function withMaxResponseBytes(int $maxResponseBytes): self`
+- `public function withTotalTimeout(float $seconds): self`
 - `public static function default(): self`
 
 ## protocol-rpc

@@ -224,7 +224,7 @@ protocol-http-root,contracts-Interfaces,4
 protocol-http-root,contracts-Observability,1
 protocol-http-root,expression-root,1
 protocol-http-root,protocol-http-Execution,8
-protocol-http-root,protocol-http-Policy,1
+protocol-http-root,protocol-http-Policy,2
 protocol-http-root,protocol-http-Resolver,1
 protocol-http-root,sources-root,2
 protocol-rpc-Exceptions,engine-Exceptions,3

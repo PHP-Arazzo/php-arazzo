@@ -66,10 +66,10 @@ flowchart LR
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>303 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
-        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>327 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2798 LOC</small>"]:::unknownDomain
+        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>343 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>2803 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>70 LOC</small>"]:::unknownDomain
-        S_protocol_http_Policy["protocol-http:Policy<br/><small>685 LOC</small>"]:::unknownDomain
+        S_protocol_http_Policy["protocol-http:Policy<br/><small>708 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>378 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>697 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,034 | 0 | 6% |
 | Supporting | 8 | 7,266 | 0 | 15% |
 | Generic subdomain | 5 | 1,980 | 0 | 4% |
-| Unclassified | 60 | 35,368 | 0 | 74% |
+| Unclassified | 60 | 35,412 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Execution;
 
+use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
 use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Http\Execution\SafeHttpDispatcher;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use Mockery;
 use Psr\Http\Client\ClientInterface;
 
@@ -135,7 +138,91 @@ it('dispatches non-Guzzle PSR-18 clients via sendRequest after validating resolv
     $response = $dispatcher->dispatch(
         new Request('GET', 'https://api.example.com/items'),
         OutboundSafetyPolicy::default(),
+        5.0,
     );
 
     expect($response->getStatusCode())->toBe(200);
+});
+
+it('applies the default total timeout when the step omits timeoutSeconds', function (): void {
+    $capturedOptions = [];
+    $guzzle = Mockery::mock(Client::class);
+    $guzzle->shouldReceive('request')->once()->withArgs(function (string $method, string $uri, array $options) use (&$capturedOptions): bool {
+        $capturedOptions[] = $options;
+
+        return $method === 'GET' && $uri === 'https://api.example.com/items';
+    })->andReturn(new Response(200, [], '{"ok":true}'));
+
+    $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
+    $dispatcher = new SafeHttpDispatcher($guzzle, new OutboundSafetyGuard($resolver));
+
+    $response = $dispatcher->dispatch(
+        new Request('GET', 'https://api.example.com/items'),
+        OutboundSafetyPolicy::default(),
+    );
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($capturedOptions[0]['timeout'])->toBe(TransferPolicy::DEFAULT_TOTAL_TIMEOUT)
+        ->and($capturedOptions[0]['connect_timeout'])->toBe(TransferPolicy::DEFAULT_CONNECT_TIMEOUT);
+});
+
+it('applies an explicit timeoutSeconds over the default total timeout', function (): void {
+    $capturedOptions = [];
+    $guzzle = Mockery::mock(Client::class);
+    $guzzle->shouldReceive('request')->once()->withArgs(function (string $method, string $uri, array $options) use (&$capturedOptions): bool {
+        $capturedOptions[] = $options;
+
+        return $method === 'GET' && $uri === 'https://api.example.com/items';
+    })->andReturn(new Response(200, [], '{"ok":true}'));
+
+    $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
+    $dispatcher = new SafeHttpDispatcher($guzzle, new OutboundSafetyGuard($resolver));
+
+    $response = $dispatcher->dispatch(
+        new Request('GET', 'https://api.example.com/items'),
+        OutboundSafetyPolicy::default(),
+        5.0,
+    );
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($capturedOptions[0]['timeout'])->toBe(5.0)
+        ->and($capturedOptions[0]['connect_timeout'])->toBe(TransferPolicy::DEFAULT_CONNECT_TIMEOUT);
+});
+
+it('rejects non-Guzzle PSR-18 clients when no timeout is set', function (): void {
+    $psrClient = Mockery::mock(ClientInterface::class);
+    $psrClient->shouldNotReceive('sendRequest');
+
+    $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
+    $dispatcher = new SafeHttpDispatcher($psrClient, new OutboundSafetyGuard($resolver));
+
+    try {
+        $dispatcher->dispatch(
+            new Request('GET', 'https://api.example.com/items'),
+            OutboundSafetyPolicy::default(),
+        );
+        test()->fail('Expected HttpPolicyViolationException');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe('transport.non_guzzle_timeout_unsupported');
+    }
+});
+
+it('enforces the response size cap for non-Guzzle PSR-18 clients without buffering the full stream', function (): void {
+    $stream = Utils::streamFor(str_repeat('a', 512));
+    $psrClient = Mockery::mock(ClientInterface::class);
+    $psrClient->shouldReceive('sendRequest')->once()->andReturn(new Response(200, [], $stream));
+
+    $dispatcher = new SafeHttpDispatcher($psrClient, new OutboundSafetyGuard(pinningResolver([])));
+    $policy = OutboundSafetyPolicy::default()->withTransfer(new TransferPolicy(maxResponseBytes: 64));
+
+    try {
+        $dispatcher->dispatch(
+            new Request('GET', 'https://93.184.216.34/items'),
+            $policy,
+            5.0,
+        );
+        test()->fail('Expected HttpPolicyViolationException');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe('transport.response_too_large');
+    }
 });

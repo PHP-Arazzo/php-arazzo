@@ -20,6 +20,7 @@
                 "steps": [
                     {
                         "stepId": "primary",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1primary/get",
                         "successCriteria": [
                             {
@@ -36,6 +37,7 @@
                     },
                     {
                         "stepId": "fallback",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1fallback/get",
                         "successCriteria": [
                             {

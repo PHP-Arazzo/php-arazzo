@@ -37,6 +37,7 @@
                 "steps": [
                     {
                         "stepId": "search",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1rides/get",
                         "parameters": [
                             {
