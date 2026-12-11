@@ -1,14 +1,12 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-10T22:33:36+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-11T23:22:49+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
-## Act — since last digest (3)
+## Act — since last digest (0)
 
-- `2026-12-10` [v3.2: move some path parameter constraints outside a schema-dependent conditional](https://github.com/OAI/OpenAPI-Specification/pull/5622) — `OAI/OpenAPI-Specification` · `pr.state_changed` · state `open` → `merged`
-- `2026-12-10` [v3.3: move some path parameter constraints outside a schema-dependent conditional](https://github.com/OAI/OpenAPI-Specification/pull/5621) — `OAI/OpenAPI-Specification` · `pr.state_changed` · state `open` → `merged`
-- `2026-12-10` [v3.3: as per the specification, "security: 1.0.0" is the default for "features"](https://github.com/OAI/OpenAPI-Specification/pull/5597) — `OAI/OpenAPI-Specification` · `pr.state_changed` · state `open` → `merged`
+_No Act events since the last digest._
 
 ## Watchlist — tracked upstream items
 
@@ -31,19 +29,18 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 7 collapsed
+## Watch — 6 collapsed
 
 <details>
-<summary>7 topic-matched items — click to expand</summary>
+<summary>6 topic-matched items — click to expand</summary>
 
-- `2026-12-10` [fix(tests): use a valid step output expression in the payload replacement selector example](https://github.com/OAI/Arazzo-Specification/pull/669) — `OAI/Arazzo-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-10` [fix(tests): reference the declared source description name in the success criteria examples](https://github.com/OAI/Arazzo-Specification/pull/668) — `OAI/Arazzo-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-10` [feat(blog): add the post on running Arazzo workflows from the command line](https://github.com/usearazzo/website/commit/8cfe41adfed917afde4807ad539d51feb0d0bb95) — `usearazzo/website` · `entity.created` · entity.created · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-10` [Run Arazzo Workflows From the Command Line](https://usearazzo.com/blog/run-arazzo-workflows-from-the-command-line/) — `usearazzo/website.feed` · `entity.created` · entity.created · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-10` [add the learn site to the list of PRs to review](https://github.com/OAI/OpenAPI-Specification/pull/5623) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
-- `2026-12-10` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
-- `2026-12-10` [Merge pull request #164 from scop/docs/uint-source-label](https://github.com/OAI/spec.openapis.org/commit/8cb7683dcfecc1f20530fa7bbc2f5701f6d50e71) — `OAI/spec.openapis.org` · `entity.created` · entity.created
+- `2026-12-11` [feat(cli): qualify workflow selection and require nonempty test runs](https://github.com/strefethen/arazzo-cli/commit/d13596867fda7490da0f5ef08fa690373e97f0ab) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-11` [fix(execution): reject unsafe run options and protect workflow artifacts](https://github.com/strefethen/arazzo-cli/commit/716fb9e366780aeb88530306fd5bdfe2c6498288) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-11` [perf(runtime): avoid repeated scheduling scans and duplicate execution data](https://github.com/strefethen/arazzo-cli/commit/76be6673f9fdcb9a178a12300bf9e5fc22955a83) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-11` [fix(cli): reject line breaks at header name boundaries](https://github.com/strefethen/arazzo-cli/commit/e4091963fae3f044e67a6c6b0ef0fc2d2e68d798) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-11` [Fix 5612 defaultmapping v33](https://github.com/OAI/OpenAPI-Specification/pull/5625) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-11` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 5 bot PRs, 2 dependency/CI noise
+suppressed: 8 bot PRs, 1 dependency/CI noise

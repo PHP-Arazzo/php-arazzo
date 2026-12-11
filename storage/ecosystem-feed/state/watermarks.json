@@ -49,10 +49,10 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-10T17:27:13Z"
+                    "lastSeenUpdatedAt": "2026-12-11T17:50:32Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-10T20:51:39Z"
+                    "lastSeenUpdatedAt": "2026-12-11T18:17:39Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-10T22:33:02+00:00"
+                    "lastSeenUpdatedAt": "2026-12-11T23:22:17+00:00"
                 }
             }
         },
@@ -190,8 +190,8 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-10T12:30:32Z",
-                    "lastTag": "@redocly/respect-core@2.90.0"
+                    "lastSeenUpdatedAt": "2026-12-11T14:23:10Z",
+                    "lastTag": "@redocly/respect-core@2.91.0"
                 }
             }
         },
@@ -353,7 +353,7 @@
         "strefethen/arazzo-cli": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-07T21:58:11Z"
+                    "lastSeenUpdatedAt": "2026-12-11T23:14:25Z"
                 },
                 "issues": {
                     "lastSeenUpdatedAt": "2026-08-26T23:48:42Z"
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-09T15:04:52Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-09T23:22:02Z"
+                    "lastSeenUpdatedAt": "2026-12-11T23:22:24Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-09T15:13:27Z",
