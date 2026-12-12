@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-11T23:22:49+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-12T22:04:13+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -29,18 +29,14 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 6 collapsed
+## Watch — 2 collapsed
 
 <details>
-<summary>6 topic-matched items — click to expand</summary>
+<summary>2 topic-matched items — click to expand</summary>
 
-- `2026-12-11` [feat(cli): qualify workflow selection and require nonempty test runs](https://github.com/strefethen/arazzo-cli/commit/d13596867fda7490da0f5ef08fa690373e97f0ab) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
-- `2026-12-11` [fix(execution): reject unsafe run options and protect workflow artifacts](https://github.com/strefethen/arazzo-cli/commit/716fb9e366780aeb88530306fd5bdfe2c6498288) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
-- `2026-12-11` [perf(runtime): avoid repeated scheduling scans and duplicate execution data](https://github.com/strefethen/arazzo-cli/commit/76be6673f9fdcb9a178a12300bf9e5fc22955a83) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-11` [fix(cli): reject line breaks at header name boundaries](https://github.com/strefethen/arazzo-cli/commit/e4091963fae3f044e67a6c6b0ef0fc2d2e68d798) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-11` [Fix 5612 defaultmapping v33](https://github.com/OAI/OpenAPI-Specification/pull/5625) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
-- `2026-12-11` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-12` [Fix 5612 defaultmapping v33](https://github.com/OAI/OpenAPI-Specification/pull/5625) — `OAI/OpenAPI-Specification` · `pr.retargeted` · base `main` → `v3.3-dev`
+- `2026-12-12` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 8 bot PRs, 1 dependency/CI noise
+suppressed: 1 bot PR, 2 dependency/CI noise

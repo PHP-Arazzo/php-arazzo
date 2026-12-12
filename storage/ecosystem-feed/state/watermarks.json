@@ -49,10 +49,10 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-11T17:50:32Z"
+                    "lastSeenUpdatedAt": "2026-12-12T00:19:17Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-11T18:17:39Z"
+                    "lastSeenUpdatedAt": "2026-12-12T07:07:43Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-11T23:22:17+00:00"
+                    "lastSeenUpdatedAt": "2026-12-12T22:03:36+00:00"
                 }
             }
         },
@@ -172,7 +172,7 @@
                     "lastSeenUpdatedAt": "2026-12-10T17:35:50Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-10T19:38:59Z"
+                    "lastSeenUpdatedAt": "2026-12-12T06:49:26Z"
                 }
             }
         },
@@ -353,14 +353,14 @@
         "strefethen/arazzo-cli": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-11T23:14:25Z"
+                    "lastSeenUpdatedAt": "2026-12-12T08:09:04Z"
                 },
                 "issues": {
                     "lastSeenUpdatedAt": "2026-08-26T23:48:42Z"
                 },
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-07T20:07:42Z",
-                    "lastTag": "v0.12.0"
+                    "lastSeenUpdatedAt": "2026-12-12T08:15:51Z",
+                    "lastTag": "v0.13.0"
                 }
             }
         },
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-09T15:04:52Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-11T23:22:24Z"
+                    "lastSeenUpdatedAt": "2026-12-12T13:26:20Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-09T15:13:27Z",
