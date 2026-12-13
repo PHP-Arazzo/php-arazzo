@@ -40,7 +40,7 @@ flowchart LR
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
         S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
         S_contracts_Data["contracts:Data<br/><small>820 LOC</small>"]:::unknownDomain
-        S_contracts_Dependency["contracts:Dependency<br/><small>501 LOC</small>"]:::unknownDomain
+        S_contracts_Dependency["contracts:Dependency<br/><small>506 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
         S_contracts_Interfaces["contracts:Interfaces<br/><small>726 LOC</small>"]:::unknownDomain
@@ -53,9 +53,9 @@ flowchart LR
         S_engine_Enum["engine:Enum<br/><small>17 LOC</small>"]:::unknownDomain
         S_engine_Exceptions["engine:Exceptions<br/><small>258 LOC</small>"]:::unknownDomain
         S_engine_Execution["engine:Execution<br/><small>1374 LOC</small>"]:::unknownDomain
-        S_engine_Runtime["engine:Runtime<br/><small>2068 LOC</small>"]:::unknownDomain
+        S_engine_Runtime["engine:Runtime<br/><small>2079 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>362 LOC</small>"]:::unknownDomain
-        S_expression_Criteria["expression:Criteria<br/><small>2304 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>3159 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>115 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>54 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>163 LOC</small>"]:::unknownDomain
@@ -66,10 +66,10 @@ flowchart LR
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>303 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
-        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>363 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2835 LOC</small>"]:::unknownDomain
+        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>374 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>3133 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>70 LOC</small>"]:::unknownDomain
-        S_protocol_http_Policy["protocol-http:Policy<br/><small>719 LOC</small>"]:::unknownDomain
+        S_protocol_http_Policy["protocol-http:Policy<br/><small>748 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>232 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>378 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>697 LOC</small>"]:::unknownDomain
@@ -90,7 +90,7 @@ flowchart LR
         S_runner_Preflight["runner:Preflight<br/><small>256 LOC</small>"]:::unknownDomain
         S_runner_Registries["runner:Registries<br/><small>120 LOC</small>"]:::unknownDomain
         S_runner_Store["runner:Store<br/><small>138 LOC</small>"]:::unknownDomain
-        S_runner_Sync["runner:Sync<br/><small>1561 LOC</small>"]:::unknownDomain
+        S_runner_Sync["runner:Sync<br/><small>1564 LOC</small>"]:::unknownDomain
         S_sources_Exceptions["sources:Exceptions<br/><small>287 LOC</small>"]:::unknownDomain
         S_sources_Inspection["sources:Inspection<br/><small>195 LOC</small>"]:::unknownDomain
         S_sources_Normalizer["sources:Normalizer<br/><small>1363 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 8,042 | 0 | 16% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 36,149 | 0 | 73% |
+| Unclassified | 60 | 37,361 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

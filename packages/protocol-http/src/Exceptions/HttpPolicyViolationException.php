@@ -27,6 +27,8 @@ final class HttpPolicyViolationException extends EngineException
 
     public const string CODE_UNEXPECTED_REDIRECT = 'transport.unexpected_redirect';
 
+    public const string CODE_UNPINNED_DISPATCH = 'transport.unpinned_dispatch_unsupported';
+
     public static function redirectLimitExceeded(string $url, int $maxRedirects): self
     {
         return new self(
@@ -96,6 +98,15 @@ final class HttpPolicyViolationException extends EngineException
             "Outbound HTTP host '{$host}' could not be resolved to any IP address.",
             '/',
             self::CODE_DENIED_HOST,
+        );
+    }
+
+    public static function unpinnedDispatchRefused(string $url): self
+    {
+        return new self(
+            "Outbound HTTP request to '{$url}' was refused because the configured HTTP handler cannot enforce CURLOPT_RESOLVE IP pinning while private or link-local network blocking is active. Use a cURL-backed Guzzle handler or explicitly opt in via TransferPolicy::withAllowUnsafeClient(true).",
+            '/',
+            self::CODE_UNPINNED_DISPATCH,
         );
     }
 

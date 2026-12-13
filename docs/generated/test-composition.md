@@ -29,15 +29,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Expression — 58 test files
-    "Module-scoped": 51
+    title Expression — 59 test files
+    "Module-scoped": 52
     "Conformance": 4
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 51 | 88% |
+| Module-scoped | 52 | 88% |
 | Conformance | 4 | 7% |
 | Root | 3 | 5% |
 
@@ -161,48 +161,48 @@ pie showData
 
 ```mermaid
 pie showData
-    title Core — 45 test files
+    title Core — 46 test files
     "Module-scoped": 22
     "Feature": 9
     "Conformance": 4
     "Unit": 4
+    "Architecture": 3
     "Root": 3
-    "Architecture": 2
     "Property": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 49% |
+| Module-scoped | 22 | 48% |
 | Feature | 9 | 20% |
 | Conformance | 4 | 9% |
 | Unit | 4 | 9% |
+| Architecture | 3 | 7% |
 | Root | 3 | 7% |
-| Architecture | 2 | 4% |
 | Property | 1 | 2% |
 
 ## Core (integration) package
 
 ```mermaid
 pie showData
-    title Core (integration) — 45 test files
+    title Core (integration) — 46 test files
     "Module-scoped": 22
     "Feature": 9
     "Conformance": 4
     "Unit": 4
+    "Architecture": 3
     "Root": 3
-    "Architecture": 2
     "Property": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 22 | 49% |
+| Module-scoped | 22 | 48% |
 | Feature | 9 | 20% |
 | Conformance | 4 | 9% |
 | Unit | 4 | 9% |
+| Architecture | 3 | 7% |
 | Root | 3 | 7% |
-| Architecture | 2 | 4% |
 | Property | 1 | 2% |
 
 ## Laravel package

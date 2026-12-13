@@ -19,7 +19,7 @@ targets. Regenerated before every commit.
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
 | `contracts:Data` | 14 | 806 | 21 | 1 | 0.05 |  |
-| `contracts:Dependency` | 3 | 498 | 5 | 2 | 0.29 |  |
+| `contracts:Dependency` | 3 | 503 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
 | `contracts:Interfaces` | 23 | 703 | 39 | 7 | 0.15 |  |
@@ -39,26 +39,26 @@ targets. Regenerated before every commit.
 | `engine:Enum` | 1 | 16 | 1 | 0 | 0.00 |  |
 | `engine:Exceptions` | 8 | 250 | 10 | 1 | 0.09 |  |
 | `engine:Execution` | 12 | 1362 | 7 | 7 | 0.50 |  |
-| `engine:Runtime` | 21 | 2047 | 4 | 6 | 0.60 |  |
+| `engine:Runtime` | 21 | 2058 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 347 | 4 | 1 | 0.20 |  |
-| `expression:Criteria` | 32 | 2272 | 1 | 10 | 0.91 |  |
-| `expression:Data` | 3 | 112 | 5 | 4 | 0.44 |  |
+| `expression:Criteria` | 36 | 3123 | 1 | 12 | 0.92 |  |
+| `expression:Data` | 3 | 112 | 6 | 4 | 0.40 |  |
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
 | `expression:Internal` | 8 | 1053 | 4 | 10 | 0.71 |  |
-| `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
+| `expression:JsonPath` | 16 | 2194 | 3 | 3 | 0.50 |  |
 | `expression:Plugins` | 20 | 1742 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 398 | 2 | 5 | 0.71 |  |
 | `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
 | `(expression root)` | 9 | 1057 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
-| `protocol-http:Exceptions` | 6 | 357 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 18 | 2817 | 3 | 14 | 0.82 | ⚠ unstable hub |
+| `protocol-http:Exceptions` | 6 | 368 | 4 | 2 | 0.33 |  |
+| `protocol-http:Execution` | 19 | 3114 | 3 | 14 | 0.82 | ⚠ unstable hub |
 | `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
-| `protocol-http:Policy` | 7 | 712 | 5 | 3 | 0.38 |  |
+| `protocol-http:Policy` | 7 | 741 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 7 | 661 | 3 | 10 | 0.77 |  |
 | `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
 | `protocol-rpc:Exceptions` | 4 | 228 | 4 | 1 | 0.20 |  |
@@ -84,7 +84,7 @@ targets. Regenerated before every commit.
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
 | `runner:Registries` | 1 | 119 | 3 | 2 | 0.40 |  |
 | `runner:Store` | 2 | 136 | 2 | 3 | 0.60 |  |
-| `runner:Sync` | 8 | 1553 | 3 | 18 | 0.86 | ⚠ unstable hub |
+| `runner:Sync` | 8 | 1556 | 3 | 18 | 0.86 | ⚠ unstable hub |
 | `(runner root)` | 6 | 626 | 6 | 14 | 0.70 |  |
 | `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 194 | 1 | 5 | 0.83 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 18 | 1118 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1972**
+Total cross-module edges: **1982**
 
 ## Most entangled module pairs
 

@@ -9,7 +9,8 @@ use Alama\Arazzo\Protocol\Http\Execution\IpNetworkMatcher;
 
 /**
  * Immutable SSRF target-filtering value object governing allowed URI schemes,
- * host allow/deny lists, link-local/metadata blocking, and private-network blocking.
+ * host allow/deny lists, link-local/metadata blocking, private-network blocking,
+ * and opt-in fail-closed rejection of unresolvable hostnames.
  */
 final readonly class NetworkPolicy
 {
@@ -20,6 +21,8 @@ final readonly class NetworkPolicy
 
     public const bool DEFAULT_BLOCK_PRIVATE_NETWORKS = false;
 
+    public const bool DEFAULT_BLOCK_UNRESOLVABLE = false;
+
     /** @var list<string> */
     public array $allowedSchemes;
 
@@ -28,6 +31,12 @@ final readonly class NetworkPolicy
 
     /** @var list<string> */
     public array $deniedHosts;
+
+    /**
+     * When true, hostnames that resolve to zero IP addresses across DNS and OS
+     * host lookups are rejected fail-closed instead of failing open.
+     */
+    public bool $blockUnresolvable;
 
     /**
      * @param  list<string>  $allowedSchemes
@@ -49,6 +58,7 @@ final readonly class NetworkPolicy
         $this->allowedSchemes = $normalizedSchemes;
         $this->allowedHosts = self::normalizeValues($allowedHosts, asHost: true);
         $this->deniedHosts = self::normalizeValues($deniedHosts, asHost: true);
+        $this->blockUnresolvable = self::defaultBlockUnresolvable();
     }
 
     public static function default(): self
@@ -114,13 +124,13 @@ final readonly class NetworkPolicy
      */
     public function withAllowedSchemes(array $allowedSchemes): self
     {
-        return new self(
+        return (new self(
             allowedSchemes: $allowedSchemes,
             allowedHosts: $this->allowedHosts,
             deniedHosts: $this->deniedHosts,
             blockLinkLocal: $this->blockLinkLocal,
             blockPrivateNetworks: $this->blockPrivateNetworks,
-        );
+        ))->withBlockUnresolvable($this->blockUnresolvable);
     }
 
     /**
@@ -128,13 +138,13 @@ final readonly class NetworkPolicy
      */
     public function withAllowedHosts(array $allowedHosts): self
     {
-        return new self(
+        return (new self(
             allowedSchemes: $this->allowedSchemes,
             allowedHosts: $allowedHosts,
             deniedHosts: $this->deniedHosts,
             blockLinkLocal: $this->blockLinkLocal,
             blockPrivateNetworks: $this->blockPrivateNetworks,
-        );
+        ))->withBlockUnresolvable($this->blockUnresolvable);
     }
 
     /**
@@ -142,35 +152,54 @@ final readonly class NetworkPolicy
      */
     public function withDeniedHosts(array $deniedHosts): self
     {
-        return new self(
+        return (new self(
             allowedSchemes: $this->allowedSchemes,
             allowedHosts: $this->allowedHosts,
             deniedHosts: $deniedHosts,
             blockLinkLocal: $this->blockLinkLocal,
             blockPrivateNetworks: $this->blockPrivateNetworks,
-        );
+        ))->withBlockUnresolvable($this->blockUnresolvable);
     }
 
     public function withBlockLinkLocal(bool $blockLinkLocal = true): self
     {
-        return new self(
+        return (new self(
             allowedSchemes: $this->allowedSchemes,
             allowedHosts: $this->allowedHosts,
             deniedHosts: $this->deniedHosts,
             blockLinkLocal: $blockLinkLocal,
             blockPrivateNetworks: $this->blockPrivateNetworks,
-        );
+        ))->withBlockUnresolvable($this->blockUnresolvable);
     }
 
     public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self
     {
-        return new self(
+        return (new self(
             allowedSchemes: $this->allowedSchemes,
             allowedHosts: $this->allowedHosts,
             deniedHosts: $this->deniedHosts,
             blockLinkLocal: $this->blockLinkLocal,
             blockPrivateNetworks: $blockPrivateNetworks,
-        );
+        ))->withBlockUnresolvable($this->blockUnresolvable);
+    }
+
+    public function withBlockUnresolvable(bool $blockUnresolvable = true): self
+    {
+        if ($this->blockUnresolvable === $blockUnresolvable) {
+            return $this;
+        }
+
+        return clone $this;
+    }
+
+    private function __clone(): void
+    {
+        $this->blockUnresolvable = !$this->blockUnresolvable;
+    }
+
+    private static function defaultBlockUnresolvable(): bool
+    {
+        return self::DEFAULT_BLOCK_UNRESOLVABLE;
     }
 
     /**

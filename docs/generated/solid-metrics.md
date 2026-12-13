@@ -54,13 +54,13 @@ quadrantChart
     engine/Runtime: [0.6, 0.19]
     engine/_: [1, 0.5]
     expression/Ast: [0.2, 0]
-    expression/Criteria: [0.909, 0.125]
-    expression/Data: [0.444, 0]
+    expression/Criteria: [0.923, 0.111]
+    expression/Data: [0.4, 0]
     expression/Enum: [0, 0]
     expression/Exceptions: [0.333, 0]
     expression/Interfaces: [0.5, 1]
     expression/Internal: [0.714, 0]
-    expression/JsonPath: [0.6, 0.063]
+    expression/JsonPath: [0.5, 0.063]
     expression/Plugins: [1, 0]
     expression/Registries: [0.625, 0]
     expression/Support: [0.714, 0]
@@ -68,7 +68,7 @@ quadrantChart
     expression/_: [0.708, 0]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.824, 0.056]
+    protocol-http/Execution: [0.824, 0.053]
     protocol-http/Plugins: [1, 0]
     protocol-http/Policy: [0.375, 0]
     protocol-http/Resolver: [0.769, 0]
@@ -113,13 +113,13 @@ Concrete types over 300 LOC:
 | Class | Module | LOC |
 |---|---|---:|
 | `WorkflowExecutor` | `runner:Sync` | 575 |
-| `ExecutionContext` | `engine:Runtime` | 553 |
+| `ExecutionContext` | `engine:Runtime` | 564 |
 | `WorkflowContext` | `contracts:State` | 548 |
 | `ExecutionState` | `contracts:State` | 512 |
 | `StepExecutionWorker` | `runner:Async` | 387 |
 | `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
-| `WorkflowEngine` | `runner:Sync` | 315 |
+| `WorkflowEngine` | `runner:Sync` | 318 |
 
 ## Fat interfaces (ISP)
 

@@ -52,7 +52,19 @@ final readonly class OutboundSafetyGuard
             return [];
         }
 
+        return $this->assertResolvedIps($url, $host, $network);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function assertResolvedIps(string $url, string $host, NetworkPolicy $network): array
+    {
         $resolvedIps = $this->hostResolver->resolveIps($host);
+
+        if ($resolvedIps === [] && $network->blockUnresolvable) {
+            throw HttpPolicyViolationException::unresolvableHost($host);
+        }
 
         foreach ($resolvedIps as $resolvedIp) {
             if (!$network->allowsIp($resolvedIp)) {

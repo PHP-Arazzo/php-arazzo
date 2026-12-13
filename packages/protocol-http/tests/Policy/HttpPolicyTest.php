@@ -37,6 +37,7 @@ it('constructs HttpPolicy with pure DDD value-object defaults', function (): voi
         ->and($policy->safety->network->deniedHosts)->toBe([])
         ->and($policy->safety->network->blockLinkLocal)->toBeTrue()
         ->and($policy->safety->network->blockPrivateNetworks)->toBeFalse()
+        ->and($policy->safety->network->blockUnresolvable)->toBeFalse()
         ->and($policy->safety->transfer->maxResponseBytes)->toBe(10_485_760)
         ->and($policy->safety->transfer->connectTimeout)->toBe(10.0)
         ->and($policy->sourceOverrides)->toBe([]);
@@ -118,6 +119,18 @@ it('enforces NetworkPolicy domain predicates for schemes, host lists, link-local
         ->and($filtered->allowsHost('evil.example.com'))->toBeFalse()
         ->and($filtered->allowsHost('other.org'))->toBeFalse()
         ->and($filtered->allowsHost('127.0.0.1'))->toBeFalse();
+
+    // Strict fail-closed unresolvable host flag is immutable and preserved across with* chains
+    $strictUnresolvable = $default->withBlockUnresolvable(true);
+    expect($default->blockUnresolvable)->toBeFalse()
+        ->and($strictUnresolvable->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withBlockUnresolvable(true))->toBe($strictUnresolvable)
+        ->and($strictUnresolvable->withAllowedSchemes(['https'])->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withAllowedHosts(['api.example.com'])->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withDeniedHosts(['evil.example.com'])->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withBlockLinkLocal(false)->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withBlockPrivateNetworks(true)->blockUnresolvable)->toBeTrue()
+        ->and($strictUnresolvable->withBlockUnresolvable(false)->blockUnresolvable)->toBeFalse();
 });
 
 it('enforces TransferPolicy response byte cap predicate', function (): void {

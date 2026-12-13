@@ -290,6 +290,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -324,6 +325,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -344,6 +346,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -367,6 +370,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -387,6 +391,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -407,6 +412,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -430,6 +436,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -453,6 +460,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -474,6 +482,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -497,6 +506,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 
@@ -518,6 +528,7 @@ final class ExecutionContext
             maxWorkflowDepth: $this->maxWorkflowDepth,
             status: $this->status,
             workflows: $this->workflows,
+            skippedSteps: $this->skippedSteps,
         );
     }
 

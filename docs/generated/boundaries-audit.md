@@ -17,7 +17,7 @@ when a boundary consciously moves.
 | Vendor | core refs | laravel refs | Policy in core |
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
-| `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
+| `GuzzleHttp` | 22 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
 | `Psr` | 125 | 0 | allowed |
@@ -45,7 +45,7 @@ when a boundary consciously moves.
 | engine | `engine:Runtime` | `Psr` | 1 |
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
-| protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 6 |
+| protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 12 |
 | protocol-http | `protocol-http:Execution` | `Psr` | 30 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
@@ -77,7 +77,7 @@ when a boundary consciously moves.
 - `document:Validator` imports `JsonSchema\*` (9 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
-- `protocol-http:Execution` imports `GuzzleHttp\*` (6 refs)
+- `protocol-http:Execution` imports `GuzzleHttp\*` (12 refs)
 - `protocol-http:Execution` imports `cebe\*` (19 refs)
 - `protocol-http:Resolver` imports `cebe\*` (8 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
@@ -130,7 +130,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `CriterionResultCollection` | `contracts` | 3 | `CriteriaEvaluator` |
 | `expression` | `EmbeddedSegment` | `contracts` | 2 | `Expression` |
 | `expression` | `ErrorCollector` | `contracts` | 15 | `ActionOutputTargetExclusivityRule` |
-| `expression` | `EvaluationContext` | `contracts` | 9 | `BuiltInCriterionEvaluator` |
+| `expression` | `EvaluationContext` | `contracts` | 10 | `BuiltInCriterionEvaluator` |
 | `expression` | `ExpressionReference` | `contracts` | 14 | `ComponentRef` |
 | `expression` | `InterpolationPolicy` | `contracts` | 2 | `Expression` |
 | `expression` | `PluginDiscovery` | `contracts` | 3 | `CriterionEvaluatorRegistry` |

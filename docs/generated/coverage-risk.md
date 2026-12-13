@@ -48,17 +48,17 @@ quadrantChart
     engine/Execution: [0.5, 1]
     engine/Runtime: [0.6, 1]
     expression/Ast: [0.2, 0.8]
-    expression/Criteria: [0.909, 1]
-    expression/Data: [0.444, 1]
+    expression/Criteria: [0.923, 1]
+    expression/Data: [0.4, 1]
     expression/Enum: [0, 1]
     expression/Exceptions: [0.333, 1]
     expression/Interfaces: [0.5, 1]
     expression/Internal: [0.714, 0.125]
-    expression/JsonPath: [0.6, 1]
+    expression/JsonPath: [0.5, 1]
     expression/Plugins: [1, 1]
     expression/Registries: [0.625, 1]
     expression/Support: [0.714, 1]
-    expression/Xpath: [0.6, 0.75]
+    expression/Xpath: [0.6, 1]
     protocol-http/Enum: [0, 1]
     protocol-http/Exceptions: [0.333, 1]
     protocol-http/Execution: [0.824, 1]
@@ -108,12 +108,12 @@ quadrantChart
 | `contracts/Data` | 0.04 | 62 | 14 | 100% |
 | `contracts/Dependency` | 0.29 | 7 | 3 | 100% |
 | `contracts/Discovery` | 0.20 | 7 | 3 | 100% |
-| `contracts/Exceptions` | 0.05 | 37 | 12 | 100% |
+| `contracts/Exceptions` | 0.05 | 38 | 12 | 100% |
 | `contracts/Interfaces` | 0.15 | 96 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
-| `contracts/Policy` | 0.00 | 18 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 352 | 61 | 100% |
-| `contracts/State` | 0.11 | 110 | 4 | 100% |
+| `contracts/Policy` | 0.00 | 19 | 6 | 100% |
+| `contracts/Spec` | 0.04 | 353 | 61 | 100% |
+| `contracts/State` | 0.11 | 112 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 110 | 10 | 100% |
 | `document/Parser` | 0.33 | 70 | 34 | 100% |
@@ -126,20 +126,20 @@ quadrantChart
 | `engine/Execution` | 0.50 | 17 | 12 | 100% |
 | `engine/Runtime` | 0.60 | 29 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.91 | 101 | 32 | 100% |
-| `expression/Data` | 0.44 | 9 | 3 | 100% |
+| `expression/Criteria` | 0.92 | 101 | 36 | 100% |
+| `expression/Data` | 0.40 | 10 | 3 | 100% |
 | `expression/Enum` | 0.00 | 4 | 2 | 100% |
 | `expression/Exceptions` | 0.33 | 4 | 4 | 100% |
 | `expression/Interfaces` | 0.50 | 7 | 1 | 100% |
 | `expression/Internal` | 0.71 | 1 | 8 | 12% |
-| `expression/JsonPath` | 0.60 | 73 | 16 | 100% |
+| `expression/JsonPath` | 0.50 | 73 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 30 | 20 | 100% |
 | `expression/Registries` | 0.62 | 5 | 1 | 100% |
 | `expression/Support` | 0.71 | 10 | 3 | 100% |
-| `expression/Xpath` | 0.60 | 3 | 4 | 75% |
+| `expression/Xpath` | 0.60 | 4 | 4 | 100% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 11 | 6 | 100% |
-| `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
+| `protocol-http/Execution` | 0.82 | 41 | 19 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
 | `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
 | `protocol-http/Resolver` | 0.77 | 24 | 7 | 100% |
@@ -157,15 +157,15 @@ quadrantChart
 | `protocol-soap/Transfer` | 0.33 | 7 | 2 | 100% |
 | `protocol-soap/Validation` | 1.00 | 1 | 1 | 100% |
 | `runner/Async` | 0.95 | 18 | 6 | 100% |
-| `runner/Data` | 0.43 | 24 | 4 | 100% |
+| `runner/Data` | 0.43 | 25 | 4 | 100% |
 | `runner/Events` | 0.00 | 23 | 9 | 100% |
 | `runner/Exceptions` | 0.33 | 21 | 14 | 100% |
 | `runner/Execution` | 0.86 | 42 | 13 | 100% |
 | `runner/Policy` | 0.33 | 12 | 2 | 100% |
 | `runner/Preflight` | 0.50 | 14 | 2 | 100% |
-| `runner/Queue` | 0.33 | 19 | 1 | 100% |
+| `runner/Queue` | 0.33 | 20 | 1 | 100% |
 | `runner/Registries` | 0.40 | 20 | 1 | 100% |
-| `runner/Store` | 0.60 | 24 | 2 | 100% |
+| `runner/Store` | 0.60 | 25 | 2 | 100% |
 | `runner/Sync` | 0.86 | 41 | 8 | 100% |
 | `sources/Exceptions` | 0.00 | 13 | 9 | 100% |
 | `sources/Inspection` | 0.83 | 1 | 1 | 100% |

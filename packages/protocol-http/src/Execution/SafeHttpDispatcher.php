@@ -6,8 +6,6 @@ namespace Alama\Arazzo\Protocol\Http\Execution;
 
 use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
-use Alama\Arazzo\Protocol\Http\Policy\RedirectPolicy;
-use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use GuzzleHttp\ClientInterface as GuzzleClientInterface;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
@@ -19,12 +17,15 @@ use Psr\Http\Message\ResponseInterface;
 /**
  * Dispatches outbound HTTP requests with per-hop SSRF validation, explicit
  * RFC 9110 redirect loop enforcement, cross-origin credential stripping,
- * connect timeout forwarding, and bounded response streaming.
+ * connect timeout forwarding, IP-pinning enforcement, and bounded response
+ * streaming.
  *
  * Non-Guzzle PSR-18 clients cannot enforce transport-level safety controls
  * (timeout, connect_timeout, allow_redirects=false, stream=true, or IP
- * pinning), so dispatch rejects them by default unless
- * {@see TransferPolicy::$allowUnsafeClient} is explicitly enabled.
+ * pinning), and non-cURL Guzzle handlers (such as StreamHandler or custom
+ * handlers) ignore `CURLOPT_RESOLVE`. Dispatch rejects unpinned or unsafe
+ * transports by default unless `TransferPolicy::$allowUnsafeClient` is
+ * explicitly enabled.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -59,7 +60,7 @@ final readonly class SafeHttpDispatcher
 
         while (true) {
             $resolvedIps = $this->safetyGuard->assertTargetAllowed($currentRequest->getUri(), $safety->network);
-            $response = $this->sendSingleHop($currentRequest, $safety->transfer, $timeoutSeconds, $resolvedIps);
+            $response = $this->sendSingleHop($currentRequest, $safety, $timeoutSeconds, $resolvedIps);
 
             $location = trim($response->getHeaderLine('Location'));
             $statusCode = $response->getStatusCode();
@@ -84,7 +85,7 @@ final readonly class SafeHttpDispatcher
                 $currentRequest,
                 $statusCode,
                 $location,
-                $safety->redirects,
+                $safety,
                 $credentialHeaders,
             );
         }
@@ -95,15 +96,15 @@ final readonly class SafeHttpDispatcher
      */
     private function sendSingleHop(
         RequestInterface $request,
-        TransferPolicy $transfer,
+        OutboundSafetyPolicy $safety,
         ?float $timeoutSeconds,
         array $resolvedIps,
     ): ResponseInterface {
         if ($this->httpClient instanceof GuzzleClientInterface) {
-            return $this->sendGuzzleHop($this->httpClient, $request, $transfer, $timeoutSeconds, $resolvedIps);
+            return $this->sendGuzzleHop($this->httpClient, $request, $safety, $timeoutSeconds, $resolvedIps);
         }
 
-        if (!$transfer->allowUnsafeClient) {
+        if (!$safety->transfer->allowUnsafeClient) {
             throw HttpPolicyViolationException::nonGuzzleCannotEnforceTimeout((string) $request->getUri());
         }
 
@@ -116,27 +117,29 @@ final readonly class SafeHttpDispatcher
     private function sendGuzzleHop(
         GuzzleClientInterface $client,
         RequestInterface $request,
-        TransferPolicy $transfer,
+        OutboundSafetyPolicy $safety,
         ?float $timeoutSeconds,
         array $resolvedIps,
     ): ResponseInterface {
-        $headers = array_map(
-            static fn (array $values): array => $values === [] ? [''] : array_values(array_map(strval(...), $values)),
-            $request->getHeaders(),
-        );
+        $curlResolve = self::buildCurlResolve($request, $resolvedIps);
+        $canPin = GuzzleHandlerInspector::canEnforceCurlResolve($client);
 
+        if ($curlResolve !== null && !$canPin && self::requiresIpPinning($safety)) {
+            throw HttpPolicyViolationException::unpinnedDispatchRefused((string) $request->getUri());
+        }
+
+        $stream = !($curlResolve !== null && $canPin && GuzzleHandlerInspector::needsBufferedPinning($client));
         $options = [
-            'headers' => $headers,
+            'headers' => self::normalizeHeaders($request),
             'body' => (string) $request->getBody(),
             'allow_redirects' => false,
-            'stream' => true,
+            'stream' => $stream,
             'http_errors' => false,
-            'connect_timeout' => $transfer->connectTimeout,
-            'timeout' => $timeoutSeconds ?? $transfer->totalTimeout,
+            'connect_timeout' => $safety->transfer->connectTimeout,
+            'timeout' => $timeoutSeconds ?? $safety->transfer->totalTimeout,
         ];
 
-        $curlResolve = self::buildCurlResolve($request, $resolvedIps);
-        if ($curlResolve !== null) {
+        if ($curlResolve !== null && $canPin) {
             $options['curl'] = [CURLOPT_RESOLVE => [$curlResolve]];
         }
 
@@ -144,6 +147,23 @@ final readonly class SafeHttpDispatcher
             $request->getMethod(),
             (string) $request->getUri(),
             $options,
+        );
+    }
+
+    private static function requiresIpPinning(OutboundSafetyPolicy $safety): bool
+    {
+        return !$safety->transfer->allowUnsafeClient
+            && ($safety->network->blockLinkLocal || $safety->network->blockPrivateNetworks);
+    }
+
+    /**
+     * @return array<int|string, list<string>>
+     */
+    private static function normalizeHeaders(RequestInterface $request): array
+    {
+        return array_map(
+            static fn (array $values): array => $values === [] ? [''] : array_values(array_map(strval(...), $values)),
+            $request->getHeaders(),
         );
     }
 
@@ -195,20 +215,20 @@ final readonly class SafeHttpDispatcher
         RequestInterface $currentRequest,
         int $statusCode,
         string $location,
-        RedirectPolicy $redirects,
+        OutboundSafetyPolicy $safety,
         array $credentialHeaders,
     ): RequestInterface {
         $fromUri = $currentRequest->getUri();
         $targetUri = UriResolver::resolve($fromUri, new Uri($location));
 
-        if ($redirects->refusesDowngrade($fromUri, $targetUri)) {
+        if ($safety->redirects->refusesDowngrade($fromUri, $targetUri)) {
             throw HttpPolicyViolationException::downgradeRefused((string) $fromUri, (string) $targetUri);
         }
 
         $nextRequest = $currentRequest->withUri($targetUri);
         $nextRequest = $this->rewriteMethodForRedirect($nextRequest, $statusCode);
 
-        if ($redirects->isCrossOrigin($fromUri, $targetUri)) {
+        if ($safety->redirects->isCrossOrigin($fromUri, $targetUri)) {
             $nextRequest = $this->stripSensitiveHeaders($nextRequest, $credentialHeaders);
         }
 

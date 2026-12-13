@@ -231,7 +231,9 @@ flowchart TB
     M_expression_Criteria --> M_contracts_Spec
     M_expression_Criteria --> M_contracts_State
     M_expression_Criteria --> M_contracts_Support
+    M_expression_Criteria --> M_expression_Data
     M_expression_Criteria --> M_expression_Internal
+    M_expression_Criteria --> M_expression_JsonPath
     M_expression_Criteria --> M_expression__
     M_expression_Data --> M_contracts_Exceptions
     M_expression_Data --> M_contracts_Spec
@@ -546,7 +548,7 @@ flowchart TB
 | `document` | `contracts` | 450 |
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
-| `expression` | `contracts` | 269 |
+| `expression` | `contracts` | 272 |
 | `protocol-http` | `contracts` | 101 |
 | `protocol-http` | `engine` | 19 |
 | `protocol-http` | `expression` | 2 |
