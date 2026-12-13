@@ -9,10 +9,8 @@ use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolExtensionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
-use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 
 /**
  * Registers HTTP/OpenAPI and AsyncAPI operation executors.
@@ -51,15 +49,10 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
             $protocol = $protocol->withTracer($context->observability->tracer);
         }
 
-        $asyncResolver = AsyncApiOperationResolver::make($context->sources->resolver);
-        $asyncExecutor = new AsyncApiStepExecutor(
-            pendingCorrelations: $context->transport->correlations,
-            expression: $context->expression,
-            httpClient: $context->transport->httpClient,
-            requestFactory: $context->transport->requestFactory,
+        $asyncExecutor = $protocol->asyncExecutor(
+            correlations: $context->transport->correlations,
             streamFactory: $context->transport->streamFactory,
             uriFactory: $context->transport->uriFactory,
-            operationResolver: $asyncResolver,
         );
 
         return $bindings

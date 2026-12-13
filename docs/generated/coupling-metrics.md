@@ -56,11 +56,11 @@ targets. Regenerated before every commit.
 | `(expression root)` | 9 | 1057 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 368 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 19 | 3114 | 3 | 14 | 0.82 | ⚠ unstable hub |
-| `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
+| `protocol-http:Execution` | 20 | 3347 | 2 | 14 | 0.88 |  |
+| `protocol-http:Plugins` | 1 | 62 | 0 | 5 | 1.00 |  |
 | `protocol-http:Policy` | 7 | 741 | 5 | 3 | 0.38 |  |
-| `protocol-http:Resolver` | 7 | 661 | 3 | 10 | 0.77 |  |
-| `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
+| `protocol-http:Resolver` | 7 | 661 | 2 | 10 | 0.83 |  |
+| `(protocol-http root)` | 1 | 166 | 1 | 7 | 0.88 |  |
 | `protocol-rpc:Exceptions` | 4 | 228 | 4 | 1 | 0.20 |  |
 | `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
 | `protocol-rpc:Normalizer` | 8 | 689 | 2 | 3 | 0.60 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 18 | 1118 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1982**
+Total cross-module edges: **1988**
 
 ## Most entangled module pairs
 

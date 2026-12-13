@@ -1251,6 +1251,7 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Protocol\Http`
 
 #### `HttpProtocol` class
+- `public function asyncExecutor(?PendingCorrelationRegistryInterface $correlations = null, ?StreamFactoryInterface $streamFactory = null, ?UriFactoryInterface $uriFactory = null, ): OperationExecutorPluginInterface`
 - `public function executor(?bool $strictValidation = null, ): OperationExecutorPluginInterface`
 - `public function outputExtractor(): OutputExtractorInterface`
 - `public function withLogger(LoggerInterface $logger): self`

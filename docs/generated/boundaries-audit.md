@@ -20,7 +20,7 @@ when a boundary consciously moves.
 | `GuzzleHttp` | 22 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 125 | 0 | allowed |
+| `Psr` | 128 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 31 | 0 | **forbidden** ⚠ |
 
@@ -46,12 +46,12 @@ when a boundary consciously moves.
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
 | protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 12 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 30 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 31 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 8 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
-| protocol-http | `protocol-http:_` | `Psr` | 3 |
+| protocol-http | `protocol-http:_` | `Psr` | 5 |
 | protocol-rpc | `protocol-rpc:Execution` | `Psr` | 8 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
 | protocol-soap | `protocol-soap:Execution` | `Psr` | 8 |
@@ -139,7 +139,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `WorkflowSymbols` | `contracts` | 5 | `ExpressionSite` |
 | `protocol-http` | `AsProtocolPlugin` | `contracts` | 1 | `HttpProtocolExtension` |
 | `protocol-http` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
-| `protocol-http` | `Credential` | `contracts` | 1 | `SourcePolicyApplicator` |
+| `protocol-http` | `Credential` | `contracts` | 2 | `AsyncApiSourcePolicyApplicator` |
 | `protocol-http` | `EvaluationContext` | `contracts` | 4 | `AsyncApiStepExecutor` |
 | `protocol-http` | `ExpressionEvaluator` | `expression` | 1 | `AsyncApiPathInterpolator` |
 | `protocol-http` | `IdempotencyKeyInjector` | `engine` | 2 | `HttpStepExecutor` |
@@ -152,7 +152,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `ReusableParameterResolver` | `engine` | 2 | `AsyncApiStepExecutor` |
 | `protocol-http` | `SchemaCompositionValidator` | `engine` | 2 | `RequestBodyValidator` |
 | `protocol-http` | `SchemaValidator` | `engine` | 3 | `RequestBodyValidator` |
-| `protocol-http` | `SourcePolicy` | `contracts` | 3 | `DefaultOpenApiExecutor` |
+| `protocol-http` | `SourcePolicy` | `contracts` | 5 | `AsyncApiSourcePolicyApplicator` |
 | `protocol-http` | `SourceReferenceParser` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `Sources` | `sources` | 3 | `HttpProtocol` |
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
