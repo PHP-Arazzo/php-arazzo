@@ -11,7 +11,7 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1459 | 0 | 21 | 1.00 |  |
+| `cli:Console` | 15 | 1461 | 0 | 21 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
@@ -65,7 +65,7 @@ targets. Regenerated before every commit.
 | `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
 | `protocol-rpc:Normalizer` | 8 | 689 | 2 | 3 | 0.60 |  |
 | `protocol-rpc:Plugins` | 2 | 164 | 0 | 9 | 1.00 |  |
-| `protocol-rpc:Protocol` | 4 | 523 | 3 | 4 | 0.57 |  |
+| `protocol-rpc:Protocol` | 5 | 670 | 3 | 4 | 0.57 |  |
 | `protocol-rpc:Transfer` | 2 | 246 | 2 | 4 | 0.67 |  |
 | `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Execution` | 5 | 625 | 2 | 10 | 0.83 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 16 | 970 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1964**
+Total cross-module edges: **1965**
 
 ## Most entangled module pairs
 

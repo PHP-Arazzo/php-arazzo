@@ -18,7 +18,7 @@ flowchart LR
         S_contracts_Spec["contracts:Spec<br/><small>3044 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
-        S_cli_Console["cli:Console<br/><small>1474 LOC</small>"]:::supportingDomain
+        S_cli_Console["cli:Console<br/><small>1476 LOC</small>"]:::supportingDomain
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2871 LOC</small>"]:::supportingDomain
@@ -74,7 +74,7 @@ flowchart LR
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>378 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>697 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Plugins["protocol-rpc:Plugins<br/><small>166 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>527 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>675 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>248 LOC</small>"]:::unknownDomain
         S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>152 LOC</small>"]:::unknownDomain
         S_protocol_soap_Execution["protocol-soap:Execution<br/><small>630 LOC</small>"]:::unknownDomain
@@ -105,9 +105,9 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,044 | 0 | 6% |
-| Supporting | 8 | 7,706 | 0 | 16% |
+| Supporting | 8 | 7,708 | 0 | 16% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 35,692 | 0 | 74% |
+| Unclassified | 60 | 35,840 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

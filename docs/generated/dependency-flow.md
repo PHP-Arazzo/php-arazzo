@@ -252,7 +252,7 @@ protocol-rpc-Plugins,protocol-rpc-Protocol,2
 protocol-rpc-Plugins,protocol-rpc-Transfer,1
 protocol-rpc-Protocol,contracts-Interfaces,1
 protocol-rpc-Protocol,contracts-Spec,4
-protocol-rpc-Protocol,protocol-rpc-Exceptions,2
+protocol-rpc-Protocol,protocol-rpc-Exceptions,3
 protocol-rpc-Protocol,protocol-rpc-Normalizer,1
 protocol-rpc-Transfer,contracts-Interfaces,1
 protocol-rpc-Transfer,contracts-Spec,1

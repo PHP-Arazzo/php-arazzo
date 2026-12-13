@@ -147,7 +147,7 @@ quadrantChart
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |
 | `protocol-rpc/Plugins` | 1.00 | 8 | 2 | 100% |
-| `protocol-rpc/Protocol` | 0.57 | 12 | 4 | 100% |
+| `protocol-rpc/Protocol` | 0.57 | 12 | 5 | 100% |
 | `protocol-rpc/Transfer` | 0.67 | 5 | 2 | 100% |
 | `protocol-soap/Exceptions` | 0.33 | 5 | 5 | 100% |
 | `protocol-soap/Execution` | 0.83 | 8 | 5 | 100% |
