@@ -23,16 +23,19 @@ final class OpenApiDocumentLoader
 
     public function load(SourceDescription $sourceDesc, string $basePath): ?OpenApi
     {
-        if (isset($this->cache[$sourceDesc->name])) {
-            return $this->cache[$sourceDesc->name];
-        }
-
         $resolvedSource = $this->sourceResolver->resolve($sourceDesc, $basePath);
-        $extracted = $resolvedSource->content;
+        $uri = $resolvedSource->canonicalUri;
 
-        $json = json_encode($extracted);
+        $json = json_encode($resolvedSource->content);
         if ($json === false) {
             return null;
+        }
+
+        // Empty Retrieval URI is a placeholder, so distinct content falls back to a content hash.
+        $key = $uri !== '' ? $uri : 'sha256:'.hash('sha256', $json);
+
+        if (isset($this->cache[$key])) {
+            return $this->cache[$key];
         }
 
         try {
@@ -53,7 +56,7 @@ final class OpenApiDocumentLoader
                 restore_error_handler();
             }
 
-            $this->cache[$sourceDesc->name] = $openapi;
+            $this->cache[$key] = $openapi;
 
             return $openapi;
         } catch (Throwable) {

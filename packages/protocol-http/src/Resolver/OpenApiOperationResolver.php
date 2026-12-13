@@ -49,6 +49,14 @@ class OpenApiOperationResolver
     }
 
     /**
+     * Base path used when resolving source URLs for operation lookup.
+     */
+    public static function documentBasePath(): string
+    {
+        return getcwd() ?: '';
+    }
+
+    /**
      * The detector this resolver was built with, so a caller wiring both
      * does not have to construct a second one.
      */
@@ -107,7 +115,7 @@ class OpenApiOperationResolver
 
     private function loadOpenApi(SourceDescription $source, string $sourceName): OpenApi
     {
-        $openApi = $this->loader->load($source, getcwd() ?: '');
+        $openApi = $this->loader->load($source, self::documentBasePath());
         if (!$openApi instanceof OpenApi) {
             throw OpenApiResolutionException::documentLoadFailed($sourceName);
         }
