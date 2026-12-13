@@ -9,6 +9,11 @@ namespace Alama\Arazzo\Engine\Exceptions;
  */
 final class LockException extends EngineException
 {
+    public static function directoryCreationFailed(string $dir): self
+    {
+        return new self("Could not create lock directory: {$dir}", '', 'runtime.lock_dir_failed');
+    }
+
     public static function lockFileCreationFailed(string $lockFile): self
     {
         return new self("Could not create lock file: {$lockFile}", '', 'runtime.lock_file_failed');
@@ -17,5 +22,10 @@ final class LockException extends EngineException
     public static function lockAcquisitionFailed(string $key): self
     {
         return new self("Could not acquire lock for key: {$key}", '', 'runtime.lock_acquire_failed');
+    }
+
+    public static function reentrantLock(string $key): self
+    {
+        return new self("Lock for key '{$key}' is already held by the current process.", '', 'runtime.lock_reentrant');
     }
 }

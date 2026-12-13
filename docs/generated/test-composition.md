@@ -59,30 +59,30 @@ pie showData
 
 ```mermaid
 pie showData
-    title Sources — 18 test files
-    "Module-scoped": 15
+    title Sources — 20 test files
+    "Module-scoped": 17
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 15 | 83% |
-| Root | 3 | 17% |
+| Module-scoped | 17 | 85% |
+| Root | 3 | 15% |
 
 ## Engine package
 
 ```mermaid
 pie showData
-    title Engine — 17 test files
-    "Module-scoped": 14
+    title Engine — 18 test files
+    "Module-scoped": 15
     "Root": 2
     "Unit": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 14 | 82% |
-| Root | 2 | 12% |
+| Module-scoped | 15 | 83% |
+| Root | 2 | 11% |
 | Unit | 1 | 6% |
 
 ## Runner package

@@ -41,7 +41,7 @@ quadrantChart
     document/Parser: [0.333, 1]
     document/Plugins: [0.875, 0.966]
     document/Registries: [0.8, 1]
-    document/Validator: [0.75, 1]
+    document/Validator: [0.778, 1]
     engine/Data: [0.75, 1]
     engine/Enum: [0, 1]
     engine/Exceptions: [0.091, 1]
@@ -90,7 +90,7 @@ quadrantChart
     runner/Store: [0.6, 1]
     runner/Sync: [0.857, 1]
     sources/Exceptions: [0, 1]
-    sources/Inspection: [0.833, 0]
+    sources/Inspection: [0.833, 1]
     sources/Normalizer: [0.778, 0.533]
     sources/Policy: [0.2, 1]
     sources/Resolver: [0.6, 1]
@@ -105,26 +105,26 @@ quadrantChart
 | `contracts/Attributes` | 0.18 | 14 | 5 | 100% |
 | `contracts/Clock` | 0.00 | 5 | 1 | 100% |
 | `contracts/Composition` | 0.33 | 25 | 7 | 100% |
-| `contracts/Data` | 0.04 | 61 | 14 | 100% |
+| `contracts/Data` | 0.04 | 62 | 14 | 100% |
 | `contracts/Dependency` | 0.29 | 7 | 3 | 100% |
 | `contracts/Discovery` | 0.20 | 7 | 3 | 100% |
 | `contracts/Exceptions` | 0.05 | 37 | 12 | 100% |
-| `contracts/Interfaces` | 0.15 | 95 | 23 | 100% |
+| `contracts/Interfaces` | 0.15 | 96 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 18 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 349 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 351 | 61 | 100% |
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 110 | 10 | 100% |
 | `document/Parser` | 0.33 | 68 | 34 | 100% |
 | `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
-| `document/Validator` | 0.75 | 28 | 8 | 100% |
+| `document/Validator` | 0.78 | 28 | 11 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
-| `engine/Exceptions` | 0.09 | 15 | 8 | 100% |
+| `engine/Exceptions` | 0.09 | 17 | 8 | 100% |
 | `engine/Execution` | 0.50 | 17 | 12 | 100% |
-| `engine/Runtime` | 0.60 | 28 | 21 | 100% |
+| `engine/Runtime` | 0.60 | 29 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
 | `expression/Criteria` | 0.91 | 99 | 32 | 100% |
 | `expression/Data` | 0.44 | 9 | 3 | 100% |
@@ -138,11 +138,11 @@ quadrantChart
 | `expression/Support` | 0.71 | 10 | 3 | 100% |
 | `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
-| `protocol-http/Exceptions` | 0.33 | 10 | 6 | 100% |
+| `protocol-http/Exceptions` | 0.33 | 11 | 6 | 100% |
 | `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
 | `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
-| `protocol-http/Resolver` | 0.77 | 24 | 6 | 100% |
+| `protocol-http/Resolver` | 0.77 | 24 | 7 | 100% |
 | `protocol-rpc/Exceptions` | 0.20 | 3 | 4 | 75% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |
@@ -168,9 +168,9 @@ quadrantChart
 | `runner/Store` | 0.60 | 24 | 2 | 100% |
 | `runner/Sync` | 0.86 | 41 | 8 | 100% |
 | `sources/Exceptions` | 0.00 | 13 | 9 | 100% |
-| `sources/Inspection` | 0.83 | 0 | 1 | 0% |
+| `sources/Inspection` | 0.83 | 1 | 1 | 100% |
 | `sources/Normalizer` | 0.78 | 8 | 15 | 53% |
 | `sources/Policy` | 0.20 | 7 | 1 | 100% |
-| `sources/Resolver` | 0.60 | 29 | 16 | 100% |
+| `sources/Resolver` | 0.60 | 30 | 18 | 100% |
 
-**Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`
+**Refactor-now list** (untested churn): `expression/Internal`

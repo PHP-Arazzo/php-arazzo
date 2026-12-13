@@ -18,11 +18,11 @@ when a boundary consciously moves.
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
 | `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
-| `JsonSchema` | 7 | 0 | _unclassified_ ⚠ |
+| `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
 | `Psr` | 125 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
-| `cebe` | 30 | 0 | **forbidden** ⚠ |
+| `cebe` | 31 | 0 | **forbidden** ⚠ |
 
 ## Module detail
 
@@ -38,7 +38,7 @@ when a boundary consciously moves.
 | core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
 | document | `document:Plugins` | `JsonSchema` | 3 |
-| document | `document:Validator` | `JsonSchema` | 4 |
+| document | `document:Validator` | `JsonSchema` | 9 |
 | engine | `engine:Execution` | `Psr` | 4 |
 | engine | `engine:Execution` | `cebe` | 4 |
 | engine | `engine:Runtime` | `OpenTelemetry` | 26 |
@@ -49,7 +49,7 @@ when a boundary consciously moves.
 | protocol-http | `protocol-http:Execution` | `Psr` | 30 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
-| protocol-http | `protocol-http:Resolver` | `cebe` | 7 |
+| protocol-http | `protocol-http:Resolver` | `cebe` | 8 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
 | protocol-http | `protocol-http:_` | `Psr` | 3 |
 | protocol-rpc | `protocol-rpc:Execution` | `Psr` | 8 |
@@ -74,12 +74,12 @@ when a boundary consciously moves.
 - `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
 - `document:Plugins` imports `JsonSchema\*` (3 refs)
-- `document:Validator` imports `JsonSchema\*` (4 refs)
+- `document:Validator` imports `JsonSchema\*` (9 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
 - `protocol-http:Execution` imports `GuzzleHttp\*` (6 refs)
 - `protocol-http:Execution` imports `cebe\*` (19 refs)
-- `protocol-http:Resolver` imports `cebe\*` (7 refs)
+- `protocol-http:Resolver` imports `cebe\*` (8 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
 - `sources:Normalizer` imports `Symfony\*` (1 refs)
 - `sources:Resolver` imports `GuzzleHttp\*` (6 refs)
@@ -188,8 +188,8 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `runner` | `SystemClock` | `contracts` | 2 | `ObservabilityContext` |
 | `runner` | `ValidationResult` | `contracts` | 6 | `AsyncExecutionGraphAssembler` |
 | `runner` | `Warning` | `contracts` | 1 | `Runner` |
-| `sources` | `DecodePolicy` | `document` | 2 | `DefaultSourceResolver` |
-| `sources` | `Decoders` | `document` | 1 | `DefaultSourceResolver` |
+| `sources` | `DecodePolicy` | `document` | 3 | `DefaultSourceResolver` |
+| `sources` | `Decoders` | `document` | 1 | `SourceContentDecoder` |
 | `sources` | `KnownOperations` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `NullTracer` | `contracts` | 2 | `HttpFetcher` |
 | `sources` | `ResolvedOperationCollection` | `contracts` | 3 | `SourceOperationsNormalizer` |

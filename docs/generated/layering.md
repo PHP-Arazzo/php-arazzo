@@ -192,6 +192,7 @@ flowchart TB
     M_document_Validator --> M_contracts_Data
     M_document_Validator --> M_contracts_Interfaces
     M_document_Validator --> M_contracts_Spec
+    M_document_Validator --> M_contracts_Support
     M_document_Validator --> M_contracts_Validation
     M_document_Validator --> M_document_Plugins
     M_document_Validator --> M_document_Registries
@@ -542,7 +543,7 @@ flowchart TB
 | `core` | `expression` | 1 |
 | `core` | `runner` | 4 |
 | `core` | `sources` | 3 |
-| `document` | `contracts` | 449 |
+| `document` | `contracts` | 450 |
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 269 |
@@ -558,8 +559,8 @@ flowchart TB
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |
 | `runner` | `expression` | 2 |
-| `sources` | `contracts` | 71 |
-| `sources` | `document` | 3 |
+| `sources` | `contracts` | 72 |
+| `sources` | `document` | 4 |
 
 ## Module-level detail
 

@@ -73,6 +73,48 @@ it('resolves relative URL against an HTTP basePath and rejects non-HTTP basePath
         ->toThrow(SourceFetchException::class, 'Cannot resolve relative URL');
 });
 
+it('resolves relative urls per rfc3986 and handles uppercase schemes', function (): void {
+    $requestedUrls = [];
+    $client = new class($requestedUrls) implements ClientInterface
+    {
+        /** @param list<string> $requestedUrls */
+        public function __construct(public array &$requestedUrls) {}
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            $this->requestedUrls[] = (string) $request->getUri();
+
+            return new Response(200, [], 'spec-body');
+        }
+    };
+
+    $fetcher = new HttpFetcher($client, new HttpFactory());
+    $baseDocumentUrl = 'https://api.example.com/specs/arazzo.yaml';
+
+    expect($fetcher->fetch('./openapi.yaml', $baseDocumentUrl))->toBe('spec-body')
+        ->and($fetcher->fetch('/v2/openapi.yaml', $baseDocumentUrl))->toBe('spec-body')
+        ->and($fetcher->fetch('../shared/spec.yaml', 'https://api.example.com/specs/v1/arazzo.yaml'))->toBe('spec-body')
+        ->and($fetcher->fetch('HTTPS://api.example.com/spec.yaml', $baseDocumentUrl))->toBe('spec-body')
+        ->and($fetcher->fetch('HTTP://api.example.com/plain.yaml', ''))->toBe('spec-body')
+        ->and($fetcher->fetch('./sibling.yaml', 'HTTPS://api.example.com/specs/arazzo.yaml'))->toBe('spec-body');
+
+    expect($requestedUrls)->toBe([
+        'https://api.example.com/specs/openapi.yaml',
+        'https://api.example.com/v2/openapi.yaml',
+        'https://api.example.com/specs/shared/spec.yaml',
+        'https://api.example.com/spec.yaml',
+        'http://api.example.com/plain.yaml',
+        'https://api.example.com/specs/sibling.yaml',
+    ]);
+
+    foreach ($requestedUrls as $url) {
+        expect($url)->not->toContain('arazzo.yaml/');
+    }
+
+    expect(fn () => $fetcher->fetch('ftp://example.com/spec.yaml', $baseDocumentUrl))
+        ->toThrow(SourceFetchException::class, "Scheme 'ftp' is disallowed");
+});
+
 it('wraps PSR-18 client exceptions, enforces FetchPolicy maxBytes, and injects W3C trace headers with logs', function (): void {
     $capturedHeaders = [];
     $spans = [];

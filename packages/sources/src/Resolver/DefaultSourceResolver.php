@@ -5,18 +5,14 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Sources\Resolver;
 
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
-use Alama\Arazzo\Contracts\Spec\Enum\Format;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Parser\DecodePolicy;
-use Alama\Arazzo\Document\Parser\Decoders;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
-use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Exceptions\UnresolvableReferenceException;
 use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceResolver;
 use GuzzleHttp\Client;
-use Throwable;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
@@ -204,8 +200,19 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
             throw SourceFetchException::noFetcherForScheme($scheme);
         }
 
-        $content = $fetcher->fetch($source->url, $basePath);
-        $decoded = $this->decodeContent($content, $source->name);
+        $content = $this->rawCache[$canonicalUri] ??= $fetcher->fetch($source->url, $basePath);
+
+        $rawType = RawSourceFormat::detect($source->type, $source->url, $content);
+        if ($rawType !== null) {
+            return new SourceDocument(
+                name: $source->name,
+                type: $rawType,
+                canonicalUri: $canonicalUri,
+                content: [RawSourceFormat::RAW_CONTENT_KEY => $content],
+            );
+        }
+
+        $decoded = SourceContentDecoder::decode($content, $source->name, $this->decodePolicy);
 
         $type = $source->type ?? SourceDescription::inferFromContent($decoded);
 
@@ -234,26 +241,5 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
         $rawScheme = parse_url($rawUrl, PHP_URL_SCHEME);
 
         return is_string($rawScheme) && strlen($rawScheme) > 1 ? strtolower($rawScheme) : 'file';
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function decodeContent(string $content, string $sourceName): array
-    {
-        $format = str_starts_with(trim($content), '{') ? Format::Json : Format::Yaml;
-
-        try {
-            $decoded = Decoders::for($format, $this->decodePolicy)->decode($content);
-        } catch (Throwable $e) {
-            throw SourceParseException::parseFailed($sourceName, $e);
-        }
-
-        if (!is_array($decoded)) {
-            throw SourceParseException::rootMustBeArray($sourceName);
-        }
-
-        /** @var array<string, mixed> $decoded */
-        return $decoded;
     }
 }

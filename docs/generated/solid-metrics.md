@@ -45,7 +45,7 @@ quadrantChart
     document/Parser: [0.333, 0.059]
     document/Plugins: [0.875, 0]
     document/Registries: [0.8, 0]
-    document/Validator: [0.75, 0]
+    document/Validator: [0.778, 0]
     document/_: [0.75, 0]
     engine/Data: [0.75, 0]
     engine/Enum: [0, 0]
@@ -102,7 +102,7 @@ quadrantChart
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.778, 0.133]
     sources/Policy: [0.2, 0]
-    sources/Resolver: [0.6, 0.188]
+    sources/Resolver: [0.6, 0.167]
     sources/_: [0.667, 0.5]
 ```
 
