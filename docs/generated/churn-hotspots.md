@@ -17,7 +17,7 @@ xychart-beta
     bar [66, 59, 40, 37, 35, 34, 27, 27, 24, 24, 23, 22]
 ```
 
-Analyzed 855 total file-touches across 74 modules.
+Analyzed 856 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -76,11 +76,11 @@ Analyzed 855 total file-touches across 74 modules.
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
+| `protocol-soap:Validation` | 4 | 0% | 145 | 27.6 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
-| `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |
 | `contracts:Policy` | 2 | 0% | 305 | 6.6 |
 | `engine:Enum` | 2 | 0% | 17 | 117.6 |
 | `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
