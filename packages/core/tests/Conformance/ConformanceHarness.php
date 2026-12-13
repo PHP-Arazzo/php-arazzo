@@ -26,6 +26,7 @@ use Alama\Arazzo\Runner\Events\StepExecutedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
 use Alama\Arazzo\Runner\Events\StepStartedEvent;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
+use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Tests\Support\FakePsr18Client;
 use Alama\Arazzo\Tests\Support\RecordingEventDispatcher;
@@ -88,11 +89,22 @@ abstract class ConformanceHarness
             Format::Json,
         ));
 
+        $sourceUrls = [];
+        foreach ($fixture['arazzo']['sourceDescriptions'] ?? [] as $description) {
+            if (is_array($description) && isset($description['name'], $description['url'])) {
+                // Must equal the Resolved target URI the resolver computes, or the seed is ignored.
+                $sourceUrls[(string) $description['name']] = UriReferenceResolver::resolve(
+                    (string) $description['url'],
+                    OpenApiOperationResolver::documentBasePath(),
+                );
+            }
+        }
+
         foreach ($fixture['sources'] ?? [] as $name => $content) {
             $this->sourceRegistry->register(new SourceDocument(
                 (string) $name,
                 SourceType::Openapi,
-                'https://conformance.invalid/'.$name.'.json',
+                $sourceUrls[$name] ?? 'https://conformance.invalid/'.$name.'.json',
                 $content,
             ));
         }

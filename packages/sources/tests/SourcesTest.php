@@ -235,6 +235,33 @@ it('resolves by identity when seeded document has selfUri (S2)', function (): vo
     expect($sources->resolve($desc))->toBe($seeded);
 });
 
+it('ignores a seeded document whose target disagrees with the source description', function (): void {
+    $fetcher = new class() implements SourceFetcherInterface
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi":"3.0.3","info":{"title":"Fetched","version":"1.0"},"paths":{}}';
+        }
+    };
+
+    $seeded = new SourceDocument('api', SourceType::Openapi, 'https://a.test/spec.json', [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'Seeded', 'version' => '1.0'],
+        'paths' => [],
+    ]);
+
+    $sources = Sources::make()->withFetcher('https', $fetcher)->withDocument($seeded);
+
+    $resolved = $sources->resolve(new SourceDescription('api', 'https://b.test/spec.json', SourceType::Openapi));
+
+    expect($resolved->content['info']['title'])->toBe('Fetched')
+        ->and($fetcher->calls)->toBe(1);
+});
+
 it('uses document $self as base URI when normalizing sources (S4)', function (): void {
     $file = __DIR__.'/fixtures/document/openapi30.yaml';
     // Declare relative source

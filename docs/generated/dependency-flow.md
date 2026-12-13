@@ -383,7 +383,7 @@ sources-Normalizer,sources-Resolver,2
 sources-Policy,sources-Exceptions,1
 sources-Resolver,contracts-Interfaces,4
 sources-Resolver,contracts-Observability,4
-sources-Resolver,contracts-Spec,7
+sources-Resolver,contracts-Spec,8
 sources-Resolver,document-Parser,2
 sources-Resolver,sources-Exceptions,9
 sources-Resolver,sources-Policy,2
@@ -395,7 +395,7 @@ sources-root,document-Parser,1
 sources-root,sources-Exceptions,2
 sources-root,sources-Normalizer,2
 sources-root,sources-Policy,2
-sources-root,sources-Resolver,4
+sources-root,sources-Resolver,5
 ```
 
 ## Folded flows

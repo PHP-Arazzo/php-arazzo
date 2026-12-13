@@ -88,7 +88,7 @@ flowchart LR
     sources_Inspection["Alama\Arazzo\Sources\Inspection"]:::coreNode
     sources_Normalizer["Alama\Arazzo\Sources\Normalizer"]:::coreNode
     sources_Policy["Alama\Arazzo\Sources\Policy"]:::coreNode
-    sources_Resolver["Alama\Arazzo\Sources\Resolver\Exceptions"]:::coreNode
+    sources_Resolver["Alama\Arazzo\Sources\Resolver"]:::coreNode
     sources__["(sources package root)"]:::coreNode
     cli_Console --> cli_Exceptions
     cli_Console --> cli_Renderer
