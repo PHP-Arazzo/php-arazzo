@@ -189,6 +189,67 @@ it('accepts the committed lock and rejects one the manifest no longer matches', 
     }
 });
 
+it('keeps psr and guzzle constraints aligned across all packages', function () use ($repo): void {
+    // Generic rule (#522): any dependency declared in `require` by two or
+    // more publishable packages must carry the identical constraint string
+    // everywhere. Divergent packages resolve to the intersection in the
+    // monorepo but silently narrow what standalone consumers can install.
+    // Intentional divergence belongs in $allowedDivergence, keyed by
+    // package name, with a reason — an entry that no longer diverges (or
+    // no longer exists) fails this test so the allowlist cannot rot.
+    $allowedDivergence = [
+        // 'cli' => ['some/dep'], // reason
+    ];
+
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect($manifests)->not->toBeEmpty();
+
+    /** @var array<string, array<string, string>> $constraints dep => package => constraint */
+    $constraints = [];
+    foreach ($manifests as $manifestFile) {
+        /** @var array{name: string, require?: array<string, string>} $manifest */
+        $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+        foreach ($manifest['require'] ?? [] as $dep => $constraint) {
+            $dep = strtolower($dep);
+            if ($dep === 'php') {
+                continue;
+            }
+            $constraints[$dep][$manifest['name']] = $constraint;
+        }
+    }
+
+    $violations = [];
+    foreach ($constraints as $dep => $byPackage) {
+        if (count($byPackage) < 2 || count(array_unique($byPackage)) === 1) {
+            continue;
+        }
+        $divergent = array_diff_key($byPackage, array_flip($allowedDivergence[$dep] ?? []));
+        if ($divergent === []) {
+            continue;
+        }
+        $detail = [];
+        foreach ($byPackage as $package => $constraint) {
+            $detail[] = $package.' ('.$constraint.')';
+        }
+        $violations[] = $dep.': '.implode(', ', $detail);
+    }
+
+    foreach ($allowedDivergence as $dep => $packages) {
+        foreach ($packages as $package) {
+            $constraint = $constraints[strtolower($dep)][$package] ?? null;
+            if ($constraint === null) {
+                $violations[] = $dep.' allowlist entry for '.$package.' no longer declared — remove it';
+            } elseif (count(array_unique($constraints[strtolower($dep)])) === 1) {
+                $violations[] = $dep.' allowlist entry for '.$package.' no longer diverges — remove it';
+            }
+        }
+    }
+
+    sort($violations);
+    expect($violations)->toBe([]);
+});
+
 /**
  * Run the check in a directory of its own, so the sandbox's manifest is what
  * composer reads and the working tree is never touched.

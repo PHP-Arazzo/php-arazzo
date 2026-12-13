@@ -11,5 +11,4 @@ parameters:
     scanDirectories:
         - ../contracts/src
         - ../document/src
-        - ../expression/src
     reportUnmatchedIgnoredErrors: true

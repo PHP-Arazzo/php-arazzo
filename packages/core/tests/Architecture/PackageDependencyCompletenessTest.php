@@ -540,3 +540,305 @@ test('it_declares_all_direct_runtime_dependencies_across_all_packages', function
 
     expect($violations)->toBe([]);
 });
+
+/**
+ * Collect the lowercase Composer package / `ext-*` names that a directory
+ * of PHP files actually references: top-level imports, fully-qualified
+ * names, qualified names resolved through imports, and unqualified
+ * extension function/constant calls. Owners resolve through the same
+ * helpers as the completeness audit above.
+ *
+ * @return array<string, true> lowercase owner name => true
+ */
+function collectUsedOwnerPackages(string $dir, string $repoRoot): array
+{
+    $used = [];
+    if (!is_dir($dir)) {
+        return $used;
+    }
+
+    $funcOwners = loadedExtensionFunctionOwners();
+    $constOwners = loadedExtensionConstantOwners();
+    $alwaysOn = nonOptionalCorePhpExtensions();
+
+    $addOwner = static function (?string $owner) use (&$used): void {
+        if ($owner !== null && $owner !== '') {
+            $used[strtolower($owner)] = true;
+        }
+    };
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+    );
+
+    foreach ($iterator as $file) {
+        if (!$file instanceof SplFileInfo || !$file->isFile() || $file->getExtension() !== 'php') {
+            continue;
+        }
+
+        $tokens = PhpToken::tokenize((string) file_get_contents($file->getPathname()));
+        $count = count($tokens);
+        $namespace = '';
+        /** @var array<string, string> $aliases */
+        $aliases = [];
+        $braceDepth = 0;
+
+        for ($i = 0; $i < $count; $i++) {
+            $token = $tokens[$i];
+
+            if ($token->text === '{') {
+                $braceDepth++;
+
+                continue;
+            }
+            if ($token->text === '}') {
+                $braceDepth = max(0, $braceDepth - 1);
+
+                continue;
+            }
+
+            if ($token->id === T_NAMESPACE) {
+                $j = $i + 1;
+                while ($j < $count && $tokens[$j]->isIgnorable()) {
+                    $j++;
+                }
+                if ($j < $count && in_array($tokens[$j]->id, [T_STRING, T_NAME_QUALIFIED], true)) {
+                    $namespace = $tokens[$j]->text;
+                    $i = $j;
+                }
+
+                continue;
+            }
+
+            if ($token->id === T_USE && $braceDepth === 0) {
+                $prev = $i - 1;
+                while ($prev >= 0 && $tokens[$prev]->isIgnorable()) {
+                    $prev--;
+                }
+                if ($prev >= 0 && $tokens[$prev]->text === ')') {
+                    continue;
+                }
+
+                $j = $i + 1;
+                while ($j < $count && $tokens[$j]->isIgnorable()) {
+                    $j++;
+                }
+                $kind = 'class';
+                if ($j < $count && $tokens[$j]->id === T_FUNCTION) {
+                    $kind = 'function';
+                    $j++;
+                } elseif ($j < $count && $tokens[$j]->id === T_CONST) {
+                    $kind = 'const';
+                    $j++;
+                }
+
+                $raw = '';
+                $k = $j;
+                while ($k < $count && $tokens[$k]->text !== ';') {
+                    if (!$tokens[$k]->isIgnorable()) {
+                        $raw .= $tokens[$k]->id === T_AS ? ' as ' : $tokens[$k]->text;
+                    }
+                    $k++;
+                }
+
+                $entries = [];
+                if (preg_match('/^([^\{]+)\{([^\}]+)\}$/', $raw, $groupMatch) === 1) {
+                    $prefix = ltrim(trim($groupMatch[1]), '\\');
+                    foreach (explode(',', $groupMatch[2]) as $item) {
+                        $item = trim($item);
+                        if ($item === '') {
+                            continue;
+                        }
+                        $parts = preg_split('/\s+as\s+/i', $item) ?: [$item];
+                        $target = ltrim($prefix.trim($parts[0]), '\\');
+                        $segments = explode('\\', $target);
+                        $entries[] = [$target, isset($parts[1]) ? trim($parts[1]) : end($segments)];
+                    }
+                } else {
+                    foreach (explode(',', $raw) as $item) {
+                        $item = trim($item);
+                        if ($item === '') {
+                            continue;
+                        }
+                        $parts = preg_split('/\s+as\s+/i', $item) ?: [$item];
+                        $target = ltrim(trim($parts[0]), '\\');
+                        $segments = explode('\\', $target);
+                        $entries[] = [$target, isset($parts[1]) ? trim($parts[1]) : end($segments)];
+                    }
+                }
+
+                foreach ($entries as [$fqcn, $alias]) {
+                    if ($kind === 'function') {
+                        $owner = $funcOwners[strtolower($fqcn)] ?? null;
+                        if ($owner !== null && !in_array($owner, $alwaysOn, true)) {
+                            $addOwner('ext-'.$owner);
+                        }
+                    } elseif ($kind === 'const') {
+                        $owner = $constOwners[$fqcn] ?? null;
+                        if ($owner !== null && !in_array($owner, $alwaysOn, true)) {
+                            $addOwner('ext-'.$owner);
+                        }
+                    } elseif ($fqcn !== '') {
+                        $aliases[$alias] = $fqcn;
+                        $addOwner(resolveSymbolOwnerPackage($fqcn, $repoRoot));
+                    }
+                }
+
+                $i = $k;
+
+                continue;
+            }
+
+            if ($token->id === T_NAME_FULLY_QUALIFIED) {
+                $name = ltrim($token->text, '\\');
+                $next = $i + 1;
+                while ($next < $count && $tokens[$next]->isIgnorable()) {
+                    $next++;
+                }
+                if ($next < $count && $tokens[$next]->text === '(') {
+                    $owner = $funcOwners[strtolower($name)] ?? null;
+                    if ($owner !== null && !in_array($owner, $alwaysOn, true)) {
+                        $addOwner('ext-'.$owner);
+                    }
+                } elseif (isset($constOwners[$name]) && !in_array($constOwners[$name], $alwaysOn, true)) {
+                    $addOwner('ext-'.$constOwners[$name]);
+                } elseif (class_exists($name) || interface_exists($name) || trait_exists($name) || enum_exists($name)) {
+                    $addOwner(resolveSymbolOwnerPackage($name, $repoRoot));
+                }
+
+                continue;
+            }
+
+            if ($token->id === T_NAME_QUALIFIED) {
+                $segments = explode('\\', $token->text);
+                $head = $segments[0];
+                $rest = implode('\\', array_slice($segments, 1));
+                $resolved = isset($aliases[$head])
+                    ? $aliases[$head].'\\'.$rest
+                    : ($namespace !== '' ? $namespace.'\\'.$token->text : $token->text);
+                if (class_exists($resolved) || interface_exists($resolved) || trait_exists($resolved) || enum_exists($resolved)) {
+                    $addOwner(resolveSymbolOwnerPackage($resolved, $repoRoot));
+                }
+
+                continue;
+            }
+
+            if ($token->id === T_STRING) {
+                $prev = $i - 1;
+                while ($prev >= 0 && $tokens[$prev]->isIgnorable()) {
+                    $prev--;
+                }
+                $prevId = $prev >= 0 ? $tokens[$prev]->id : 0;
+                if (in_array($prevId, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM, T_CONST], true)) {
+                    continue;
+                }
+                $next = $i + 1;
+                while ($next < $count && $tokens[$next]->isIgnorable()) {
+                    $next++;
+                }
+                if ($next < $count && $tokens[$next]->id === T_DOUBLE_COLON && class_exists($token->text)) {
+                    // Unqualified global class reference, e.g. `Mockery::mock(...)`
+                    // with no import — resolves through the global fallback.
+                    $addOwner(resolveSymbolOwnerPackage($token->text, $repoRoot));
+                } elseif ($next < $count && $tokens[$next]->text === '(' && !in_array($prevId, [T_NEW, T_ATTRIBUTE], true)) {
+                    $owner = $funcOwners[strtolower($token->text)] ?? null;
+                    if ($owner !== null && !in_array($owner, $alwaysOn, true)) {
+                        $addOwner('ext-'.$owner);
+                    }
+                } elseif (isset($constOwners[$token->text]) && !in_array($constOwners[$token->text], $alwaysOn, true)) {
+                    $addOwner('ext-'.$constOwners[$token->text]);
+                }
+            }
+        }
+    }
+
+    return $used;
+}
+
+/**
+ * Reverse of the completeness audit (#522): every declared dependency must
+ * be used — `require` entries in `src/`, `require-dev` entries in `src/`
+ * or `tests/`. Tooling binaries that never appear as class references
+ * (Pest, PHPStan, Pint, Larastan) are skipped. An entry that is declared
+ * in `require` but only used by tests belongs in `require-dev`.
+ *
+ * @param  array<string, list<string>>  $allowlist  package slug => deps whose src-unused state is deliberate
+ * @return list<string>
+ */
+function auditPackageUnusedDependencies(string $repoRoot, string $packageDir, array $allowlist): array
+{
+    $slug = basename($packageDir);
+    /** @var array{name: string, require?: array<string, string>, require-dev?: array<string, string>} $manifest */
+    $manifest = json_decode((string) file_get_contents($packageDir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+    $selfName = strtolower($manifest['name']);
+    $allowed = array_map('strtolower', $allowlist[$slug] ?? []);
+
+    $srcUsed = collectUsedOwnerPackages($packageDir.'/src', $repoRoot);
+    $testsUsed = collectUsedOwnerPackages($packageDir.'/tests', $repoRoot);
+
+    $tooling = [
+        'pestphp/pest', 'pestphp/pest-plugin-arch', 'phpstan/phpstan',
+        'phpstan/phpstan-deprecation-rules', 'phpstan/phpstan-phpunit',
+        'laravel/pint', 'larastan/larastan',
+    ];
+
+    $violations = [];
+    foreach ($manifest['require'] ?? [] as $dep => $constraint) {
+        $depLower = strtolower($dep);
+        if ($depLower === 'php' || $depLower === $selfName) {
+            continue;
+        }
+        if (in_array($depLower, $allowed, true)) {
+            continue;
+        }
+        if (!isset($srcUsed[$depLower])) {
+            $where = isset($testsUsed[$depLower]) ? 'used only in tests/ — move to require-dev' : 'not used at all — remove it';
+            $violations[] = sprintf('%s declares "%s" (%s) in require but %s', $manifest['name'], $dep, $constraint, $where);
+        }
+    }
+
+    foreach ($manifest['require-dev'] ?? [] as $dep => $constraint) {
+        $depLower = strtolower($dep);
+        if ($depLower === 'php' || in_array($depLower, $tooling, true)) {
+            continue;
+        }
+        if (!isset($srcUsed[$depLower]) && !isset($testsUsed[$depLower])) {
+            $violations[] = sprintf('%s declares "%s" (%s) in require-dev but never uses it', $manifest['name'], $dep, $constraint);
+        }
+    }
+
+    // Anti-rot: an allowlist entry whose dep is no longer declared in
+    // require (e.g. after #513 converts arazzo-core) must be removed.
+    foreach ($allowed as $depLower) {
+        $declared = array_map('strtolower', array_keys($manifest['require'] ?? []));
+        if (!in_array($depLower, $declared, true)) {
+            $violations[] = sprintf('%s allowlist entry "%s" is no longer in require — remove the exemption', $manifest['name'], $depLower);
+        }
+    }
+
+    return $violations;
+}
+
+test('it_declares_no_unused_dependencies_across_all_packages', function (): void {
+    $repoRoot = dirname(__DIR__, 4);
+    $manifests = glob($repoRoot.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+
+    expect($manifests)->not->toBeEmpty();
+
+    // Deliberate src-unused `require` entries. Expires with #513, which
+    // converts arazzo-core into a metapackage that bundles these.
+    $allowlist = [
+        'core' => ['php-arazzo/arazzo-engine', 'php-arazzo/arazzo-protocol-http'],
+    ];
+
+    $violations = [];
+    foreach ($manifests as $manifestPath) {
+        $violations = [
+            ...$violations,
+            ...auditPackageUnusedDependencies($repoRoot, dirname($manifestPath), $allowlist),
+        ];
+    }
+
+    expect($violations)->toBe([]);
+});

@@ -10,7 +10,6 @@
         "ext-mbstring": "*",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
         "cebe/php-openapi": "^1.7",
         "open-telemetry/api": "^1.1",
         "open-telemetry/context": "^1.0",
@@ -21,7 +20,8 @@
     },
     "require-dev": {
         "pestphp/pest": "^5.0",
-        "phpstan/phpstan": "^2.0"
+        "phpstan/phpstan": "^2.0",
+        "php-arazzo/arazzo-expression": "@dev"
     },
     "autoload": {
         "psr-4": {
