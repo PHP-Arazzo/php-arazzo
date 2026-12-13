@@ -165,7 +165,9 @@ it('preserves the explicit closing-brace boundary before trailing accessors', fu
     // The closing brace forces $response.body#/nested to resolve first, then .a.b.
     expect(evalConditionAccessor('{$response.body#/nested}.a.b == 42'))->toBeTrue()
         ->and(evalConditionAccessor('${response.body#/nested}.a.b == 42'))->toBeTrue()
-        ->and(evalConditionAccessor('{$response.body#/nested}.a.b == 999'))->toBeFalse();
+        ->and(evalConditionAccessor('{$response.body#/nested}.a.b == 999'))->toBeFalse()
+        // Explicitly braced dotted JSON Pointer keys stay intact inside `{...}`.
+        ->and(evalConditionAccessor('{$response.body#/nested.a}.b == 999'))->toBeTrue();
 });
 
 it('rejects malformed accessors (spec: no accessor grammar stated)', function (string $condition): void {

@@ -113,8 +113,8 @@
   },
   {
     "id": "message-payload-extra-015",
-    "description": "message payload with trailing tokens",
-    "expression": "$message.payload#/order/id extra",
+    "description": "message payload with illegal brace in JSON pointer",
+    "expression": "$message.payload#/order/id{extra}",
     "valid": false,
     "spec": "Arazzo 1.1.0, Runtime Expressions",
     "errorOffset": 26

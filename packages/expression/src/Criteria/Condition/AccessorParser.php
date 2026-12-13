@@ -35,8 +35,8 @@ final class AccessorParser
      */
     public function split(string $captured): array
     {
-        [$bare, $trailing] = self::splitBraced($captured);
-        [$base, $accessors] = $this->splitBare($bare, $captured);
+        [$bare, $trailing, $braced] = self::splitBraced($captured);
+        [$base, $accessors] = $this->splitBare($bare, $captured, $braced);
 
         if ($trailing !== null) {
             return [$base, [...$accessors, ...$this->parseAccessors($trailing)]];
@@ -48,17 +48,17 @@ final class AccessorParser
     /**
      * @return array{string, list<Accessor>}
      */
-    private function splitBare(string $bare, string $captured): array
+    private function splitBare(string $bare, string $captured, bool $braced): array
     {
-        $length = strlen($bare);
+        $maxCut = self::bareMaxCut($bare, $braced);
 
         $cuts = [];
-        for ($i = 1; $i < $length; $i++) {
+        for ($i = 1; $i < $maxCut; $i++) {
             if ($bare[$i] === '.' || $bare[$i] === '[') {
                 $cuts[] = $i;
             }
         }
-        $cuts[] = $length;
+        $cuts[] = $maxCut;
 
         foreach (array_reverse($cuts) as $cut) {
             $prefix = substr($bare, 0, $cut);
@@ -70,6 +70,35 @@ final class AccessorParser
         }
 
         throw ConditionSyntaxException::malformedRuntimeExpr($captured);
+    }
+
+    /**
+     * For unbraced JSON-pointer operands in simple conditions (e.g.
+     * `$response.body#/items/0.id`), stop the pointer before trailing `.` or
+     * `[` accessors on the final segment; explicitly braced expressions
+     * (`{$response.body#/user.name}`) keep dotted pointer segments intact.
+     */
+    private static function bareMaxCut(string $bare, bool $braced): int
+    {
+        $length = strlen($bare);
+        if ($braced) {
+            return $length;
+        }
+
+        $hashPos = strpos($bare, '#');
+        if ($hashPos === false) {
+            return $length;
+        }
+
+        $lastSlash = strrpos($bare, '/');
+        $start = ($lastSlash !== false && $lastSlash > $hashPos) ? $lastSlash + 1 : $hashPos + 1;
+        for ($i = $start; $i < $length; $i++) {
+            if ($bare[$i] === '.' || $bare[$i] === '[') {
+                return $i;
+            }
+        }
+
+        return $length;
     }
 
     private function isExpression(string $candidate): bool
@@ -120,7 +149,7 @@ final class AccessorParser
      * trailing accessor chain written after the closing brace, preserving the
      * explicit `}` boundary.
      *
-     * @return array{string, ?string}
+     * @return array{string, ?string, bool}
      */
     private static function splitBraced(string $captured): array
     {
@@ -137,10 +166,10 @@ final class AccessorParser
                 $bare = $isAlt ? '$'.$inner : $inner;
                 $rest = substr($captured, $closing + 1);
 
-                return [$bare, $rest === '' ? null : $rest];
+                return [$bare, $rest === '' ? null : $rest, true];
             }
         }
 
-        return [$captured, null];
+        return [$captured, null, false];
     }
 }

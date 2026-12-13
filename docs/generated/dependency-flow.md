@@ -59,7 +59,7 @@ contracts-Spec,contracts-Exceptions,3
 contracts-State,contracts-Policy,1
 contracts-State,contracts-Spec,3
 contracts-Validation,contracts-Data,2
-contracts-Validation,contracts-Spec,4
+contracts-Validation,contracts-Spec,5
 core-root,contracts-Attributes,1
 core-root,contracts-Composition,8
 core-root,contracts-Discovery,1

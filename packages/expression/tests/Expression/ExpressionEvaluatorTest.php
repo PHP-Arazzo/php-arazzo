@@ -426,3 +426,32 @@ it('caches parsed ASTs for repeated evaluation on the same instance', function (
     expect($evaluator->evaluate($expr2, new EvaluationContext($context)))->toBeNull();
     expect($astCache->count())->toBe(2);
 });
+
+it('evaluates dotted json pointer keys, chained accessors, and workflow pointers', function (): void {
+    $context = (new WorkflowContext('def_1', [
+        'items' => [
+            ['user' => ['name' => 'Ada']],
+        ],
+    ]))
+        ->withStepResponse('s1', [
+            'body' => [
+                'user.name' => 'Grace',
+                'first name' => ['café' => 'espresso'],
+            ],
+        ])
+        ->withStepOutput('s1', 'items', [
+            ['user' => ['name' => 'Linus']],
+        ])
+        ->withWorkflowData('wf1', [
+            'outputs' => ['user' => ['id' => 'u-42']],
+        ]);
+
+    $evaluator = evaluator();
+    $evalCtx = new EvaluationContext($context, 's1');
+
+    expect($evaluator->evaluate(new Expression('$response.body#/user.name'), $evalCtx))->toBe('Grace')
+        ->and($evaluator->evaluate(new Expression('$response.body#/first name/café'), $evalCtx))->toBe('espresso')
+        ->and($evaluator->evaluate(new Expression('$steps.s1.outputs.items[0].user.name'), $evalCtx))->toBe('Linus')
+        ->and($evaluator->evaluate(new Expression('$inputs.items[0].user.name'), $evalCtx))->toBe('Ada')
+        ->and($evaluator->evaluate(new Expression('$workflows.wf1.outputs.user#/id'), $evalCtx))->toBe('u-42');
+});

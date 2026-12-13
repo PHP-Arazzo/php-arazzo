@@ -44,8 +44,8 @@ final class PointerParser
     }
 
     /**
-     * Parse a run of one or more `[index]` segments, each optionally followed
-     * by a `.name` segment, into a JSON pointer string, e.g. `[0].id` -> `/0/id`.
+     * Parse a chained accessor run such as `[0].user.name` or `[0][1].id`
+     * into a JSON pointer string (`/0/user/name`, `/0/1/id`).
      *
      * @param  list<Token>  $rest  starting at the '[' token
      */
@@ -56,7 +56,22 @@ final class PointerParser
         $count = count($rest);
 
         while ($i < $count) {
-            $out .= $this->parseIndexSegment($rest, $i, $count, $raw);
+            if ($rest[$i]->isKind(TokenKind::LeftBracket)) {
+                $out .= $this->parseIndexSegment($rest, $i, $count, $raw);
+
+                continue;
+            }
+
+            if (!$rest[$i]->isKind(TokenKind::Dot)) {
+                $this->fail("Expected '[' in array index in: {$raw}", $raw, $rest[$i]);
+            }
+
+            $i++;
+            if ($i >= $count || !$rest[$i]->isIdentifier()) {
+                $this->fail("Expected name after '.' in: {$raw}", $raw, $rest[$i] ?? null);
+            }
+            $out .= '/'.$rest[$i]->value;
+            $i++;
         }
 
         return $out;
@@ -126,15 +141,6 @@ final class PointerParser
             $this->fail("Expected ']' after array index in: {$raw}", $raw, $rest[$i] ?? null);
         }
         $i++;
-
-        if ($i < $count && $rest[$i]->isKind(TokenKind::Dot)) {
-            $i++;
-            if ($i >= $count || !$rest[$i]->isIdentifier()) {
-                $this->fail("Expected name after '.' in: {$raw}", $raw, $rest[$i] ?? null);
-            }
-            $out .= '/'.$rest[$i]->value;
-            $i++;
-        }
 
         return $out;
     }

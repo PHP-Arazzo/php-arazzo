@@ -112,10 +112,10 @@ quadrantChart
 | `contracts/Interfaces` | 0.15 | 95 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 18 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 348 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 349 | 61 | 100% |
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
-| `contracts/Validation` | 0.10 | 109 | 10 | 100% |
+| `contracts/Validation` | 0.10 | 110 | 10 | 100% |
 | `document/Parser` | 0.33 | 66 | 31 | 100% |
 | `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
@@ -133,9 +133,9 @@ quadrantChart
 | `expression/Interfaces` | 0.50 | 7 | 1 | 100% |
 | `expression/Internal` | 0.71 | 1 | 8 | 12% |
 | `expression/JsonPath` | 0.60 | 69 | 16 | 100% |
-| `expression/Plugins` | 1.00 | 29 | 20 | 100% |
+| `expression/Plugins` | 1.00 | 30 | 20 | 100% |
 | `expression/Registries` | 0.62 | 5 | 1 | 100% |
-| `expression/Support` | 0.71 | 5 | 3 | 100% |
+| `expression/Support` | 0.71 | 10 | 3 | 100% |
 | `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 10 | 6 | 100% |

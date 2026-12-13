@@ -33,6 +33,6 @@ it('pins the syntax error message and byte offset for representative failures', 
     'workflow missing parts' => ['$workflows.main', 'Malformed workflow reference: $workflows.main', 15],
     'components missing type' => ['$components.', 'Malformed components reference: $components.', 12],
     'header missing name' => ['$steps.fetch.request.query', "Expected '.name' after header in: \$steps.fetch.request.query", 26],
-    'json pointer missing slash' => ['$message.payload#/order.id', "Expected '/' in JSON pointer at token 3 in: \$message.payload#/order.id", 23],
+    'json pointer missing slash' => ['$message.payload#order', "Expected '/' in JSON pointer at token 1 in: \$message.payload#order", 17],
     'http meta with suffix' => ['$url.x', 'Malformed HTTP meta reference: $url.x', 4],
 ]);

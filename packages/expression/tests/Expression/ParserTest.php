@@ -214,3 +214,36 @@ it('rejects $response.body.<name> per ABNF body-reference (R1/S1)', function ():
 it('rejects $response.headers.<x> per ABNF header-reference (R2/S2)', function (): void {
     (new ExprParser())->parse('$response.headers.X-Request-Id');
 })->throws(ExpressionSyntaxException::class);
+
+it('handles rfc6901 pointer chars chained accessors and strict workflows', function (): void {
+    $parser = new Parser();
+
+    $dotted = $parser->projectReferences('$response.body#/user.name');
+    expect($dotted)->not->toBeNull()
+        ->and($dotted->jsonPointer)->toBe('/user.name');
+
+    $spacedUtf8 = $parser->projectReferences('$response.body#/first name/café');
+    expect($spacedUtf8)->not->toBeNull()
+        ->and($spacedUtf8->jsonPointer)->toBe('/first name/café');
+
+    $chainedStep = $parser->projectReferences('$steps.s1.outputs.items[0].user.name');
+    expect($chainedStep)->not->toBeNull()
+        ->and($chainedStep->target)->toBe('s1')
+        ->and($chainedStep->name)->toBe('items')
+        ->and($chainedStep->jsonPointer)->toBe('/0/user/name');
+
+    $chainedInput = $parser->projectReferences('$inputs.items[0].user.name');
+    expect($chainedInput)->not->toBeNull()
+        ->and($chainedInput->target)->toBe('items')
+        ->and($chainedInput->jsonPointer)->toBe('/0/user/name');
+
+    $workflowWithPtr = $parser->projectReferences('$workflows.wf1.outputs.user#/id');
+    expect($workflowWithPtr)->not->toBeNull()
+        ->and($workflowWithPtr->target)->toBe('wf1')
+        ->and($workflowWithPtr->part)->toBe('outputs')
+        ->and($workflowWithPtr->name)->toBe('user')
+        ->and($workflowWithPtr->jsonPointer)->toBe('/id');
+
+    expect(fn () => $parser->parse('$workflows/wf1/inputs/foo'))
+        ->toThrow(ExpressionSyntaxException::class);
+});

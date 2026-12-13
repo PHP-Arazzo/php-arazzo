@@ -45,6 +45,10 @@ final readonly class ReferenceTailParser
                 return new $refClass($rest[2]->value, $this->pointers->parseJsonPointer(array_slice($rest, 3), $raw));
             }
 
+            if ($rest[3]->isKind(TokenKind::LeftBracket)) {
+                return new $refClass($rest[2]->value, $this->pointers->parseArrayIndexPointer(array_slice($rest, 3), $raw));
+            }
+
             $this->pointers->fail("Malformed reference: {$raw}", $raw, $rest[3]);
         }
 
@@ -78,18 +82,30 @@ final readonly class ReferenceTailParser
     public function parseWorkflowRef(array $tokens, string $raw, int $offset): WorkflowRef
     {
         $rest = array_slice($tokens, $offset);
-        if (count($rest) !== 7) {
-            $at = $this->pointers->firstUnexpected($rest, [
-                1 => [TokenKind::Dot],
-                2 => [TokenKind::Name, TokenKind::Keyword],
-                3 => [TokenKind::Dot],
-                4 => [TokenKind::Keyword],
-                5 => [TokenKind::Dot],
-                6 => [TokenKind::Name, TokenKind::Keyword],
-            ]);
-            if ($at === null && isset($rest[7])) {
-                $at = $rest[7];
-            }
+        if (count($rest) < 7) {
+            $this->pointers->fail(
+                "Malformed workflow reference: {$raw}",
+                $raw,
+                $this->pointers->firstUnexpected($rest, [
+                    1 => [TokenKind::Dot],
+                    2 => [TokenKind::Name, TokenKind::Keyword],
+                    3 => [TokenKind::Dot],
+                    4 => [TokenKind::Name, TokenKind::Keyword],
+                    5 => [TokenKind::Dot],
+                    6 => [TokenKind::Name, TokenKind::Keyword],
+                ]),
+            );
+        }
+
+        $at = $this->pointers->firstUnexpected($rest, [
+            1 => [TokenKind::Dot],
+            2 => [TokenKind::Name, TokenKind::Keyword],
+            3 => [TokenKind::Dot],
+            4 => [TokenKind::Name, TokenKind::Keyword],
+            5 => [TokenKind::Dot],
+            6 => [TokenKind::Name, TokenKind::Keyword],
+        ]);
+        if ($at !== null) {
             $this->pointers->fail("Malformed workflow reference: {$raw}", $raw, $at);
         }
 
@@ -98,8 +114,11 @@ final readonly class ReferenceTailParser
             $this->pointers->fail("Workflow part must be inputs or outputs in: {$raw}", $raw, $rest[4]);
         }
 
+        $tail = array_slice($rest, 7);
+        $pointer = $tail === [] ? null : $this->pointers->parseJsonPointer($tail, $raw);
+
         /** @var 'inputs'|'outputs' $kind */
-        return new WorkflowRef($rest[2]->value, $kind, $rest[6]->value);
+        return new WorkflowRef($rest[2]->value, $kind, $rest[6]->value, $pointer);
     }
 
     /** @param list<Token> $tokens */

@@ -133,6 +133,10 @@ final readonly class StepPartParser
             return new OutputPart($name, $this->pointers->parseJsonPointer($tail, $raw));
         }
 
+        if ($tail[0]->isKind(TokenKind::LeftBracket)) {
+            return new OutputPart($name, $this->pointers->parseArrayIndexPointer($tail, $raw));
+        }
+
         $this->pointers->fail("Malformed output reference after step name in: {$raw}", $raw, $tail[0]);
     }
 
