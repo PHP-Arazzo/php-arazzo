@@ -19,7 +19,7 @@ targets. Regenerated before every commit.
 | `contracts:Clock` | 1 | 19 | 5 | 0 | 0.00 |  |
 | `contracts:Composition` | 7 | 312 | 4 | 2 | 0.33 |  |
 | `contracts:Data` | 14 | 806 | 21 | 1 | 0.05 |  |
-| `contracts:Dependency` | 3 | 498 | 5 | 2 | 0.29 |  |
+| `contracts:Dependency` | 3 | 503 | 5 | 2 | 0.29 |  |
 | `contracts:Discovery` | 3 | 413 | 4 | 1 | 0.20 |  |
 | `contracts:Exceptions` | 12 | 514 | 19 | 1 | 0.05 |  |
 | `contracts:Interfaces` | 23 | 703 | 39 | 7 | 0.15 |  |
@@ -39,7 +39,7 @@ targets. Regenerated before every commit.
 | `engine:Enum` | 1 | 16 | 1 | 0 | 0.00 |  |
 | `engine:Exceptions` | 8 | 250 | 10 | 1 | 0.09 |  |
 | `engine:Execution` | 12 | 1362 | 7 | 7 | 0.50 |  |
-| `engine:Runtime` | 21 | 2047 | 4 | 6 | 0.60 |  |
+| `engine:Runtime` | 21 | 2058 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 347 | 4 | 1 | 0.20 |  |
 | `expression:Criteria` | 36 | 3123 | 1 | 12 | 0.92 |  |
@@ -84,7 +84,7 @@ targets. Regenerated before every commit.
 | `runner:Queue` | 1 | 24 | 2 | 1 | 0.33 |  |
 | `runner:Registries` | 1 | 119 | 3 | 2 | 0.40 |  |
 | `runner:Store` | 2 | 136 | 2 | 3 | 0.60 |  |
-| `runner:Sync` | 8 | 1553 | 3 | 18 | 0.86 | ⚠ unstable hub |
+| `runner:Sync` | 8 | 1556 | 3 | 18 | 0.86 | ⚠ unstable hub |
 | `(runner root)` | 6 | 626 | 6 | 14 | 0.70 |  |
 | `sources:Exceptions` | 9 | 278 | 5 | 0 | 0.00 |  |
 | `sources:Inspection` | 1 | 194 | 1 | 5 | 0.83 |  |

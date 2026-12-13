@@ -231,7 +231,10 @@ final class WorkflowEngine
 
         // Steps topologically between the goto source and target are skipped:
         // no further transition (and no side effect) targets them while active.
-        $skipped = $this->navigator->stepsBetween($workflow, $step->stepId, $action->stepId);
+        $skipped = array_values(array_unique([
+            ...$state->skippedSteps,
+            ...$this->navigator->stepsBetween($workflow, $step->stepId, $action->stepId),
+        ]));
         $gotoState = $this->switchWorkflow($state, $workflow, $targetWorkflowId)
             ->withCurrentStep($action->stepId)
             ->withSkippedSteps($skipped);

@@ -3,7 +3,7 @@
 Command-line interface and delivery adapters for executing, validating, and inspecting [Arazzo](https://spec.openapis.org/arazzo/latest.html) workflow specifications in PHP.
 
 [![PHP](https://img.shields.io/badge/PHP-^8.4-blue.svg)](https://www.php.net/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE.md)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE.md)
 
 `arazzo-cli` provides the standalone `arazzo` executable binary, powered by Symfony Console, allowing developers and CI/CD pipelines to validate documents, execute workflows, list workflows, explain dependency chains, and render workflows as Markdown or Mermaid diagrams.
 

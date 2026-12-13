@@ -158,4 +158,31 @@ describe('ExecutionState skippedSteps', function () {
         expect($state->getSkippedSteps())->toBe(['list']);
         expect($state->stepResults)->toBe([]);
     });
+
+    it('preserves skippedSteps through toContext', function (): void {
+        $state = ExecutionState::start('exec_1', 'def_1', 'wf_1')
+            ->withSkippedSteps(['s2']);
+
+        expect($state->toContext()->getSkippedSteps())->toBe(['s2']);
+    });
+
+    it('preserves skippedSteps across every ExecutionState mutator', function (): void {
+        $state = ExecutionState::start('exec_1', 'def_1', 'wf_1')
+            ->withSkippedSteps(['s2']);
+
+        expect($state->restoreBudget(3, ['wf_1'])->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withWorkflowData('wf_1', ['outputs' => ['k' => 'v']])->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withCurrentStep('s3')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withStatus('succeeded')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withWorkflow('wf_2')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withOutput('out', 123)->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withStepResult('s1', ['statusCode' => 200])->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withStepAttempt('s1')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->spendStep()->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withError('err')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->enterWorkflow('wf_2')->getSkippedSteps())->toBe(['s2'])
+            ->and($state->enterWorkflow('wf_2')->leaveWorkflow()->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withErrorEntry(['type' => 'err'])->getSkippedSteps())->toBe(['s2'])
+            ->and($state->withInputs(['a' => 1])->getSkippedSteps())->toBe(['s2']);
+    });
 });

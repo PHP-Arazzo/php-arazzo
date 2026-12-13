@@ -105,7 +105,7 @@ Steps resolve operations against OpenAPI **3.0.x** and **3.1.x** sources. Swagge
 
 ## License
 
-MIT — see [`LICENSE.md`](../../LICENSE.md).
+MIT — see [`LICENSE.md`](./LICENSE.md).
 
 ## Conformance
 
