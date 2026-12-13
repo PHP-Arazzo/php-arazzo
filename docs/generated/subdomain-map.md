@@ -81,7 +81,7 @@ flowchart LR
         S_protocol_soap_Normalizer["protocol-soap:Normalizer<br/><small>471 LOC</small>"]:::unknownDomain
         S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>275 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>227 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Validation["protocol-soap:Validation<br/><small>139 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Validation["protocol-soap:Validation<br/><small>145 LOC</small>"]:::unknownDomain
         S_runner_Async["runner:Async<br/><small>1473 LOC</small>"]:::unknownDomain
         S_runner_Data["runner:Data<br/><small>280 LOC</small>"]:::unknownDomain
         S_runner_Exceptions["runner:Exceptions<br/><small>377 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 7,310 | 0 | 15% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 35,632 | 0 | 74% |
+| Unclassified | 60 | 35,638 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

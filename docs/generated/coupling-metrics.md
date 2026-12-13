@@ -73,7 +73,7 @@ targets. Regenerated before every commit.
 | `protocol-soap:Plugins` | 2 | 273 | 0 | 9 | 1.00 |  |
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
-| `protocol-soap:Validation` | 1 | 138 | 0 | 4 | 1.00 |  |
+| `protocol-soap:Validation` | 1 | 144 | 0 | 4 | 1.00 |  |
 | `runner:Async` | 6 | 1467 | 1 | 19 | 0.95 |  |
 | `runner:Data` | 4 | 276 | 4 | 3 | 0.43 |  |
 | `runner:Events` | 9 | 178 | 2 | 0 | 0.00 |  |
