@@ -111,7 +111,8 @@
             "Alama\\Arazzo\\Tests\\Engine\\": "packages/engine/tests/",
             "Alama\\Arazzo\\Tests\\Protocol\\Http\\": "packages/protocol-http/tests",
             "Alama\\Arazzo\\Tests\\Protocol\\Soap\\": "packages/protocol-soap/tests",
-            "Alama\\Arazzo\\Tests\\Protocol\\Rpc\\": "packages/protocol-rpc/tests"
+            "Alama\\Arazzo\\Tests\\Protocol\\Rpc\\": "packages/protocol-rpc/tests",
+            "Alama\\Tools\\IssueIntake\\": "dev-tools/tools/issue-intake/src/"
         }
     },
     "scripts": {
