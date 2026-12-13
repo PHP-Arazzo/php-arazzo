@@ -9,6 +9,10 @@ use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 it('preserves already-absolute URLs with scheme', function (): void {
     expect(UriReferenceResolver::resolve('https://example.com/api.json', 'https://other.example.com/base/'))
         ->toBe('https://example.com/api.json')
+        ->and(UriReferenceResolver::resolve('HTTPS://example.com/api.json', 'https://other.example.com/base/'))
+        ->toBe('https://example.com/api.json')
+        ->and(UriReferenceResolver::resolve('HTTP://example.com/api.json', ''))
+        ->toBe('http://example.com/api.json')
         ->and(UriReferenceResolver::resolve('file:///var/specs/api.yaml', '/tmp'))
         ->toBe('file:///var/specs/api.yaml');
 });

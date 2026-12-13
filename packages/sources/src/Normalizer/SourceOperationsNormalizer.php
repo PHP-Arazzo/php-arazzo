@@ -9,10 +9,10 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
-use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Exceptions\SourceResolutionException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Sources\Resolver\RawSourceFormat;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 use Alama\Arazzo\Sources\Sources;
 use Psr\Log\LoggerInterface;
@@ -49,15 +49,16 @@ final readonly class SourceOperationsNormalizer
         ArazzoDocument $document,
         string $basePath,
     ): array {
-        if ($source->type !== null && !$source->type->isJsonOrYaml()) {
-            return $this->normalizeRawSource($source, $document, $basePath);
+        $rawType = RawSourceFormat::detect($source->type, $source->url);
+        if ($rawType !== null) {
+            return $this->normalizeRawSource($source, $rawType, $document, $basePath);
         }
 
-        $resolved = null;
         $type = $source->type;
+        $rawContent = null;
 
         if ($type === null) {
-            [$resolved, $type] = $this->inferSourceType($source, $basePath);
+            [$type, $rawContent] = $this->inferSourceType($source, $basePath);
         }
 
         if ($type === null) {
@@ -74,8 +75,7 @@ final readonly class SourceOperationsNormalizer
             : $source;
 
         try {
-            $resolved ??= $this->sources->resolve($source, $basePath);
-            $rawContent = json_encode($resolved->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+            $rawContent ??= $this->resolvePayload($source, $basePath);
 
             return $normalizer->normalize($effectiveSource, $rawContent, $document);
         } catch (Throwable $e) {
@@ -88,40 +88,59 @@ final readonly class SourceOperationsNormalizer
      */
     private function normalizeRawSource(
         SourceDescription $source,
+        SourceType $type,
         ArazzoDocument $document,
         string $basePath,
     ): array {
-        /** @var SourceType $type */
-        $type = $source->type;
         $normalizer = $this->sources->findNormalizer($type);
         if ($normalizer === null) {
             return [];
         }
 
+        $effectiveSource = $source->type === null
+            ? new SourceDescription($source->name, $source->url, $type)
+            : $source;
+
         try {
             $rawContent = $this->sources->fetch($source->url, $basePath);
 
-            return $normalizer->normalize($source, $rawContent, $document);
+            return $normalizer->normalize($effectiveSource, $rawContent, $document);
         } catch (Throwable $e) {
             return $this->handleFailure($source, $e);
         }
     }
 
     /**
-     * @return array{0: ?SourceDocument, 1: ?SourceType}
+     * @return array{0: ?SourceType, 1: ?string}
      */
     private function inferSourceType(SourceDescription $source, string $basePath): array
     {
         try {
             $resolved = $this->sources->resolve($source, $basePath);
-            $type = SourceDescription::inferFromContent($resolved->content);
+            $rawContent = RawSourceFormat::extractRawContent($resolved);
+            if ($rawContent !== null && $resolved->type !== null) {
+                return [$resolved->type, $rawContent];
+            }
 
-            return [$resolved, $type];
+            $type = SourceDescription::inferFromContent($resolved->content);
+            if ($type === null) {
+                return [null, null];
+            }
+
+            return [$type, json_encode($resolved->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)];
         } catch (Throwable $e) {
             $this->handleFailure($source, $e);
 
             return [null, null];
         }
+    }
+
+    private function resolvePayload(SourceDescription $source, string $basePath): string
+    {
+        $resolved = $this->sources->resolve($source, $basePath);
+
+        return RawSourceFormat::extractRawContent($resolved)
+            ?? json_encode($resolved->content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 
     /**
