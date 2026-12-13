@@ -1234,7 +1234,9 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             YAML);
 
         $asyncTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($asyncClient, $factory)),
+            arazzo: Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($asyncClient, $factory))
+                ->withProtocolPolicy(cliUnsafeHttpPolicy()),
         ));
         $asyncTester->execute(['file' => $asyncDoc]);
 

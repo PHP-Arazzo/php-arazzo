@@ -68,10 +68,10 @@ quadrantChart
     expression/_: [0.708, 0]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.824, 0.053]
+    protocol-http/Execution: [0.875, 0.05]
     protocol-http/Plugins: [1, 0]
     protocol-http/Policy: [0.375, 0]
-    protocol-http/Resolver: [0.769, 0]
+    protocol-http/Resolver: [0.833, 0]
     protocol-http/_: [0.875, 0]
     protocol-rpc/Exceptions: [0.2, 0]
     protocol-rpc/Execution: [0.909, 0]
@@ -119,6 +119,7 @@ Concrete types over 300 LOC:
 | `StepExecutionWorker` | `runner:Async` | 387 |
 | `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
+| `AsyncApiStepExecutor` | `protocol-http:Execution` | 336 |
 | `WorkflowEngine` | `runner:Sync` | 318 |
 
 ## Fat interfaces (ISP)

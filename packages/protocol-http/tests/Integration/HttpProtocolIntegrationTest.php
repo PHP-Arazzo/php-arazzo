@@ -359,7 +359,7 @@ it('resolves AsyncAPI 3.0 channels, validates preflight, and executes send and r
         }
     };
 
-    $executor = new AsyncApiStepExecutor(
+    $executor = (new AsyncApiStepExecutor(
         $correlations,
         Expression::make(),
         $client,
@@ -367,6 +367,12 @@ it('resolves AsyncAPI 3.0 channels, validates preflight, and executes send and r
         $factory,
         $factory,
         $resolver,
+    ))->withPolicy(
+        HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(
+                TransferPolicy::default()->withAllowUnsafeClient(true),
+            ),
+        ),
     );
 
     // Preflight passes for known channels and throws for missing channel.

@@ -7,9 +7,11 @@ namespace Alama\Arazzo\Protocol\Http;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
+use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpRuntimeContext;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
@@ -20,6 +22,7 @@ use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
+use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
@@ -27,6 +30,8 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -129,6 +134,26 @@ final readonly class HttpProtocol
             strictDefault: $policy->strictValidation,
             requestValidator: new RequestSchemaValidator($this->operationResolver),
         ))->withPipeline(new HttpStepPipeline($this->runtime->expression, $policy));
+    }
+
+    public function asyncExecutor(
+        ?PendingCorrelationRegistryInterface $correlations = null,
+        ?StreamFactoryInterface $streamFactory = null,
+        ?UriFactoryInterface $uriFactory = null,
+    ): OperationExecutorPluginInterface {
+        $defaultFactory = new HttpFactory();
+
+        return (new AsyncApiStepExecutor(
+            pendingCorrelations: $correlations,
+            expression: $this->runtime->expression,
+            httpClient: $this->httpClient,
+            requestFactory: $this->requestFactory,
+            streamFactory: $streamFactory ?? $defaultFactory,
+            uriFactory: $uriFactory ?? $defaultFactory,
+            operationResolver: AsyncApiOperationResolver::make($this->sources),
+        ))
+            ->withPolicy($this->runtime->policy)
+            ->withRateLimiter($this->rateLimiter);
     }
 
     public function outputExtractor(): OutputExtractorInterface

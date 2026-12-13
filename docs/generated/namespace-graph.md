@@ -288,9 +288,7 @@ flowchart LR
     protocol_http_Plugins --> contracts_Attributes
     protocol_http_Plugins --> contracts_Composition
     protocol_http_Plugins --> contracts_Spec
-    protocol_http_Plugins --> protocol_http_Execution
     protocol_http_Plugins --> protocol_http_Policy
-    protocol_http_Plugins --> protocol_http_Resolver
     protocol_http_Plugins --> protocol_http__
     protocol_http_Policy --> protocol_http_Enum
     protocol_http_Policy --> protocol_http_Exceptions

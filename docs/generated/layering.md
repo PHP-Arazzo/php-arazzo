@@ -319,9 +319,7 @@ flowchart TB
     M_protocol_http_Plugins --> M_contracts_Attributes
     M_protocol_http_Plugins --> M_contracts_Composition
     M_protocol_http_Plugins --> M_contracts_Spec
-    M_protocol_http_Plugins --> M_protocol_http_Execution
     M_protocol_http_Plugins --> M_protocol_http_Policy
-    M_protocol_http_Plugins --> M_protocol_http_Resolver
     M_protocol_http_Plugins --> M_protocol_http__
     M_protocol_http_Policy --> M_protocol_http_Enum
     M_protocol_http_Policy --> M_protocol_http_Exceptions
@@ -549,7 +547,7 @@ flowchart TB
 | `engine` | `contracts` | 58 |
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 272 |
-| `protocol-http` | `contracts` | 101 |
+| `protocol-http` | `contracts` | 106 |
 | `protocol-http` | `engine` | 19 |
 | `protocol-http` | `expression` | 2 |
 | `protocol-http` | `sources` | 10 |
