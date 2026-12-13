@@ -95,18 +95,20 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
         ?SourcePolicy $sourcePolicy = null,
     ): ResponseInterface {
         $request = $this->buildRequest($operation, $payload, $sourcePolicy);
-        $request = $this->policyApplicator->applyToRequest($request, $operation, $sourcePolicy);
-        $credentialHeaders = $this->policyApplicator->injectedHeaderNames($operation, $sourcePolicy);
 
         if ($requestInterceptor !== null) {
             $intercepted = $requestInterceptor($request);
             $request = $intercepted instanceof RequestInterface ? $intercepted : $request;
         }
 
+        $request = $this->policyApplicator->applyToRequest($request, $operation, $sourcePolicy);
+        $credentialHeaders = $this->policyApplicator->injectedHeaderNames($operation, $sourcePolicy);
+        $queryKeys = $this->policyApplicator->injectedQueryNames($operation, $sourcePolicy);
+
         $request = $this->injectTraceContext($request);
         $effectivePolicy = $this->policy->forSource($operation->source->name);
 
-        return $this->dispatchRequest($request, $effectivePolicy, $timeoutSeconds, $credentialHeaders);
+        return $this->dispatchRequest($request, $effectivePolicy, $timeoutSeconds, $credentialHeaders, $queryKeys);
     }
 
     private function buildRequest(
@@ -232,16 +234,19 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
 
     /**
      * @param  list<string>  $credentialHeaders
+     * @param  list<string>  $queryKeys
      */
     private function dispatchRequest(
         RequestInterface $request,
         HttpPolicy $effectivePolicy,
         ?float $timeoutSeconds,
         array $credentialHeaders,
+        array $queryKeys = [],
     ): ResponseInterface {
+        $safeUrl = RequestCredentialRedactor::redactUrl($request->getUri(), $queryKeys);
         $span = $this->tracer->startSpan('arazzo.http.request', [
             'http.request.method' => $request->getMethod(),
-            'url.full' => (string) $request->getUri(),
+            'url.full' => $safeUrl,
         ]);
 
         $targetKey = $this->rateLimiter->resolveTargetKey($request, $effectivePolicy->rateLimit->scope);
@@ -257,30 +262,32 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
 
             $this->logger->debug('Executed HTTP operation.', [
                 'method' => $request->getMethod(),
-                'url' => (string) $request->getUri(),
+                'url' => $safeUrl,
                 'status' => $response->getStatusCode(),
             ]);
 
             return $response;
         } catch (Throwable $e) {
+            $safeError = RequestCredentialRedactor::redactMessage($e->getMessage(), $request->getUri(), $queryKeys);
+
             if ($e instanceof HttpPolicyViolationException) {
                 $context = [
                     'code' => $e->getErrorCode(),
                     'method' => $request->getMethod(),
-                    'url' => (string) $request->getUri(),
-                    'message' => $e->getMessage(),
+                    'url' => $safeUrl,
+                    'message' => $safeError,
                 ];
                 $this->logger->warning($e->getErrorCode(), $context);
                 $span->addEvent($e->getErrorCode(), $context);
             }
 
             $span->recordException($e);
-            $span->setStatus(false, $e->getMessage());
+            $span->setStatus(false, $safeError);
 
             $this->logger->warning('HTTP operation failed.', [
                 'method' => $request->getMethod(),
-                'url' => (string) $request->getUri(),
-                'error' => $e->getMessage(),
+                'url' => $safeUrl,
+                'error' => $safeError,
             ]);
 
             throw $e;

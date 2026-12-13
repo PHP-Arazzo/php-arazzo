@@ -83,21 +83,75 @@ final readonly class SourcePolicyApplicator
      */
     public function injectedHeaderNames(OpenApiOperationHandle $operation, ?SourcePolicy $policy): array
     {
+        return $this->injectedApiKeyNames($operation, $policy, 'header');
+    }
+
+    /**
+     * Returns query parameter names injected via API-key credentials for the active
+     * operation so logs and OpenTelemetry spans can redact them automatically.
+     *
+     * @return list<string>
+     */
+    public function injectedQueryNames(OpenApiOperationHandle $operation, ?SourcePolicy $policy): array
+    {
+        return $this->injectedApiKeyNames($operation, $policy, 'query');
+    }
+
+    /**
+     * Strips any headers, cookies, or query parameters injected by this policy
+     * from a captured request record so secrets never enter WorkflowContext or
+     * failure outcomes.
+     */
+    public function redactRequest(
+        RequestInterface $request,
+        OpenApiOperationHandle $operation,
+        ?SourcePolicy $policy,
+    ): RequestInterface {
+        if ($policy === null) {
+            return $request;
+        }
+
+        $headers = array_keys($policy->headers);
+        $query = [];
+        $cookies = [];
+
+        foreach ($this->matchOperationSecurity($operation, $policy) as [$scheme, $credential]) {
+            if ($credential->type !== CredentialType::ApiKey) {
+                $headers[] = 'Authorization';
+
+                continue;
+            }
+
+            $name = (string) $scheme->name;
+            match (strtolower((string) $scheme->in)) {
+                'header' => $headers[] = $name,
+                'query' => $query[] = $name,
+                'cookie' => $cookies[] = $name,
+                default => null,
+            };
+        }
+
+        return RequestCredentialRedactor::stripCredentials($request, $headers, $query, $cookies);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function injectedApiKeyNames(OpenApiOperationHandle $operation, ?SourcePolicy $policy, string $location): array
+    {
         if ($policy === null) {
             return [];
         }
 
-        $headers = [];
+        $names = [];
         foreach ($this->matchOperationSecurity($operation, $policy) as [$scheme, $credential]) {
-            if ($credential->type === CredentialType::ApiKey && strtolower((string) $scheme->in) === 'header') {
-                $name = (string) $scheme->name;
-                if ($name !== '') {
-                    $headers[] = $name;
-                }
+            $name = (string) $scheme->name;
+            if ($credential->type === CredentialType::ApiKey && strtolower((string) $scheme->in) === $location && $name !== '') {
+                $names[] = $name;
             }
         }
 
-        return $headers;
+        return $names;
     }
 
     private function applySecurity(
@@ -209,6 +263,10 @@ final readonly class SourcePolicyApplicator
     ): RequestInterface {
         $location = strtolower((string) $scheme->in);
         $paramName = (string) $scheme->name;
+        if ($paramName === '') {
+            return $request;
+        }
+
         $secret = $credential->value ?? '';
 
         if ($location === 'header') {
