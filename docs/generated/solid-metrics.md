@@ -113,13 +113,13 @@ Concrete types over 300 LOC:
 | Class | Module | LOC |
 |---|---|---:|
 | `WorkflowExecutor` | `runner:Sync` | 575 |
-| `ExecutionContext` | `engine:Runtime` | 553 |
+| `ExecutionContext` | `engine:Runtime` | 564 |
 | `WorkflowContext` | `contracts:State` | 548 |
 | `ExecutionState` | `contracts:State` | 512 |
 | `StepExecutionWorker` | `runner:Async` | 387 |
 | `StepOutcomeHandler` | `runner:Async` | 368 |
 | `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
-| `WorkflowEngine` | `runner:Sync` | 315 |
+| `WorkflowEngine` | `runner:Sync` | 318 |
 
 ## Fat interfaces (ISP)
 

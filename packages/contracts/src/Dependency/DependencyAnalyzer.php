@@ -23,8 +23,13 @@ class DependencyAnalyzer
     public function getRunnableSteps(WorkflowContext $context): array
     {
         $runnable = [];
+        $skipped = $context->getSkippedSteps();
 
         foreach ($this->graph->getTopologicalOrder() as $stepId) {
+            if (in_array($stepId, $skipped, true)) {
+                continue;
+            }
+
             $step = $this->graph->getStepsById()[$stepId];
             $status = $context->getStepStatus($step->stepId);
 
