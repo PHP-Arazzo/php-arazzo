@@ -28,4 +28,14 @@ final readonly class SourceDocument
     {
         return $this->selfUri ?? $this->canonicalUri;
     }
+
+    /**
+     * Whether this document was located at the given Resolved target URI.
+     *
+     * Matches the Retrieval URI or the Identity URI ($self).
+     */
+    public function matchesTarget(string $resolvedTargetUri): bool
+    {
+        return $this->canonicalUri === $resolvedTargetUri || $this->selfUri === $resolvedTargetUri;
+    }
 }

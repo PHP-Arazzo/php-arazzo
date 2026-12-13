@@ -29,6 +29,9 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
     /** @var array<string, SourceDocument> */
     private array $cache = [];
 
+    /** @var array<string, SourceDocument> */
+    private array $byName = [];
+
     /** @var array<string, string> */
     private array $rawCache = [];
 
@@ -119,7 +122,8 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
 
     public function get(string $name): ?SourceDocument
     {
-        return $this->seeded[$name] ?? $this->cache[$name] ?? null;
+        // Best-effort alias lookup; when several targets share a name the last write wins.
+        return $this->seeded[$name] ?? $this->byName[$name] ?? null;
     }
 
     public function register(SourceDocument $document): void
@@ -135,39 +139,42 @@ final class DefaultSourceResolver implements SourceFetcherInterface, SourceResol
 
     public function resolve(SourceDescription $source, string $basePath): SourceDocument
     {
-        if (isset($this->seeded[$source->name])) {
-            return $this->seeded[$source->name];
+        $target = SourceIdentityCollection::resolveUri($source->url, $basePath);
+
+        $seeded = SourceSeedMap::find($this->seeded, $source->name, $target);
+        if ($seeded !== null) {
+            return $seeded;
         }
 
-        if (isset($this->cache[$source->name])) {
-            return $this->cache[$source->name];
+        // Fetched documents key by Resolved target URI, never by the document-local source name.
+        if (isset($this->cache[$target])) {
+            return $this->cache[$target];
         }
-
-        // Derive candidate target URI: resolve relative source URL against basePath
-        $canonicalTarget = SourceIdentityCollection::resolveUri($source->url, $basePath);
 
         // Check identity collection: identity ($self) first, then retrieval location (Arazzo 1.1.0 §5.2, S2, S3)
-        $knownDoc = $this->identities->findDocument($canonicalTarget) ?? $this->identities->findDocument($source->url);
+        $knownDoc = $this->identities->findDocument($target);
         if ($knownDoc !== null) {
-            $this->cache[$source->name] = $knownDoc;
+            $this->cache[$target] = $knownDoc;
+            $this->byName[$knownDoc->name] = $knownDoc;
 
             return $knownDoc;
         }
 
-        if (isset($this->resolving[$source->name])) {
+        if (isset($this->resolving[$target])) {
             throw UnresolvableReferenceException::circularReference($source->name);
         }
 
-        $this->resolving[$source->name] = true;
+        $this->resolving[$target] = true;
 
         try {
-            $document = $this->fetchAndDecode($source, $basePath, $canonicalTarget);
-            $this->cache[$document->name] = $document;
+            $document = $this->fetchAndDecode($source, $basePath, $target);
+            $this->cache[$target] = $document;
+            $this->byName[$document->name] = $document;
             $this->identities = $this->identities->withDocument($document);
 
             return $document;
         } finally {
-            unset($this->resolving[$source->name]);
+            unset($this->resolving[$target]);
         }
     }
 
