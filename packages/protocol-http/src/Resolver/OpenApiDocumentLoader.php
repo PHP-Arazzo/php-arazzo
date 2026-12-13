@@ -6,8 +6,8 @@ namespace Alama\Arazzo\Protocol\Http\Resolver;
 
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
+use Alama\Arazzo\Protocol\Http\Exceptions\OpenApiResolutionException;
 use cebe\openapi\Reader;
-use cebe\openapi\ReferenceContext;
 use cebe\openapi\spec\OpenApi;
 use Throwable;
 
@@ -48,10 +48,12 @@ final class OpenApiDocumentLoader
                 $openapi = Reader::readFromJson($json);
                 // Plain readFromJson() leaves References WITHOUT a resolution
                 // context; walk the tree once so lazy ->resolve() calls work.
-                $openapi->resolveReferences(new ReferenceContext(
-                    $openapi,
-                    $resolvedSource->canonicalUri !== '' ? $resolvedSource->canonicalUri : 'memory://source',
-                ));
+                // InternalOnlyReferenceContext restricts resolution to internal
+                // #/... JSON Pointers and blocks external $ref URIs before cebe
+                // can invoke raw file_get_contents().
+                $context = new InternalOnlyReferenceContext($openapi);
+                $openapi->setReferenceContext($context);
+                $openapi->resolveReferences($context);
             } finally {
                 restore_error_handler();
             }
@@ -59,6 +61,8 @@ final class OpenApiDocumentLoader
             $this->cache[$key] = $openapi;
 
             return $openapi;
+        } catch (OpenApiResolutionException $exception) {
+            throw $exception;
         } catch (Throwable) {
             return null;
         }
