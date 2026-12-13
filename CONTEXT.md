@@ -102,6 +102,7 @@ same pull request.
 | Term | Meaning |
 |------|---------|
 | **Retrieval URI** | The physical transport address or filesystem path from which a document was retrieved (e.g., `file:///specs/doc.arazzo.yaml`, `https://api.example.com/doc.arazzo.yaml`). Stored on `SourceDocument::$canonicalUri` for backward compatibility, and on `SourceIdentity::$retrievalUri`. _Avoid_: `PhysicalUri`, `FetchAddress`, `FetchPath`. |
+| **Resolved target URI** | The absolute URI obtained by resolving a source description's `url` against the owning document's base URI, before retrieval. Identifies the location a source is expected to come from. Equal to the Retrieval URI of a document fetched in that resolution; may differ from the Retrieval URI of a document located through its Identity URI (`$self`). _Avoid_: Canonical target, fetch URL, physical target. |
 | **Identity URI (`$self`)** | The author-declared, permanent canonical identifier of the document declared in the root `$self` property (Arazzo 1.1.0 §5.2). MUST NOT contain a fragment. When relative, it is resolved against the Retrieval URI. Stored on `SourceDocument::$selfUri` and `SourceIdentity::$selfUri`. _Avoid_: `DocId`, `DocumentUri`. |
 | **Base URI** | The URI against which relative references (e.g., `sourceDescriptions[*].url`) within the document are resolved. RFC 3986 §5.1 hierarchy: equals **Identity URI** if present; falls back to **Retrieval URI** when absent. Exposed via `$sourceDoc->baseUri()`. |
 | **Canonical URI** | Historically in `php-arazzo`, `$canonicalUri` held the normalized Retrieval URI. Under Arazzo 1.1.0, the true canonical URI is the Identity URI (`$self`). The property `SourceDocument::$canonicalUri` is retained for backward compatibility and is equivalent to the Retrieval URI. |
@@ -147,6 +148,7 @@ same pull request.
 | ADR-018 | Transport failure typed exceptions, synthetic 500 elimination & unified HttpPolicy | #24 |
 | ADR-019 | Merge `evaluation` into `expression` and unify entry point as `Expression` (`ExpressionInterface`) | #569 |
 | ADR-020 | Strict RFC 9535 JSONPath conformance and removal of non-RFC-9535 filter dialects | #544 |
+| ADR-021 | Source document cache identity by Resolved target URI and seeded-document target agreement | #550 |
 
 ## 8. How to update this file
 

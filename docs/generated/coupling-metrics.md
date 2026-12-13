@@ -25,7 +25,7 @@ targets. Regenerated before every commit.
 | `contracts:Interfaces` | 23 | 703 | 39 | 7 | 0.15 |  |
 | `contracts:Observability` | 4 | 104 | 13 | 0 | 0.00 |  |
 | `contracts:Policy` | 6 | 299 | 8 | 0 | 0.00 |  |
-| `contracts:Spec` | 61 | 2973 | 48 | 2 | 0.04 |  |
+| `contracts:Spec` | 61 | 2983 | 48 | 2 | 0.04 |  |
 | `contracts:State` | 4 | 1243 | 16 | 2 | 0.11 |  |
 | `contracts:Support` | 5 | 177 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 494 | 17 | 2 | 0.11 |  |
@@ -59,7 +59,7 @@ targets. Regenerated before every commit.
 | `protocol-http:Execution` | 18 | 2785 | 3 | 14 | 0.82 | ⚠ unstable hub |
 | `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
 | `protocol-http:Policy` | 7 | 701 | 5 | 3 | 0.38 |  |
-| `protocol-http:Resolver` | 6 | 610 | 3 | 10 | 0.77 |  |
+| `protocol-http:Resolver` | 6 | 621 | 3 | 10 | 0.77 |  |
 | `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
 | `protocol-rpc:Exceptions` | 4 | 183 | 3 | 1 | 0.25 |  |
 | `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
@@ -90,10 +90,10 @@ targets. Regenerated before every commit.
 | `sources:Inspection` | 1 | 157 | 1 | 5 | 0.83 |  |
 | `sources:Normalizer` | 15 | 1329 | 2 | 7 | 0.78 |  |
 | `sources:Policy` | 1 | 124 | 4 | 1 | 0.20 |  |
-| `sources:Resolver` | 15 | 938 | 4 | 6 | 0.60 |  |
-| `(sources root)` | 2 | 357 | 5 | 10 | 0.67 |  |
+| `sources:Resolver` | 16 | 970 | 4 | 6 | 0.60 |  |
+| `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1960**
+Total cross-module edges: **1962**
 
 ## Most entangled module pairs
 

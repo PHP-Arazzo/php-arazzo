@@ -508,6 +508,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `SourceDocument` class
 - `public function __construct(public string $name, public ?SourceType $type, public string $canonicalUri, public array $content, public ?string $selfUri = null)`
+- `public function matchesTarget(string $resolvedTargetUri): bool`
 
 #### `SourceIdentity` class
 - `public function __construct(public string $retrievalUri, public ?string $selfUri = null, public ?SourceDocument $document = null)`
