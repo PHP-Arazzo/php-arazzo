@@ -25,6 +25,8 @@ final class HttpPolicyViolationException extends EngineException
 
     public const string CODE_NON_GUZZLE_TIMEOUT = 'transport.non_guzzle_timeout_unsupported';
 
+    public const string CODE_UNEXPECTED_REDIRECT = 'transport.unexpected_redirect';
+
     public static function redirectLimitExceeded(string $url, int $maxRedirects): self
     {
         return new self(
@@ -73,9 +75,18 @@ final class HttpPolicyViolationException extends EngineException
     public static function nonGuzzleCannotEnforceTimeout(string $url): self
     {
         return new self(
-            "Outbound HTTP request to '{$url}' cannot enforce a default request timeout because the injected HTTP client is not a Guzzle client.",
+            "Outbound HTTP request to '{$url}' was refused because the injected non-Guzzle PSR-18 client cannot enforce timeout, connect_timeout, allow_redirects=false, stream=true, or IP pinning. Supply a GuzzleHttp\\ClientInterface or explicitly opt in via TransferPolicy::withAllowUnsafeClient(true).",
             '/',
             self::CODE_NON_GUZZLE_TIMEOUT,
+        );
+    }
+
+    public static function unexpectedRedirect(string $url, int $statusCode): self
+    {
+        return new self(
+            "Outbound HTTP request to '{$url}' received unexpected redirect status {$statusCode} from a non-Guzzle PSR-18 client without a validatable Location header.",
+            '/',
+            self::CODE_UNEXPECTED_REDIRECT,
         );
     }
 

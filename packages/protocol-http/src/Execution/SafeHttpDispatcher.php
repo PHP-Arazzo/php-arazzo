@@ -21,8 +21,10 @@ use Psr\Http\Message\ResponseInterface;
  * RFC 9110 redirect loop enforcement, cross-origin credential stripping,
  * connect timeout forwarding, and bounded response streaming.
  *
- * Non-Guzzle PSR-18 clients cannot enforce any request timeout, so dispatch
- * requires an explicit timeoutSeconds for them.
+ * Non-Guzzle PSR-18 clients cannot enforce transport-level safety controls
+ * (timeout, connect_timeout, allow_redirects=false, stream=true, or IP
+ * pinning), so dispatch rejects them by default unless
+ * {@see TransferPolicy::$allowUnsafeClient} is explicitly enabled.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -63,6 +65,8 @@ final readonly class SafeHttpDispatcher
             $statusCode = $response->getStatusCode();
 
             if (!in_array($statusCode, self::REDIRECT_STATUS_CODES, true) || $location === '') {
+                $this->assertNoUnexpectedRedirect($response, $currentRequest, $statusCode);
+
                 return $this->safetyGuard->enforceResponseCap($response, $currentRequest->getUri(), $safety->transfer);
             }
 
@@ -96,39 +100,67 @@ final readonly class SafeHttpDispatcher
         array $resolvedIps,
     ): ResponseInterface {
         if ($this->httpClient instanceof GuzzleClientInterface) {
-            $headers = array_map(
-                static fn (array $values): array => $values === [] ? [''] : array_values(array_map(strval(...), $values)),
-                $request->getHeaders(),
-            );
-
-            $options = [
-                'headers' => $headers,
-                'body' => (string) $request->getBody(),
-                'allow_redirects' => false,
-                'stream' => true,
-                'http_errors' => false,
-                'connect_timeout' => $transfer->connectTimeout,
-            ];
-
-            $options['timeout'] = $timeoutSeconds ?? $transfer->totalTimeout;
-
-            $curlResolve = self::buildCurlResolve($request, $resolvedIps);
-            if ($curlResolve !== null) {
-                $options['curl'] = [CURLOPT_RESOLVE => [$curlResolve]];
-            }
-
-            return $this->httpClient->request(
-                $request->getMethod(),
-                (string) $request->getUri(),
-                $options,
-            );
+            return $this->sendGuzzleHop($this->httpClient, $request, $transfer, $timeoutSeconds, $resolvedIps);
         }
 
-        if ($timeoutSeconds === null) {
+        if (!$transfer->allowUnsafeClient) {
             throw HttpPolicyViolationException::nonGuzzleCannotEnforceTimeout((string) $request->getUri());
         }
 
         return $this->httpClient->sendRequest($request);
+    }
+
+    /**
+     * @param  list<string>  $resolvedIps
+     */
+    private function sendGuzzleHop(
+        GuzzleClientInterface $client,
+        RequestInterface $request,
+        TransferPolicy $transfer,
+        ?float $timeoutSeconds,
+        array $resolvedIps,
+    ): ResponseInterface {
+        $headers = array_map(
+            static fn (array $values): array => $values === [] ? [''] : array_values(array_map(strval(...), $values)),
+            $request->getHeaders(),
+        );
+
+        $options = [
+            'headers' => $headers,
+            'body' => (string) $request->getBody(),
+            'allow_redirects' => false,
+            'stream' => true,
+            'http_errors' => false,
+            'connect_timeout' => $transfer->connectTimeout,
+            'timeout' => $timeoutSeconds ?? $transfer->totalTimeout,
+        ];
+
+        $curlResolve = self::buildCurlResolve($request, $resolvedIps);
+        if ($curlResolve !== null) {
+            $options['curl'] = [CURLOPT_RESOLVE => [$curlResolve]];
+        }
+
+        return $client->request(
+            $request->getMethod(),
+            (string) $request->getUri(),
+            $options,
+        );
+    }
+
+    private function assertNoUnexpectedRedirect(
+        ResponseInterface $response,
+        RequestInterface $request,
+        int $statusCode,
+    ): void {
+        if ($this->httpClient instanceof GuzzleClientInterface) {
+            return;
+        }
+
+        if ($statusCode >= 300 && $statusCode < 400 && $statusCode !== 304) {
+            $response->getBody()->close();
+
+            throw HttpPolicyViolationException::unexpectedRedirect((string) $request->getUri(), $statusCode);
+        }
     }
 
     /**

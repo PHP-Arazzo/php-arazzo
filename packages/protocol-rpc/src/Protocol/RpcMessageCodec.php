@@ -22,6 +22,10 @@ use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcCodecException;
  */
 final class RpcMessageCodec
 {
+    private const MAX_VARINT_BYTES = 10;
+
+    private const MAX_VARINT_SHIFT = 63;
+
     private const SCALAR_TYPES = [
         'int32', 'int64', 'uint32', 'uint64', 'sint32', 'sint64', 'bool',
         'string', 'bytes', 'double', 'float',
@@ -219,11 +223,20 @@ final class RpcMessageCodec
 
     private static function readVarint(string $bytes, int &$offset): int
     {
+        $totalLength = strlen($bytes);
         $result = 0;
         $shift = 0;
 
         while (true) {
+            if ($offset >= $totalLength) {
+                throw RpcCodecException::truncatedVarint($offset);
+            }
+
             $byte = ord($bytes[$offset++]);
+            if ($shift >= self::MAX_VARINT_SHIFT && $byte > 0x01) {
+                throw RpcCodecException::overlongVarint(self::MAX_VARINT_BYTES);
+            }
+
             $result |= ($byte & 0x7F) << $shift;
             if (($byte & 0x80) === 0) {
                 return $result;
@@ -238,6 +251,15 @@ final class RpcMessageCodec
     private static function readLengthDelimited(string $bytes, int &$offset): string
     {
         $length = self::readVarint($bytes, $offset);
+        if ($length < 0) {
+            throw RpcCodecException::negativeLength($length);
+        }
+
+        $remaining = strlen($bytes) - $offset;
+        if ($length > $remaining) {
+            throw RpcCodecException::truncatedPayload($length, $remaining);
+        }
+
         $value = substr($bytes, $offset, $length);
         $offset += $length;
 
@@ -249,11 +271,16 @@ final class RpcMessageCodec
      */
     private static function unpackFloat(string $format, string $bytes, int &$offset, int $width): float
     {
+        $remaining = strlen($bytes) - $offset;
+        if ($width > $remaining) {
+            throw RpcCodecException::truncatedFixedWidth($width, $remaining);
+        }
+
         $unpacked = unpack($format, substr($bytes, $offset, $width));
         $offset += $width;
 
         if ($unpacked === false) {
-            return 0.0;
+            throw RpcCodecException::truncatedFixedWidth($width, $remaining);
         }
 
         $value = $unpacked[1];

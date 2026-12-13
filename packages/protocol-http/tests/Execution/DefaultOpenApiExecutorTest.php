@@ -12,6 +12,9 @@ use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceResolver;
 use cebe\openapi\Reader;
@@ -34,6 +37,15 @@ function executorTestHostResolver(): HostResolver
             return ['93.184.216.34'];
         }
     };
+}
+
+function executorUnsafeClientPolicy(): HttpPolicy
+{
+    return HttpPolicy::default()->withSafety(
+        OutboundSafetyPolicy::default()->withTransfer(
+            TransferPolicy::default()->withAllowUnsafeClient(true),
+        ),
+    );
 }
 
 it('builds and sends an openapi request using the schema to route parameters', function () {
@@ -81,6 +93,7 @@ it('builds and sends an openapi request using the schema to route parameters', f
         $httpClient,
         $requestFactory,
         new NullLogger(),
+        policy: executorUnsafeClientPolicy(),
     ))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(
@@ -159,7 +172,7 @@ it('logs and falls back to the raw value when a parameter cannot be cast to its 
     $logger = Mockery::mock(LoggerInterface::class);
     $logger->shouldReceive('warning')->once()->with(Mockery::pattern("/^Failed to cast value to schema type 'integer'/"));
     $logger->shouldReceive('debug')->zeroOrMoreTimes();
-    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, $logger))->withHostResolver(executorTestHostResolver());
+    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, $logger, policy: executorUnsafeClientPolicy()))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(auto: ['limit' => 'not-a-number']);
 
@@ -224,7 +237,7 @@ it('compiles an indexed expression into the request path', function () {
         return new Request($method, $uri);
     });
 
-    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, new NullLogger()))->withHostResolver(executorTestHostResolver());
+    $executor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, new NullLogger(), policy: executorUnsafeClientPolicy()))->withHostResolver(executorTestHostResolver());
 
     $payload = new OpenApiPayload(auto: ['petId' => '1']);
 
@@ -334,7 +347,7 @@ it('handles cookies, request body, scalar/form body, schema casting types, and G
         return true;
     })->andReturn(new Response(200));
 
-    $formExecutor = (new DefaultOpenApiExecutor($psr18, new HttpFactory()))->withHostResolver(executorTestHostResolver());
+    $formExecutor = (new DefaultOpenApiExecutor($psr18, new HttpFactory(), policy: executorUnsafeClientPolicy()))->withHostResolver(executorTestHostResolver());
     $formExecutor->execute($resolved, new OpenApiPayload(body: ['a' => '1'], bodyMediaType: 'application/x-www-form-urlencoded'), timeoutSeconds: 5.0);
 
     expect($capturedFormBody)->toBe('a=1');

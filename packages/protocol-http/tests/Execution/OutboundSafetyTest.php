@@ -77,6 +77,20 @@ function stubHostResolver(array $map = []): HostResolver
     };
 }
 
+function safetyOptInTransfer(?int $maxResponseBytes = null): TransferPolicy
+{
+    $transfer = TransferPolicy::default()->withAllowUnsafeClient(true);
+
+    return $maxResponseBytes !== null ? $transfer->withMaxResponseBytes($maxResponseBytes) : $transfer;
+}
+
+function safetyOptInPolicy(?OutboundSafetyPolicy $safety = null): HttpPolicy
+{
+    $base = $safety ?? OutboundSafetyPolicy::default();
+
+    return HttpPolicy::default()->withSafety($base->withTransfer(safetyOptInTransfer()));
+}
+
 it('refuses a redirect chain exceeding maxRedirects with transport.redirect_limit (S1)', function (): void {
     $calls = 0;
     $client = Mockery::mock(ClientInterface::class);
@@ -100,7 +114,7 @@ it('refuses a redirect chain exceeding maxRedirects with transport.redirect_limi
     $tracer->shouldReceive('injectContext');
     $tracer->shouldReceive('startSpan')->andReturn($span);
 
-    $policy = HttpPolicy::default()->withSafety(
+    $policy = safetyOptInPolicy(
         OutboundSafetyPolicy::default()->withRedirects(RedirectPolicy::default()->withMaxRedirects(2)),
     );
 
@@ -120,7 +134,7 @@ it('refuses HTTPS-to-HTTP downgrade redirect unless explicitly allowed (S2)', fu
     $client->shouldReceive('sendRequest')->once()
         ->andReturn(new Response(302, ['Location' => 'http://insecure.example.com/items']));
 
-    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
+    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: safetyOptInPolicy()))->withHostResolver(stubHostResolver());
 
     try {
         $executor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload(), timeoutSeconds: 5.0);
@@ -136,7 +150,7 @@ it('refuses HTTPS-to-HTTP downgrade redirect unless explicitly allowed (S2)', fu
         new Response(200, [], '{"ok":true}'),
     );
 
-    $allowPolicy = HttpPolicy::default()->withSafety(
+    $allowPolicy = safetyOptInPolicy(
         OutboundSafetyPolicy::default()->withRedirects(RedirectPolicy::default()->withAllowDowngrade(true)),
     );
 
@@ -156,7 +170,7 @@ it('aborts oversized response bodies on Content-Length and during streaming with
         ->andReturn(new Response(200, ['Content-Length' => '5242880'], $unreadStream));
 
     $policy = HttpPolicy::default()->withSafety(
-        OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withMaxResponseBytes(1024)),
+        OutboundSafetyPolicy::default()->withTransfer(safetyOptInTransfer(1024)),
     );
 
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: $policy))->withHostResolver(stubHostResolver());
@@ -220,7 +234,7 @@ it('refuses denied hosts, link-local metadata redirects, and DNS-to-metadata SSR
     $client->shouldReceive('sendRequest')->once()
         ->andReturn(new Response(302, ['Location' => 'http://169.254.169.254/latest/meta-data/']));
 
-    $allowDowngrade = HttpPolicy::default()->withSafety(
+    $allowDowngrade = safetyOptInPolicy(
         OutboundSafetyPolicy::default()->withRedirects(RedirectPolicy::default()->withAllowDowngrade(true)),
     );
 
@@ -275,7 +289,7 @@ it('follows RFC 9110 redirects and strips credentials on cross-origin hops', fun
         ->withHeader('Authorization', 'Bearer SECRET-TOK')
         ->withHeader('Cookie', 'session=secret');
 
-    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
+    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: safetyOptInPolicy()))->withHostResolver(stubHostResolver());
     $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy, timeoutSeconds: 5.0);
 
     expect($response->getStatusCode())->toBe(200)
@@ -293,10 +307,10 @@ it('applies per-source HttpPolicy overrides resolved from the operation source n
     $client = Mockery::mock(ClientInterface::class);
     $client->shouldReceive('sendRequest')->once()->andReturn(new Response(200, [], Utils::streamFor('ok')));
 
-    $policy = HttpPolicy::default()
+    $policy = safetyOptInPolicy()
         ->withSourceOverride(
             'payments',
-            HttpPolicy::default()->withSafety(
+            safetyOptInPolicy(
                 OutboundSafetyPolicy::default()->withNetwork(
                     NetworkPolicy::default()->withAllowedSchemes(['https'])->withAllowedHosts(['api.payments.example']),
                 ),
@@ -335,7 +349,7 @@ it('preserves method and rewinds consumed body on 307 redirects, resolves relati
     $op = safetyOperation('https://api.example.com', 'petstore', 'post');
     $sourcePolicy = SourcePolicy::default()->withHeader('Authorization', 'Bearer SAME-ORIGIN');
 
-    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
+    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: safetyOptInPolicy()))->withHostResolver(stubHostResolver());
     $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy, timeoutSeconds: 5.0);
 
     expect($response->getStatusCode())->toBe(200)

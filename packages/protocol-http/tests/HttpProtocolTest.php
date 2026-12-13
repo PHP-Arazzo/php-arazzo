@@ -23,6 +23,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -153,8 +154,9 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
         ->withDocument(new SourceDocument('petstore', SourceType::Openapi, 'https://petstore.test/openapi.json', $petstoreOpenApi))
         ->withDocument(new SourceDocument('payments', SourceType::Openapi, 'https://payments.test/openapi.json', $paymentsOpenApi));
 
+    $unsafeSafety = OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true));
     $http = HttpProtocol::make($client, new HttpFactory(), $sources)
-        ->withPolicy(HttpPolicy::default()->withStrictValidation(false))
+        ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withSafety($unsafeSafety))
         ->withLogger($logger)
         ->withTracer($tracer);
 
@@ -248,7 +250,8 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
         ->withPolicy(
             HttpPolicy::default()
                 ->withStrictValidation(false)
-                ->withIdempotency(IdempotencyPolicy::enabled('X-Order-Idemp')),
+                ->withIdempotency(IdempotencyPolicy::enabled('X-Order-Idemp'))
+                ->withSafety(OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true))),
         );
 
     $doc = new ArazzoDocument(
@@ -314,13 +317,16 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
         ->withDocument(new SourceDocument('lenientApi', SourceType::Openapi, 'https://lenient.test/openapi.json', $openApi('198.51.100.14', 'createLenient')))
         ->withDocument(new SourceDocument('strictApi', SourceType::Openapi, 'https://strict.test/openapi.json', $openApi('198.51.100.15', 'createStrict')));
 
+    $unsafeSafety = OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true));
     $policy = HttpPolicy::default()
         ->withStrictValidation(true)
+        ->withSafety($unsafeSafety)
         ->withSourceOverride(
             'lenientApi',
             HttpPolicy::default()
                 ->withStrictValidation(false)
-                ->withIdempotency(IdempotencyPolicy::enabled('X-Lenient-Idemp')),
+                ->withIdempotency(IdempotencyPolicy::enabled('X-Lenient-Idemp'))
+                ->withSafety($unsafeSafety),
         );
 
     $executor = HttpProtocol::make($client, new HttpFactory(), $sources)
@@ -408,7 +414,11 @@ it('loads distinct OpenAPI specs for the same source alias across two documents 
 
     $sources = Sources::make()->withFetcher('https', $fetcher);
     $executor = HttpProtocol::make($client, new HttpFactory(), $sources)
-        ->withPolicy(HttpPolicy::default()->withStrictValidation(false))
+        ->withPolicy(
+            HttpPolicy::default()
+                ->withStrictValidation(false)
+                ->withSafety(OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true))),
+        )
         ->executor();
 
     $docA = new ArazzoDocument(

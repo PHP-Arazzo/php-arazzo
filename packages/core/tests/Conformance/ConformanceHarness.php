@@ -18,6 +18,9 @@ use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
@@ -155,7 +158,13 @@ abstract class ConformanceHarness
             }
         };
 
-        return (new DefaultOpenApiExecutor($this->http, new HttpFactory()))->withHostResolver($resolver);
+        $policy = HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(
+                TransferPolicy::default()->withAllowUnsafeClient(true),
+            ),
+        );
+
+        return (new DefaultOpenApiExecutor($this->http, new HttpFactory(), policy: $policy))->withHostResolver($resolver);
     }
 
     /**

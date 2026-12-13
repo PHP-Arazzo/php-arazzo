@@ -13,6 +13,9 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -32,7 +35,10 @@ function runnerWithHttpFake(): RunnerInterface
         }
     };
 
-    $http = HttpProtocol::make($client, new HttpFactory());
+    $http = HttpProtocol::make($client, new HttpFactory())
+        ->withPolicy(HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+        ));
 
     return Runner::make()
         ->withExecutor($http->executor(strictValidation: false));
