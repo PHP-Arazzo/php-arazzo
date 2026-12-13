@@ -12,12 +12,12 @@ same corner every week" signal that static structure graphs cannot show.
 ```mermaid
 xychart-beta
     title "Edit churn per module (git touches)"
-    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
+    x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "sources:Normalizer", "expression:Plugins", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [67, 60, 40, 37, 35, 34, 27, 27, 25, 24, 24, 22]
+    bar [67, 60, 40, 37, 35, 34, 28, 27, 25, 24, 24, 23]
 ```
 
-Analyzed 865 total file-touches across 74 modules.
+Analyzed 873 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -27,21 +27,21 @@ Analyzed 865 total file-touches across 74 modules.
 | `contracts:Spec` | 37 | 4% | 3,044 | 12.2 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
+| `sources:Normalizer` | 28 | 3% | 1,363 | 20.5 |
 | `expression:Plugins` | 27 | 3% | 1,762 | 15.3 |
-| `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `document:Parser` | 25 | 3% | 2,871 | 8.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
 | `protocol-http:Execution` | 24 | 3% | 2,835 | 8.5 |
-| `sources:Resolver` | 22 | 3% | 986 | 22.3 |
+| `sources:Resolver` | 23 | 3% | 1,136 | 20.2 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
+| `protocol-http:Resolver` | 16 | 2% | 668 | 24 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 15 | 2% | 1,061 | 14.1 |
-| `protocol-http:Resolver` | 15 | 2% | 627 | 23.9 |
-| `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
+| `protocol-rpc:Execution` | 13 | 1% | 378 | 34.4 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
@@ -51,34 +51,34 @@ Analyzed 865 total file-touches across 74 modules.
 | `expression:Criteria` | 9 | 1% | 2,304 | 3.9 |
 | `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
 | `expression:Registries` | 9 | 1% | 128 | 70.3 |
+| `protocol-http:Exceptions` | 9 | 1% | 363 | 24.8 |
 | `runner:Preflight` | 9 | 1% | 256 | 35.2 |
 | `contracts:Validation` | 8 | 1% | 535 | 15 |
+| `engine:Runtime` | 8 | 1% | 2,068 | 3.9 |
 | `expression:JsonPath` | 8 | 1% | 2,210 | 3.6 |
-| `protocol-http:Exceptions` | 8 | 1% | 354 | 22.6 |
 | `protocol-http:Policy` | 8 | 1% | 719 | 11.1 |
 | `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
 | `protocol-rpc:Plugins` | 8 | 1% | 166 | 48.2 |
+| `protocol-rpc:Protocol` | 8 | 1% | 675 | 11.9 |
 | `runner:Policy` | 8 | 1% | 177 | 45.2 |
 | `contracts:Dependency` | 7 | 1% | 501 | 14 |
-| `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
 | `expression:Ast` | 7 | 1% | 362 | 19.3 |
-| `protocol-rpc:Protocol` | 7 | 1% | 527 | 13.3 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Composition` | 5 | 1% | 319 | 15.7 |
 | `contracts:Data` | 5 | 1% | 820 | 6.1 |
+| `engine:Exceptions` | 5 | 1% | 258 | 19.4 |
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
 | `expression:Support` | 5 | 1% | 401 | 12.5 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
+| `sources:Inspection` | 5 | 1% | 195 | 25.6 |
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
-| `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
 | `protocol-soap:Validation` | 4 | 0% | 145 | 27.6 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
-| `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-rpc:Transfer` | 3 | 0% | 248 | 12.1 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |

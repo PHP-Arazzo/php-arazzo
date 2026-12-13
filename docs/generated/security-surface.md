@@ -26,7 +26,7 @@ Entry points where untrusted data (HTTP requests, queue payloads) first touches 
 |---|---|---|
 | filesystem | `file_put_contents` | `RenderCommand` <small>cli</small>, `FileStateStore` <small>engine</small> |
 | filesystem | `fopen / fwrite` | `FileLockStrategy` <small>engine</small>, `OtelSetup` <small>engine</small> |
-| filesystem | `unlink` | `FileStateStore` <small>engine</small> |
+| filesystem | `unlink` | `FileLockStrategy` <small>engine</small>, `FileStateStore` <small>engine</small> |
 
 ## Weak or risky primitives
 

@@ -123,7 +123,9 @@ Regenerated before every commit.
 | `InvalidHttpPolicyException` | `RunExecutor` |  |
 | `JsonException` | `NativeJsonDecoder` |  |
 | `JsonException` | `AsyncApiStepExecutor` |  |
+| `JsonException` | `FileStateStore` |  |
 | `JsonSchemaException` | `InputsSchemaValidator` |  |
+| `OpenApiResolutionException` | `OpenApiDocumentLoader` |  |
 | `ParseException` | `SymfonyYamlDecoder` |  |
 | `RpcCodecException` | `RpcResponseTransferMapper` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |
@@ -143,7 +145,7 @@ Regenerated before every commit.
 | `Throwable` | `WorkflowExecutor` |  |
 | `Throwable` | `SourceInspector` |  |
 | `Throwable` | `SourceOperationsNormalizer` |  |
-| `Throwable` | `DefaultSourceResolver` |  |
+| `Throwable` | `SourceContentDecoder` |  |
 | `Throwable` | `Sources` |  |
 
 ## Safety interlocks
@@ -154,7 +156,7 @@ Regenerated before every commit.
 | const TERMINAL_STATES | `StepStateMachineEngine` | `[StepState::Completed, StepState::Failed, StepState::Cancelled]` |
 | prop max | `ConditionCache` | `256` |
 | prop max | `AstCache` | `256` |
-| const MAX_VARINT_BYTES | `RpcMessageCodec` | `10` |
-| const MAX_VARINT_SHIFT | `RpcMessageCodec` | `63` |
+| const MAX_VARINT_BYTES | `RpcWirePrimitives` | `10` |
+| const MAX_VARINT_SHIFT | `RpcWirePrimitives` | `63` |
 | prop stateTtlSeconds | `StoredWorkflowStateRepository` | `86400` |
 | prop ttlSeconds | `CachedFetcher` | `3600` |

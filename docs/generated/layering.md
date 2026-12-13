@@ -559,8 +559,8 @@ flowchart TB
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |
 | `runner` | `expression` | 2 |
-| `sources` | `contracts` | 71 |
-| `sources` | `document` | 3 |
+| `sources` | `contracts` | 72 |
+| `sources` | `document` | 4 |
 
 ## Module-level detail
 

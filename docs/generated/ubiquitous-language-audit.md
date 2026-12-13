@@ -23,7 +23,7 @@ Evans' first question: does the code speak one language?
 
 ### parse vs load vs decode
 
-- **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `NativeJsonDecoder` + 1 more (5 types)
+- **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `NativeJsonDecoder` + 2 more (6 types)
 - **Loader**: `DocumentLoader`, `Loader`, `LoaderException`, `OpenApiDocumentLoader` + 1 more (5 types)
 - **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 15 more (19 types)
 

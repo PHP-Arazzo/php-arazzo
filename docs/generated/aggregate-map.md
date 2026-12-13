@@ -18,11 +18,11 @@ Where mutable state lives, and which of it crosses process boundaries:
 |---|---:|---:|---:|
 | contracts | 84 | 25 | 77% |
 | expression | 38 | 67 | 36% |
-| sources | 9 | 30 | 23% |
+| sources | 11 | 30 | 27% |
 | document | 12 | 94 | 11% |
 | engine | 10 | 30 | 25% |
-| protocol-http | 16 | 22 | 42% |
-| protocol-rpc | 6 | 16 | 27% |
+| protocol-http | 16 | 23 | 41% |
+| protocol-rpc | 6 | 17 | 26% |
 | protocol-soap | 2 | 17 | 11% |
 | runner | 28 | 34 | 45% |
 | core | 0 | 2 | 0% |

@@ -11,24 +11,36 @@ use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcCodecException;
  * message fields plus the 5-byte gRPC message framing used by the
  * grpc/grpc-web variants.
  *
- * Supports the scalar field types the parsed `.proto` fixture exercises —
- * int32/uint32/int64/uint64/sint32/sint64/bool/string/bytes/double/float —
- * with `repeated` cardinality. Encoding an unsupported type throws rather
- * than emit wrong bytes; decoding skips unknown fields and nested-message
- * fields (standard protobuf "skip unknown" behaviour). Both grpc styles use
- * flag byte 0 (uncompressed) — a non-zero flag short-circuits unframing.
+ * Supports proto3 scalar field types — int32/uint32/int64/uint64/sint32/sint64/
+ * bool/string/bytes/double/float/fixed32/fixed64/sfixed32/sfixed64 — with
+ * proto3 packed and unpacked `repeated` cardinality and last-one-wins scalar
+ * merge semantics. Encoding an unsupported type throws rather than emitting
+ * wrong bytes; decoding skips unknown fields, unexpected wire types, and
+ * nested-message fields (standard protobuf "skip unknown" behaviour). Both
+ * grpc styles use flag byte 0 (uncompressed) — a non-zero flag short-circuits
+ * unframing.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final class RpcMessageCodec
 {
-    private const MAX_VARINT_BYTES = 10;
-
-    private const MAX_VARINT_SHIFT = 63;
-
-    private const SCALAR_TYPES = [
-        'int32', 'int64', 'uint32', 'uint64', 'sint32', 'sint64', 'bool',
-        'string', 'bytes', 'double', 'float',
+    /** @var array<string, int> */
+    private const WIRE_TYPES = [
+        'int32' => 0,
+        'int64' => 0,
+        'uint32' => 0,
+        'uint64' => 0,
+        'sint32' => 0,
+        'sint64' => 0,
+        'bool' => 0,
+        'double' => 1,
+        'fixed64' => 1,
+        'sfixed64' => 1,
+        'string' => 2,
+        'bytes' => 2,
+        'float' => 5,
+        'fixed32' => 5,
+        'sfixed32' => 5,
     ];
 
     /**
@@ -44,9 +56,7 @@ final class RpcMessageCodec
                 continue;
             }
 
-            foreach ($field['repeated'] ? (array) $values[$field['name']] : [$values[$field['name']]] as $single) {
-                $bytes .= self::encodeScalar($field['type'], $field['number'], $single, $field['name']);
-            }
+            $bytes .= self::encodeField($field, $values[$field['name']]);
         }
 
         return $bytes;
@@ -70,30 +80,16 @@ final class RpcMessageCodec
         $repeated = [];
 
         while ($offset < $length) {
-            $tag = self::readVarint($bytes, $offset);
-            $number = $tag >> 3;
+            $tag = RpcWirePrimitives::readVarint($bytes, $offset);
             $wire = $tag & 7;
-            $field = $byNumber[$number] ?? null;
+            $raw = self::readRawWireValue($wire, $bytes, $offset);
+            $field = $byNumber[$tag >> 3] ?? null;
 
-            $raw = match ($wire) {
-                0 => self::readVarint($bytes, $offset),
-                1 => self::unpackFloat('e', $bytes, $offset, 8),
-                2 => self::readLengthDelimited($bytes, $offset),
-                5 => self::unpackFloat('g', $bytes, $offset, 4),
-                default => throw RpcCodecException::unsupportedWireType($wire),
-            };
-
-            if ($field === null || !in_array($field['type'], self::SCALAR_TYPES, true)) {
+            if ($field === null || !isset(self::WIRE_TYPES[$field['type']])) {
                 continue;
             }
 
-            $value = self::interpretScalar($field['type'], $raw);
-
-            if ($field['repeated']) {
-                $repeated[$field['name']][] = $value;
-            } elseif (!array_key_exists($field['name'], $values)) {
-                $values[$field['name']] = $value;
-            }
+            self::assignDecodedField($field, $wire, $raw, $values, $repeated);
         }
 
         return $values + $repeated;
@@ -135,156 +131,155 @@ final class RpcMessageCodec
         return substr($framed, 5, $length);
     }
 
-    private function encodeScalar(string $type, int $number, mixed $value, string $name): string
+    /**
+     * @param  array{name: string, type: string, number: int, repeated: bool}  $field
+     */
+    private static function encodeField(array $field, mixed $value): string
+    {
+        if (!$field['repeated']) {
+            return self::encodeTaggedScalar($field['type'], $field['number'], $value, $field['name']);
+        }
+
+        $items = (array) $value;
+        if ($items === []) {
+            return '';
+        }
+
+        $wire = self::WIRE_TYPES[$field['type']] ?? null;
+        if ($wire === null) {
+            throw RpcCodecException::unsupportedFieldTypeFor($field['type'], $field['name']);
+        }
+
+        if ($wire !== 2) {
+            return self::encodePacked($field['type'], $field['number'], $items, $field['name']);
+        }
+
+        $out = '';
+        foreach ($items as $item) {
+            $out .= self::encodeTaggedScalar($field['type'], $field['number'], $item, $field['name']);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $items
+     */
+    private static function encodePacked(string $type, int $number, array $items, string $name): string
+    {
+        $payload = '';
+        foreach ($items as $item) {
+            $payload .= self::encodeValue($type, $item, $name);
+        }
+
+        $tag = RpcWirePrimitives::writeVarint(($number << 3) | 2);
+
+        return $tag.RpcWirePrimitives::writeVarint(strlen($payload)).$payload;
+    }
+
+    private static function encodeTaggedScalar(string $type, int $number, mixed $value, string $name): string
+    {
+        $encoded = self::encodeValue($type, $value, $name);
+        $tag = RpcWirePrimitives::writeVarint(($number << 3) | self::WIRE_TYPES[$type]);
+
+        return $tag.$encoded;
+    }
+
+    private static function encodeValue(string $type, mixed $value, string $name): string
     {
         if (!is_scalar($value)) {
             throw RpcCodecException::nonScalarFieldValue($name);
         }
 
-        $key = self::writeVarint(($number << 3) | self::wireTypeOf($type));
-
         return match ($type) {
-            'int32', 'int64', 'uint32', 'uint64', 'bool' => $key.self::writeVarint((int) $value),
-            'sint32', 'sint64' => $key.self::writeVarint(self::zigzagEncode((int) $value)),
-            'string', 'bytes' => $key.self::writeVarint(strlen((string) $value)).(string) $value,
-            'double' => $key.pack('e', (float) $value),
-            'float' => $key.pack('g', (float) $value),
+            'int32', 'int64', 'uint32', 'uint64', 'bool' => RpcWirePrimitives::writeVarint((int) $value),
+            'sint32', 'sint64' => RpcWirePrimitives::writeVarint(RpcWirePrimitives::zigzagEncode((int) $value)),
+            'string', 'bytes' => RpcWirePrimitives::writeVarint(strlen((string) $value)).(string) $value,
+            'double' => pack('e', (float) $value),
+            'float' => pack('g', (float) $value),
+            'fixed32', 'sfixed32' => pack('V', (int) $value),
+            'fixed64', 'sfixed64' => pack('P', (int) $value),
             default => throw RpcCodecException::unsupportedFieldTypeFor($type, $name),
         };
     }
 
-    private function wireTypeOf(string $type): int
+    private static function readRawWireValue(int $wire, string $bytes, int &$offset): int|string
     {
-        return match ($type) {
-            'int32', 'int64', 'uint32', 'uint64', 'sint32', 'sint64', 'bool' => 0,
-            'string', 'bytes' => 2,
-            'double' => 1,
-            'float' => 5,
-            default => throw RpcCodecException::unsupportedFieldType($type),
+        return match ($wire) {
+            0 => RpcWirePrimitives::readVarint($bytes, $offset),
+            1 => RpcWirePrimitives::readFixedBytes($bytes, $offset, 8),
+            2 => RpcWirePrimitives::readLengthDelimited($bytes, $offset),
+            5 => RpcWirePrimitives::readFixedBytes($bytes, $offset, 4),
+            default => throw RpcCodecException::unsupportedWireType($wire),
         };
     }
 
-    private function zigzagEncode(int $value): int
-    {
-        return ($value << 1) ^ ($value >> 63);
+    /**
+     * @param  array{name: string, type: string, number: int, repeated: bool}  $field
+     * @param  array<string, mixed>  $values
+     * @param  array<string, list<mixed>>  $repeated
+     */
+    private static function assignDecodedField(
+        array $field,
+        int $wire,
+        int|string $raw,
+        array &$values,
+        array &$repeated,
+    ): void {
+        $expectedWire = self::WIRE_TYPES[$field['type']];
+
+        if ($field['repeated'] && $wire === 2 && $expectedWire !== 2 && is_string($raw)) {
+            foreach (self::decodePackedValues($field['type'], $expectedWire, $raw) as $item) {
+                $repeated[$field['name']][] = $item;
+            }
+
+            return;
+        }
+
+        if ($wire !== $expectedWire) {
+            return;
+        }
+
+        $value = self::interpretScalar($field['type'], $raw);
+
+        if ($field['repeated']) {
+            $repeated[$field['name']][] = $value;
+
+            return;
+        }
+
+        $values[$field['name']] = $value;
     }
 
-    private function zigzagDecode(int $value): int
+    /**
+     * @return list<int|float|bool|string>
+     */
+    private static function decodePackedValues(string $type, int $elemWire, string $payload): array
     {
-        return ($value >> 1) ^ -($value & 1);
+        $items = [];
+        $offset = 0;
+        $length = strlen($payload);
+
+        while ($offset < $length) {
+            $raw = self::readRawWireValue($elemWire, $payload, $offset);
+            $items[] = self::interpretScalar($type, $raw);
+        }
+
+        return $items;
     }
 
-    private function interpretScalar(string $type, int|float|string $raw): mixed
+    private static function interpretScalar(string $type, int|string $raw): int|float|bool|string
     {
         return match ($type) {
-            'sint32', 'sint64' => self::zigzagDecode((int) $raw),
+            'sint32', 'sint64' => RpcWirePrimitives::zigzagDecode((int) $raw),
             'bool' => (bool) $raw,
             'string', 'bytes' => (string) $raw,
-            'double', 'float' => (float) $raw,
+            'double' => RpcWirePrimitives::unpackFloat('e', (string) $raw),
+            'float' => RpcWirePrimitives::unpackFloat('g', (string) $raw),
+            'fixed32' => RpcWirePrimitives::unpackInt('V', (string) $raw),
+            'sfixed32' => RpcWirePrimitives::unpackSignedInt32((string) $raw),
+            'fixed64', 'sfixed64' => RpcWirePrimitives::unpackInt('P', (string) $raw),
             default => (int) $raw,
         };
-    }
-
-    private static function writeVarint(int $value): string
-    {
-        $bytes = '';
-
-        if ($value < 0) {
-            // Negative values are encoded as the 64-bit two's complement low
-            // 10 bytes (protobuf int32/int64 grammar).
-            for ($i = 0; $i < 9; $i++) {
-                $bytes .= chr(($value & 0x7F) | 0x80);
-                $value = self::unsignedShiftRight($value, 7);
-            }
-
-            return $bytes.chr($value & 0x7F);
-        }
-
-        do {
-            $byte = $value & 0x7F;
-            $value >>= 7;
-            $bytes .= chr($value === 0 ? $byte : $byte | 0x80);
-        } while ($value !== 0);
-
-        return $bytes;
-    }
-
-    /**
-     * Unsigned 64-bit right shift of a two's-complement int.
-     */
-    private static function unsignedShiftRight(int $value, int $shift): int
-    {
-        if ($value >= 0) {
-            return $value >> $shift;
-        }
-
-        return ($value >> $shift) & (PHP_INT_MAX >> ($shift - 1));
-    }
-
-    private static function readVarint(string $bytes, int &$offset): int
-    {
-        $totalLength = strlen($bytes);
-        $result = 0;
-        $shift = 0;
-
-        while (true) {
-            if ($offset >= $totalLength) {
-                throw RpcCodecException::truncatedVarint($offset);
-            }
-
-            $byte = ord($bytes[$offset++]);
-            if ($shift >= self::MAX_VARINT_SHIFT && $byte > 0x01) {
-                throw RpcCodecException::overlongVarint(self::MAX_VARINT_BYTES);
-            }
-
-            $result |= ($byte & 0x7F) << $shift;
-            if (($byte & 0x80) === 0) {
-                return $result;
-            }
-            $shift += 7;
-        }
-    }
-
-    /**
-     * Reads a wire-type-2 length-delimited payload (string/bytes/binary message).
-     */
-    private static function readLengthDelimited(string $bytes, int &$offset): string
-    {
-        $length = self::readVarint($bytes, $offset);
-        if ($length < 0) {
-            throw RpcCodecException::negativeLength($length);
-        }
-
-        $remaining = strlen($bytes) - $offset;
-        if ($length > $remaining) {
-            throw RpcCodecException::truncatedPayload($length, $remaining);
-        }
-
-        $value = substr($bytes, $offset, $length);
-        $offset += $length;
-
-        return $value;
-    }
-
-    /**
-     * Reads a fixed-width little-endian float/double and advances past it.
-     */
-    private static function unpackFloat(string $format, string $bytes, int &$offset, int $width): float
-    {
-        $remaining = strlen($bytes) - $offset;
-        if ($width > $remaining) {
-            throw RpcCodecException::truncatedFixedWidth($width, $remaining);
-        }
-
-        $unpacked = unpack($format, substr($bytes, $offset, $width));
-        $offset += $width;
-
-        if ($unpacked === false) {
-            throw RpcCodecException::truncatedFixedWidth($width, $remaining);
-        }
-
-        $value = $unpacked[1];
-
-        return is_int($value) || is_float($value) ? (float) $value : 0.0;
     }
 }

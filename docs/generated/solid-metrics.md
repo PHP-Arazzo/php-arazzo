@@ -102,7 +102,7 @@ quadrantChart
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.778, 0.133]
     sources/Policy: [0.2, 0]
-    sources/Resolver: [0.6, 0.188]
+    sources/Resolver: [0.6, 0.167]
     sources/_: [0.667, 0.5]
 ```
 
