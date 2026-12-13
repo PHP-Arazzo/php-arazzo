@@ -70,18 +70,18 @@ flowchart LR
         S_protocol_http_Execution["protocol-http:Execution<br/><small>2803 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>70 LOC</small>"]:::unknownDomain
         S_protocol_http_Policy["protocol-http:Policy<br/><small>708 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>232 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>378 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>697 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Plugins["protocol-rpc:Plugins<br/><small>166 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>500 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>243 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>527 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>248 LOC</small>"]:::unknownDomain
         S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>152 LOC</small>"]:::unknownDomain
         S_protocol_soap_Execution["protocol-soap:Execution<br/><small>630 LOC</small>"]:::unknownDomain
         S_protocol_soap_Normalizer["protocol-soap:Normalizer<br/><small>471 LOC</small>"]:::unknownDomain
         S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>275 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>227 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Validation["protocol-soap:Validation<br/><small>139 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Validation["protocol-soap:Validation<br/><small>145 LOC</small>"]:::unknownDomain
         S_runner_Async["runner:Async<br/><small>1473 LOC</small>"]:::unknownDomain
         S_runner_Data["runner:Data<br/><small>280 LOC</small>"]:::unknownDomain
         S_runner_Exceptions["runner:Exceptions<br/><small>377 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 7,706 | 0 | 16% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 35,555 | 0 | 74% |
+| Unclassified | 60 | 35,638 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

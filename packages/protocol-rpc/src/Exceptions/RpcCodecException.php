@@ -46,4 +46,49 @@ final class RpcCodecException extends EngineException
             'rpc.unsupported_field_type',
         );
     }
+
+    public static function truncatedVarint(int $offset): self
+    {
+        return new self(
+            "Truncated protobuf varint at byte offset {$offset} while decoding an RPC response.",
+            '/',
+            'rpc.truncated_varint',
+        );
+    }
+
+    public static function overlongVarint(int $maxBytes): self
+    {
+        return new self(
+            "Protobuf varint exceeds the {$maxBytes}-byte maximum while decoding an RPC response.",
+            '/',
+            'rpc.overlong_varint',
+        );
+    }
+
+    public static function negativeLength(int $length): self
+    {
+        return new self(
+            "Negative length-delimited field length ({$length}) while decoding an RPC response.",
+            '/',
+            'rpc.negative_length',
+        );
+    }
+
+    public static function truncatedPayload(int $expected, int $remaining): self
+    {
+        return new self(
+            "Truncated length-delimited protobuf field: expected {$expected} bytes, only {$remaining} remaining.",
+            '/',
+            'rpc.truncated_payload',
+        );
+    }
+
+    public static function truncatedFixedWidth(int $width, int $remaining): self
+    {
+        return new self(
+            "Truncated fixed-width protobuf field: expected {$width} bytes, only {$remaining} remaining.",
+            '/',
+            'rpc.truncated_fixed_width',
+        );
+    }
 }

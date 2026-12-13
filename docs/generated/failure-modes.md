@@ -123,6 +123,7 @@ Regenerated before every commit.
 | `JsonException` | `NativeJsonDecoder` |  |
 | `JsonException` | `AsyncApiStepExecutor` |  |
 | `ParseException` | `SymfonyYamlDecoder` |  |
+| `RpcCodecException` | `RpcResponseTransferMapper` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `SoapOperationExecutor` |  |
 | `SchemaValidationException` | `RunExecutor` |  |
@@ -151,5 +152,7 @@ Regenerated before every commit.
 | const TERMINAL_STATES | `StepStateMachineEngine` | `[StepState::Completed, StepState::Failed, StepState::Cancelled]` |
 | prop max | `ConditionCache` | `256` |
 | prop max | `AstCache` | `256` |
+| const MAX_VARINT_BYTES | `RpcMessageCodec` | `10` |
+| const MAX_VARINT_SHIFT | `RpcMessageCodec` | `63` |
 | prop stateTtlSeconds | `StoredWorkflowStateRepository` | `86400` |
 | prop ttlSeconds | `CachedFetcher` | `3600` |
