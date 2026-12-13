@@ -69,7 +69,6 @@ flowchart LR
     protocol_soap_Execution["Alama\Arazzo\Protocol\Soap\Execution"]:::coreNode
     protocol_soap_Normalizer["Alama\Arazzo\Protocol\Soap\Normalizer"]:::coreNode
     protocol_soap_Plugins["Alama\Arazzo\Protocol\Soap\Plugins\Protocol"]:::coreNode
-    protocol_soap_Policy["Alama\Arazzo\Protocol\Soap\Policy"]:::coreNode
     protocol_soap_Resolver["Alama\Arazzo\Protocol\Soap\Resolver"]:::coreNode
     protocol_soap_Transfer["Alama\Arazzo\Protocol\Soap\Transfer"]:::coreNode
     protocol_soap_Validation["Alama\Arazzo\Protocol\Soap\Validation"]:::coreNode
@@ -343,7 +342,6 @@ flowchart LR
     protocol_rpc_Transfer --> protocol_rpc_Exceptions
     protocol_rpc_Transfer --> protocol_rpc_Protocol
     protocol_soap_Exceptions --> engine_Exceptions
-    protocol_soap_Exceptions --> protocol_soap_Policy
     protocol_soap_Execution --> contracts_Data
     protocol_soap_Execution --> contracts_Interfaces
     protocol_soap_Execution --> contracts_Observability
@@ -353,7 +351,6 @@ flowchart LR
     protocol_soap_Execution --> engine_Execution
     protocol_soap_Execution --> protocol_soap_Exceptions
     protocol_soap_Execution --> protocol_soap_Normalizer
-    protocol_soap_Execution --> protocol_soap_Policy
     protocol_soap_Execution --> protocol_soap_Transfer
     protocol_soap_Normalizer --> contracts_Interfaces
     protocol_soap_Normalizer --> contracts_Spec
@@ -366,10 +363,7 @@ flowchart LR
     protocol_soap_Plugins --> contracts_Validation
     protocol_soap_Plugins --> protocol_soap_Execution
     protocol_soap_Plugins --> protocol_soap_Normalizer
-    protocol_soap_Plugins --> protocol_soap_Policy
     protocol_soap_Plugins --> protocol_soap_Transfer
-    protocol_soap_Policy --> protocol_soap_Exceptions
-    protocol_soap_Policy --> protocol_soap_Execution
     protocol_soap_Resolver --> contracts_Interfaces
     protocol_soap_Transfer --> contracts_Interfaces
     protocol_soap_Validation --> contracts_Exceptions

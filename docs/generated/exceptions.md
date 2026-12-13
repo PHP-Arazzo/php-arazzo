@@ -43,7 +43,6 @@ classDiagram
     class E_InvalidOpenApiSourceException["InvalidOpenApiSourceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidRetryPolicyException["InvalidRetryPolicyException<br/><small>engine:Exceptions</small>"]:::domain
     class E_InvalidSelectorPluginException["InvalidSelectorPluginException<br/><small>expression:Exceptions</small>"]:::domain
-    class E_InvalidSoapPolicyException["InvalidSoapPolicyException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_InvalidSourcePolicyException["InvalidSourcePolicyException<br/><small>runner:Exceptions</small>"]:::domain
     class E_InvalidSourceReferenceException["InvalidSourceReferenceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidSpecVersionException["InvalidSpecVersionException<br/><small>contracts:Exceptions</small>"]:::domain
@@ -78,7 +77,6 @@ classDiagram
     class E_SelectorEvaluationException["SelectorEvaluationException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_SoapEnvelopeException["SoapEnvelopeException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SoapExecutionException["SoapExecutionException<br/><small>protocol-soap:Exceptions</small>"]:::domain
-    class E_SoapPolicyViolationException["SoapPolicyViolationException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SourceFetchException["SourceFetchException<br/><small>sources:Resolver</small>"]:::domain
     class E_SourceParseException["SourceParseException<br/><small>sources:Resolver</small>"]:::domain
     class E_SourceResolutionException["SourceResolutionException<br/><small>sources:Resolver</small>"]:::domain
@@ -126,7 +124,6 @@ classDiagram
     E_InvalidArgumentException <|-- E_InvalidOpenApiSourceException
     E_InvalidArgumentException <|-- E_InvalidRetryPolicyException
     E_InvalidArgumentException <|-- E_InvalidSelectorPluginException
-    E_InvalidArgumentException <|-- E_InvalidSoapPolicyException
     E_RunnerException <|-- E_InvalidSourcePolicyException
     E_SourceResolutionException <|-- E_InvalidSourceReferenceException
     E_InvalidArgumentException <|-- E_InvalidSpecVersionException
@@ -161,7 +158,6 @@ classDiagram
     E_ArazzoException <|-- E_SelectorEvaluationException
     E_EngineException <|-- E_SoapEnvelopeException
     E_ExecutionException <|-- E_SoapExecutionException
-    E_ExecutionException <|-- E_SoapPolicyViolationException
     E_BaseException <|-- E_SourceFetchException
     E_BaseException <|-- E_SourceParseException
     E_RuntimeException <|-- E_SourceResolutionException
@@ -215,7 +211,6 @@ classDiagram
 | `InvalidOpenApiSourceException` | `InvalidArgumentException` | sources:Exceptions |
 | `InvalidRetryPolicyException` | `InvalidArgumentException` | engine:Exceptions |
 | `InvalidSelectorPluginException` | `InvalidArgumentException` | expression:Exceptions |
-| `InvalidSoapPolicyException` | `InvalidArgumentException` | protocol-soap:Exceptions |
 | `InvalidSourcePolicyException` | `RunnerException` | runner:Exceptions |
 | `InvalidSourceReferenceException` | `SourceResolutionException` | sources:Exceptions |
 | `InvalidSpecVersionException` | `InvalidArgumentException` | contracts:Exceptions |
@@ -250,7 +245,6 @@ classDiagram
 | `SelectorEvaluationException` | `ArazzoException` | contracts:Exceptions |
 | `SoapEnvelopeException` | `EngineException` | protocol-soap:Exceptions |
 | `SoapExecutionException` | `ExecutionException` | protocol-soap:Exceptions |
-| `SoapPolicyViolationException` | `ExecutionException` | protocol-soap:Exceptions |
 | `SourceFetchException` | `BaseException` | sources:Resolver |
 | `SourceParseException` | `BaseException` | sources:Resolver |
 | `SourceResolutionException` | `RuntimeException` | sources:Resolver |

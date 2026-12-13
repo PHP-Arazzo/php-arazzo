@@ -102,7 +102,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `StepOutputExtractor` <small>core</small> | `warning` | 1 |
 | `RpcOperationExecutor` <small>core</small> | `debug` · `warning` | 3 |
 | `RpcStepRule` <small>core</small> | `error` | 5 |
-| `SoapOperationExecutor` <small>core</small> | `debug` · `warning` | 4 |
+| `SoapOperationExecutor` <small>core</small> | `debug` · `warning` | 3 |
 | `WsdlStepRule` <small>core</small> | `error` | 4 |
 | `CorrelationResumer` <small>core</small> | `info` · `warning` | 6 |
 | `StepExecutionWorker` <small>core</small> | `info` · `error` | 5 |
@@ -113,7 +113,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `HttpFetcher` <small>core</small> | `debug` · `warning` | 4 |
 | `Sources` <small>core</small> | `warning` | 1 |
 
-165 logging calls total. PSR-14 events are dispatched independently (see events.md).
+164 logging calls total. PSR-14 events are dispatched independently (see events.md).
 
 ## Persistence adapters
 

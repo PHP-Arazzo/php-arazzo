@@ -23,7 +23,7 @@ Where mutable state lives, and which of it crosses process boundaries:
 | engine | 10 | 30 | 25% |
 | protocol-http | 18 | 23 | 44% |
 | protocol-rpc | 6 | 17 | 26% |
-| protocol-soap | 5 | 20 | 20% |
+| protocol-soap | 2 | 17 | 11% |
 | runner | 28 | 34 | 45% |
 | core | 0 | 2 | 0% |
 | cli | 3 | 20 | 13% |

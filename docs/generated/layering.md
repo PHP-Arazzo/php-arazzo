@@ -85,7 +85,6 @@ flowchart TB
         M_protocol_soap_Execution["protocol-soap:Execution"]:::node
         M_protocol_soap_Normalizer["protocol-soap:Normalizer"]:::node
         M_protocol_soap_Plugins["protocol-soap:Plugins"]:::node
-        M_protocol_soap_Policy["protocol-soap:Policy"]:::node
         M_protocol_soap_Resolver["protocol-soap:Resolver"]:::node
         M_protocol_soap_Transfer["protocol-soap:Transfer"]:::node
         M_protocol_soap_Validation["protocol-soap:Validation"]:::node
@@ -374,7 +373,6 @@ flowchart TB
     M_protocol_rpc_Transfer --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Transfer --> M_protocol_rpc_Protocol
     M_protocol_soap_Exceptions --> M_engine_Exceptions
-    M_protocol_soap_Exceptions --> M_protocol_soap_Policy
     M_protocol_soap_Execution --> M_contracts_Data
     M_protocol_soap_Execution --> M_contracts_Interfaces
     M_protocol_soap_Execution --> M_contracts_Observability
@@ -384,7 +382,6 @@ flowchart TB
     M_protocol_soap_Execution --> M_engine_Execution
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
     M_protocol_soap_Execution --> M_protocol_soap_Normalizer
-    M_protocol_soap_Execution --> M_protocol_soap_Policy
     M_protocol_soap_Execution --> M_protocol_soap_Transfer
     M_protocol_soap_Normalizer --> M_contracts_Interfaces
     M_protocol_soap_Normalizer --> M_contracts_Spec
@@ -397,10 +394,7 @@ flowchart TB
     M_protocol_soap_Plugins --> M_contracts_Validation
     M_protocol_soap_Plugins --> M_protocol_soap_Execution
     M_protocol_soap_Plugins --> M_protocol_soap_Normalizer
-    M_protocol_soap_Plugins --> M_protocol_soap_Policy
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
-    M_protocol_soap_Policy --> M_protocol_soap_Exceptions
-    M_protocol_soap_Policy --> M_protocol_soap_Execution
     M_protocol_soap_Resolver --> M_contracts_Interfaces
     M_protocol_soap_Transfer --> M_contracts_Interfaces
     M_protocol_soap_Validation --> M_contracts_Exceptions
@@ -559,8 +553,8 @@ flowchart TB
 | `protocol-http` | `sources` | 10 |
 | `protocol-rpc` | `contracts` | 42 |
 | `protocol-rpc` | `engine` | 5 |
-| `protocol-soap` | `contracts` | 52 |
-| `protocol-soap` | `engine` | 5 |
+| `protocol-soap` | `contracts` | 51 |
+| `protocol-soap` | `engine` | 4 |
 | `runner` | `contracts` | 205 |
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 12 |

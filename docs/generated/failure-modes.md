@@ -49,7 +49,6 @@ Regenerated before every commit.
 | **InvalidOpenApiSourceException** | _(never raised in src)_ |
 | **InvalidRetryPolicyException** | _(never raised in src)_ |
 | **InvalidSelectorPluginException** | _(never raised in src)_ |
-| **InvalidSoapPolicyException** | _(never raised in src)_ |
 | **InvalidSourcePolicyException** | _(never raised in src)_ |
 | **InvalidSourceReferenceException** | _(never raised in src)_ |
 | **InvalidSpecVersionException** | _(never raised in src)_ |
@@ -84,7 +83,6 @@ Regenerated before every commit.
 | **SelectorEvaluationException** | _(never raised in src)_ |
 | **SoapEnvelopeException** | _(never raised in src)_ |
 | **SoapExecutionException** | _(never raised in src)_ |
-| **SoapPolicyViolationException** | _(never raised in src)_ |
 | **SourceFetchException** | _(never raised in src)_ |
 | **SourceParseException** | _(never raised in src)_ |
 | **SourceResolutionException** | _(never raised in src)_ |
@@ -135,7 +133,6 @@ Regenerated before every commit.
 | `SchemaValidationException` | `RunExecutor` |  |
 | `SelectorEvaluationException` | `CriteriaEvaluator` |  |
 | `SelectorEvaluationException` | `SelectorEvaluator` |  |
-| `SoapPolicyViolationException` | `SoapOperationExecutor` |  |
 | `SourceParseException` | `SourceInspector` |  |
 | `Throwable` | `ValidateCommand` |  |
 | `Throwable` | `CriteriaEvaluator` |  |

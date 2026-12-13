@@ -20,7 +20,7 @@ when a boundary consciously moves.
 | `GuzzleHttp` | 22 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 129 | 0 | allowed |
+| `Psr` | 128 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 31 | 0 | **forbidden** ⚠ |
 
@@ -54,7 +54,7 @@ when a boundary consciously moves.
 | protocol-http | `protocol-http:_` | `Psr` | 5 |
 | protocol-rpc | `protocol-rpc:Execution` | `Psr` | 8 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
-| protocol-soap | `protocol-soap:Execution` | `Psr` | 9 |
+| protocol-soap | `protocol-soap:Execution` | `Psr` | 8 |
 | protocol-soap | `protocol-soap:Transfer` | `Psr` | 1 |
 | runner | `runner:Async` | `Psr` | 9 |
 | runner | `runner:Execution` | `Psr` | 7 |

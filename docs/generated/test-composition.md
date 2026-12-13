@@ -45,29 +45,29 @@ pie showData
 
 ```mermaid
 pie showData
-    title Document — 111 test files
-    "Module-scoped": 107
+    title Document — 110 test files
+    "Module-scoped": 106
     "Root": 4
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 107 | 96% |
+| Module-scoped | 106 | 96% |
 | Root | 4 | 4% |
 
 ## Sources package
 
 ```mermaid
 pie showData
-    title Sources — 21 test files
-    "Module-scoped": 18
+    title Sources — 20 test files
+    "Module-scoped": 17
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 18 | 86% |
-| Root | 3 | 14% |
+| Module-scoped | 17 | 85% |
+| Root | 3 | 15% |
 
 ## Engine package
 
@@ -147,15 +147,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Protocol-soap — 14 test files
-    "Module-scoped": 13
+    title Protocol-soap — 12 test files
+    "Module-scoped": 11
     "Architecture": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 13 | 93% |
-| Architecture | 1 | 7% |
+| Module-scoped | 11 | 92% |
+| Architecture | 1 | 8% |
 
 ## Core package
 
