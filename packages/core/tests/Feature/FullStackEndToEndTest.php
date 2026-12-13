@@ -17,6 +17,7 @@ use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Execution\Defaults\ExecutionStoreCorrelationBridge;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
@@ -238,6 +239,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
 
         $doc = $arazzo->document()->loadFromYaml(<<<YAML
@@ -376,6 +378,7 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
             ->withProtocolPolicy(HttpPolicy::default()->withSafety(
                 OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
             ))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
 
         $strictDocFacade = $standard->document()->withRule($strictOrgRule);
@@ -496,7 +499,8 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
             ->withTransport(
                 TransportContext::fromPsrClient($client1, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store1)),
-            );
+            )
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
 
         $doc1 = $arazzo1->document()->loadFromYaml($docYaml);
         $async1 = $arazzo1->asyncRunner()->withStore($store1)->withQueueDriver($queue1);

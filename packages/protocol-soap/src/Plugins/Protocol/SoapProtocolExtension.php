@@ -14,6 +14,7 @@ use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 
 /**
@@ -22,6 +23,15 @@ use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 #[AsProtocolPlugin(OperationProtocol::Soap)]
 final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
 {
+    public function __construct(
+        private ?SoapPolicy $policy = null,
+    ) {}
+
+    public function withPolicy(SoapPolicy $policy): self
+    {
+        return new self($policy);
+    }
+
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
         $normalizer = new WsdlSourceNormalizer();
@@ -41,6 +51,11 @@ final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
             responseMapper: new SoapResponseTransferMapper(),
             faultMapper: new SoapFaultMapper(),
         );
+
+        $policy = $context->policy(SoapPolicy::class) ?? $this->policy;
+        if ($policy !== null) {
+            $executor = $executor->withPolicy($policy);
+        }
 
         if ($context->observability->logger !== null) {
             $executor = $executor->withLogger($context->observability->logger);

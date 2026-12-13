@@ -26,6 +26,7 @@ use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunStartedEvent;
@@ -160,6 +161,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
             ->withSources($sources)
             ->withObservability(ObservabilityContext::make()->withEventDispatcher($dispatcher));
 
@@ -393,6 +395,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
 
     $arazzo = Arazzo::make()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))
+        ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
         ->withSources($sources);
 
     $doc = $arazzo->document()->loadFromYaml(<<<'YAML'
@@ -463,7 +466,8 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
         $store = new InMemoryExecutionStore();
 
         $arazzo = Arazzo::make()
-            ->withTransport(TransportContext::fromPsrClient($client, $factory)->withCorrelations(new ExecutionStoreCorrelationBridge($store)));
+            ->withTransport(TransportContext::fromPsrClient($client, $factory)->withCorrelations(new ExecutionStoreCorrelationBridge($store)))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
 
         $asyncRunner = $arazzo->asyncRunner()
             ->withStore($store)
@@ -772,6 +776,7 @@ it('evaluates falsy JSONPath and XPath criteria consistently across HTTP and SOA
             ->withProtocolPolicy(HttpPolicy::default()->withSafety(
                 OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
             ))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
             ->withSources($sources);
 
         Arazzo::swap($configured);
