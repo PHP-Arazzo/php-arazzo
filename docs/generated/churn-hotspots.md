@@ -17,7 +17,7 @@ xychart-beta
     bar [66, 59, 40, 37, 35, 34, 27, 27, 24, 24, 23, 22]
 ```
 
-Analyzed 855 total file-touches across 74 modules.
+Analyzed 858 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -62,8 +62,8 @@ Analyzed 855 total file-touches across 74 modules.
 | `expression:Ast` | 7 | 1% | 362 | 19.3 |
 | `protocol-http:Exceptions` | 7 | 1% | 343 | 20.4 |
 | `protocol-http:Policy` | 7 | 1% | 708 | 9.9 |
+| `protocol-rpc:Protocol` | 7 | 1% | 527 | 13.3 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
-| `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
@@ -79,11 +79,12 @@ Analyzed 855 total file-touches across 74 modules.
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
+| `protocol-rpc:Transfer` | 3 | 0% | 248 | 12.1 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |
 | `contracts:Policy` | 2 | 0% | 305 | 6.6 |
 | `engine:Enum` | 2 | 0% | 17 | 117.6 |
-| `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
+| `protocol-rpc:Exceptions` | 2 | 0% | 232 | 8.6 |
 | `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
@@ -91,7 +92,6 @@ Analyzed 855 total file-touches across 74 modules.
 | `contracts:Clock` | 1 | 0% | 20 | 50 |
 | `contracts:Observability` | 1 | 0% | 108 | 9.3 |
 | `protocol-http:Enum` | 1 | 0% | 12 | 83.3 |
-| `protocol-rpc:Exceptions` | 1 | 0% | 187 | 5.3 |
 | `protocol-soap:Resolver` | 1 | 0% | 136 | 7.4 |
 | `runner:Queue` | 1 | 0% | 25 | 40 |
 | `runner:Store` | 1 | 0% | 138 | 7.2 |

@@ -61,12 +61,12 @@ targets. Regenerated before every commit.
 | `protocol-http:Policy` | 7 | 701 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 6 | 621 | 3 | 10 | 0.77 |  |
 | `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
-| `protocol-rpc:Exceptions` | 4 | 183 | 3 | 1 | 0.25 |  |
+| `protocol-rpc:Exceptions` | 4 | 228 | 4 | 1 | 0.20 |  |
 | `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
 | `protocol-rpc:Normalizer` | 8 | 689 | 2 | 3 | 0.60 |  |
 | `protocol-rpc:Plugins` | 2 | 164 | 0 | 9 | 1.00 |  |
-| `protocol-rpc:Protocol` | 4 | 496 | 3 | 4 | 0.57 |  |
-| `protocol-rpc:Transfer` | 2 | 241 | 2 | 3 | 0.60 |  |
+| `protocol-rpc:Protocol` | 4 | 523 | 3 | 4 | 0.57 |  |
+| `protocol-rpc:Transfer` | 2 | 246 | 2 | 4 | 0.67 |  |
 | `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Execution` | 5 | 625 | 2 | 10 | 0.83 |  |
 | `protocol-soap:Normalizer` | 3 | 468 | 2 | 3 | 0.60 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 16 | 970 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1963**
+Total cross-module edges: **1964**
 
 ## Most entangled module pairs
 

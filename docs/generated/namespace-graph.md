@@ -338,6 +338,7 @@ flowchart LR
     protocol_rpc_Protocol --> protocol_rpc_Normalizer
     protocol_rpc_Transfer --> contracts_Interfaces
     protocol_rpc_Transfer --> contracts_Spec
+    protocol_rpc_Transfer --> protocol_rpc_Exceptions
     protocol_rpc_Transfer --> protocol_rpc_Protocol
     protocol_soap_Exceptions --> engine_Exceptions
     protocol_soap_Execution --> contracts_Data

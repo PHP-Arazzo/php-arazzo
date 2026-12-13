@@ -256,6 +256,7 @@ protocol-rpc-Protocol,protocol-rpc-Exceptions,2
 protocol-rpc-Protocol,protocol-rpc-Normalizer,1
 protocol-rpc-Transfer,contracts-Interfaces,1
 protocol-rpc-Transfer,contracts-Spec,1
+protocol-rpc-Transfer,protocol-rpc-Exceptions,1
 protocol-rpc-Transfer,protocol-rpc-Protocol,2
 protocol-soap-Exceptions,engine-Exceptions,3
 protocol-soap-Execution,contracts-Data,1

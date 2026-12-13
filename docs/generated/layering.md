@@ -369,6 +369,7 @@ flowchart TB
     M_protocol_rpc_Protocol --> M_protocol_rpc_Normalizer
     M_protocol_rpc_Transfer --> M_contracts_Interfaces
     M_protocol_rpc_Transfer --> M_contracts_Spec
+    M_protocol_rpc_Transfer --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Transfer --> M_protocol_rpc_Protocol
     M_protocol_soap_Exceptions --> M_engine_Exceptions
     M_protocol_soap_Execution --> M_contracts_Data

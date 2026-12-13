@@ -130,3 +130,37 @@ it('flags a body that cannot be unframed as an error', function (): void {
 
     expect($transfer->meta())->toHaveKey('error');
 });
+
+it('handles malformed protobuf wire types gracefully', function (): void {
+    // Field 1, wire type 6 (invalid protobuf wire type): (1 << 3) | 6 = 0x0e
+    $transfer = rpcResponseMapper()->map(
+        new Response(200, ['Content-Type' => 'application/protobuf'], "\x0e\x00"),
+        RpcProtocol::Twirp,
+        addResultFields(),
+    );
+
+    expect($transfer->hasFailure())->toBeTrue();
+    expect($transfer->failureCategory())->toBe('transport');
+    expect($transfer->hasView('proto'))->toBeFalse();
+    expect($transfer->meta())->toHaveKey('error');
+    expect((string) $transfer->meta()['error'])->toContain('wire type 6');
+});
+
+it('records an error in metadata when a framed grpc protobuf payload is malformed', function (string $payload): void {
+    $framed = (new RpcMessageCodec())->frame($payload);
+
+    $transfer = rpcResponseMapper()->map(
+        new Response(200, ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc'], $framed),
+        RpcProtocol::Grpc,
+        addResultFields(),
+    );
+
+    expect($transfer->hasFailure())->toBeTrue();
+    expect($transfer->failureCategory())->toBe('transport');
+    expect($transfer->hasView('proto'))->toBeFalse();
+    expect($transfer->meta())->toHaveKey('error');
+})->with([
+    'overlong varint' => ["\x08".str_repeat("\x80", 12)],
+    'negative length-delimited' => ["\x0a\xfe\xff\xff\xff\xff\xff\xff\xff\xff\x01"],
+    'truncated fixed-width double' => ["\x21\x01\x02"],
+]);
