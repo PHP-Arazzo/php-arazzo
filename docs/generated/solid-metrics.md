@@ -68,7 +68,7 @@ quadrantChart
     expression/_: [0.708, 0]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.824, 0.056]
+    protocol-http/Execution: [0.824, 0.053]
     protocol-http/Plugins: [1, 0]
     protocol-http/Policy: [0.375, 0]
     protocol-http/Resolver: [0.769, 0]

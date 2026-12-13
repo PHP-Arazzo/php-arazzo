@@ -152,3 +152,142 @@ it('returns validated IPs for hostname targets and empty list for relative URIs 
         ->and($guard->assertTargetAllowed(new Uri('https://93.184.216.34/items'), $policy))->toBe([])
         ->and($guard->assertTargetAllowed(new Uri('https://api.example.com/items'), $policy))->toBe(['93.184.216.34']);
 });
+
+test('it_blocks_ipv6_only_os_host_entries_pointing_to_private_or_link_local', function (): void {
+    $hostsFile = tempnam(sys_get_temp_dir(), 'arazzo-hosts-');
+    expect($hostsFile)->toBeString();
+
+    file_put_contents($hostsFile, implode("\n", [
+        '# Synthetic OS hosts file for IPv6 resolution testing',
+        '::1 ipv6-loopback.invalid',
+        "fe80::1%eth0\tipv6-linklocal.invalid alias-ll.invalid # inline comment",
+        'FC00::42 ipv6-ula.invalid',
+        '2606:2800:220:1:248:1893:25c8:1946 ipv6-public.invalid',
+        'not-an-ip malformed.invalid',
+        '127.0.0.1',
+    ]));
+
+    try {
+        $resolver = new class($hostsFile) extends HostResolver
+        {
+            public function __construct(private readonly string $path) {}
+
+            protected function queryDnsRecords(string $host): array|false
+            {
+                return false;
+            }
+
+            protected function queryIpv4OsHosts(string $host): array|false
+            {
+                return false;
+            }
+
+            protected function hostsFilePath(): string
+            {
+                return $this->path;
+            }
+        };
+
+        // C1: HostResolver surfaces IPv6 OS hosts entries (including zone-id stripping and case normalization)
+        expect($resolver->resolveIps('ipv6-loopback.invalid'))->toBe(['::1'])
+            ->and($resolver->resolveIps('IPV6-LINKLOCAL.INVALID.'))->toBe(['fe80::1'])
+            ->and($resolver->resolveIps('alias-ll.invalid'))->toBe(['fe80::1'])
+            ->and($resolver->resolveIps('ipv6-ula.invalid'))->toBe(['fc00::42'])
+            ->and($resolver->resolveIps('ipv6-public.invalid'))->toBe(['2606:2800:220:1:248:1893:25c8:1946'])
+            ->and($resolver->resolveIps('malformed.invalid'))->toBe([]);
+
+        $guard = new OutboundSafetyGuard($resolver);
+        $strictPolicy = new NetworkPolicy(blockLinkLocal: true, blockPrivateNetworks: true);
+
+        foreach ([
+            'http://ipv6-loopback.invalid/admin',
+            'http://ipv6-linklocal.invalid/meta',
+            'http://alias-ll.invalid/meta',
+            'http://ipv6-ula.invalid/internal',
+        ] as $url) {
+            try {
+                $guard->assertTargetAllowed(new Uri($url), $strictPolicy);
+                test()->fail("Expected HttpPolicyViolationException for IPv6 hosts entry '{$url}'");
+            } catch (HttpPolicyViolationException $e) {
+                expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
+            }
+        }
+
+        // Link-local IPv6 hosts entry is also blocked under default policy (blockLinkLocal=true, blockPrivateNetworks=false)
+        expect(fn () => $guard->assertTargetAllowed(new Uri('http://ipv6-linklocal.invalid/meta'), NetworkPolicy::default()))
+            ->toThrow(HttpPolicyViolationException::class);
+
+        // Public IPv6 hosts entry is permitted and returned for IP pinning
+        expect($guard->assertTargetAllowed(new Uri('https://ipv6-public.invalid/items'), $strictPolicy))
+            ->toBe(['2606:2800:220:1:248:1893:25c8:1946']);
+    } finally {
+        @unlink($hostsFile);
+    }
+});
+
+test('it_rejects_unresolvable_host_when_strict_fail_closed_policy_is_enabled', function (): void {
+    $guard = new OutboundSafetyGuard(fakeDnsHostResolver(false, false));
+    $strictPolicy = NetworkPolicy::default()->withBlockUnresolvable(true);
+
+    try {
+        $guard->assertTargetAllowed(new Uri('https://missing.invalid/api'), $strictPolicy);
+        test()->fail('Expected HttpPolicyViolationException for unresolvable host under strict fail-closed policy');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST)
+            ->and($e->getMessage())->toContain('missing.invalid')
+            ->and($e->getMessage())->toContain('could not be resolved');
+    }
+
+    // Relative URIs and canonical IP literals remain permitted under fail-closed host resolution
+    expect($guard->assertTargetAllowed(new Uri('/relative/path'), $strictPolicy))->toBe([])
+        ->and($guard->assertTargetAllowed(new Uri('https://93.184.216.34/items'), $strictPolicy))->toBe([]);
+
+    // Disabling strict fail-closed returns to backward-compatible fail-open behavior
+    $failOpenPolicy = $strictPolicy->withBlockUnresolvable(false);
+    expect($guard->assertTargetAllowed(new Uri('https://missing.invalid/api'), $failOpenPolicy))->toBe([]);
+});
+
+it('handles missing or empty hosts files and deduplicates IPv4/IPv6 OS host entries in HostResolver', function (): void {
+    $missingPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzo-missing-hosts-'.bin2hex(random_bytes(8));
+    $missingResolver = new class($missingPath) extends HostResolver
+    {
+        public function __construct(private readonly string $path) {}
+
+        protected function queryDnsRecords(string $host): array|false
+        {
+            return false;
+        }
+
+        protected function queryIpv4OsHosts(string $host): array|false
+        {
+            return ['93.184.216.34'];
+        }
+
+        protected function hostsFilePath(): string
+        {
+            return $this->path;
+        }
+    };
+
+    expect($missingResolver->resolveIps('dual.invalid'))->toBe(['93.184.216.34']);
+
+    $multiResolver = new class() extends HostResolver
+    {
+        protected function queryDnsRecords(string $host): array|false
+        {
+            return false;
+        }
+
+        protected function queryIpv4OsHosts(string $host): array|false
+        {
+            return ['127.0.0.1'];
+        }
+
+        protected function readHostsFile(): ?string
+        {
+            return "127.0.0.1 multi.invalid\r\n::1 multi.invalid\r\n::1 multi.invalid\r\n";
+        }
+    };
+
+    expect($multiResolver->resolveIps('multi.invalid'))->toBe(['127.0.0.1', '::1']);
+});

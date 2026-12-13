@@ -139,7 +139,7 @@ quadrantChart
 | `expression/Xpath` | 0.60 | 4 | 4 | 100% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 11 | 6 | 100% |
-| `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
+| `protocol-http/Execution` | 0.82 | 41 | 19 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
 | `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
 | `protocol-http/Resolver` | 0.77 | 24 | 7 | 100% |

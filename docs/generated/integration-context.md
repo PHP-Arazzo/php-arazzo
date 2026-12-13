@@ -31,6 +31,9 @@ flowchart LR
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient["OpenAiClient"]:::adapter
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient --- CORE
         A_Alama_Arazzo_Cli_Generator_Clients_OpenAiClient --- openai
+        A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector["GuzzleHandlerInspector"]:::adapter
+        A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector --- CORE
+        A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector --- net
         A_Alama_Arazzo_Protocol_Http_HttpProtocol["HttpProtocol"]:::adapter
         A_Alama_Arazzo_Protocol_Http_HttpProtocol --- CORE
         A_Alama_Arazzo_Protocol_Http_HttpProtocol --- net

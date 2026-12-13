@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Protocol\Http\Execution;
 
 use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
+use Alama\Arazzo\Protocol\Http\Execution\GuzzleHandlerInspector;
 use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Http\Execution\SafeHttpDispatcher;
+use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\RedirectPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface as GuzzleClientInterface;
+use GuzzleHttp\Handler\CurlHandler;
+use GuzzleHttp\Handler\CurlMultiHandler;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Handler\Proxy;
+use GuzzleHttp\Handler\StreamHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Mockery;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
 function pinningResolver(array $map): HostResolver
@@ -322,4 +335,141 @@ it('rejects unexpected 3xx redirects from opted-in non-Guzzle PSR-18 clients whi
 
     $response = $notModifiedDispatcher->dispatch(new Request('GET', 'https://93.184.216.34/items'), $optedInPolicy, 5.0);
     expect($response->getStatusCode())->toBe(304);
+});
+
+test('it_rejects_unpinned_dispatch_when_handler_cannot_enforce_curlopt_resolve', function (): void {
+    $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
+    $guard = new OutboundSafetyGuard($resolver);
+    $strictPrivate = OutboundSafetyPolicy::default()->withNetwork(
+        NetworkPolicy::default()->withBlockPrivateNetworks(true),
+    );
+
+    // 1. Guzzle Client backed by StreamHandler (directly or via HandlerStack) cannot enforce CURLOPT_RESOLVE
+    foreach ([
+        new Client(['handler' => new StreamHandler()]),
+        new Client(['handler' => HandlerStack::create(new StreamHandler())]),
+    ] as $streamClient) {
+        $dispatcher = new SafeHttpDispatcher($streamClient, $guard);
+
+        try {
+            $dispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $strictPrivate);
+            test()->fail('Expected HttpPolicyViolationException for StreamHandler');
+        } catch (HttpPolicyViolationException $e) {
+            expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_UNPINNED_DISPATCH)
+                ->and($e->getMessage())->toContain('CURLOPT_RESOLVE')
+                ->and($e->getMessage())->toContain('withAllowUnsafeClient(true)');
+        }
+    }
+
+    // 2. Guzzle Client backed by MockHandler or custom closure is rejected before invoking the handler
+    $mockHandler = new MockHandler([new Response(200, [], 'should-not-run')]);
+    $mockClient = new Client(['handler' => HandlerStack::create($mockHandler)]);
+    $mockDispatcher = new SafeHttpDispatcher($mockClient, $guard);
+
+    try {
+        $mockDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $strictPrivate);
+        test()->fail('Expected HttpPolicyViolationException for MockHandler');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_UNPINNED_DISPATCH)
+            ->and($mockHandler->count())->toBe(1);
+    }
+
+    $closureCalled = false;
+    $closureClient = new Client([
+        'handler' => HandlerStack::create(static function () use (&$closureCalled): PromiseInterface {
+            $closureCalled = true;
+
+            return Create::promiseFor(new Response(200, [], 'closure'));
+        }),
+    ]);
+    $closureDispatcher = new SafeHttpDispatcher($closureClient, $guard);
+
+    expect(fn () => $closureDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $strictPrivate))
+        ->toThrow(HttpPolicyViolationException::class)
+        ->and($closureCalled)->toBeFalse();
+
+    // 3. Explicit opt-in via TransferPolicy::withAllowUnsafeClient(true) permits unpinned non-cURL dispatch
+    $optedInPolicy = $strictPrivate->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true));
+    $response = $mockDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $optedInPolicy);
+    expect($response->getStatusCode())->toBe(200)
+        ->and((string) $response->getBody())->toBe('should-not-run');
+
+    // 4. Non-cURL handler is permitted when NetworkPolicy blocks neither link-local nor private networks
+    $permissiveNetwork = OutboundSafetyPolicy::default()->withNetwork(
+        new NetworkPolicy(blockLinkLocal: false, blockPrivateNetworks: false),
+    );
+    $permissiveMock = new Client(['handler' => HandlerStack::create(new MockHandler([new Response(200, [], 'permissive')]))]);
+    $permissiveDispatcher = new SafeHttpDispatcher($permissiveMock, $guard);
+    expect($permissiveDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $permissiveNetwork)->getStatusCode())
+        ->toBe(200);
+
+    // 5. Non-cURL handler is permitted for IP literals (no DNS rebinding surface / empty resolvedIps)
+    $ipLiteralMock = new Client(['handler' => HandlerStack::create(new MockHandler([new Response(200, [], 'ip')]))]);
+    $ipLiteralDispatcher = new SafeHttpDispatcher($ipLiteralMock, $guard);
+    expect($ipLiteralDispatcher->dispatch(new Request('GET', 'https://93.184.216.34/items'), $strictPrivate)->getStatusCode())
+        ->toBe(200);
+
+    // 6. Custom non-Client GuzzleClientInterface cannot prove cURL pinning and is rejected unless opted in
+    $customGuzzle = new class() implements ClientInterface, GuzzleClientInterface
+    {
+        public function send(RequestInterface $request, array $options = []): ResponseInterface
+        {
+            return new Response(200);
+        }
+
+        public function sendAsync(RequestInterface $request, array $options = []): PromiseInterface
+        {
+            return Create::promiseFor(new Response(200));
+        }
+
+        public function request(string $method, $uri, array $options = []): ResponseInterface
+        {
+            return new Response(200, [], 'custom-guzzle');
+        }
+
+        public function requestAsync(string $method, $uri, array $options = []): PromiseInterface
+        {
+            return Create::promiseFor(new Response(200));
+        }
+
+        public function getConfig(?string $option = null): mixed
+        {
+            return null;
+        }
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            return new Response(200);
+        }
+    };
+
+    $customDispatcher = new SafeHttpDispatcher($customGuzzle, $guard);
+    expect(fn () => $customDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $strictPrivate))
+        ->toThrow(HttpPolicyViolationException::class)
+        ->and($customDispatcher->dispatch(new Request('GET', 'https://api.example.com/items'), $optedInPolicy)->getStatusCode())
+        ->toBe(200);
+});
+
+it('classifies cURL, streaming proxy, TLS fallback, and non-cURL Guzzle handlers accurately in GuzzleHandlerInspector', function (): void {
+    $curlDirect = new Client(['handler' => new CurlHandler()]);
+    $curlMulti = new Client(['handler' => HandlerStack::create(new CurlMultiHandler())]);
+    $syncProxy = new Client(['handler' => HandlerStack::create(Proxy::wrapSync(new CurlMultiHandler(), new CurlHandler()))]);
+    $tlsProxy = new Client(['handler' => HandlerStack::create(Proxy::wrapTlsFallback(new CurlHandler(), new StreamHandler()))]);
+    $streamingCurlBoth = new Client(['handler' => HandlerStack::create(Proxy::wrapStreaming(new CurlHandler(), new CurlHandler()))]);
+    $streamingProxyDefaultCurl = new Client(['handler' => HandlerStack::create(Proxy::wrapStreaming(new CurlHandler(), new StreamHandler()))]);
+    $streamingProxyNoCurl = new Client(['handler' => HandlerStack::create(Proxy::wrapStreaming(new StreamHandler(), new StreamHandler()))]);
+    $defaultClient = new Client();
+
+    expect(GuzzleHandlerInspector::canEnforceCurlResolve($curlDirect))->toBeTrue()
+        ->and(GuzzleHandlerInspector::needsBufferedPinning($curlDirect))->toBeFalse()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($curlMulti))->toBeTrue()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($syncProxy))->toBeTrue()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($tlsProxy))->toBeTrue()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($streamingCurlBoth))->toBeTrue()
+        ->and(GuzzleHandlerInspector::needsBufferedPinning($streamingCurlBoth))->toBeFalse()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($streamingProxyDefaultCurl))->toBeTrue()
+        ->and(GuzzleHandlerInspector::needsBufferedPinning($streamingProxyDefaultCurl))->toBeTrue()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($streamingProxyNoCurl))->toBeFalse()
+        ->and(GuzzleHandlerInspector::needsBufferedPinning($streamingProxyNoCurl))->toBeFalse()
+        ->and(GuzzleHandlerInspector::canEnforceCurlResolve($defaultClient))->toBeTrue();
 });
