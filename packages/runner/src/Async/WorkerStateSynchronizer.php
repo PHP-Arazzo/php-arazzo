@@ -101,7 +101,7 @@ final readonly class WorkerStateSynchronizer
                 maxSteps: $policy->maxSteps(),
                 maxWorkflowDepth: $policy->maxWorkflowDepth(),
                 components: $contextWithResult->getComponents(),
-            );
+            )->withSkippedSteps($contextWithResult->getSkippedSteps());
 
         foreach ($contextWithResult->getSteps() as $completedStepId => $completedResult) {
             $state = $state->withStepResult($completedStepId, self::stepRecord($completedResult));

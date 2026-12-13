@@ -3,7 +3,7 @@
 Arazzo document loader, parser, validator, and vendor-free domain model.
 
 [![PHP](https://img.shields.io/badge/PHP-^8.4-blue.svg)](https://www.php.net/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE.md)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE.md)
 
 `arazzo-document` is a pure model package: **no network I/O, no vendor AST dependencies, and zero framework coupling**. It provides the public `Document` façade for parsing YAML and JSON Arazzo specifications, validating them against the Arazzo 1.0.0/1.1.0 specification rules, and checking workflow inputs before execution.
 

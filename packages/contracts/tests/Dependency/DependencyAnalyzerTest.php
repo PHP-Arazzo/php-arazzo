@@ -79,3 +79,40 @@ test('treats a goto-reset Pending step as runnable again even though a steps ent
     expect($runnable)->toHaveCount(1)
         ->and($runnable[0]->stepId)->toBe('A');
 });
+
+test('excludes skipped steps from runnable steps', function () {
+    $stepS1 = new Step('s1', null, new StepTarget(), new StepFlow(), new StepIo());
+    $stepS2 = new Step('s2', null, new StepTarget(), new StepFlow(), new StepIo());
+    $stepS3 = new Step('s3', null, new StepTarget(), new StepFlow(dependsOn: ['s1']), new StepIo());
+
+    $graph = new DependencyGraph([$stepS1, $stepS2, $stepS3]);
+    $analyzer = new DependencyAnalyzer($graph);
+
+    $context = (new WorkflowContext('def_1'))
+        ->withStepResult('s1', ['outputs' => []])
+        ->withStepStatus('s1', StepStatus::Succeeded)
+        ->withSkippedSteps(['s2']);
+
+    $runnable = $analyzer->getRunnableSteps($context);
+    $runnableIds = array_map(static fn (Step $step): string => $step->stepId, $runnable);
+
+    expect($runnableIds)->toBe(['s3'])
+        ->and($runnableIds)->not->toContain('s2');
+});
+
+test('excludes a skipped step even when its status is explicitly Pending', function () {
+    $stepS1 = new Step('s1', null, new StepTarget(), new StepFlow(), new StepIo());
+    $stepS2 = new Step('s2', null, new StepTarget(), new StepFlow(), new StepIo());
+
+    $graph = new DependencyGraph([$stepS1, $stepS2]);
+    $analyzer = new DependencyAnalyzer($graph);
+
+    $context = (new WorkflowContext('def_1'))
+        ->withStepStatus('s2', StepStatus::Pending)
+        ->withSkippedSteps(['s2']);
+
+    $runnable = $analyzer->getRunnableSteps($context);
+    $runnableIds = array_map(static fn (Step $step): string => $step->stepId, $runnable);
+
+    expect($runnableIds)->toBe(['s1']);
+});
