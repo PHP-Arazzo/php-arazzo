@@ -17,13 +17,13 @@ xychart-beta
     bar [67, 60, 40, 37, 36, 35, 28, 27, 26, 26, 24, 23]
 ```
 
-Analyzed 885 total file-touches across 74 modules.
+Analyzed 889 total file-touches across 75 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 67 | 8% | 1,476 | 45.4 |
 | `document:Validator` | 60 | 7% | 1,256 | 47.8 |
-| `runner:Execution` | 40 | 5% | 800 | 50 |
+| `runner:Execution` | 40 | 4% | 800 | 50 |
 | `contracts:Spec` | 37 | 4% | 3,044 | 12.2 |
 | `runner:Sync` | 36 | 4% | 1,564 | 23 |
 | `runner:Async` | 35 | 4% | 1,473 | 23.8 |
@@ -38,11 +38,11 @@ Analyzed 885 total file-touches across 74 modules.
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
+| `protocol-soap:Execution` | 17 | 2% | 1,179 | 14.4 |
 | `protocol-http:Resolver` | 16 | 2% | 668 | 24 |
-| `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
 | `expression:Internal` | 15 | 2% | 1,061 | 14.1 |
 | `protocol-rpc:Execution` | 13 | 1% | 378 | 34.4 |
-| `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
+| `protocol-soap:Plugins` | 12 | 1% | 290 | 41.4 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
 | `expression:Criteria` | 10 | 1% | 3,159 | 3.2 |
@@ -81,17 +81,18 @@ Analyzed 885 total file-touches across 74 modules.
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
 | `protocol-rpc:Transfer` | 3 | 0% | 248 | 12.1 |
+| `protocol-soap:Exceptions` | 3 | 0% | 216 | 13.9 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
 | `contracts:Policy` | 2 | 0% | 305 | 6.6 |
 | `engine:Enum` | 2 | 0% | 17 | 117.6 |
 | `protocol-rpc:Exceptions` | 2 | 0% | 232 | 8.6 |
-| `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
 | `cli:Exceptions` | 1 | 0% | 51 | 19.6 |
 | `contracts:Clock` | 1 | 0% | 20 | 50 |
 | `contracts:Observability` | 1 | 0% | 108 | 9.3 |
 | `protocol-http:Enum` | 1 | 0% | 12 | 83.3 |
+| `protocol-soap:Policy` | 1 | 0% | 185 | 5.4 |
 | `protocol-soap:Resolver` | 1 | 0% | 136 | 7.4 |
 | `runner:Queue` | 1 | 0% | 25 | 40 |
 | `runner:Store` | 1 | 0% | 138 | 7.2 |

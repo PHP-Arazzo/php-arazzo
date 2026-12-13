@@ -67,10 +67,11 @@ targets. Regenerated before every commit.
 | `protocol-rpc:Plugins` | 2 | 164 | 0 | 9 | 1.00 |  |
 | `protocol-rpc:Protocol` | 5 | 670 | 3 | 4 | 0.57 |  |
 | `protocol-rpc:Transfer` | 2 | 246 | 2 | 4 | 0.67 |  |
-| `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
-| `protocol-soap:Execution` | 5 | 625 | 2 | 10 | 0.83 |  |
+| `protocol-soap:Exceptions` | 7 | 209 | 3 | 2 | 0.40 |  |
+| `protocol-soap:Execution` | 8 | 1171 | 3 | 11 | 0.79 |  |
 | `protocol-soap:Normalizer` | 3 | 468 | 2 | 3 | 0.60 |  |
-| `protocol-soap:Plugins` | 2 | 273 | 0 | 9 | 1.00 |  |
+| `protocol-soap:Plugins` | 2 | 288 | 0 | 10 | 1.00 |  |
+| `protocol-soap:Policy` | 1 | 184 | 3 | 2 | 0.40 |  |
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Validation` | 1 | 144 | 0 | 4 | 1.00 |  |
@@ -93,7 +94,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 18 | 1118 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1988**
+Total cross-module edges: **2001**
 
 ## Most entangled module pairs
 

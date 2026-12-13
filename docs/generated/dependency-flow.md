@@ -259,16 +259,18 @@ protocol-rpc-Transfer,contracts-Interfaces,1
 protocol-rpc-Transfer,contracts-Spec,1
 protocol-rpc-Transfer,protocol-rpc-Exceptions,1
 protocol-rpc-Transfer,protocol-rpc-Protocol,2
-protocol-soap-Exceptions,engine-Exceptions,3
+protocol-soap-Exceptions,engine-Exceptions,4
+protocol-soap-Exceptions,protocol-soap-Policy,2
 protocol-soap-Execution,contracts-Data,1
 protocol-soap-Execution,contracts-Interfaces,4
-protocol-soap-Execution,contracts-Observability,2
+protocol-soap-Execution,contracts-Observability,3
 protocol-soap-Execution,contracts-Policy,1
 protocol-soap-Execution,contracts-Spec,12
 protocol-soap-Execution,contracts-State,2
 protocol-soap-Execution,engine-Execution,1
-protocol-soap-Execution,protocol-soap-Exceptions,4
+protocol-soap-Execution,protocol-soap-Exceptions,6
 protocol-soap-Execution,protocol-soap-Normalizer,1
+protocol-soap-Execution,protocol-soap-Policy,4
 protocol-soap-Execution,protocol-soap-Transfer,3
 protocol-soap-Normalizer,contracts-Interfaces,1
 protocol-soap-Normalizer,contracts-Spec,5
@@ -281,6 +283,7 @@ protocol-soap-Plugins,contracts-Spec,6
 protocol-soap-Plugins,contracts-Validation,2
 protocol-soap-Plugins,protocol-soap-Execution,4
 protocol-soap-Plugins,protocol-soap-Normalizer,1
+protocol-soap-Plugins,protocol-soap-Policy,1
 protocol-soap-Plugins,protocol-soap-Transfer,1
 protocol-soap-Resolver,contracts-Interfaces,2
 protocol-soap-Transfer,contracts-Interfaces,1
@@ -412,6 +415,8 @@ These references exist in the code but are not drawn: drawing them would close a
 | `expression-Internal` | `expression-root` | 2 |
 | `protocol-http-Exceptions` | `protocol-http-Policy` | 1 |
 | `protocol-http-Policy` | `protocol-http-Execution` | 1 |
+| `protocol-soap-Policy` | `protocol-soap-Exceptions` | 1 |
+| `protocol-soap-Policy` | `protocol-soap-Execution` | 1 |
 | `runner-Data` | `runner-root` | 1 |
 | `runner-Execution` | `runner-Sync` | 3 |
 | `runner-Policy` | `runner-Exceptions` | 1 |

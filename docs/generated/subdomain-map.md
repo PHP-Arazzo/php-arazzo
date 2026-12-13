@@ -76,10 +76,11 @@ flowchart LR
         S_protocol_rpc_Plugins["protocol-rpc:Plugins<br/><small>166 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>675 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>248 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>152 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>630 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>216 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>1179 LOC</small>"]:::unknownDomain
         S_protocol_soap_Normalizer["protocol-soap:Normalizer<br/><small>471 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>275 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>290 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Policy["protocol-soap:Policy<br/><small>185 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>227 LOC</small>"]:::unknownDomain
         S_protocol_soap_Validation["protocol-soap:Validation<br/><small>145 LOC</small>"]:::unknownDomain
         S_runner_Async["runner:Async<br/><small>1473 LOC</small>"]:::unknownDomain
@@ -107,7 +108,7 @@ flowchart LR
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 8,042 | 0 | 16% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 37,588 | 0 | 74% |
+| Unclassified | 61 | 38,401 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`
@@ -155,6 +156,7 @@ flowchart LR
 - `protocol-soap:Execution`
 - `protocol-soap:Normalizer`
 - `protocol-soap:Plugins`
+- `protocol-soap:Policy`
 - `protocol-soap:Transfer`
 - `protocol-soap:Validation`
 - `runner:Async`

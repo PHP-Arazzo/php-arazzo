@@ -1374,13 +1374,36 @@ this file on a commit is a public API change — review it deliberately.
 
 ### `Alama\Arazzo\Protocol\Soap\Exceptions`
 
+#### `InvalidSoapPolicyException` class
+- `public static function emptyAllowedSchemes(): self`
+
+#### `SoapPolicyViolationException` class
+- `public function getErrorCode(): string`
+- `public static function deniedHost(string $url, string $host, string $reason): self`
+- `public static function schemeRefused(string $url, string $scheme): self`
+
 #### `UnsupportedSourceVersionException` class
 - `public static function forVersion(string $version, string $sourceName): self`
 
 ### `Alama\Arazzo\Protocol\Soap\Plugins\Protocol`
 
 #### `SoapProtocolExtension` class
+- `public function __construct(private ?SoapPolicy $policy = null)`
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
+
+### `Alama\Arazzo\Protocol\Soap\Policy`
+
+#### `SoapPolicy` class
+- `public function __construct(array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, array $allowedHosts = [], array $deniedHosts = [], public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL, public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS)`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public static function default(): self`
 
 ## runner
 

@@ -71,10 +71,11 @@ quadrantChart
     protocol-rpc/Plugins: [1, 1]
     protocol-rpc/Protocol: [0.571, 1]
     protocol-rpc/Transfer: [0.667, 1]
-    protocol-soap/Exceptions: [0.333, 1]
-    protocol-soap/Execution: [0.833, 1]
+    protocol-soap/Exceptions: [0.4, 1]
+    protocol-soap/Execution: [0.786, 1]
     protocol-soap/Normalizer: [0.6, 1]
     protocol-soap/Plugins: [1, 1]
+    protocol-soap/Policy: [0.4, 1]
     protocol-soap/Resolver: [1, 1]
     protocol-soap/Transfer: [0.333, 1]
     protocol-soap/Validation: [1, 1]
@@ -109,16 +110,16 @@ quadrantChart
 | `contracts/Dependency` | 0.29 | 7 | 3 | 100% |
 | `contracts/Discovery` | 0.20 | 7 | 3 | 100% |
 | `contracts/Exceptions` | 0.05 | 38 | 12 | 100% |
-| `contracts/Interfaces` | 0.15 | 96 | 23 | 100% |
+| `contracts/Interfaces` | 0.15 | 98 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
-| `contracts/Policy` | 0.00 | 21 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 353 | 61 | 100% |
-| `contracts/State` | 0.11 | 112 | 4 | 100% |
+| `contracts/Policy` | 0.00 | 22 | 6 | 100% |
+| `contracts/Spec` | 0.04 | 356 | 61 | 100% |
+| `contracts/State` | 0.11 | 113 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
-| `contracts/Validation` | 0.10 | 110 | 10 | 100% |
-| `document/Parser` | 0.33 | 70 | 34 | 100% |
+| `contracts/Validation` | 0.10 | 111 | 10 | 100% |
+| `document/Parser` | 0.33 | 71 | 34 | 100% |
 | `document/Plugins` | 0.88 | 56 | 58 | 97% |
-| `document/Registries` | 0.80 | 5 | 1 | 100% |
+| `document/Registries` | 0.80 | 6 | 1 | 100% |
 | `document/Validator` | 0.78 | 28 | 11 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
@@ -149,10 +150,11 @@ quadrantChart
 | `protocol-rpc/Plugins` | 1.00 | 8 | 2 | 100% |
 | `protocol-rpc/Protocol` | 0.57 | 12 | 5 | 100% |
 | `protocol-rpc/Transfer` | 0.67 | 5 | 2 | 100% |
-| `protocol-soap/Exceptions` | 0.33 | 5 | 5 | 100% |
-| `protocol-soap/Execution` | 0.83 | 8 | 5 | 100% |
+| `protocol-soap/Exceptions` | 0.40 | 7 | 7 | 100% |
+| `protocol-soap/Execution` | 0.79 | 10 | 8 | 100% |
 | `protocol-soap/Normalizer` | 0.60 | 6 | 3 | 100% |
 | `protocol-soap/Plugins` | 1.00 | 8 | 2 | 100% |
+| `protocol-soap/Policy` | 0.40 | 9 | 1 | 100% |
 | `protocol-soap/Resolver` | 1.00 | 2 | 1 | 100% |
 | `protocol-soap/Transfer` | 0.33 | 7 | 2 | 100% |
 | `protocol-soap/Validation` | 1.00 | 1 | 1 | 100% |
@@ -162,7 +164,7 @@ quadrantChart
 | `runner/Exceptions` | 0.33 | 21 | 14 | 100% |
 | `runner/Execution` | 0.86 | 42 | 13 | 100% |
 | `runner/Policy` | 0.33 | 12 | 2 | 100% |
-| `runner/Preflight` | 0.50 | 14 | 2 | 100% |
+| `runner/Preflight` | 0.50 | 15 | 2 | 100% |
 | `runner/Queue` | 0.33 | 20 | 1 | 100% |
 | `runner/Registries` | 0.40 | 20 | 1 | 100% |
 | `runner/Store` | 0.60 | 25 | 2 | 100% |
