@@ -24,14 +24,15 @@ use Psr\Http\Message\StreamFactoryInterface;
 /**
  * Builds the POST request for a resolved RPC operation (plan F5.1).
  *
- * - endpoint: from step parameters named `url` or `endpoint`, falling back
- *   to the operation's resolvedServerUrl (the host wires the endpoint there
- *   when the source URL is not the target).
+ * - endpoint: derived strictly from the active SourcePolicy::server() (when
+ *   configured, with serverVariables substitution) or the operation's
+ *   resolvedServerUrl. Step parameters named `url` or `endpoint` never
+ *   override the transport destination URI.
  * - content-type: the canonical wire profile value per rpcProtocol variant.
  * - body: the protobuf-encoded request message, gRPC-framed (5-byte prefix)
  *   for grpc/grpc-web and raw for twirp/connect. Message fields are the
- *   resolved step inputs minus the endpoint overrides and minus `in: metadata`
- *   parameters (which become request headers).
+ *   resolved step inputs minus `in: metadata` parameters (which become
+ *   request headers).
  *
  * rpcProtocol lives on the step target; a null discriminator here is an
  * authoring error naming the four supported variants.
@@ -40,9 +41,6 @@ use Psr\Http\Message\StreamFactoryInterface;
  */
 class RpcRequestBuilder
 {
-    /** @var list<string> */
-    private const OVERRIDE_PARAMETERS = ['url', 'endpoint'];
-
     public function __construct(
         private RequestFactoryInterface $requestFactory,
         private StreamFactoryInterface $streamFactory,
@@ -69,14 +67,14 @@ class RpcRequestBuilder
         $compiled = (new RequestCompiler($this->expression))->compile(new EvaluationContext($context, $step, $document));
         $inputs = $compiled['resolvedInputs'];
 
-        $target = $this->override($inputs, 'url') ?? $this->override($inputs, 'endpoint') ?? $resolved->normalized->resolvedServerUrl;
+        $target = $this->resolveTarget($context, $resolved);
         if ($target === null || $target === '') {
             throw RpcExecutionException::targetEndpointMissing($step->stepId);
         }
 
         $metadataHeaders = $this->metadataHeaders($step, $document, $inputs);
         $requestFields = RpcFieldBag::normalize($bags['requestFields']);
-        $messageFields = array_diff_key($inputs, array_flip(self::OVERRIDE_PARAMETERS), $metadataHeaders);
+        $messageFields = array_diff_key($inputs, $metadataHeaders);
 
         $profile = RpcWireProfile::fromProtocol($protocol);
         $message = $this->codec->encodeBinary($requestFields, $messageFields);
@@ -92,14 +90,23 @@ class RpcRequestBuilder
         return $request->withBody($this->streamFactory->createStream($body));
     }
 
-    /**
-     * @param  array<string, mixed>  $inputs
-     */
-    private function override(array $inputs, string $name): ?string
+    private function resolveTarget(WorkflowContext $context, ResolvedOperation $resolved): ?string
     {
-        $value = $inputs[$name] ?? null;
+        $sourcePolicy = $context->getActiveSourcePolicy();
+        $policyServer = $sourcePolicy?->server();
+        $target = ($policyServer !== null && $policyServer !== '')
+            ? $policyServer
+            : $resolved->normalized->resolvedServerUrl;
 
-        return is_string($value) && $value !== '' ? $value : null;
+        if ($target === null || $target === '' || $sourcePolicy === null) {
+            return $target;
+        }
+
+        foreach ($sourcePolicy->serverVariables() as $varName => $value) {
+            $target = str_replace('{'.$varName.'}', $value, $target);
+        }
+
+        return $target;
     }
 
     /**

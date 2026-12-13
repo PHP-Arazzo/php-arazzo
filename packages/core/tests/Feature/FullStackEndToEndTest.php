@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Interfaces\ValidationRuleInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
@@ -233,6 +234,16 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
         ]);
 
         $factory = new HttpFactory();
+        $protoText = (string) file_get_contents($proto);
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
         $unsafeHttpPolicy = HttpPolicy::default()->withSafety(
             OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
         );
@@ -240,7 +251,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
-            ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
+            ->withSources(Sources::make()->withHttpClient($client, $factory)->withFetcher('https', $protoFetcher)->withDocument($restSource));
 
         $doc = $arazzo->document()->loadFromYaml(<<<YAML
             arazzo: "1.2.0"
@@ -248,7 +259,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
             sourceDescriptions:
               - { name: rest, url: https://rest.test/openapi.json, type: openapi }
               - { name: soap, url: {$wsdl}, type: wsdl }
-              - { name: rpc, url: {$proto}, type: protobuf }
+              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: parentSaga
                 steps:
@@ -288,7 +299,6 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
-                      - { name: endpoint, value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add }
                       - { name: a, value: "\$steps.soapAdd.outputs.sum" }
                       - { name: b, value: "\$inputs.bonus" }
                     successCriteria: [{ condition: "\$statusCode == 200" }]
@@ -449,7 +459,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
             info: { title: Cross-Instance Disk Async, version: "1.0" }
             sourceDescriptions:
               - { name: soap, url: {$wsdl}, type: wsdl }
-              - { name: rpc, url: {$proto}, type: protobuf }
+              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: restartable
                 steps:
@@ -478,11 +488,21 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                     rpcProtocol: twirp
                     dependsOn: [waitWebhook]
                     parameters:
-                      - { name: endpoint, value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add }
                       - { name: a, value: "\$steps.soapInit.outputs.soapSum" }
                       - { name: b, value: "\$steps.waitWebhook.outputs.delta" }
                     successCriteria: [{ condition: "\$statusCode == 200" }]
             YAML;
+
+        $protoText = (string) file_get_contents($proto);
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
 
         // --- Instance 1: Start, run SOAP, suspend at waitWebhook, persist to disk ---
         $store1 = new CoreDiskExecutionStore($dir);
@@ -500,7 +520,8 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                 TransportContext::fromPsrClient($client1, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store1)),
             )
-            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+            ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
 
         $doc1 = $arazzo1->document()->loadFromYaml($docYaml);
         $async1 = $arazzo1->asyncRunner()->withStore($store1)->withQueueDriver($queue1);
@@ -527,7 +548,8 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
             ->withTransport(
                 TransportContext::fromPsrClient($client2, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store2)),
-            );
+            )
+            ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
 
         $doc2 = $arazzo2->document()->loadFromYaml($docYaml);
         $defs2 = new InMemoryDefinitionStore();

@@ -151,8 +151,19 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
         }
 
         $factory = new HttpFactory();
+        $protoText = (string) file_get_contents($protoPath);
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
         $sources = Sources::make()
             ->withHttpClient($client, $factory)
+            ->withFetcher('https', $protoFetcher)
             ->withDocument(integrationOpenApiOperandsDoc());
 
         $unsafeHttpPolicy = HttpPolicy::default()->withSafety(
@@ -178,7 +189,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                 url: {$wsdlPath}
                 type: wsdl
               - name: rpc
-                url: {$protoPath}
+                url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
                 type: protobuf
             workflows:
               - workflowId: hybridPipeline
@@ -214,8 +225,6 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
-                      - name: endpoint
-                        value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
                       - name: a
                         value: "\$steps.soapAdd.outputs.sum"
                       - name: b
@@ -364,7 +373,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
     $wsdlXml = (string) file_get_contents(__DIR__.'/../../../protocol-soap/tests/fixtures/calculator.wsdl');
     $protoText = (string) file_get_contents(__DIR__.'/../../../protocol-rpc/tests/Fixtures/calculator.proto');
 
-    $countingFetcher = new class(['mem://calc.wsdl' => $wsdlXml, 'mem://calc.proto' => $protoText]) implements SourceFetcherInterface
+    $countingFetcher = new class(['mem://calc.wsdl' => $wsdlXml, 'https://rpc.test/calc.proto' => $protoText]) implements SourceFetcherInterface
     {
         /** @var array<string, int> */
         public array $hits = [];
@@ -391,7 +400,8 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
     $factory = new HttpFactory();
     $sources = Sources::make()
         ->withPolicy(FetchPolicy::default()->withAllowedSchemes(['mem', 'http', 'https', 'file']))
-        ->withFetcher('mem', $countingFetcher);
+        ->withFetcher('mem', $countingFetcher)
+        ->withFetcher('https', $countingFetcher);
 
     $arazzo = Arazzo::make()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))
@@ -403,7 +413,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
         info: { title: Memoized Multi-Step, version: "1" }
         sourceDescriptions:
           - { name: soap, url: "mem://calc.wsdl", type: wsdl }
-          - { name: rpc, url: "mem://calc.proto", type: protobuf }
+          - { name: rpc, url: "https://rpc.test/calc.proto", type: protobuf }
         workflows:
           - workflowId: repeated
             steps:
@@ -421,13 +431,13 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
                 timeout: 5000
                 rpcMethod: "$sourceDescriptions.rpc.CalculatorService/Add"
                 rpcProtocol: twirp
-                parameters: [{ name: endpoint, value: https://rpc.test/1 }, { name: a, value: 3 }, { name: b, value: 4 }]
+                parameters: [{ name: a, value: 3 }, { name: b, value: 4 }]
                 successCriteria: [{ condition: "$statusCode == 200" }]
               - stepId: rpc2
                 timeout: 5000
                 rpcMethod: "$sourceDescriptions.rpc.CalculatorService/Add"
                 rpcProtocol: twirp
-                parameters: [{ name: endpoint, value: https://rpc.test/2 }, { name: a, value: 4 }, { name: b, value: 5 }]
+                parameters: [{ name: a, value: 4 }, { name: b, value: 5 }]
                 successCriteria: [{ condition: "$statusCode == 200" }]
         YAML);
 
@@ -442,7 +452,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
         ->and($result->isSucceeded())->toBeTrue()
         ->and($countingFetcher->hits)->toBe([
             'mem://calc.wsdl' => 1,
-            'mem://calc.proto' => 1,
+            'https://rpc.test/calc.proto' => 1,
         ]);
 });
 
@@ -464,10 +474,21 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
         $factory = new HttpFactory();
         $queue = new SyncQueueDriver();
         $store = new InMemoryExecutionStore();
+        $protoText = (string) file_get_contents($protoPath);
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
 
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory)->withCorrelations(new ExecutionStoreCorrelationBridge($store)))
-            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+            ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
 
         $asyncRunner = $arazzo->asyncRunner()
             ->withStore($store)
@@ -478,7 +499,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
             info: { title: Durable Hybrid Async, version: "1" }
             sourceDescriptions:
               - { name: soap, url: {$wsdlPath}, type: wsdl }
-              - { name: rpc, url: {$protoPath}, type: protobuf }
+              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: durableHybrid
                 steps:
@@ -500,7 +521,6 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
                     rpcProtocol: twirp
                     dependsOn: [waitWebhook]
                     parameters:
-                      - { name: endpoint, value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add }
                       - { name: a, value: 12 }
                       - { name: b, value: 8 }
                     successCriteria: [{ condition: "\$statusCode == 200" }]

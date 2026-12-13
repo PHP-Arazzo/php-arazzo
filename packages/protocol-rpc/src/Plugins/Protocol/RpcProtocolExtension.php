@@ -13,6 +13,7 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
@@ -23,6 +24,15 @@ use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
 #[AsProtocolPlugin(OperationProtocol::Rpc)]
 final readonly class RpcProtocolExtension implements ProtocolExtensionInterface
 {
+    public function __construct(
+        private ?RpcOutboundSafetyPolicy $safetyPolicy = null,
+    ) {}
+
+    public function withSafetyPolicy(RpcOutboundSafetyPolicy $safetyPolicy): self
+    {
+        return new self($safetyPolicy);
+    }
+
     public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings
     {
         $normalizer = new ProtoSourceNormalizer();
@@ -44,6 +54,11 @@ final readonly class RpcProtocolExtension implements ProtocolExtensionInterface
             responseMapper: new RpcResponseTransferMapper($codec),
             failureMapper: new RpcFailureMapper(),
         );
+
+        $safetyPolicy = $context->policy(RpcOutboundSafetyPolicy::class) ?? $this->safetyPolicy;
+        if ($safetyPolicy !== null) {
+            $executor = $executor->withSafetyPolicy($safetyPolicy);
+        }
 
         if ($context->observability->logger !== null) {
             $executor = $executor->withLogger($context->observability->logger);

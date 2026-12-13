@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Engine\Exceptions\EngineException;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\InvalidRpcPolicyException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\ProtobufResolutionException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\ProtoSyntaxException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcCodecException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoDocument;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoField;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoMethod;
@@ -39,7 +41,13 @@ test('protocol-rpc domain exception factories construct typed exceptions', funct
         ->and(ProtoSyntaxException::expectedStringLiteral()->getMessage())->toContain('string')
         ->and(ProtoSyntaxException::expectedFieldNumber()->getMessage())->toContain('field number')
         ->and(ProtoSyntaxException::notProto3Document()->getMessage())->toContain('proto3')
-        ->and(ProtoSyntaxException::unsupportedSyntax('proto2')->getMessage())->toContain('proto2');
+        ->and(ProtoSyntaxException::unsupportedSyntax('proto2')->getMessage())->toContain('proto2')
+        ->and(InvalidRpcPolicyException::emptyAllowedSchemes())->toBeInstanceOf(InvalidArgumentException::class)
+        ->and(RpcPolicyViolationException::schemeRefused('ftp://rpc.test', 'ftp'))
+        ->toBeInstanceOf(ExecutionException::class)
+        ->and(RpcPolicyViolationException::schemeRefused('ftp://rpc.test', 'ftp')->getErrorCode())->toBe(RpcPolicyViolationException::CODE_SCHEME_REFUSED)
+        ->and(RpcPolicyViolationException::deniedHost('http://169.254.169.254', '169.254.169.254', 'blocked')->getErrorCode())->toBe(RpcPolicyViolationException::CODE_DENIED_HOST)
+        ->and(RpcPolicyViolationException::unresolvableHost('missing.invalid')->getErrorCode())->toBe(RpcPolicyViolationException::CODE_DENIED_HOST);
 });
 
 test('protocol-rpc Data and Transfer objects host domain queries directly (Tell, Dont Ask)', function (): void {

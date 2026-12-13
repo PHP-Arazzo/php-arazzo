@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Application;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -259,7 +260,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             sourceDescriptions:
               - { name: rest, url: https://seed.test/openapi.json, type: openapi }
               - { name: soap, url: {$dir}/calculator.wsdl, type: wsdl }
-              - { name: rpc, url: {$dir}/calculator.proto, type: protobuf }
+              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: fullRun
                 steps:
@@ -285,7 +286,6 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
-                      - { name: endpoint, value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add }
                       - { name: a, value: "\$steps.soapSum.outputs.sum" }
                       - { name: b, value: "\$inputs.bonus" }
                     successCriteria: [{ condition: "\$statusCode == 200" }]
@@ -317,6 +317,16 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
         );
 
         $soapXml = '<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><AddResponse xmlns="urn:calculator"><result>10</result></AddResponse></soap:Body></soap:Envelope>';
+        $protoText = (string) file_get_contents($dir.'/calculator.proto');
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
 
         // Run 1: full 4-protocol workflow via @file.json input.
         $client1 = new CliE2eHttpClient([
@@ -333,7 +343,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withTransport(TransportContext::fromPsrClient($client1, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
-            ->withSources(Sources::make()->withHttpClient($client1, $factory)->withDocument($openApiSeed));
+            ->withSources(Sources::make()->withHttpClient($client1, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app1 = new Application($arazzo1);
         $app1->setAutoExit(false);
@@ -359,7 +369,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withTransport(TransportContext::fromPsrClient($client2, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
-            ->withSources(Sources::make()->withHttpClient($client2, $factory)->withDocument($openApiSeed));
+            ->withSources(Sources::make()->withHttpClient($client2, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app2 = new Application($arazzo2);
         $app2->setAutoExit(false);
