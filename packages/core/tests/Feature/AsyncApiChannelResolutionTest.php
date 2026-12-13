@@ -10,6 +10,9 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -78,7 +81,7 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
     };
 
     $httpFactory = new HttpFactory();
-    $executor = new AsyncApiStepExecutor(
+    $executor = (new AsyncApiStepExecutor(
         $pendingCorrelations,
         Expression::make(),
         $client,
@@ -86,6 +89,12 @@ it('dereferences AsyncAPI channelPath in a valid Arazzo fixture to concrete serv
         $httpFactory,
         $httpFactory,
         $resolver,
+    ))->withPolicy(
+        HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(
+                TransferPolicy::default()->withAllowUnsafeClient(true),
+            ),
+        ),
     );
 
     $sendOutcome = $executor->execute($sendStep, $context, $doc, 'exec-1');

@@ -175,3 +175,56 @@ it('injects credentials strictly when operation security matches and sends nothi
     expect($req->hasHeader('X-API-Key'))->toBeFalse()
         ->and($req->hasHeader('Authorization'))->toBeFalse();
 });
+
+it('reports injected query names and redacts policy credentials and static headers from captured requests', function (): void {
+    $applicator = new SourcePolicyApplicator();
+
+    $spec = [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'T', 'version' => '1'],
+        'components' => [
+            'securitySchemes' => [
+                'header_key' => ['type' => 'apiKey', 'in' => 'header', 'name' => 'X-API-Key'],
+                'query_key' => ['type' => 'apiKey', 'in' => 'query', 'name' => 'api_key'],
+                'cookie_key' => ['type' => 'apiKey', 'in' => 'cookie', 'name' => 'sid'],
+                'unnamed_key' => ['type' => 'apiKey', 'in' => 'query', 'name' => ''],
+                'weird_key' => ['type' => 'apiKey', 'in' => 'body', 'name' => 'ignored'],
+                'bearer_auth' => ['type' => 'http', 'scheme' => 'bearer'],
+            ],
+        ],
+        'paths' => [
+            '/all' => [
+                'get' => [
+                    'security' => [['header_key' => [], 'query_key' => [], 'cookie_key' => [], 'unnamed_key' => [], 'weird_key' => [], 'bearer_auth' => []]],
+                    'responses' => ['200' => ['description' => 'ok']],
+                ],
+            ],
+        ],
+    ];
+
+    $handle = applicatorHandle($spec, '/all');
+    $policy = SourcePolicy::default()
+        ->withHeader('X-Policy-Static', 'static-val')
+        ->withCredential('header_key', Credential::apiKey('hdr-secret'))
+        ->withCredential('query_key', Credential::apiKey('q-secret'))
+        ->withCredential('cookie_key', Credential::apiKey('c-secret'))
+        ->withCredential('unnamed_key', Credential::apiKey('u-secret'))
+        ->withCredential('weird_key', Credential::apiKey('w-secret'))
+        ->withCredential('bearer_auth', Credential::bearer('tok-123'));
+
+    expect($applicator->injectedQueryNames($handle, null))->toBe([])
+        ->and($applicator->injectedQueryNames($handle, $policy))->toBe(['api_key']);
+
+    $base = new Request('GET', 'https://api.test/all?keep=1', ['X-Step' => 'ok', 'Cookie' => 'pref=1']);
+    expect($applicator->redactRequest($base, $handle, null))->toBe($base);
+
+    $injected = $applicator->applyToRequest($base, $handle, $policy);
+    $redacted = $applicator->redactRequest($injected, $handle, $policy);
+
+    expect((string) $redacted->getUri())->toBe('https://api.test/all?keep=1')
+        ->and($redacted->hasHeader('Authorization'))->toBeFalse()
+        ->and($redacted->hasHeader('X-API-Key'))->toBeFalse()
+        ->and($redacted->hasHeader('X-Policy-Static'))->toBeFalse()
+        ->and($redacted->getHeaderLine('X-Step'))->toBe('ok')
+        ->and($redacted->getHeaderLine('Cookie'))->toBe('pref=1');
+});

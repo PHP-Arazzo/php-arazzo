@@ -61,10 +61,10 @@ quadrantChart
     expression/Xpath: [0.6, 1]
     protocol-http/Enum: [0, 1]
     protocol-http/Exceptions: [0.333, 1]
-    protocol-http/Execution: [0.824, 1]
+    protocol-http/Execution: [0.875, 1]
     protocol-http/Plugins: [1, 1]
     protocol-http/Policy: [0.375, 1]
-    protocol-http/Resolver: [0.769, 1]
+    protocol-http/Resolver: [0.833, 1]
     protocol-rpc/Exceptions: [0.2, 0.75]
     protocol-rpc/Execution: [0.909, 1]
     protocol-rpc/Normalizer: [0.6, 0.75]
@@ -111,7 +111,7 @@ quadrantChart
 | `contracts/Exceptions` | 0.05 | 38 | 12 | 100% |
 | `contracts/Interfaces` | 0.15 | 96 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
-| `contracts/Policy` | 0.00 | 19 | 6 | 100% |
+| `contracts/Policy` | 0.00 | 21 | 6 | 100% |
 | `contracts/Spec` | 0.04 | 353 | 61 | 100% |
 | `contracts/State` | 0.11 | 112 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
@@ -139,10 +139,10 @@ quadrantChart
 | `expression/Xpath` | 0.60 | 4 | 4 | 100% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.33 | 11 | 6 | 100% |
-| `protocol-http/Execution` | 0.82 | 41 | 19 | 100% |
+| `protocol-http/Execution` | 0.88 | 42 | 20 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
-| `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
-| `protocol-http/Resolver` | 0.77 | 24 | 7 | 100% |
+| `protocol-http/Policy` | 0.38 | 26 | 7 | 100% |
+| `protocol-http/Resolver` | 0.83 | 24 | 7 | 100% |
 | `protocol-rpc/Exceptions` | 0.20 | 3 | 4 | 75% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |

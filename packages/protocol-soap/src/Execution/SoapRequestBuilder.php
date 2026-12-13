@@ -21,21 +21,21 @@ use Psr\Http\Message\StreamFactoryInterface;
  * Builds the POST request for a resolved SOAP operation from the step's
  * resolved parameters (plan F4.2).
  *
- * - endpoint: WSDL port location, overridable via step parameters named
- *   `url` or `location`; the SOAP action via a `soapAction` parameter.
+ * - endpoint: derived strictly from explicit `SourcePolicy::server()` (when
+ *   configured) or the WSDL port location; step parameters (`url`, `location`)
+ *   never override the transport destination.
+ * - soapAction: WSDL binding SOAPAction, overridable via a `soapAction`
+ *   parameter (consumed for request headers and omitted from the body).
  * - SOAP 1.1: Content-Type `text/xml; charset=utf-8` + SOAPAction header.
  * - SOAP 1.2: Content-Type `application/soap+xml; charset=utf-8` (`action=`
  *   parameter) and no SOAPAction header.
- *
- * The override parameters are consumed for the request metadata and are not
- * serialised into the envelope body.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final class SoapRequestBuilder
 {
     /** @var list<string> */
-    private const OVERRIDE_PARAMETERS = ['url', 'location', 'soapAction'];
+    private const array OVERRIDE_PARAMETERS = ['soapAction'];
 
     public function __construct(
         private RequestFactoryInterface $requestFactory,
@@ -67,8 +67,8 @@ final class SoapRequestBuilder
         $compiled = (new RequestCompiler($this->expression))->compile($evaluationContext);
         $inputs = $compiled['resolvedInputs'];
 
-        $target = $this->override($inputs, 'url') ?? $this->override($inputs, 'location') ?? $normalized->resolvedServerUrl;
-        if ($target === null || $target === '') {
+        $target = $this->resolveTargetEndpoint($context, $normalized->resolvedServerUrl);
+        if ($target === null) {
             throw SoapExecutionException::targetEndpointMissing($step->stepId);
         }
 
@@ -83,6 +83,23 @@ final class SoapRequestBuilder
         $request = $request->withBody($this->streamFactory->createStream((string) $envelope));
 
         return $this->applyMediaHeaders($request, $soapVersion, $soapAction);
+    }
+
+    private function resolveTargetEndpoint(WorkflowContext $context, ?string $wsdlEndpoint): ?string
+    {
+        $sourcePolicy = $context->getActiveSourcePolicy();
+        $policyServer = $sourcePolicy?->server();
+
+        if ($policyServer !== null && trim($policyServer) !== '') {
+            $target = trim($policyServer);
+            foreach ($sourcePolicy->serverVariables() as $varName => $value) {
+                $target = str_replace('{'.$varName.'}', $value, $target);
+            }
+
+            return $target;
+        }
+
+        return $wsdlEndpoint !== null && trim($wsdlEndpoint) !== '' ? trim($wsdlEndpoint) : null;
     }
 
     /**

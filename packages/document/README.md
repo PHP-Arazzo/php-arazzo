@@ -36,15 +36,16 @@ $documentFacade = Document::make();
 // 1. Load and parse from file (YAML or JSON)
 $document = $documentFacade->load('path/to/workflow.arazzo.yaml');
 
-// 2. Or parse directly from a string
-$document = $documentFacade->parse($yamlOrJsonContent);
+// 2. Or parse directly from a YAML or JSON string
+$document = $documentFacade->loadFromYaml($yamlContent);
+$document = $documentFacade->loadFromJson($jsonContent);
 
 // 3. Validate document integrity
 $validation = $documentFacade->validate($document);
 
 if (!$validation->isValid()) {
     foreach ($validation->errors as $error) {
-        echo "[{$error->rule}] {$error->message} at {$error->path}\n";
+        echo "[{$error->code}] {$error->message} at {$error->path}\n";
     }
 }
 ```
@@ -104,11 +105,13 @@ $validatedInputs = $inputResult->inputs;
 Configure YAML alias depth bounds, file size limits, or parser security policies:
 
 ```php
+use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\Parser\DecodePolicy;
+use Alama\Arazzo\Document\Parser\YamlPolicy;
 
 $policy = new DecodePolicy(
-    maxFileSize: 10 * 1024 * 1024, // 10MB
-    maxYamlAliases: 50,
+    maxBytes: 10 * 1024 * 1024, // 10 MiB
+    yaml: new YamlPolicy(maxAliases: 50),
 );
 
 $documentFacade = Document::make()->withDecodePolicy($policy);

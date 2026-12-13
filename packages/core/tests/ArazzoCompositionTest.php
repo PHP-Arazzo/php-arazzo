@@ -23,6 +23,8 @@ use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
@@ -84,7 +86,15 @@ it('wires all facades, protocols, transport, observability, and policies through
     $configured = $base
         ->withTransport(TransportContext::fromPsrClient($client, new HttpFactory()))
         ->withObservability($observability)
-        ->withProtocolPolicy(HttpPolicy::default()->withStrictValidation(true))
+        ->withProtocolPolicy(
+            HttpPolicy::default()
+                ->withStrictValidation(true)
+                ->withSafety(
+                    OutboundSafetyPolicy::default()->withTransfer(
+                        TransferPolicy::default()->withAllowUnsafeClient(true),
+                    ),
+                ),
+        )
         ->withExtension($spyExtension);
 
     expect($configured->runner())->toBeInstanceOf(RunnerInterface::class)

@@ -28,11 +28,14 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
 use Alama\Arazzo\Expression\Expression as ExpressionFacade;
+use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapFaultMapper;
+use Alama\Arazzo\Protocol\Soap\Execution\SoapHostResolver;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOperationExecutor;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
@@ -104,14 +107,16 @@ function soapExecutorDocument(): ArazzoDocument
     );
 }
 
-function soapExecutorResolvedOperation(string $soapVersion = '1.1'): ResolvedOperation
-{
+function soapExecutorResolvedOperation(
+    string $soapVersion = '1.1',
+    string $serverUrl = 'http://localhost:8080/soap/calculator',
+): ResolvedOperation {
     return new ResolvedOperation(
         source: new SourceDescription('calculator', 'calculator.wsdl', SourceType::Wsdl),
         normalized: new NormalizedOpenApiOperation(
             path: 'Add',
             method: 'POST',
-            resolvedServerUrl: 'http://localhost:8080/soap/calculator',
+            resolvedServerUrl: $serverUrl,
             headerParameters: [
                 'Content-Type' => ['value' => 'text/xml; charset=utf-8'],
                 'SOAPAction' => ['value' => 'urn:calculator:Add'],
@@ -133,7 +138,7 @@ function soapExecutor(SoapExecutorFakeClient $client, WsdlOperationResolver $res
 {
     $psr17 = new HttpFactory();
 
-    return new SoapOperationExecutor(
+    return (new SoapOperationExecutor(
         operationResolver: $resolver,
         requestBuilder: new SoapRequestBuilder(
             requestFactory: $psr17,
@@ -143,7 +148,7 @@ function soapExecutor(SoapExecutorFakeClient $client, WsdlOperationResolver $res
         httpClient: $client,
         responseMapper: new SoapResponseTransferMapper(),
         faultMapper: new SoapFaultMapper(),
-    );
+    ))->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
 }
 
 function soapExecutorStep(array $parameters = [], string $operationName = '$sourceDescriptions.calculator.Add'): Step
@@ -407,4 +412,81 @@ it('forwards $document when resolving XPath payload replacements in SoapRequestB
 
     expect((string) $request->getBody())
         ->toContain('https://example.com/flows/calc.arazzo.yaml|https://calc.example.com/calculator.wsdl');
+});
+
+test('it_blocks_ssrf_soap_endpoints', function (): void {
+    $blockedEndpoints = [
+        'link-local metadata IPv4' => ['http://169.254.169.254/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'localhost default blocked' => ['http://localhost:8080/soap/calculator', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'subdomain localhost' => ['http://internal.localhost/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'loopback IPv4' => ['http://127.0.0.1:8080/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'private RFC1918 IPv4' => ['http://10.0.0.5/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'non-canonical integer IPv4' => ['http://2852039166/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'IPv4-mapped IPv6 metadata' => ['http://[::ffff:169.254.169.254]/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'NAT64 embedded metadata' => ['http://[64:ff9b::169.254.169.254]/soap', SoapPolicyViolationException::CODE_DENIED_HOST],
+        'file scheme' => ['file:///etc/passwd', SoapPolicyViolationException::CODE_SCHEME_REFUSED],
+        'gopher scheme' => ['gopher://127.0.0.1:6379/_INFO', SoapPolicyViolationException::CODE_SCHEME_REFUSED],
+    ];
+
+    foreach ($blockedEndpoints as $label => [$endpoint, $expectedCode]) {
+        $client = new SoapExecutorFakeClient(new Response(200));
+        $psr17 = new HttpFactory();
+
+        // Default SoapOperationExecutor without opt-in policy overrides must block SSRF targets.
+        $executor = new SoapOperationExecutor(
+            operationResolver: new SoapExecutorFakeResolver(soapExecutorResolvedOperation('1.1', $endpoint)),
+            requestBuilder: new SoapRequestBuilder($psr17, $psr17, new SoapExecutorMockEngine()),
+            httpClient: $client,
+            responseMapper: new SoapResponseTransferMapper(),
+            faultMapper: new SoapFaultMapper(),
+        );
+
+        try {
+            $executor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-ssrf');
+            test()->fail("Expected SoapPolicyViolationException for {$label} ({$endpoint})");
+        } catch (SoapPolicyViolationException $e) {
+            expect($e->getErrorCode())->toBe($expectedCode)
+                ->and($client->lastRequest)->toBeNull();
+        }
+    }
+
+    // DNS-resolved private/link-local IP must also be blocked before sendRequest().
+    $dnsClient = new SoapExecutorFakeClient(new Response(200));
+    $psr17 = new HttpFactory();
+    $privateResolver = new class() extends SoapHostResolver
+    {
+        public function resolveIps(string $host): array
+        {
+            return ['169.254.169.254'];
+        }
+    };
+
+    $dnsExecutor = (new SoapOperationExecutor(
+        operationResolver: new SoapExecutorFakeResolver(soapExecutorResolvedOperation('1.1', 'https://rebind.example.com/soap')),
+        requestBuilder: new SoapRequestBuilder($psr17, $psr17, new SoapExecutorMockEngine()),
+        httpClient: $dnsClient,
+        responseMapper: new SoapResponseTransferMapper(),
+        faultMapper: new SoapFaultMapper(),
+    ))->withHostResolver($privateResolver);
+
+    expect(fn () => $dnsExecutor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-dns'))
+        ->toThrow(SoapPolicyViolationException::class, '169.254.169.254');
+    expect($dnsClient->lastRequest)->toBeNull();
+
+    // SourcePolicy::withServer pointing at link-local is also enforced by the outbound guard.
+    $policyClient = new SoapExecutorFakeClient(new Response(200));
+    $policyExecutor = new SoapOperationExecutor(
+        operationResolver: new SoapExecutorFakeResolver(soapExecutorResolvedOperation('1.1', 'https://billing.example.com/soap')),
+        requestBuilder: new SoapRequestBuilder($psr17, $psr17, new SoapExecutorMockEngine()),
+        httpClient: $policyClient,
+        responseMapper: new SoapResponseTransferMapper(),
+        faultMapper: new SoapFaultMapper(),
+    );
+    $ssrfPolicyContext = soapExecutorContext()->withActiveSourcePolicy(
+        SourcePolicy::default()->withServer('http://169.254.169.254/soap'),
+    );
+
+    expect(fn () => $policyExecutor->execute(soapExecutorStep(), $ssrfPolicyContext, soapExecutorDocument(), 'exec-policy'))
+        ->toThrow(SoapPolicyViolationException::class);
+    expect($policyClient->lastRequest)->toBeNull();
 });

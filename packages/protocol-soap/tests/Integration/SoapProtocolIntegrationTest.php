@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
 use Alama\Arazzo\Contracts\Composition\SourceContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
@@ -18,7 +19,9 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
+use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Plugins\Protocol\SoapProtocolExtension;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -105,7 +108,9 @@ it('executes WSDL 1.1 SOAP 1.1 operation end-to-end with SOAP headers, body para
         new Response(200, ['Content-Type' => 'text/xml; charset=utf-8'], $soapResponseXml),
     ]);
 
-    $ctx = soapIntegrationContext($client, []);
+    $ctx = soapIntegrationContext($client, [])->withPolicies(
+        ProtocolPolicies::empty()->with(SoapPolicy::default()->withBlockPrivateNetworks(false)),
+    );
     $bindings = (new SoapProtocolExtension())->register($ctx, new ProtocolBindings());
     $executor = $bindings->executors[0];
 
@@ -260,4 +265,43 @@ it('supports SOAP 1.2 binding envelopes and maps SOAP Fault responses to failed 
         ->and($httpFault->statusCode)->toBe(500)
         ->and($httpFaultTransfer)->toBeInstanceOf(SoapResponseTransfer::class)
         ->and($httpFaultTransfer->meta())->toHaveKey('error');
+});
+
+it('blocks localhost WSDL targets by default in SoapProtocolExtension and honours explicit extension policy opt-in', function (): void {
+    $wsdlPath = realpath(__DIR__.'/../fixtures/calculator.wsdl');
+    expect($wsdlPath)->not->toBeFalse();
+
+    $soapOk = '<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><AddResponse xmlns="urn:calculator"><result>3</result></AddResponse></soap:Body></soap:Envelope>';
+    $client = new SoapIntegrationClient([
+        new Response(200, ['Content-Type' => 'text/xml; charset=utf-8'], $soapOk),
+    ]);
+
+    $doc = Document::make()->loadFromYaml(<<<YAML
+        arazzo: "1.2.0"
+        info: { title: Default SOAP Guard, version: "1.0" }
+        sourceDescriptions:
+          - { name: calc, url: {$wsdlPath}, type: wsdl }
+        workflows:
+          - workflowId: addFlow
+            steps:
+              - stepId: addStep
+                operationName: "\$sourceDescriptions.calc.Add"
+                parameters: [{ name: a, value: 1 }, { name: b, value: 2 }]
+        YAML);
+
+    $step = $doc->firstWorkflow()->firstStep();
+    $wfContext = new WorkflowContext('def-guard', [], [], [], 'addFlow', 'exec-guard');
+
+    $defaultBindings = (new SoapProtocolExtension())->register(soapIntegrationContext($client, []), new ProtocolBindings());
+    expect(fn () => $defaultBindings->executors[0]->execute($step, $wfContext, $doc, 'exec-guard'))
+        ->toThrow(SoapPolicyViolationException::class);
+    expect($client->requests)->toBeEmpty();
+
+    $optInBindings = (new SoapProtocolExtension())
+        ->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+        ->register(soapIntegrationContext($client, []), new ProtocolBindings());
+    $outcome = $optInBindings->executors[0]->execute($step, $wfContext, $doc, 'exec-guard-2');
+
+    expect($outcome->isFailed())->toBeFalse()
+        ->and($client->requests)->toHaveCount(1);
 });

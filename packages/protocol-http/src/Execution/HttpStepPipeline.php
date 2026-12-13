@@ -14,6 +14,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector;
 use Alama\Arazzo\Engine\Execution\RequestCompiler;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
@@ -28,11 +29,14 @@ final readonly class HttpStepPipeline
 {
     public RequestCompiler $compiler;
 
+    private SourcePolicyApplicator $policyApplicator;
+
     public function __construct(
         ExpressionInterface $expression,
         private ?HttpPolicy $policy = null,
     ) {
         $this->compiler = new RequestCompiler($expression);
+        $this->policyApplicator = new SourcePolicyApplicator();
     }
 
     /**
@@ -81,12 +85,12 @@ final readonly class HttpStepPipeline
         callable $sender,
         Step $step,
         WorkflowContext $context,
-        string $sourceName,
+        OpenApiOperationHandle $operation,
         ?IdempotencyKeyInjector $explicitInjector,
     ): array|StepExecutionOutcome {
         /** @var RequestInterface|null $capturedRequest */
         $capturedRequest = null;
-        $activeInjector = $this->resolveIdempotencyInjector($sourceName, $explicitInjector);
+        $activeInjector = $this->resolveIdempotencyInjector($operation->source->name, $explicitInjector);
 
         try {
             $response = $sender(
@@ -101,20 +105,26 @@ final readonly class HttpStepPipeline
                 },
             );
         } catch (Throwable $exception) {
+            $safe = $capturedRequest !== null
+                ? $this->policyApplicator->redactRequest($capturedRequest, $operation, $context->getActiveSourcePolicy())
+                : null;
+
             return StepExecutionOutcome::failed(
                 exception: $exception,
                 failureCategory: 'transport',
-                request: $capturedRequest !== null ? [
-                    'method' => $capturedRequest->getMethod(),
-                    'url' => (string) $capturedRequest->getUri(),
-                    'headers' => $capturedRequest->getHeaders(),
+                request: $safe !== null ? [
+                    'method' => $safe->getMethod(),
+                    'url' => (string) $safe->getUri(),
+                    'headers' => $safe->getHeaders(),
                 ] : null,
             );
         }
 
         return [
             'response' => $response,
-            'request' => $capturedRequest,
+            'request' => $capturedRequest !== null
+                ? $this->policyApplicator->redactRequest($capturedRequest, $operation, $context->getActiveSourcePolicy())
+                : null,
         ];
     }
 }
