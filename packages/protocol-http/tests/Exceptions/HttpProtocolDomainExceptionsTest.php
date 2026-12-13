@@ -36,6 +36,7 @@ test('protocol-http domain exception factories construct typed exceptions', func
         ->and(OpenApiResolutionException::sourceNotFound('petstore', 's1')->getMessage())->toContain('petstore')
         ->and(OpenApiResolutionException::documentLoadFailed('petstore')->getMessage())->toContain('petstore')
         ->and(OpenApiResolutionException::invalidOperationPath('/bad')->getMessage())->toContain('/bad')
+        ->and(OpenApiResolutionException::externalReferenceBlocked('http://169.254.169.254/latest/meta-data/')->codeId)->toBe('http.external_ref_blocked')
         ->and(AsyncApiStepException::unsupportedSpecVersion('s1'))->toBeInstanceOf(LogicException::class)
         ->and(AsyncApiStepException::unsupportedAction('poll', 's1')->getMessage())->toContain('poll')
         ->and(AsyncApiStepException::missingCorrelationId('s1')->getMessage())->toContain('correlationId')

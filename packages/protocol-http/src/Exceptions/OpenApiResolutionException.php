@@ -46,4 +46,13 @@ final class OpenApiResolutionException extends EngineException
             'http.invalid_operation_path',
         );
     }
+
+    public static function externalReferenceBlocked(string $referenceUri): self
+    {
+        return new self(
+            "External OpenAPI \$ref '{$referenceUri}' is blocked; only internal '#/' document references are permitted.",
+            '/',
+            'http.external_ref_blocked',
+        );
+    }
 }
