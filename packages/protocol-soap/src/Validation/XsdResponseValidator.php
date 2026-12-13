@@ -109,14 +109,20 @@ final class XsdResponseValidator implements ResponseValidatorInterface
     private static function validateAgainstXsd(DOMDocument $document, string $xsd): array
     {
         $previous = libxml_use_internal_errors(true);
+        $priorLoader = libxml_get_external_entity_loader();
         libxml_clear_errors();
+        set_error_handler(static fn (): bool => true, E_WARNING);
         try {
+            libxml_set_external_entity_loader(static fn (): null => null);
             // schemaValidateSource emits a PHP warning (bypassing libxml's
-            // internal-error flag) when the schema itself is malformed; the
-            // libxml errors collected below carry the detail we surface.
-            $valid = @$document->schemaValidateSource($xsd);
+            // internal-error flag) when the schema itself is malformed or an
+            // external import is refused; the libxml errors collected below
+            // carry the detail we surface.
+            $valid = $document->schemaValidateSource($xsd);
             $errors = libxml_get_errors();
         } finally {
+            restore_error_handler();
+            libxml_set_external_entity_loader($priorLoader);
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
         }
