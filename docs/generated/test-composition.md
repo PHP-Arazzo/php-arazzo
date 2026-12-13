@@ -45,14 +45,14 @@ pie showData
 
 ```mermaid
 pie showData
-    title Document — 106 test files
-    "Module-scoped": 102
+    title Document — 108 test files
+    "Module-scoped": 104
     "Root": 4
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 102 | 96% |
+| Module-scoped | 104 | 96% |
 | Root | 4 | 4% |
 
 ## Sources package

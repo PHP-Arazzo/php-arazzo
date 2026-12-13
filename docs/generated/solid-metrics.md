@@ -42,7 +42,7 @@ quadrantChart
     contracts/Support: [0, 0.2]
     contracts/Validation: [0.105, 0]
     core/_: [0.889, 0]
-    document/Parser: [0.333, 0.065]
+    document/Parser: [0.333, 0.059]
     document/Plugins: [0.875, 0]
     document/Registries: [0.8, 0]
     document/Validator: [0.75, 0]
