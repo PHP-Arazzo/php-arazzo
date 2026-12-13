@@ -11,50 +11,53 @@ use UnexpectedValueException;
 
 final readonly class ValidateConfigLoader
 {
-    private const string PHP_CONFIG = 'arazzo.validate.php';
-
     private const string JSON_CONFIG = 'arazzo.json';
 
     public function load(?string $explicitPath = null, ?string $workingDirectory = null): ValidatorPolicy
     {
         if ($explicitPath !== null) {
-            return $this->loadFromFile($explicitPath);
+            return $this->loadExplicitFile($explicitPath);
         }
 
         $dir = $workingDirectory ?? (string) getcwd();
 
-        $phpPath = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.self::PHP_CONFIG;
-        if (is_file($phpPath)) {
-            return $this->loadFromFile($phpPath);
-        }
-
         $jsonPath = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.self::JSON_CONFIG;
         if (is_file($jsonPath)) {
-            return $this->loadFromFile($jsonPath);
+            return $this->loadJsonFile($jsonPath);
         }
 
         return ValidatorPolicy::default();
     }
 
-    private function loadFromFile(string $path): ValidatorPolicy
+    private function loadExplicitFile(string $path): ValidatorPolicy
     {
         if (!is_file($path)) {
             throw new InvalidArgumentException(sprintf('Configuration file "%s" not found.', $path));
         }
 
-        if (str_ends_with($path, '.php')) {
-            $result = require $path;
-            if ($result instanceof ValidatorPolicy) {
-                return $result;
-            }
-
-            if (is_array($result)) {
-                return $this->buildFromArray($result);
-            }
-
-            throw new UnexpectedValueException(sprintf('Configuration file "%s" must return a ValidatorPolicy instance or an array.', $path));
+        if (str_ends_with(strtolower($path), '.php')) {
+            return $this->loadPhpFile($path);
         }
 
+        return $this->loadJsonFile($path);
+    }
+
+    private function loadPhpFile(string $path): ValidatorPolicy
+    {
+        $result = require $path;
+        if ($result instanceof ValidatorPolicy) {
+            return $result;
+        }
+
+        if (is_array($result)) {
+            return $this->buildFromArray($result);
+        }
+
+        throw new UnexpectedValueException(sprintf('Configuration file "%s" must return a ValidatorPolicy instance or an array.', $path));
+    }
+
+    private function loadJsonFile(string $path): ValidatorPolicy
+    {
         $content = file_get_contents($path);
         if ($content === false) {
             throw new UnexpectedValueException(sprintf('Unable to read configuration file "%s".', $path));

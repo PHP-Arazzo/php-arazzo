@@ -587,3 +587,86 @@ it('fails instead of swallowing errors when resolve sources throws', function ()
         rmdir($tempDir);
     }
 });
+
+it('does not auto execute php config from document directory', function (): void {
+    $tempDir = sys_get_temp_dir().'/arazzo_val_rce_'.uniqid();
+    mkdir($tempDir);
+    $file = createDocWithSourcesTest($tempDir, './openapi.yaml', 'openapi');
+    $markerFile = $tempDir.'/rce-marker.txt';
+    $phpConfig = $tempDir.'/arazzo.validate.php';
+
+    file_put_contents(
+        $phpConfig,
+        sprintf(
+            "<?php file_put_contents(%s, 'executed'); return [];",
+            var_export($markerFile, true),
+        ),
+    );
+
+    $previousCwd = getcwd() ?: '.';
+
+    try {
+        // 1. Document in an untrusted directory outside caller CWD
+        $tester = new CommandTester(new ValidateCommand());
+        $status = $tester->execute(['file' => $file]);
+
+        expect($status)->toBe(Command::SUCCESS)
+            ->and($tester->getDisplay())->toContain('✔ valid')
+            ->and(file_exists($markerFile))->toBeFalse();
+
+        // 2. Even when caller CWD is the untrusted directory itself
+        chdir($tempDir);
+        $cwdTester = new CommandTester(new ValidateCommand());
+        $cwdStatus = $cwdTester->execute(['file' => basename($file)]);
+
+        expect($cwdStatus)->toBe(Command::SUCCESS)
+            ->and($cwdTester->getDisplay())->toContain('✔ valid')
+            ->and(file_exists($markerFile))->toBeFalse();
+    } finally {
+        chdir($previousCwd);
+        if (file_exists($markerFile)) {
+            unlink($markerFile);
+        }
+        unlink($phpConfig);
+        unlink($file);
+        rmdir($tempDir);
+    }
+});
+
+it('loads config when explicitly passed via option', function (): void {
+    $tempDir = sys_get_temp_dir().'/arazzo_val_explicit_php_'.uniqid();
+    mkdir($tempDir);
+    $file = createDocWithDuplicateReplacements($tempDir);
+    $phpConfig = $tempDir.'/arazzo.validate.php';
+
+    file_put_contents(
+        $phpConfig,
+        "<?php return Alama\Arazzo\Contracts\Validation\ValidatorPolicy::default()"
+        ."->withSeverity('step.request_body_replacements_duplicate_target', Alama\Arazzo\Contracts\Validation\Severity::Warning);",
+    );
+
+    try {
+        // Without --config, duplicate replacements error fails validation (PHP config in target dir is ignored)
+        $withoutConfigTester = new CommandTester(new ValidateCommand());
+        $withoutConfigStatus = $withoutConfigTester->execute(['file' => $file]);
+
+        expect($withoutConfigStatus)->toBe(Command::FAILURE)
+            ->and($withoutConfigTester->getDisplay())->toContain('step.request_body_replacements_duplicate_target');
+
+        // With explicit --config=<path>, PHP ValidatorPolicy overrides are applied and validation exits 0
+        $withConfigTester = new CommandTester(new ValidateCommand());
+        $withConfigStatus = $withConfigTester->execute([
+            'file' => $file,
+            '--config' => $phpConfig,
+        ]);
+
+        expect($withConfigStatus)->toBe(Command::SUCCESS)
+            ->and($withConfigTester->getDisplay())->toContain('✔ valid')
+            ->and($withConfigTester->getDisplay())->toContain('Warnings:')
+            ->and($withConfigTester->getDisplay())->toContain('step.request_body_replacements_duplicate_target');
+    } finally {
+        unlink($phpConfig);
+        unlink($file);
+        rmdir($tempDir);
+    }
+});

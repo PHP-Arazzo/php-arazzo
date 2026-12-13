@@ -98,7 +98,7 @@ final class ValidateCommand extends Command
             return Command::FAILURE;
         }
 
-        $policyOrExit = $this->resolvePolicy($input, $file, $output);
+        $policyOrExit = $this->resolvePolicy($input, $output);
         if (is_int($policyOrExit)) {
             return $policyOrExit;
         }
@@ -147,14 +147,13 @@ final class ValidateCommand extends Command
     /**
      * @return ValidatorPolicy|int Returns ValidatorPolicy on success or command exit code on error.
      */
-    private function resolvePolicy(InputInterface $input, string $file, OutputInterface $output): ValidatorPolicy|int
+    private function resolvePolicy(InputInterface $input, OutputInterface $output): ValidatorPolicy|int
     {
         /** @var string|null $configPath */
         $configPath = $input->getOption('config');
         try {
             $policy = $this->configLoader->load(
                 explicitPath: is_string($configPath) ? $configPath : null,
-                workingDirectory: dirname($file),
             );
         } catch (Throwable $e) {
             $output->writeln('<error>CONFIG ERROR</error> '.$e->getMessage());

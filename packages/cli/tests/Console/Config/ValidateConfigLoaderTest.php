@@ -23,7 +23,7 @@ it('returns default ValidatorPolicy when no configuration file exists', function
     }
 });
 
-it('loads arazzo.validate.php returning a ValidatorPolicy instance', function (): void {
+it('loads explicit arazzo.validate.php returning a ValidatorPolicy instance', function (): void {
     $loader = new ValidateConfigLoader();
     $tempDir = sys_get_temp_dir().'/arazzo_cfg_php_obj_'.uniqid();
     mkdir($tempDir);
@@ -38,7 +38,7 @@ it('loads arazzo.validate.php returning a ValidatorPolicy instance', function ()
     );
 
     try {
-        $policy = $loader->load(null, $tempDir);
+        $policy = $loader->load($filePath);
 
         expect($policy->severityFor('rule.one'))->toBe(Severity::Warning)
             ->and($policy->isDisabled('rule.two'))->toBeTrue()
@@ -49,7 +49,7 @@ it('loads arazzo.validate.php returning a ValidatorPolicy instance', function ()
     }
 });
 
-it('loads arazzo.validate.php returning an array', function (): void {
+it('loads explicit arazzo.validate.php returning an array', function (): void {
     $loader = new ValidateConfigLoader();
     $tempDir = sys_get_temp_dir().'/arazzo_cfg_php_arr_'.uniqid();
     mkdir($tempDir);
@@ -65,7 +65,7 @@ it('loads arazzo.validate.php returning an array', function (): void {
     );
 
     try {
-        $policy = $loader->load(null, $tempDir);
+        $policy = $loader->load($filePath);
 
         expect($policy->severityFor('rule.one'))->toBe(Severity::Warning)
             ->and($policy->severityFor('rule.two'))->toBe(Severity::Error)
@@ -73,6 +73,37 @@ it('loads arazzo.validate.php returning an array', function (): void {
             ->and($policy->isStrict())->toBeFalse();
     } finally {
         unlink($filePath);
+        rmdir($tempDir);
+    }
+});
+
+it('ignores arazzo.validate.php during implicit directory discovery without executing it', function (): void {
+    $loader = new ValidateConfigLoader();
+    $tempDir = sys_get_temp_dir().'/arazzo_cfg_php_ignore_'.uniqid();
+    mkdir($tempDir);
+    $phpPath = $tempDir.'/arazzo.validate.php';
+    $markerPath = $tempDir.'/executed.marker';
+
+    file_put_contents(
+        $phpPath,
+        sprintf(
+            "<?php file_put_contents(%s, 'pwned'); return ['strict' => false];",
+            var_export($markerPath, true),
+        ),
+    );
+
+    try {
+        $policy = $loader->load(null, $tempDir);
+
+        expect(file_exists($markerPath))->toBeFalse()
+            ->and($policy->severities)->toBe([])
+            ->and($policy->disabled)->toBe([])
+            ->and($policy->isStrict())->toBeTrue();
+    } finally {
+        if (file_exists($markerPath)) {
+            unlink($markerPath);
+        }
+        unlink($phpPath);
         rmdir($tempDir);
     }
 });
@@ -143,3 +174,67 @@ it('throws InvalidArgumentException when explicit config path does not exist', f
     $loader = new ValidateConfigLoader();
     $loader->load('/non/existent/path/arazzo.json');
 })->throws(\InvalidArgumentException::class, 'Configuration file "/non/existent/path/arazzo.json" not found.');
+
+it('loads arazzo.json without executing sibling arazzo.validate.php during directory discovery', function (): void {
+    $loader = new ValidateConfigLoader();
+    $tempDir = sys_get_temp_dir().'/arazzo_cfg_both_'.uniqid();
+    mkdir($tempDir);
+    $phpPath = $tempDir.'/arazzo.validate.php';
+    $jsonPath = $tempDir.'/arazzo.json';
+    $markerPath = $tempDir.'/executed.marker';
+
+    file_put_contents(
+        $phpPath,
+        sprintf("<?php file_put_contents(%s, 'pwned'); return ['strict' => true];", var_export($markerPath, true)),
+    );
+    file_put_contents(
+        $jsonPath,
+        json_encode(['validator' => ['strict' => false]]),
+    );
+
+    try {
+        $policy = $loader->load(null, $tempDir);
+
+        expect(file_exists($markerPath))->toBeFalse()
+            ->and($policy->isStrict())->toBeFalse();
+    } finally {
+        if (file_exists($markerPath)) {
+            unlink($markerPath);
+        }
+        unlink($phpPath);
+        unlink($jsonPath);
+        rmdir($tempDir);
+    }
+});
+
+it('throws UnexpectedValueException when explicit php config returns invalid type', function (): void {
+    $loader = new ValidateConfigLoader();
+    $tempDir = sys_get_temp_dir().'/arazzo_cfg_bad_php_'.uniqid();
+    mkdir($tempDir);
+    $filePath = $tempDir.'/bad.php';
+    file_put_contents($filePath, "<?php return 'not-a-policy';");
+
+    try {
+        expect(fn () => $loader->load($filePath))
+            ->toThrow(\UnexpectedValueException::class, 'must return a ValidatorPolicy instance or an array');
+    } finally {
+        unlink($filePath);
+        rmdir($tempDir);
+    }
+});
+
+it('throws UnexpectedValueException when explicit json config contains invalid json', function (): void {
+    $loader = new ValidateConfigLoader();
+    $tempDir = sys_get_temp_dir().'/arazzo_cfg_bad_json_'.uniqid();
+    mkdir($tempDir);
+    $filePath = $tempDir.'/bad.json';
+    file_put_contents($filePath, '{not valid json');
+
+    try {
+        expect(fn () => $loader->load($filePath))
+            ->toThrow(\UnexpectedValueException::class, 'contains invalid JSON');
+    } finally {
+        unlink($filePath);
+        rmdir($tempDir);
+    }
+});
