@@ -65,12 +65,12 @@ quadrantChart
     protocol-http/Plugins: [1, 1]
     protocol-http/Policy: [0.375, 1]
     protocol-http/Resolver: [0.769, 1]
-    protocol-rpc/Exceptions: [0.25, 0.5]
+    protocol-rpc/Exceptions: [0.2, 0.75]
     protocol-rpc/Execution: [0.909, 1]
     protocol-rpc/Normalizer: [0.6, 0.75]
     protocol-rpc/Plugins: [1, 1]
     protocol-rpc/Protocol: [0.571, 1]
-    protocol-rpc/Transfer: [0.6, 1]
+    protocol-rpc/Transfer: [0.667, 1]
     protocol-soap/Exceptions: [0.333, 1]
     protocol-soap/Execution: [0.833, 1]
     protocol-soap/Normalizer: [0.6, 1]
@@ -116,7 +116,7 @@ quadrantChart
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 110 | 10 | 100% |
-| `document/Parser` | 0.33 | 66 | 31 | 100% |
+| `document/Parser` | 0.33 | 68 | 34 | 100% |
 | `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
 | `document/Validator` | 0.75 | 28 | 8 | 100% |
@@ -126,13 +126,13 @@ quadrantChart
 | `engine/Execution` | 0.50 | 17 | 12 | 100% |
 | `engine/Runtime` | 0.60 | 28 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
-| `expression/Criteria` | 0.91 | 97 | 32 | 100% |
+| `expression/Criteria` | 0.91 | 99 | 32 | 100% |
 | `expression/Data` | 0.44 | 9 | 3 | 100% |
 | `expression/Enum` | 0.00 | 4 | 2 | 100% |
 | `expression/Exceptions` | 0.33 | 4 | 4 | 100% |
 | `expression/Interfaces` | 0.50 | 7 | 1 | 100% |
 | `expression/Internal` | 0.71 | 1 | 8 | 12% |
-| `expression/JsonPath` | 0.60 | 69 | 16 | 100% |
+| `expression/JsonPath` | 0.60 | 71 | 16 | 100% |
 | `expression/Plugins` | 1.00 | 30 | 20 | 100% |
 | `expression/Registries` | 0.62 | 5 | 1 | 100% |
 | `expression/Support` | 0.71 | 10 | 3 | 100% |
@@ -143,12 +143,12 @@ quadrantChart
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
 | `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
 | `protocol-http/Resolver` | 0.77 | 24 | 6 | 100% |
-| `protocol-rpc/Exceptions` | 0.25 | 2 | 4 | 50% |
+| `protocol-rpc/Exceptions` | 0.20 | 3 | 4 | 75% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |
 | `protocol-rpc/Plugins` | 1.00 | 8 | 2 | 100% |
 | `protocol-rpc/Protocol` | 0.57 | 12 | 4 | 100% |
-| `protocol-rpc/Transfer` | 0.60 | 5 | 2 | 100% |
+| `protocol-rpc/Transfer` | 0.67 | 5 | 2 | 100% |
 | `protocol-soap/Exceptions` | 0.33 | 5 | 5 | 100% |
 | `protocol-soap/Execution` | 0.83 | 8 | 5 | 100% |
 | `protocol-soap/Normalizer` | 0.60 | 6 | 3 | 100% |

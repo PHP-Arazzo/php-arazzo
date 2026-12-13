@@ -14,10 +14,10 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [66, 59, 40, 37, 35, 34, 27, 27, 24, 24, 24, 22]
+    bar [66, 59, 40, 37, 35, 34, 27, 27, 25, 24, 24, 22]
 ```
 
-Analyzed 858 total file-touches across 74 modules.
+Analyzed 863 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -29,7 +29,7 @@ Analyzed 858 total file-touches across 74 modules.
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
 | `expression:Plugins` | 27 | 3% | 1,762 | 15.3 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
-| `document:Parser` | 24 | 3% | 2,475 | 9.7 |
+| `document:Parser` | 25 | 3% | 2,871 | 8.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
 | `protocol-http:Execution` | 24 | 3% | 2,835 | 8.5 |
 | `sources:Resolver` | 22 | 3% | 986 | 22.3 |
@@ -62,8 +62,8 @@ Analyzed 858 total file-touches across 74 modules.
 | `contracts:Dependency` | 7 | 1% | 501 | 14 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
 | `expression:Ast` | 7 | 1% | 362 | 19.3 |
+| `protocol-rpc:Protocol` | 7 | 1% | 527 | 13.3 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
-| `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
@@ -76,14 +76,15 @@ Analyzed 858 total file-touches across 74 modules.
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
+| `protocol-soap:Validation` | 4 | 0% | 145 | 27.6 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |
+| `protocol-rpc:Transfer` | 3 | 0% | 248 | 12.1 |
 | `protocol-soap:Normalizer` | 3 | 0% | 471 | 6.4 |
-| `protocol-soap:Validation` | 3 | 0% | 139 | 21.6 |
 | `contracts:Policy` | 2 | 0% | 305 | 6.6 |
 | `engine:Enum` | 2 | 0% | 17 | 117.6 |
-| `protocol-rpc:Transfer` | 2 | 0% | 243 | 8.2 |
+| `protocol-rpc:Exceptions` | 2 | 0% | 232 | 8.6 |
 | `protocol-soap:Exceptions` | 2 | 0% | 152 | 13.2 |
 | `protocol-soap:Transfer` | 2 | 0% | 227 | 8.8 |
 | `sources:Policy` | 2 | 0% | 125 | 16 |
@@ -91,7 +92,6 @@ Analyzed 858 total file-touches across 74 modules.
 | `contracts:Clock` | 1 | 0% | 20 | 50 |
 | `contracts:Observability` | 1 | 0% | 108 | 9.3 |
 | `protocol-http:Enum` | 1 | 0% | 12 | 83.3 |
-| `protocol-rpc:Exceptions` | 1 | 0% | 187 | 5.3 |
 | `protocol-soap:Resolver` | 1 | 0% | 136 | 7.4 |
 | `runner:Queue` | 1 | 0% | 25 | 40 |
 | `runner:Store` | 1 | 0% | 138 | 7.2 |

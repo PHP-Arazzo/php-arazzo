@@ -16,9 +16,14 @@ final class YamlSecurityScanner
 {
     private readonly YamlNodeRangeScanner $nodeScanner;
 
-    public function __construct(?YamlNodeRangeScanner $nodeScanner = null)
-    {
+    private readonly YamlLexicalStripper $lexicalStripper;
+
+    public function __construct(
+        ?YamlNodeRangeScanner $nodeScanner = null,
+        ?YamlLexicalStripper $lexicalStripper = null,
+    ) {
         $this->nodeScanner = $nodeScanner ?? new YamlNodeRangeScanner();
+        $this->lexicalStripper = $lexicalStripper ?? new YamlLexicalStripper();
     }
 
     /**
@@ -61,9 +66,7 @@ final class YamlSecurityScanner
 
     private function stripStringsAndComments(string $source): string
     {
-        $clean = preg_replace('/"(?:\\\\.|[^"\\\\])*"|\'(?:[^\']|\'\')*\'/', '""', $source) ?? $source;
-
-        return preg_replace('/#[^\r\n]*/', '', $clean) ?? $clean;
+        return $this->lexicalStripper->strip($source);
     }
 
     /**
@@ -175,12 +178,12 @@ final class YamlSecurityScanner
 
     private function assertNoCustomTags(string $clean): void
     {
-        if (!preg_match_all('/(?<=[^a-zA-Z0-9_\-]|^)!{1,2}([a-zA-Z0-9_\-\/]+)/', $clean, $matches)) {
+        if (!preg_match_all('/(?<=[^a-zA-Z0-9_\-]|^)(?:!<[^>\r\n\s]+>|!(?:[a-zA-Z0-9_\-]*!)?[a-zA-Z0-9_\-\/]+)/', $clean, $matches)) {
             return;
         }
 
         foreach ($matches[0] as $tag) {
-            if (preg_match('/^!!(?:str|int|float|bool|seq|map|null|binary|timestamp)$/i', $tag)) {
+            if (preg_match('/^(?:!!(?:str|int|float|bool|seq|map|null|binary|timestamp)|!<tag:yaml\.org,2002:(?:str|int|float|bool|seq|map|null|binary|timestamp)>)$/i', $tag)) {
                 continue;
             }
             throw CustomTagsForbiddenException::forTag($tag);

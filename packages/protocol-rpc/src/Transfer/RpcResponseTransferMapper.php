@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Rpc\Transfer;
 
 use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcCodecException;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcWireProfile;
 use Psr\Http\Message\ResponseInterface;
@@ -78,8 +79,8 @@ final class RpcResponseTransferMapper
     /**
      * Decodes the body into views: JSON content-types into view('json'),
      * framed/raw protobuf into view('proto'). Empty bodies and RPC-failed
-     * bodies (meta['rpc.error']) carry no views; an unframeable body adds
-     * meta['error'].
+     * bodies (meta['rpc.error']) carry no views; an unframeable or malformed
+     * protobuf body adds meta['error'].
      *
      * @param  array<string, string>  $headers
      * @param  array<string, mixed>  $meta
@@ -100,13 +101,17 @@ final class RpcResponseTransferMapper
             return [['json' => is_array($decoded) ? $decoded : ['raw' => $rawBody]], $meta];
         }
 
-        $message = $profile->framesMessages() ? ($this->codec->unframe($rawBody) ?? null) : $rawBody;
+        $message = $profile->framesMessages() ? $this->codec->unframe($rawBody) : $rawBody;
 
         if ($message === null) {
             return [[], $meta + ['error' => 'The RPC response body could not be unframed.']];
         }
 
-        return [['proto' => $this->codec->decodeBinary($responseFields, $message)], $meta];
+        try {
+            return [['proto' => $this->codec->decodeBinary($responseFields, $message)], $meta];
+        } catch (RpcCodecException $e) {
+            return [[], $meta + ['error' => $e->getMessage()]];
+        }
     }
 
     /**

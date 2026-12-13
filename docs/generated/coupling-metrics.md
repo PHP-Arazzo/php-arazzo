@@ -30,7 +30,7 @@ targets. Regenerated before every commit.
 | `contracts:Support` | 5 | 177 | 11 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 525 | 17 | 2 | 0.11 |  |
 | `(core root)` | 3 | 328 | 1 | 8 | 0.89 |  |
-| `document:Parser` | 31 | 2444 | 4 | 2 | 0.33 |  |
+| `document:Parser` | 34 | 2837 | 4 | 2 | 0.33 |  |
 | `document:Plugins` | 58 | 3801 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
 | `document:Validator` | 8 | 1146 | 2 | 6 | 0.75 |  |
@@ -61,19 +61,19 @@ targets. Regenerated before every commit.
 | `protocol-http:Policy` | 7 | 712 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 6 | 621 | 3 | 10 | 0.77 |  |
 | `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
-| `protocol-rpc:Exceptions` | 4 | 183 | 3 | 1 | 0.25 |  |
+| `protocol-rpc:Exceptions` | 4 | 228 | 4 | 1 | 0.20 |  |
 | `protocol-rpc:Execution` | 3 | 375 | 1 | 10 | 0.91 |  |
 | `protocol-rpc:Normalizer` | 8 | 689 | 2 | 3 | 0.60 |  |
 | `protocol-rpc:Plugins` | 2 | 164 | 0 | 9 | 1.00 |  |
-| `protocol-rpc:Protocol` | 4 | 496 | 3 | 4 | 0.57 |  |
-| `protocol-rpc:Transfer` | 2 | 241 | 2 | 3 | 0.60 |  |
+| `protocol-rpc:Protocol` | 4 | 523 | 3 | 4 | 0.57 |  |
+| `protocol-rpc:Transfer` | 2 | 246 | 2 | 4 | 0.67 |  |
 | `protocol-soap:Exceptions` | 5 | 147 | 2 | 1 | 0.33 |  |
 | `protocol-soap:Execution` | 5 | 625 | 2 | 10 | 0.83 |  |
 | `protocol-soap:Normalizer` | 3 | 468 | 2 | 3 | 0.60 |  |
 | `protocol-soap:Plugins` | 2 | 273 | 0 | 9 | 1.00 |  |
 | `protocol-soap:Resolver` | 1 | 135 | 0 | 1 | 1.00 |  |
 | `protocol-soap:Transfer` | 2 | 225 | 2 | 1 | 0.33 |  |
-| `protocol-soap:Validation` | 1 | 138 | 0 | 4 | 1.00 |  |
+| `protocol-soap:Validation` | 1 | 144 | 0 | 4 | 1.00 |  |
 | `runner:Async` | 6 | 1467 | 1 | 19 | 0.95 |  |
 | `runner:Data` | 4 | 276 | 4 | 3 | 0.43 |  |
 | `runner:Events` | 9 | 178 | 2 | 0 | 0.00 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 16 | 970 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1963**
+Total cross-module edges: **1964**
 
 ## Most entangled module pairs
 
