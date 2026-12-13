@@ -8,26 +8,23 @@
         "php": "^8.4",
         "php-arazzo/arazzo-contracts": "@dev",
         "php-arazzo/arazzo-core": "@dev",
-        "php-arazzo/arazzo-document": "@dev",
         "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
         "php-arazzo/arazzo-protocol-http": "@dev",
         "php-arazzo/arazzo-runner": "@dev",
         "php-arazzo/arazzo-sources": "@dev",
-        "guzzlehttp/guzzle": "^7.9",
-        "open-telemetry/api": "^1.0",
-        "open-telemetry/exporter-otlp": "^1.0",
-        "open-telemetry/sdk": "^1.0",
         "psr/clock": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
-        "psr/http-message": "^1.0||^2.0",
         "symfony/console": "^7.0"
     },
     "require-dev": {
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.0",
-        "pestphp/pest-plugin-arch": "^5.0"
+        "pestphp/pest-plugin-arch": "^5.0",
+        "php-arazzo/arazzo-document": "@dev",
+        "php-arazzo/arazzo-expression": "@dev",
+        "psr/http-message": "^1.0||^2.0",
+        "guzzlehttp/psr7": "^2.7"
     },
     "autoload": {
         "psr-4": {"Alama\\Arazzo\\Cli\\": "src/"}

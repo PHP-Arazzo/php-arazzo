@@ -1235,32 +1235,29 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cli",
-                "reference": "8c97091bdfef5565fe28402ef9887915b53d48cb"
+                "reference": "a35dc85b7ec6e28d7e9012f6e3dfebe2e3a01de8"
             },
             "require": {
-                "guzzlehttp/guzzle": "^7.9",
-                "open-telemetry/api": "^1.0",
-                "open-telemetry/exporter-otlp": "^1.0",
-                "open-telemetry/sdk": "^1.0",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-core": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-protocol-http": "@dev",
                 "php-arazzo/arazzo-runner": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
                 "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.0||^2.0",
                 "symfony/console": "^7.0"
             },
             "require-dev": {
+                "guzzlehttp/psr7": "^2.7",
                 "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
-                "pestphp/pest-plugin-arch": "^5.0"
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-document": "@dev",
+                "php-arazzo/arazzo-expression": "@dev",
+                "psr/http-message": "^1.0||^2.0"
             },
             "bin": [
                 "bin/arazzo"
@@ -1290,7 +1287,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "3213a25d759da6dac0aac132d64c88effd05224d"
+                "reference": "b11034d6785c9d7ae1ed4d7c62f902e6d6775b64"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -1299,7 +1296,6 @@
                 "psr/event-dispatcher": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
@@ -1337,15 +1333,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "7867505a36cbf73fd32bbcb13ce3ed2bbd91421e"
+                "reference": "931106d1cd59531cc63571665d815ac3fbe4642e"
             },
             "require": {
-                "cebe/php-openapi": "^1.7",
                 "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
-                "open-telemetry/api": "^1.0",
-                "open-telemetry/exporter-otlp": "^1.0",
-                "open-telemetry/sdk": "^1.0",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
@@ -1353,27 +1345,21 @@
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-protocol-http": "@dev",
                 "php-arazzo/arazzo-runner": "@dev",
-                "php-arazzo/arazzo-sources": "@dev",
-                "psr/container": "^2.0",
-                "psr/event-dispatcher": "^1.0",
-                "psr/http-client": "^1.0",
-                "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.0||^2.0",
-                "psr/log": "^3.0",
-                "psr/simple-cache": "^3.0",
-                "softcreatr/jsonpath": "^0.10.0",
-                "symfony/console": "^7.0",
-                "symfony/yaml": "^7.0"
+                "php-arazzo/arazzo-sources": "@dev"
             },
             "require-dev": {
                 "larastan/larastan": "^3.0",
                 "laravel/pint": "^1.14",
-                "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0"
+                "phpstan/phpstan-phpunit": "^2.0",
+                "psr/event-dispatcher": "^1.0",
+                "psr/http-client": "^1.0",
+                "psr/http-message": "^1.0||^2.0",
+                "psr/log": "^3.0",
+                "symfony/yaml": "^7.0"
             },
             "suggest": {
                 "php-arazzo/arazzo-protocol-rpc": "Required for executing Protobuf/gRPC/Twirp/Connect workflows (auto-discovered when installed).",
@@ -1416,7 +1402,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/document",
-                "reference": "d1941fc5e148be62982c1948f1fd07d5e0a49684"
+                "reference": "c09d022aa86fb7d18e6117d01a59f9cb5fdea3bd"
             },
             "require": {
                 "justinrainbow/json-schema": "^6.0",
@@ -1427,7 +1413,6 @@
             "require-dev": {
                 "larastan/larastan": "^3.0",
                 "laravel/pint": "^1.14",
-                "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
                 "phpstan/phpstan": "^2.0",
@@ -1466,7 +1451,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/engine",
-                "reference": "acdfee5e8986954bca7d09e404ad0a13c28a3229"
+                "reference": "1cda598d47573a219bf1182897fb5c979624860c"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1479,12 +1464,12 @@
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
                 "psr/clock": "^1.0",
                 "psr/http-message": "^1.0||^2.0"
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
+                "php-arazzo/arazzo-expression": "@dev",
                 "phpstan/phpstan": "^2.0"
             },
             "type": "library",
@@ -1514,7 +1499,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expression",
-                "reference": "c933cb48fbe2cf89672c1eb86cf6b7a0e4b17c8d"
+                "reference": "5213be69563c8176d48170b92d5f8e701afc2b85"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1523,8 +1508,7 @@
                 "ext-mbstring": "*",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
-                "psr/event-dispatcher": "^1.0",
-                "softcreatr/jsonpath": "^0.10.0"
+                "psr/event-dispatcher": "^1.0"
             },
             "require-dev": {
                 "larastan/larastan": "^3.0",
@@ -1571,30 +1555,30 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "1bb573b071704ef8aa00a650edc3e94e17f973bc"
+                "reference": "fcec261e4414f2291b95d7bd0ae0391b69410b1d"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
                 "ext-ctype": "*",
                 "ext-curl": "*",
                 "ext-filter": "*",
-                "guzzlehttp/guzzle": "^7.8||^8.0",
+                "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "php-arazzo/arazzo-expression": "@dev",
                 "php-arazzo/arazzo-sources": "@dev",
                 "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
-                "psr/http-factory": "^1.1",
-                "psr/http-message": "^2.0",
+                "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
-                "pestphp/pest-plugin-arch": "^5.0"
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-document": "@dev"
             },
             "type": "library",
             "extra": {
@@ -1636,7 +1620,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "c3c47033468870867aaf2c564d80e258fd58a4a5"
+                "reference": "2c5cda25c94ceb9fd9f362af9c1a9ab59748c10a"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1644,8 +1628,8 @@
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "psr/http-client": "^1.0",
-                "psr/http-factory": "^1.1",
-                "psr/http-message": "^2.0",
+                "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
@@ -1699,7 +1683,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "c8d5dba20c70e3b22515598dba9b4d24275510c3"
+                "reference": "2154c721729568783578dd9ab5d341e5d67da858"
             },
             "require": {
                 "ext-dom": "*",
@@ -1708,8 +1692,8 @@
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-engine": "@dev",
                 "psr/http-client": "^1.0",
-                "psr/http-factory": "^1.1",
-                "psr/http-message": "^2.0",
+                "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0"
             },
             "require-dev": {
@@ -1803,21 +1787,16 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sources",
-                "reference": "79fa81ba9a943004dfc6c2876cab3d4b24ecc9aa"
+                "reference": "4ba744cc81b460ecfbc0df6a7e0f9508076d0ff8"
             },
             "require": {
-                "ext-dom": "*",
-                "ext-libxml": "*",
                 "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
-                "justinrainbow/json-schema": "^6.0",
                 "php": "^8.4",
                 "php-arazzo/arazzo-contracts": "@dev",
                 "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.0||^2.0",
                 "psr/log": "^3.0",
                 "psr/simple-cache": "^3.0",
                 "symfony/yaml": "^7.0"
@@ -1830,7 +1809,8 @@
                 "pestphp/pest-plugin-arch": "^5.0",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0"
+                "phpstan/phpstan-phpunit": "^2.0",
+                "psr/http-message": "^1.0||^2.0"
             },
             "type": "library",
             "autoload": {
@@ -2537,75 +2517,6 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
-        },
-        {
-            "name": "softcreatr/jsonpath",
-            "version": "0.10.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/SoftCreatR/JSONPath.git",
-                "reference": "74f0b330a98135160db947ba7bc65216b64a0c86"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/SoftCreatR/JSONPath/zipball/74f0b330a98135160db947ba7bc65216b64a0c86",
-                "reference": "74f0b330a98135160db947ba7bc65216b64a0c86",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "php": "8.1 - 8.4"
-            },
-            "replace": {
-                "flow/jsonpath": "*"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.58",
-                "phpunit/phpunit": "10 - 12",
-                "squizlabs/php_codesniffer": "^3.10"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Flow\\JSONPath\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Stephen Frank",
-                    "email": "stephen@flowsa.com",
-                    "homepage": "https://prismaticbytes.com",
-                    "role": "Developer"
-                },
-                {
-                    "name": "Sascha Greuel",
-                    "email": "hello@1-2.dev",
-                    "homepage": "https://1-2.dev",
-                    "role": "Developer"
-                }
-            ],
-            "description": "JSONPath implementation for parsing, searching and flattening arrays",
-            "support": {
-                "email": "hello@1-2.dev",
-                "forum": "https://github.com/SoftCreatR/JSONPath/discussions",
-                "issues": "https://github.com/SoftCreatR/JSONPath/issues",
-                "source": "https://github.com/SoftCreatR/JSONPath"
-            },
-            "funding": [
-                {
-                    "url": "https://ecologi.com/softcreatr?r=61212ab3fc69b8eb8a2014f4",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/softcreatr",
-                    "type": "github"
-                }
-            ],
-            "time": "2025-03-22T00:28:17+00:00"
         },
         {
             "name": "symfony/console",
