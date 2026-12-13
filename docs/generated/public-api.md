@@ -1273,6 +1273,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function redirectLimitExceeded(string $url, int $maxRedirects): self`
 - `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
 - `public static function schemeRefused(string $url, string $scheme): self`
+- `public static function unexpectedRedirect(string $url, int $statusCode): self`
 - `public static function unresolvableHost(string $host): self`
 
 #### `InvalidHttpPolicyException` class
@@ -1351,8 +1352,9 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function default(): self`
 
 #### `TransferPolicy` class
-- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $totalTimeout = self::DEFAULT_TOTAL_TIMEOUT)`
+- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $totalTimeout = self::DEFAULT_TOTAL_TIMEOUT, public bool $allowUnsafeClient = self::DEFAULT_ALLOW_UNSAFE_CLIENT)`
 - `public function exceedsResponseCap(int $byteCount): bool`
+- `public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self`
 - `public function withConnectTimeout(float $seconds): self`
 - `public function withMaxResponseBytes(int $maxResponseBytes): self`
 - `public function withTotalTimeout(float $seconds): self`

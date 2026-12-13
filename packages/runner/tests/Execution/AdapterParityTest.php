@@ -19,6 +19,9 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
@@ -74,7 +77,10 @@ function parityFixtures(): array
         }
     });
 
-    $http = HttpProtocol::make($httpClient, new HttpFactory(), $sources, $engine, Expression::make());
+    $http = HttpProtocol::make($httpClient, new HttpFactory(), $sources, $engine)
+        ->withPolicy(HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+        ));
 
     return [$document, $http->executor(strictValidation: false)];
 }

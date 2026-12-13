@@ -25,6 +25,9 @@ use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
@@ -511,7 +514,10 @@ it('executes a workflow end-to-end', function () {
             return ['93.184.216.34'];
         }
     };
-    $openApiExecutor = (new DefaultOpenApiExecutor($httpClient, $requestFactory))->withHostResolver($hostResolver);
+    $httpPolicy = HttpPolicy::default()->withSafety(
+        OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+    );
+    $openApiExecutor = (new DefaultOpenApiExecutor($httpClient, $requestFactory, policy: $httpPolicy))->withHostResolver($hostResolver);
     $httpPlugin = new HttpStepExecutor($openApiExecutor, $operations, $engine, $outputExtractor, $schemaValidator);
     $stepExecutor = new StepExecutor($engine, localExecutors: [$httpPlugin]);
 

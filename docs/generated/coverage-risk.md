@@ -141,7 +141,7 @@ quadrantChart
 | `protocol-http/Exceptions` | 0.33 | 10 | 6 | 100% |
 | `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
-| `protocol-http/Policy` | 0.38 | 10 | 7 | 100% |
+| `protocol-http/Policy` | 0.38 | 23 | 7 | 100% |
 | `protocol-http/Resolver` | 0.77 | 24 | 6 | 100% |
 | `protocol-rpc/Exceptions` | 0.25 | 2 | 4 | 50% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |

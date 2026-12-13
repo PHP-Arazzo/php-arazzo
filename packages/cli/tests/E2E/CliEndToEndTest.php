@@ -7,6 +7,9 @@ use Alama\Arazzo\Cli\Console\Application;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -322,8 +325,12 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             new Response(202, ['Content-Type' => 'application/json'], '{"ok":true}'),
         ]);
         $factory = new HttpFactory();
+        $unsafeHttpPolicy = HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+        );
         $arazzo1 = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client1, $factory))
+            ->withProtocolPolicy($unsafeHttpPolicy)
             ->withSources(Sources::make()->withHttpClient($client1, $factory)->withDocument($openApiSeed));
 
         $app1 = new Application($arazzo1);
@@ -348,6 +355,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
         ]);
         $arazzo2 = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client2, $factory))
+            ->withProtocolPolicy($unsafeHttpPolicy)
             ->withSources(Sources::make()->withHttpClient($client2, $factory)->withDocument($openApiSeed));
 
         $app2 = new Application($arazzo2);
@@ -455,7 +463,11 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
         ]);
         $factory = new HttpFactory();
         $app = new Application(
-            Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, $factory)),
+            Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($client, $factory))
+                ->withProtocolPolicy(HttpPolicy::default()->withSafety(
+                    OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+                )),
         );
         $app->setAutoExit(false);
 
