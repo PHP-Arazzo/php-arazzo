@@ -42,13 +42,13 @@ targets. Regenerated before every commit.
 | `engine:Runtime` | 21 | 2047 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 347 | 4 | 1 | 0.20 |  |
-| `expression:Criteria` | 32 | 2272 | 1 | 10 | 0.91 |  |
-| `expression:Data` | 3 | 112 | 5 | 4 | 0.44 |  |
+| `expression:Criteria` | 36 | 3123 | 1 | 12 | 0.92 |  |
+| `expression:Data` | 3 | 112 | 6 | 4 | 0.40 |  |
 | `expression:Enum` | 2 | 52 | 4 | 0 | 0.00 |  |
 | `expression:Exceptions` | 4 | 159 | 2 | 1 | 0.33 |  |
 | `expression:Interfaces` | 1 | 21 | 3 | 3 | 0.50 |  |
 | `expression:Internal` | 8 | 1053 | 4 | 10 | 0.71 |  |
-| `expression:JsonPath` | 16 | 2194 | 2 | 3 | 0.60 |  |
+| `expression:JsonPath` | 16 | 2194 | 3 | 3 | 0.50 |  |
 | `expression:Plugins` | 20 | 1742 | 0 | 14 | 1.00 |  |
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 3 | 398 | 2 | 5 | 0.71 |  |
@@ -93,7 +93,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 18 | 1118 | 4 | 6 | 0.60 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **1972**
+Total cross-module edges: **1984**
 
 ## Most entangled module pairs
 

@@ -200,7 +200,9 @@ flowchart LR
     expression_Criteria --> contracts_Spec
     expression_Criteria --> contracts_State
     expression_Criteria --> contracts_Support
+    expression_Criteria --> expression_Data
     expression_Criteria --> expression_Internal
+    expression_Criteria --> expression_JsonPath
     expression_Criteria --> expression__
     expression_Data --> contracts_Exceptions
     expression_Data --> contracts_Spec

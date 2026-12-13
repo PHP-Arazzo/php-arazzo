@@ -55,7 +55,7 @@ flowchart LR
         S_engine_Execution["engine:Execution<br/><small>1374 LOC</small>"]:::unknownDomain
         S_engine_Runtime["engine:Runtime<br/><small>2068 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>362 LOC</small>"]:::unknownDomain
-        S_expression_Criteria["expression:Criteria<br/><small>2304 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>3159 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>115 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>54 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>163 LOC</small>"]:::unknownDomain
@@ -107,7 +107,7 @@ flowchart LR
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 8,001 | 0 | 16% |
 | Generic subdomain | 5 | 2,042 | 0 | 4% |
-| Unclassified | 60 | 36,130 | 0 | 73% |
+| Unclassified | 60 | 36,985 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

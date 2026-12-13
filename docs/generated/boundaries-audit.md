@@ -130,7 +130,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `CriterionResultCollection` | `contracts` | 3 | `CriteriaEvaluator` |
 | `expression` | `EmbeddedSegment` | `contracts` | 2 | `Expression` |
 | `expression` | `ErrorCollector` | `contracts` | 15 | `ActionOutputTargetExclusivityRule` |
-| `expression` | `EvaluationContext` | `contracts` | 9 | `BuiltInCriterionEvaluator` |
+| `expression` | `EvaluationContext` | `contracts` | 10 | `BuiltInCriterionEvaluator` |
 | `expression` | `ExpressionReference` | `contracts` | 14 | `ComponentRef` |
 | `expression` | `InterpolationPolicy` | `contracts` | 2 | `Expression` |
 | `expression` | `PluginDiscovery` | `contracts` | 3 | `CriterionEvaluatorRegistry` |
