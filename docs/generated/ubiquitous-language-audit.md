@@ -37,6 +37,7 @@ Evans' first question: does the code speak one language?
 
 - **Fetcher**: `CachedFetcher`, `DefaultFetchers`, `HttpFetcher`, `LocalFetcher` + 2 more (6 types)
 - **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 15 more (19 types)
+- **Retriever**: `DenyingUriRetriever` (1 types)
 
 ### state vs status
 
@@ -52,7 +53,7 @@ Evans' first question: does the code speak one language?
 ### validate vs verify vs check
 
 - **Check**: `FilterTypeChecker` (1 types)
-- **Validator**: `RequestBodyValidator`, `RequestParameterValidator`, `RequestSchemaValidator`, `RequestValidatorInterface` + 9 more (13 types)
+- **Validator**: `InputsSchemaValidator`, `RequestBodyValidator`, `RequestParameterValidator`, `RequestSchemaValidator` + 10 more (14 types)
 
 ### workflow vs process vs flow
 

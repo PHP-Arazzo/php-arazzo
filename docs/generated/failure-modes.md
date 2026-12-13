@@ -39,6 +39,7 @@ Regenerated before every commit.
 | **ExecutionException** | _(never raised in src)_ |
 | **ExecutionTimeoutException** | _(never raised in src)_ |
 | **ExpressionSyntaxException** | _(never raised in src)_ |
+| **ExternalSchemaRefException** | _(never raised in src)_ |
 | **GeneratorApiException** | _(never raised in src)_ |
 | **GotoTargetNotFoundException** | _(never raised in src)_ |
 | **HttpPolicyViolationException** | _(never raised in src)_ |
@@ -122,6 +123,7 @@ Regenerated before every commit.
 | `InvalidHttpPolicyException` | `RunExecutor` |  |
 | `JsonException` | `NativeJsonDecoder` |  |
 | `JsonException` | `AsyncApiStepExecutor` |  |
+| `JsonSchemaException` | `InputsSchemaValidator` |  |
 | `ParseException` | `SymfonyYamlDecoder` |  |
 | `RpcCodecException` | `RpcResponseTransferMapper` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |

@@ -12,9 +12,6 @@ use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\Severity;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
-use JsonSchema\Constraints\Constraint;
-use JsonSchema\SchemaStorage;
-use JsonSchema\Validator as JsonSchemaValidator;
 
 /**
  * @internal stays out of the advertised contract; not part of the public API surface
@@ -27,6 +24,7 @@ final readonly class Validator
     public function __construct(
         private readonly RuleSet $rules,
         private readonly KnownOperations|array|null $resolvedOperations = null,
+        private readonly InputsSchemaValidator $inputsValidator = new InputsSchemaValidator(),
     ) {}
 
     /**
@@ -77,20 +75,16 @@ final readonly class Validator
             ], [], $inputs);
         }
 
-        $schema = is_array($workflow->inputs ?? null) ? $workflow->inputs : null;
+        $schema = $workflow->inputs;
 
         if ($schema === null || $schema === []) {
             return new ValidationResult($document, [], [], $inputs);
         }
 
-        $finalInputs = $inputs;
-        $violations = $this->validateAgainstSchema($inputs, $schema, $finalInputs);
+        $result = $this->inputsValidator->validate($inputs, $schema, $document->components->inputs);
 
-        foreach ($violations as $violation) {
-            $pointer = '/workflows/'.$workflowId.'/inputs'
-                .($violation['property'] !== ''
-                    ? (string) preg_replace('/^\[([^\]]+)\]/', '/$1', $violation['property'])
-                    : '');
+        foreach ($result['violations'] as $violation) {
+            $pointer = '/workflows/'.$workflowId.'/inputs'.$violation['pointer'];
 
             $collector->add(new Error(
                 'preflight.inputs_schema',
@@ -100,54 +94,6 @@ final readonly class Validator
             ));
         }
 
-        return new ValidationResult($document, $collector->errors(), $collector->warnings(), $finalInputs);
-    }
-
-    /**
-     * @param  array<string, mixed>  $inputs
-     * @param  array<string, mixed>  $schema
-     * @param  array<string, mixed>  $populatedInputs
-     * @return list<array{message: string, property: string}>
-     */
-    private function validateAgainstSchema(array $inputs, array $schema, array &$populatedInputs): array
-    {
-        $storage = new SchemaStorage();
-        $schemaObject = json_decode((string) json_encode($schema), false);
-
-        if (!$schemaObject instanceof \stdClass) {
-            return [];
-        }
-
-        $schemaId = 'memory://inputs-schema';
-        $storage->addSchema($schemaId, $schemaObject);
-
-        $validator = new JsonSchemaValidator();
-        $dataObject = json_decode((string) json_encode($inputs ?: new \stdClass()), false);
-
-        $validator->validate(
-            $dataObject,
-            $schemaObject,
-            Constraint::CHECK_MODE_APPLY_DEFAULTS,
-        );
-
-        if ($validator->isValid()) {
-            $populated = json_decode((string) json_encode($dataObject), true);
-            /** @var array<string, mixed> $populated */
-            $populated = is_array($populated) ? $populated : [];
-            $populatedInputs = $populated;
-
-            return [];
-        }
-
-        $out = [];
-        /** @var array{message: string, property?: string} $error */
-        foreach ($validator->getErrors() as $error) {
-            $out[] = [
-                'message' => (string) $error['message'],
-                'property' => is_string($error['property'] ?? null) ? $error['property'] : '',
-            ];
-        }
-
-        return $out;
+        return new ValidationResult($document, $collector->errors(), $collector->warnings(), $result['inputs']);
     }
 }

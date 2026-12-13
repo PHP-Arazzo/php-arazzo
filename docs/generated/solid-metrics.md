@@ -45,7 +45,7 @@ quadrantChart
     document/Parser: [0.333, 0.059]
     document/Plugins: [0.875, 0]
     document/Registries: [0.8, 0]
-    document/Validator: [0.75, 0]
+    document/Validator: [0.778, 0]
     document/_: [0.75, 0]
     engine/Data: [0.75, 0]
     engine/Enum: [0, 0]

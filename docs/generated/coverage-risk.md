@@ -41,7 +41,7 @@ quadrantChart
     document/Parser: [0.333, 1]
     document/Plugins: [0.875, 0.966]
     document/Registries: [0.8, 1]
-    document/Validator: [0.75, 1]
+    document/Validator: [0.778, 1]
     engine/Data: [0.75, 1]
     engine/Enum: [0, 1]
     engine/Exceptions: [0.091, 1]
@@ -119,7 +119,7 @@ quadrantChart
 | `document/Parser` | 0.33 | 68 | 34 | 100% |
 | `document/Plugins` | 0.88 | 56 | 58 | 97% |
 | `document/Registries` | 0.80 | 5 | 1 | 100% |
-| `document/Validator` | 0.75 | 28 | 8 | 100% |
+| `document/Validator` | 0.78 | 28 | 11 | 100% |
 | `engine/Data` | 0.75 | 5 | 2 | 100% |
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
 | `engine/Exceptions` | 0.09 | 15 | 8 | 100% |
