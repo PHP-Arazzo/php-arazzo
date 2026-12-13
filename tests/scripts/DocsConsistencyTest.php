@@ -156,3 +156,73 @@ it('test_windows_bootstrap_hooks_and_fast_first_guidance', function () {
     $claude = (string) file_get_contents($repo.'/CLAUDE.md');
     expect($claude)->toContain('docs/WINDOWS.md');
 });
+
+it('it_keeps_document_and_sources_readme_snippets_executable', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $documentReadme = (string) file_get_contents($repo.'/packages/document/README.md');
+    $sourcesReadme = (string) file_get_contents($repo.'/packages/sources/README.md');
+
+    expect(is_file($repo.'/packages/document/LICENSE.md'))->toBeTrue()
+        ->and(is_file($repo.'/packages/sources/LICENSE.md'))->toBeTrue();
+
+    expect($documentReadme)
+        ->toContain('loadFromYaml(')
+        ->toContain('loadFromJson(')
+        ->toContain('$error->code')
+        ->toContain('maxBytes:')
+        ->toContain('YamlPolicy(')
+        ->not->toContain('->parse(')
+        ->not->toContain('$error->rule')
+        ->not->toContain('maxFileSize:')
+        ->not->toContain('maxYamlAliases:');
+
+    expect($sourcesReadme)
+        ->toContain("\$operations->has('\$sourceDescriptions.api.getUser')")
+        ->toContain("\$operations->get('\$sourceDescriptions.api.getUser')")
+        ->toContain('$op->normalized->path')
+        ->toContain('$op->normalized->method')
+        ->toContain('public function fetch(string $urlOrPath, string $basePath): string')
+        ->not->toContain("has('api', 'getUser')")
+        ->not->toContain("get('api', 'getUser')")
+        ->not->toContain('$op->path')
+        ->not->toContain('$op->method')
+        ->not->toContain('public function fetch(string $url): string');
+
+    $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzo-docs-consistency-'.bin2hex(random_bytes(8));
+    mkdir($tmpDir, 0777, true);
+
+    try {
+        foreach (['document' => $documentReadme, 'sources' => $sourcesReadme] as $pkg => $markdown) {
+            preg_match_all('/```php\r?\n(.*?)\r?\n```/s', $markdown, $matches);
+            expect($matches[1])->not->toBeEmpty("Expected PHP code snippets in packages/{$pkg}/README.md");
+
+            foreach ($matches[1] as $index => $snippet) {
+                $file = $tmpDir.DIRECTORY_SEPARATOR."{$pkg}_{$index}.php";
+                file_put_contents($file, "<?php\n\ndeclare(strict_types=1);\n\n".$snippet."\n");
+
+                $process = proc_open(
+                    [PHP_BINARY, '-l', $file],
+                    [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                    $pipes,
+                );
+                expect($process)->not->toBeFalse();
+                fclose($pipes[0]);
+                $stdout = (string) stream_get_contents($pipes[1]);
+                $stderr = (string) stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+
+                expect(proc_close($process))->toBe(
+                    0,
+                    "PHP lint failed for packages/{$pkg}/README.md snippet #{$index}:\n{$stdout}\n{$stderr}",
+                );
+            }
+        }
+    } finally {
+        foreach (glob($tmpDir.DIRECTORY_SEPARATOR.'*.php') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir($tmpDir);
+    }
+});

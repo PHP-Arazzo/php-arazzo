@@ -42,17 +42,19 @@ $sources = Sources::make()
     ->withHttpClient(new Client(), new HttpFactory());
 
 // 2. Resolve an individual source description
-$sourceDoc = $sources->resolve($sourceDescription, basePath: getcwd());
+$sourceDoc = $sources->resolve($sourceDescription, basePath: getcwd() ?: '');
 // $sourceDoc->content contains the decoded specification array
 
 // 3. Normalize all sources in an Arazzo document into a typed collection
 $operations = $sources->normalizeSources($arazzoDocument);
 // Returns ResolvedOperationCollection
 
-// 4. Check whether an operation exists
-if ($operations->has('api', 'getUser')) {
-    $op = $operations->get('api', 'getUser');
-    echo "Path: {$op->path}, Method: {$op->method}\n";
+// 4. Check whether an operation exists (by operationId or source-qualified reference)
+if ($operations->has('$sourceDescriptions.api.getUser')) {
+    $op = $operations->get('$sourceDescriptions.api.getUser');
+    if ($op !== null) {
+        echo "Path: {$op->normalized->path}, Method: {$op->normalized->method}\n";
+    }
 }
 ```
 
@@ -92,10 +94,16 @@ use Alama\Arazzo\Sources\Sources;
 
 final class S3Fetcher implements SourceFetcherInterface
 {
-    public function fetch(string $url): string
+    public function fetch(string $urlOrPath, string $basePath): string
     {
-        // Fetch document content from s3://...
-        return $s3Client->getObject(...);
+        // Fetch raw document content from $urlOrPath (resolving against $basePath if relative)
+        return $this->fetchFromS3($urlOrPath, $basePath);
+    }
+
+    private function fetchFromS3(string $urlOrPath, string $basePath): string
+    {
+        // Replace with your S3 SDK call
+        return '';
     }
 }
 
