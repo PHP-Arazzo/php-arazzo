@@ -11,6 +11,7 @@ classDiagram
     direction TB
     class E_RuntimeException["RuntimeException"]:::builtin
     class E_LogicException["LogicException"]:::builtin
+    class E_ResourceNotFoundException["ResourceNotFoundException"]:::builtin
     class E_InvalidArgumentException["InvalidArgumentException"]:::builtin
     class E_BaseException["BaseException"]:::builtin
     class E_AmbiguousStepException["AmbiguousStepException<br/><small>runner:Exceptions</small>"]:::domain
@@ -32,6 +33,7 @@ classDiagram
     class E_ExecutionException["ExecutionException<br/><small>engine:Exceptions</small>"]:::domain
     class E_ExecutionTimeoutException["ExecutionTimeoutException<br/><small>runner:Exceptions</small>"]:::domain
     class E_ExpressionSyntaxException["ExpressionSyntaxException<br/><small>contracts:Exceptions</small>"]:::domain
+    class E_ExternalSchemaRefException["ExternalSchemaRefException<br/><small>document:Validator</small>"]:::domain
     class E_GeneratorApiException["GeneratorApiException<br/><small>cli:Exceptions</small>"]:::domain
     class E_GotoTargetNotFoundException["GotoTargetNotFoundException<br/><small>runner:Exceptions</small>"]:::domain
     class E_HttpPolicyViolationException["HttpPolicyViolationException<br/><small>protocol-http:Exceptions</small>"]:::domain
@@ -112,6 +114,7 @@ classDiagram
     E_EngineException <|-- E_ExecutionException
     E_RunnerException <|-- E_ExecutionTimeoutException
     E_ArazzoException <|-- E_ExpressionSyntaxException
+    E_ResourceNotFoundException <|-- E_ExternalSchemaRefException
     E_CliException <|-- E_GeneratorApiException
     E_RunnerException <|-- E_GotoTargetNotFoundException
     E_EngineException <|-- E_HttpPolicyViolationException
@@ -198,6 +201,7 @@ classDiagram
 | `ExecutionException` | `EngineException` | engine:Exceptions |
 | `ExecutionTimeoutException` | `RunnerException` | runner:Exceptions |
 | `ExpressionSyntaxException` | `ArazzoException` | contracts:Exceptions |
+| `ExternalSchemaRefException` | `ResourceNotFoundException` | document:Validator |
 | `GeneratorApiException` | `CliException` | cli:Exceptions |
 | `GotoTargetNotFoundException` | `RunnerException` | runner:Exceptions |
 | `HttpPolicyViolationException` | `EngineException` | protocol-http:Exceptions |

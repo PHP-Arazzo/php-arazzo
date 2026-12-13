@@ -18,7 +18,7 @@ when a boundary consciously moves.
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
 | `GuzzleHttp` | 16 | 0 | **forbidden** ⚠ |
-| `JsonSchema` | 7 | 0 | _unclassified_ ⚠ |
+| `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
 | `Psr` | 125 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
@@ -38,7 +38,7 @@ when a boundary consciously moves.
 | core | `core:_` | `GuzzleHttp` | 2 |
 | document | `document:Parser` | `Symfony` | 2 |
 | document | `document:Plugins` | `JsonSchema` | 3 |
-| document | `document:Validator` | `JsonSchema` | 4 |
+| document | `document:Validator` | `JsonSchema` | 9 |
 | engine | `engine:Execution` | `Psr` | 4 |
 | engine | `engine:Execution` | `cebe` | 4 |
 | engine | `engine:Runtime` | `OpenTelemetry` | 26 |
@@ -74,7 +74,7 @@ when a boundary consciously moves.
 - `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
 - `document:Plugins` imports `JsonSchema\*` (3 refs)
-- `document:Validator` imports `JsonSchema\*` (4 refs)
+- `document:Validator` imports `JsonSchema\*` (9 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
 - `protocol-http:Execution` imports `GuzzleHttp\*` (6 refs)

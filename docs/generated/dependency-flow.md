@@ -83,6 +83,7 @@ document-Registries,contracts-Validation,1
 document-Validator,contracts-Data,2
 document-Validator,contracts-Interfaces,2
 document-Validator,contracts-Spec,6
+document-Validator,contracts-Support,1
 document-Validator,contracts-Validation,10
 document-Validator,document-Plugins,4
 document-Validator,document-Registries,1
