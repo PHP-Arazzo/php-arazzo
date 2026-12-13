@@ -45,7 +45,7 @@
                 },
                 {
                     "document": "pet-coupons",
-                    "result": "expected-fail (prose override)",
+                    "result": "pass",
                     "ok": true
                 }
             ]
@@ -170,12 +170,10 @@
         {
             "name": "pet-coupons",
             "version": "1.0.0",
-            "parseValidate": "expected-fail (prose override)",
+            "parseValidate": "pass",
             "adapter": "queued (sub-workflow)",
             "execute": "succeeded",
-            "notes": [
-                "Sets a Reusable Object value to the integers 1 and 10; Arazzo 1.0.1 §4.6.10.1 types value as a string."
-            ]
+            "notes": []
         }
     ]
 }

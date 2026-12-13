@@ -117,7 +117,7 @@ it('builds and sends an openapi request using the schema to route parameters', f
         clone $openApi->paths->getPath('/users/{userId}')->get,
     );
 
-    $response = $executor->execute($resolved, $payload);
+    $response = $executor->execute($resolved, $payload, timeoutSeconds: 5.0);
 
     expect($response->getStatusCode())->toBe(200);
 });
@@ -187,7 +187,7 @@ it('logs and falls back to the raw value when a parameter cannot be cast to its 
         clone $openApi->paths->getPath('/search')->get,
     );
 
-    expect($executor->execute($resolved, $payload)->getStatusCode())->toBe(200);
+    expect($executor->execute($resolved, $payload, timeoutSeconds: 5.0)->getStatusCode())->toBe(200);
 });
 
 it('compiles an indexed expression into the request path', function () {
@@ -252,7 +252,7 @@ it('compiles an indexed expression into the request path', function () {
         clone $openApi->paths->getPath('/v3/pet/{petId}')->get,
     );
 
-    expect($executor->execute($resolved, $payload)->getStatusCode())->toBe(200);
+    expect($executor->execute($resolved, $payload, timeoutSeconds: 5.0)->getStatusCode())->toBe(200);
 });
 
 it('handles cookies, request body, scalar/form body, schema casting types, and Guzzle per-request timeout', function () {
@@ -335,7 +335,7 @@ it('handles cookies, request body, scalar/form body, schema casting types, and G
     })->andReturn(new Response(200));
 
     $formExecutor = (new DefaultOpenApiExecutor($psr18, new HttpFactory()))->withHostResolver(executorTestHostResolver());
-    $formExecutor->execute($resolved, new OpenApiPayload(body: ['a' => '1'], bodyMediaType: 'application/x-www-form-urlencoded'));
+    $formExecutor->execute($resolved, new OpenApiPayload(body: ['a' => '1'], bodyMediaType: 'application/x-www-form-urlencoded'), timeoutSeconds: 5.0);
 
     expect($capturedFormBody)->toBe('a=1');
 });

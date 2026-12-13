@@ -32,7 +32,11 @@ final class OaiCorpusRunner
 
         // Upstream naming is inconsistent: bnpl ships as
         // 'bnpl-arazzo.yaml' (no dot before arazzo), so match both spellings.
-        foreach (glob(self::DIR.'/1.0.0/*arazzo.yaml') ?: [] as $file) {
+        // Examples live in versioned sub-folders (1.0.0, 1.1.0, ...).
+        foreach (array_merge(
+            glob(self::DIR.'/1.0.0/*arazzo.yaml') ?: [],
+            glob(self::DIR.'/1.1.0/*arazzo.yaml') ?: [],
+        ) as $file) {
             if (str_ends_with($file, '.openapi.yaml')) {
                 continue;
             }

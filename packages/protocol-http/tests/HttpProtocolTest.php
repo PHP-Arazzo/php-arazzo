@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Interfaces\OutputExtractorInterface;
+use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\Credential;
@@ -22,6 +23,7 @@ use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\IdempotencyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -170,18 +172,20 @@ it('propagates HttpPolicy, SourcePolicy (isolated per source), LoggerInterface, 
     );
 
     $petStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.petstore.listPets');
-    $petCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
+    $petCtx = ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(
         SourcePolicy::default()
             ->withServer('https://198.51.100.11')
+            ->withTimeoutSeconds(5.0)
             ->withCredential('api_key', Credential::apiKey('petstore-key'))
             ->withHeader('X-Env', 'staging'),
     );
     $outcome1 = $executor->execute($petStep, $petCtx, $doc, 'exec-1');
 
     $payStep = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.payments.listCharges');
-    $payCtx = (new WorkflowContext('wf'))->withActiveSourcePolicy(
+    $payCtx = ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(
         SourcePolicy::default()
             ->withServer('https://198.51.100.12')
+            ->withTimeoutSeconds(5.0)
             ->withCredential('api_key', Credential::apiKey('payments-key')),
     );
     $outcome2 = $executor->execute($payStep, $payCtx, $doc, 'exec-1');
@@ -257,7 +261,7 @@ it('wires IdempotencyPolicy and OutboundRateLimiter cleanly through HttpProtocol
     );
 
     $step = StepFactory::http('create', null, new StepFlow(), new StepIo(), operationId: 'createOrder');
-    $outcome = $http->executor()->execute($step, new WorkflowContext('wf'), $doc, 'exec-1');
+    $outcome = $http->executor()->execute($step, ((new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1');
 
     expect($outcome->statusCode)->toBe(201)
         ->and($captured)->toHaveCount(1)
@@ -336,13 +340,106 @@ it('applies per-source HttpPolicy overrides for strictValidation and idempotency
     );
 
     $lenientStep = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.lenientApi.createLenient');
-    $lenientOutcome = $executor->execute($lenientStep, new WorkflowContext('wf'), $doc, 'exec-1');
+    $lenientOutcome = $executor->execute($lenientStep, (new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1');
 
     expect($lenientOutcome->statusCode)->toBe(200)
         ->and($captured[0]->hasHeader('X-Lenient-Idemp'))->toBeTrue();
 
     $strictStep = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.strictApi.createStrict');
-    expect(fn () => $executor->execute($strictStep, new WorkflowContext('wf'), $doc, 'exec-1'))
+    expect(fn () => $executor->execute($strictStep, (new WorkflowContext('wf'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0)), $doc, 'exec-1'))
         ->toThrow(SchemaValidationException::class)
         ->and($captured[1]->hasHeader('X-Lenient-Idemp'))->toBeFalse();
+});
+
+it('creates the default Guzzle client with finite connect and total timeouts', function (): void {
+    $protocol = HttpProtocol::make();
+    $property = new ReflectionProperty($protocol, 'httpClient');
+    $property->setAccessible(true);
+    $client = $property->getValue($protocol);
+
+    expect($client->getConfig('connect_timeout'))->toBe(TransferPolicy::DEFAULT_CONNECT_TIMEOUT)
+        ->and($client->getConfig('timeout'))->toBe(TransferPolicy::DEFAULT_TOTAL_TIMEOUT);
+});
+
+it('loads distinct OpenAPI specs for the same source alias across two documents (S2)', function (): void {
+    $specA = [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'A', 'version' => '1.0'],
+        'servers' => [['url' => 'https://a.test']],
+        'paths' => ['/a' => ['get' => ['operationId' => 'listA', 'responses' => ['200' => ['description' => 'ok']]]]],
+    ];
+    $specB = [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'B', 'version' => '1.0'],
+        'servers' => [['url' => 'https://b.test']],
+        'paths' => ['/b' => ['get' => ['operationId' => 'listB', 'responses' => ['200' => ['description' => 'ok']]]]],
+    ];
+
+    $fetcher = new class($specA, $specB) implements SourceFetcherInterface
+    {
+        public int $calls = 0;
+
+        /**
+         * @param  array<string, mixed>  $specA
+         * @param  array<string, mixed>  $specB
+         */
+        public function __construct(private readonly array $specA, private readonly array $specB) {}
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return (string) json_encode(str_contains($urlOrPath, 'a.test') ? $this->specA : $this->specB);
+        }
+    };
+
+    $client = new class() implements ClientInterface
+    {
+        /** @var list<RequestInterface> */
+        public array $requests = [];
+
+        public function sendRequest(RequestInterface $request): ResponseInterface
+        {
+            $this->requests[] = $request;
+
+            return new Response(200, ['Content-Type' => 'application/json'], '{}');
+        }
+    };
+
+    $sources = Sources::make()->withFetcher('https', $fetcher);
+    $executor = HttpProtocol::make($client, new HttpFactory(), $sources)
+        ->withPolicy(HttpPolicy::default()->withStrictValidation(false))
+        ->executor();
+
+    $docA = new ArazzoDocument(
+        arazzo: '1.0.1',
+        info: new Info(title: 'Doc A', summary: null, description: null, version: '1.0'),
+        sourceDescriptions: [new SourceDescription(name: 'api', url: 'https://a.test/openapi.json', type: SourceType::Openapi)],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+    );
+    $docB = new ArazzoDocument(
+        arazzo: '1.0.1',
+        info: new Info(title: 'Doc B', summary: null, description: null, version: '1.0'),
+        sourceDescriptions: [new SourceDescription(name: 'api', url: 'https://b.test/openapi.json', type: SourceType::Openapi)],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+    );
+
+    $context = static fn (): WorkflowContext => (new WorkflowContext('wf'))
+        ->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0));
+
+    $stepA = StepFactory::http('s1', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.api.listA');
+    $stepB = StepFactory::http('s2', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.api.listB');
+
+    $outcomeA = $executor->execute($stepA, $context(), $docA, 'exec-1');
+    $outcomeB = $executor->execute($stepB, $context(), $docB, 'exec-1');
+
+    expect($outcomeA->statusCode)->toBe(200)
+        ->and($outcomeB->statusCode)->toBe(200)
+        ->and((string) $client->requests[0]->getUri())->toBe('https://a.test/a')
+        ->and((string) $client->requests[1]->getUri())->toBe('https://b.test/b')
+        ->and($fetcher->calls)->toBe(2);
 });

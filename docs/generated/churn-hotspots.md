@@ -14,33 +14,33 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "contracts:Spec", "runner:Sync", "runner:Async", "expression:Plugins", "sources:Normalizer", "document:Parser", "expression:Interfaces", "protocol-http:Execution", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [66, 59, 40, 36, 35, 34, 27, 27, 24, 24, 22, 21]
+    bar [66, 59, 40, 37, 35, 34, 27, 27, 24, 24, 23, 22]
 ```
 
-Analyzed 843 total file-touches across 74 modules.
+Analyzed 849 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
 | `cli:Console` | 66 | 8% | 1,474 | 44.8 |
 | `document:Validator` | 59 | 7% | 1,154 | 51.1 |
 | `runner:Execution` | 40 | 5% | 800 | 50 |
-| `contracts:Spec` | 36 | 4% | 3,034 | 11.9 |
+| `contracts:Spec` | 37 | 4% | 3,044 | 12.2 |
 | `runner:Sync` | 35 | 4% | 1,561 | 22.4 |
 | `runner:Async` | 34 | 4% | 1,473 | 23.1 |
 | `expression:Plugins` | 27 | 3% | 1,762 | 15.3 |
 | `sources:Normalizer` | 27 | 3% | 1,344 | 20.1 |
 | `document:Parser` | 24 | 3% | 2,475 | 9.7 |
 | `expression:Interfaces` | 24 | 3% | 22 | 1090.9 |
-| `protocol-http:Execution` | 22 | 3% | 2,798 | 7.9 |
-| `sources:Resolver` | 21 | 2% | 953 | 22 |
+| `protocol-http:Execution` | 23 | 3% | 2,803 | 8.2 |
+| `sources:Resolver` | 22 | 3% | 986 | 22.3 |
 | `contracts:Interfaces` | 20 | 2% | 726 | 27.5 |
 | `document:Plugins` | 20 | 2% | 3,859 | 5.2 |
 | `engine:Execution` | 20 | 2% | 1,374 | 14.6 |
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
+| `protocol-http:Resolver` | 15 | 2% | 627 | 23.9 |
 | `expression:Internal` | 14 | 2% | 998 | 14 |
-| `protocol-http:Resolver` | 14 | 2% | 616 | 22.7 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
@@ -59,10 +59,10 @@ Analyzed 843 total file-touches across 74 modules.
 | `contracts:Dependency` | 7 | 1% | 501 | 14 |
 | `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
+| `protocol-http:Exceptions` | 7 | 1% | 343 | 20.4 |
+| `protocol-http:Policy` | 7 | 1% | 708 | 9.9 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
 | `expression:Ast` | 6 | 1% | 355 | 16.9 |
-| `protocol-http:Exceptions` | 6 | 1% | 327 | 18.3 |
-| `protocol-http:Policy` | 6 | 1% | 685 | 8.8 |
 | `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |

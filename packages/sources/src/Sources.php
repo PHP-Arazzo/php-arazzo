@@ -23,6 +23,7 @@ use Alama\Arazzo\Sources\Normalizer\SourceOperationsNormalizer;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
+use Alama\Arazzo\Sources\Resolver\SourceSeedMap;
 use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 use Psr\Http\Client\ClientInterface;
@@ -92,14 +93,17 @@ final readonly class Sources implements SourcesInterface
         ]);
 
         try {
-            if (isset($this->documents[$source->name])) {
+            $target = UriReferenceResolver::resolve($source->url, $basePath);
+            $seeded = SourceSeedMap::find($this->documents, $source->name, $target);
+
+            if ($seeded instanceof SourceDocument) {
                 $span->setAttribute('arazzo.source.seeded', true);
                 $span->setStatus(true);
 
-                return $this->documents[$source->name];
+                return $seeded;
             }
 
-            $this->assertAllowedScheme($source, $basePath);
+            $this->assertAllowedScheme($source, $basePath, $target);
 
             $document = $this->resolver->resolve($source, $basePath);
             $span->setAttribute('arazzo.source.seeded', false);
@@ -196,15 +200,15 @@ final readonly class Sources implements SourcesInterface
         return new self($resolver, $this->normalizers, $documents, $this->policy, $this->runtime);
     }
 
-    private function assertAllowedScheme(SourceDescription $source, string $basePath = ''): void
+    private function assertAllowedScheme(SourceDescription $source, string $basePath = '', ?string $canonicalTarget = null): void
     {
-        $scheme = $this->extractScheme($source->url, $basePath, $source->scheme());
+        $scheme = $this->extractScheme($source->url, $basePath, $source->scheme(), $canonicalTarget);
         $this->assertAllowedSchemeName($scheme, $source->name);
     }
 
-    private function extractScheme(string $urlOrPath, string $basePath = '', ?string $fallbackScheme = null): string
+    private function extractScheme(string $urlOrPath, string $basePath = '', ?string $fallbackScheme = null, ?string $canonicalTarget = null): string
     {
-        $canonicalTarget = UriReferenceResolver::resolve($urlOrPath, $basePath);
+        $canonicalTarget ??= UriReferenceResolver::resolve($urlOrPath, $basePath);
         if (str_starts_with($canonicalTarget, 'file://')) {
             return 'file';
         }

@@ -19,6 +19,7 @@ use Alama\Arazzo\Protocol\Http\Execution\RequestSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
@@ -52,7 +53,10 @@ final readonly class HttpProtocol
         ?SourceResolverInterface $sources = null,
         ?ExpressionInterface $expression = null,
     ): self {
-        $resolvedClient = $httpClient ?? new Client();
+        $resolvedClient = $httpClient ?? new Client([
+            'connect_timeout' => TransferPolicy::DEFAULT_CONNECT_TIMEOUT,
+            'timeout' => TransferPolicy::DEFAULT_TOTAL_TIMEOUT,
+        ]);
         $resolvedFactory = $requestFactory ?? new HttpFactory();
         $resolvedSources = $sources ?? Sources::make()->withHttpClient($resolvedClient, $resolvedFactory);
         $runtime = new HttpRuntimeContext($expression ?? Expression::make());

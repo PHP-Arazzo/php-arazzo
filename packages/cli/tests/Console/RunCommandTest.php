@@ -55,6 +55,7 @@ function arazzoDoc(string $tmp): void
           - workflowId: pingFlow
             steps:
               - stepId: ping
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
@@ -177,6 +178,7 @@ function inputsDoc(string $workflowId, string $schemaYaml = '', array $steps = [
     $stepsYaml = '';
     foreach ($steps as $stepId => $step) {
         $stepsYaml .= "      - stepId: {$stepId}\n";
+        $stepsYaml .= "        timeout: 5000\n";
         foreach ($step as $key => $value) {
             $quoted = str_starts_with($value, '{') || str_contains($value, '#') || str_contains($value, ':') ? "'".$value."'" : $value;
             $stepsYaml .= "        {$key}: {$quoted}\n";
@@ -469,6 +471,7 @@ it('sends the real request through the injected HTTP client (method, URL, path, 
           - workflowId: updatePet
             steps:
               - stepId: update
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1pets~1{petId}/post"
                 parameters:
                   - name: petId
@@ -529,12 +532,14 @@ it('exposes step outputs to downstream steps and workflow outputs', function ():
               petId: "{$steps.list.outputs.petId}"
             steps:
               - stepId: list
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1pets/get"
                 outputs:
                   petId: "{$response.body#/pets/0/id}"
                 successCriteria:
                   - condition: $statusCode == 200
               - stepId: fetch
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1pets~1{petId}/get"
                 parameters:
                   - name: petId
@@ -577,6 +582,7 @@ it('fails the run and renders the violation when a response breaks its schema', 
           - workflowId: petFlow
             steps:
               - stepId: fetch
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1pets~1{petId}/get"
                 parameters:
                   - name: petId
@@ -616,6 +622,7 @@ it('fails the run when success criteria are not met', function (): void {
           - workflowId: petFlow
             steps:
               - stepId: fetch
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1pets~1{petId}/get"
                 parameters:
                   - name: petId
@@ -764,12 +771,14 @@ function multiWorkflowDoc(string $tmp): void
           - workflowId: flowA
             steps:
               - stepId: sharedStep
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
           - workflowId: flowB
             steps:
               - stepId: sharedStep
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
@@ -791,12 +800,14 @@ function singleStepOutputDoc(string $tmp): void
           - workflowId: authFlow
             steps:
               - stepId: login
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 outputs:
                   token: "$response.body.token"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
               - stepId: getProfile
+                timeout: 5000
                 parameters:
                   - name: Authorization
                     in: header
@@ -822,28 +833,33 @@ function singleStepDoc(string $tmp): void
           - workflowId: checkout
             steps:
               - stepId: login
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
               - stepId: fetch-config
+                timeout: 5000
                 dependsOn:
                   - login
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
               - stepId: create-order
+                timeout: 5000
                 dependsOn:
                   - fetch-config
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
               - stepId: create-shipment
+                timeout: 5000
                 dependsOn:
                   - create-order
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
               - stepId: cleanup
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
@@ -1107,14 +1123,17 @@ it('halts single-step execution when a sub-workflow dependency without successCr
           - workflowId: authChild
             steps:
               - stepId: childLogin
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
                 successCriteria:
                   - condition: "${response.statusCode} == 200"
           - workflowId: mainFlow
             steps:
               - stepId: runAuth
+                timeout: 5000
                 workflowId: authChild
               - stepId: createOrder
+                timeout: 5000
                 dependsOn:
                   - runAuth
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1ping/get"
@@ -1194,6 +1213,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
               - workflowId: publishEvent
                 steps:
                   - stepId: publish
+                    timeout: 5000
                     action: send
                     channelPath: https://broker.test/events
                     successCriteria:
@@ -1235,6 +1255,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
               - workflowId: addSoap
                 steps:
                   - stepId: add
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.calc.Add"
                     parameters:
                       - name: a
@@ -1276,6 +1297,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
               - workflowId: addRpc
                 steps:
                   - stepId: add
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
@@ -1358,6 +1380,7 @@ function createRelativeProjectFixture(): array
                   type: string
             steps:
               - stepId: greet
+                timeout: 5000
                 operationPath: "{$sourceDescriptions.api.url}#/paths/~1greet/get"
                 parameters:
                   - name: username

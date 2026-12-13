@@ -108,7 +108,7 @@ it('refuses a redirect chain exceeding maxRedirects with transport.redirect_limi
         ->withHostResolver(stubHostResolver());
 
     try {
-        $executor->execute(safetyOperation(), new OpenApiPayload());
+        $executor->execute(safetyOperation(), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.redirect_limit');
@@ -123,7 +123,7 @@ it('refuses HTTPS-to-HTTP downgrade redirect unless explicitly allowed (S2)', fu
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
 
     try {
-        $executor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload());
+        $executor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.downgrade_refused');
@@ -141,7 +141,7 @@ it('refuses HTTPS-to-HTTP downgrade redirect unless explicitly allowed (S2)', fu
     );
 
     $allowExecutor = (new DefaultOpenApiExecutor($allowClient, new HttpFactory(), policy: $allowPolicy))->withHostResolver(stubHostResolver());
-    expect($allowExecutor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload())->getStatusCode())->toBe(200);
+    expect($allowExecutor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload(), timeoutSeconds: 5.0)->getStatusCode())->toBe(200);
 });
 
 it('aborts oversized response bodies on Content-Length and during streaming without full buffering (S3)', function (): void {
@@ -162,7 +162,7 @@ it('aborts oversized response bodies on Content-Length and during streaming with
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: $policy))->withHostResolver(stubHostResolver());
 
     try {
-        $executor->execute(safetyOperation(), new OpenApiPayload());
+        $executor->execute(safetyOperation(), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.response_too_large');
@@ -191,7 +191,7 @@ it('aborts oversized response bodies on Content-Length and during streaming with
     $streamExecutor = (new DefaultOpenApiExecutor($streamClient, new HttpFactory(), policy: $policy))->withHostResolver(stubHostResolver());
 
     try {
-        $streamExecutor->execute(safetyOperation(), new OpenApiPayload());
+        $streamExecutor->execute(safetyOperation(), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.response_too_large')
@@ -207,7 +207,7 @@ it('refuses disallowed URI schemes before dispatch (S4)', function (): void {
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
 
     try {
-        $executor->execute(safetyOperation('file:///etc'), new OpenApiPayload());
+        $executor->execute(safetyOperation('file:///etc'), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.scheme_refused');
@@ -227,7 +227,7 @@ it('refuses denied hosts, link-local metadata redirects, and DNS-to-metadata SSR
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: $allowDowngrade))->withHostResolver(stubHostResolver());
 
     try {
-        $executor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload());
+        $executor->execute(safetyOperation('https://api.example.com'), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.denied_host');
@@ -241,7 +241,7 @@ it('refuses denied hosts, link-local metadata redirects, and DNS-to-metadata SSR
         ->withHostResolver(stubHostResolver(['evil.example.com' => ['169.254.169.254']]));
 
     try {
-        $dnsExecutor->execute(safetyOperation('https://evil.example.com'), new OpenApiPayload());
+        $dnsExecutor->execute(safetyOperation('https://evil.example.com'), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.denied_host');
@@ -276,7 +276,7 @@ it('follows RFC 9110 redirects and strips credentials on cross-origin hops', fun
         ->withHeader('Cookie', 'session=secret');
 
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
-    $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy);
+    $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy, timeoutSeconds: 5.0);
 
     expect($response->getStatusCode())->toBe(200)
         ->and($captured)->toHaveCount(2)
@@ -306,11 +306,11 @@ it('applies per-source HttpPolicy overrides resolved from the operation source n
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: $policy))->withHostResolver(stubHostResolver());
 
     // petstore uses default policy (allows http)
-    expect($executor->execute(safetyOperation('http://api.petstore.example', 'petstore'), new OpenApiPayload())->getStatusCode())->toBe(200);
+    expect($executor->execute(safetyOperation('http://api.petstore.example', 'petstore'), new OpenApiPayload(), timeoutSeconds: 5.0)->getStatusCode())->toBe(200);
 
     // payments override refuses http scheme
     try {
-        $executor->execute(safetyOperation('http://api.payments.example', 'payments'), new OpenApiPayload());
+        $executor->execute(safetyOperation('http://api.payments.example', 'payments'), new OpenApiPayload(), timeoutSeconds: 5.0);
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
         expect($e->getErrorCode())->toBe('transport.scheme_refused');
@@ -336,7 +336,7 @@ it('preserves method and rewinds consumed body on 307 redirects, resolves relati
     $sourcePolicy = SourcePolicy::default()->withHeader('Authorization', 'Bearer SAME-ORIGIN');
 
     $executor = (new DefaultOpenApiExecutor($client, new HttpFactory()))->withHostResolver(stubHostResolver());
-    $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy);
+    $response = $executor->execute($op, new OpenApiPayload(body: ['a' => 1]), sourcePolicy: $sourcePolicy, timeoutSeconds: 5.0);
 
     expect($response->getStatusCode())->toBe(200)
         ->and($captured)->toHaveCount(2)

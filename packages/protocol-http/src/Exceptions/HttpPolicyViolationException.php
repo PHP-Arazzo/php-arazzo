@@ -23,6 +23,8 @@ final class HttpPolicyViolationException extends EngineException
 
     public const string CODE_DENIED_HOST = 'transport.denied_host';
 
+    public const string CODE_NON_GUZZLE_TIMEOUT = 'transport.non_guzzle_timeout_unsupported';
+
     public static function redirectLimitExceeded(string $url, int $maxRedirects): self
     {
         return new self(
@@ -65,6 +67,15 @@ final class HttpPolicyViolationException extends EngineException
             "Outbound HTTP target '{$url}' (host '{$host}') was refused by network policy: {$reason}.",
             '/',
             self::CODE_DENIED_HOST,
+        );
+    }
+
+    public static function nonGuzzleCannotEnforceTimeout(string $url): self
+    {
+        return new self(
+            "Outbound HTTP request to '{$url}' cannot enforce a default request timeout because the injected HTTP client is not a Guzzle client.",
+            '/',
+            self::CODE_NON_GUZZLE_TIMEOUT,
         );
     }
 

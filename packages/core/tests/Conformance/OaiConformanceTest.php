@@ -33,9 +33,7 @@ const OAI_UPSTREAM_DEFECTS = [
  * accepts them. Rejection is the intended outcome, so assert it explicitly
  * rather than skipping the example.
  */
-const OAI_PROSE_OVERRIDES = [
-    'pet-coupons' => 'Sets a Reusable Object value to the integers 1 and 10; Arazzo 1.0.1 §4.6.10.1 types value as a string.',
-];
+const OAI_PROSE_OVERRIDES = [];
 
 function oaiHasSubWorkflowSteps(string $path): bool
 {

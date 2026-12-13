@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\PendingCorrelationRegistryInterface;
+use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
@@ -145,12 +146,12 @@ it('executes OpenAPI schema-driven parameter placement, idempotency injection, a
         YAML);
 
     $step = $arazzoDoc->firstWorkflow()->firstStep();
-    $context = new WorkflowContext(
+    $context = (new WorkflowContext(
         definitionId: 'def-shop',
         inputs: ['tenant' => 'acme', 'sku' => 'WIDGET-1', 'qty' => 3],
         workflowId: 'placeOrder',
         executionId: 'exec-shop-1',
-    );
+    ))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0));
 
     // 1. Valid response passes strict validation and injects idempotency key.
     $client = new HttpIntegrationClient([
@@ -205,7 +206,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
                   - { name: Authorization, in: header, value: "Bearer secret-token" }
         YAML);
     $step = $doc->firstWorkflow()->firstStep();
-    $ctx = new WorkflowContext('def-safe', [], [], [], 'pingFlow', 'exec-safe-1');
+    $ctx = (new WorkflowContext('def-safe', [], [], [], 'pingFlow', 'exec-safe-1'))->withActiveSourcePolicy(SourcePolicy::default()->withTimeoutSeconds(5.0));
     $sources = Sources::make()->withDocument(httpIntegrationOpenApiSource());
     $factory = new HttpFactory();
 

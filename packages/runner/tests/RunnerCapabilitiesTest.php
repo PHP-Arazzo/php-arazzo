@@ -44,7 +44,7 @@ function runnerFixtureDocument(): ArazzoDocument
         arazzo: '1.0.0',
         info: new Info('t', null, null, '1'),
         sourceDescriptions: [new SourceDescription('pets', __DIR__.'/fixtures/petstore.yaml', SourceType::Openapi)],
-        workflows: [new Workflow('find', null, null, null, [], [StepFactory::http('list', null, new StepFlow(), new StepIo(), 'listPets')], [], [], [], [])],
+        workflows: [new Workflow('find', null, null, null, [], [StepFactory::http('list', null, new StepFlow(timeout: 5000), new StepIo(), 'listPets')], [], [], [], [])],
         components: new Components([], [], [], []),
         specificationExtensions: [],
     );

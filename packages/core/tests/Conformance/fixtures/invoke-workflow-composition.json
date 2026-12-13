@@ -3,9 +3,16 @@
     "description": "A step's success action invokes another workflow in the same document; the child runs to completion and its outputs are evaluated.",
     "arazzo": {
         "arazzo": "1.0.1",
-        "info": {"title": "Conformance", "version": "1.0.0"},
+        "info": {
+            "title": "Conformance",
+            "version": "1.0.0"
+        },
         "sourceDescriptions": [
-            {"name": "api", "url": "https://conformance.invalid/api.json", "type": "openapi"}
+            {
+                "name": "api",
+                "url": "https://conformance.invalid/api.json",
+                "type": "openapi"
+            }
         ],
         "workflows": [
             {
@@ -13,10 +20,19 @@
                 "steps": [
                     {
                         "stepId": "begin",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1start/post",
-                        "successCriteria": [{"condition": "${response.statusCode} == 201"}],
+                        "successCriteria": [
+                            {
+                                "condition": "${response.statusCode} == 201"
+                            }
+                        ],
                         "onSuccess": [
-                            {"type": "invoke", "workflowId": "child", "name": "run-child"}
+                            {
+                                "type": "invoke",
+                                "workflowId": "child",
+                                "name": "run-child"
+                            }
                         ]
                     }
                 ]
@@ -26,20 +42,36 @@
                 "steps": [
                     {
                         "stepId": "childFetch",
+                        "timeout": 5000,
                         "operationPath": "{$sourceDescriptions.api.url}#/paths/~1status/get",
-                        "successCriteria": [{"condition": "${response.statusCode} == 200"}],
-                        "outputs": {"state": "$response.body#/state"}
+                        "successCriteria": [
+                            {
+                                "condition": "${response.statusCode} == 200"
+                            }
+                        ],
+                        "outputs": {
+                            "state": "$response.body#/state"
+                        }
                     }
                 ],
-                "outputs": {"finalState": "$steps.childFetch.outputs.state"}
+                "outputs": {
+                    "finalState": "$steps.childFetch.outputs.state"
+                }
             }
         ]
     },
     "sources": {
         "api": {
             "openapi": "3.0.3",
-            "info": {"title": "API", "version": "1.0.0"},
-            "servers": [{"url": "https://api.test"}],
+            "info": {
+                "title": "API",
+                "version": "1.0.0"
+            },
+            "servers": [
+                {
+                    "url": "https://api.test"
+                }
+            ],
             "paths": {
                 "/start": {
                     "post": {
@@ -47,7 +79,13 @@
                         "responses": {
                             "201": {
                                 "description": "created",
-                                "content": {"application/json": {"schema": {"type": "object"}}}
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -58,7 +96,18 @@
                         "responses": {
                             "200": {
                                 "description": "ok",
-                                "content": {"application/json": {"schema": {"type": "object", "properties": {"state": {"type": "string"}}}}}
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "object",
+                                            "properties": {
+                                                "state": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -67,20 +116,40 @@
         }
     },
     "responses": [
-        {"status": 201, "body": {"started": true}},
-        {"status": 200, "body": {"state": "ready"}}
+        {
+            "status": 201,
+            "body": {
+                "started": true
+            }
+        },
+        {
+            "status": 200,
+            "body": {
+                "state": "ready"
+            }
+        }
     ],
     "expect": {
         "status": "succeeded",
         "steps": [
-            {"stepId": "begin", "status": "success", "attempts": 1},
-            {"stepId": "childFetch", "status": "success", "attempts": 1}
+            {
+                "stepId": "begin",
+                "status": "success",
+                "attempts": 1
+            },
+            {
+                "stepId": "childFetch",
+                "status": "success",
+                "attempts": 1
+            }
         ],
         "requests": [
             "POST https://api.test/start",
             "GET https://api.test/status"
         ],
-        "outputs": {"finalState": "ready"},
+        "outputs": {
+            "finalState": "ready"
+        },
         "errors": []
     }
 }

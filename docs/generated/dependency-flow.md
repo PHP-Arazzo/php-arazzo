@@ -224,7 +224,7 @@ protocol-http-root,contracts-Interfaces,4
 protocol-http-root,contracts-Observability,1
 protocol-http-root,expression-root,1
 protocol-http-root,protocol-http-Execution,8
-protocol-http-root,protocol-http-Policy,1
+protocol-http-root,protocol-http-Policy,2
 protocol-http-root,protocol-http-Resolver,1
 protocol-http-root,sources-root,2
 protocol-rpc-Exceptions,engine-Exceptions,3
@@ -383,7 +383,7 @@ sources-Normalizer,sources-Resolver,2
 sources-Policy,sources-Exceptions,1
 sources-Resolver,contracts-Interfaces,4
 sources-Resolver,contracts-Observability,4
-sources-Resolver,contracts-Spec,7
+sources-Resolver,contracts-Spec,8
 sources-Resolver,document-Parser,2
 sources-Resolver,sources-Exceptions,9
 sources-Resolver,sources-Policy,2
@@ -395,7 +395,7 @@ sources-root,document-Parser,1
 sources-root,sources-Exceptions,2
 sources-root,sources-Normalizer,2
 sources-root,sources-Policy,2
-sources-root,sources-Resolver,4
+sources-root,sources-Resolver,5
 ```
 
 ## Folded flows

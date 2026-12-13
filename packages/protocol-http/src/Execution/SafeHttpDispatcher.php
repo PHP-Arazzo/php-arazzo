@@ -21,6 +21,9 @@ use Psr\Http\Message\ResponseInterface;
  * RFC 9110 redirect loop enforcement, cross-origin credential stripping,
  * connect timeout forwarding, and bounded response streaming.
  *
+ * Non-Guzzle PSR-18 clients cannot enforce any request timeout, so dispatch
+ * requires an explicit timeoutSeconds for them.
+ *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final readonly class SafeHttpDispatcher
@@ -107,9 +110,7 @@ final readonly class SafeHttpDispatcher
                 'connect_timeout' => $transfer->connectTimeout,
             ];
 
-            if ($timeoutSeconds !== null) {
-                $options['timeout'] = $timeoutSeconds;
-            }
+            $options['timeout'] = $timeoutSeconds ?? $transfer->totalTimeout;
 
             $curlResolve = self::buildCurlResolve($request, $resolvedIps);
             if ($curlResolve !== null) {
@@ -121,6 +122,10 @@ final readonly class SafeHttpDispatcher
                 (string) $request->getUri(),
                 $options,
             );
+        }
+
+        if ($timeoutSeconds === null) {
+            throw HttpPolicyViolationException::nonGuzzleCannotEnforceTimeout((string) $request->getUri());
         }
 
         return $this->httpClient->sendRequest($request);

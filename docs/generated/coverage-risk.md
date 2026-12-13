@@ -109,10 +109,10 @@ quadrantChart
 | `contracts/Dependency` | 0.29 | 7 | 3 | 100% |
 | `contracts/Discovery` | 0.20 | 7 | 3 | 100% |
 | `contracts/Exceptions` | 0.05 | 37 | 12 | 100% |
-| `contracts/Interfaces` | 0.15 | 94 | 23 | 100% |
+| `contracts/Interfaces` | 0.15 | 95 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 15 | 4 | 100% |
-| `contracts/Policy` | 0.00 | 17 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 349 | 61 | 100% |
+| `contracts/Policy` | 0.00 | 18 | 6 | 100% |
+| `contracts/Spec` | 0.04 | 348 | 61 | 100% |
 | `contracts/State` | 0.11 | 110 | 4 | 100% |
 | `contracts/Support` | 0.00 | 19 | 5 | 100% |
 | `contracts/Validation` | 0.10 | 109 | 10 | 100% |
@@ -138,11 +138,11 @@ quadrantChart
 | `expression/Support` | 0.71 | 5 | 3 | 100% |
 | `expression/Xpath` | 0.60 | 3 | 4 | 75% |
 | `protocol-http/Enum` | 0.00 | 3 | 1 | 100% |
-| `protocol-http/Exceptions` | 0.33 | 8 | 6 | 100% |
+| `protocol-http/Exceptions` | 0.33 | 10 | 6 | 100% |
 | `protocol-http/Execution` | 0.82 | 41 | 18 | 100% |
 | `protocol-http/Plugins` | 1.00 | 4 | 1 | 100% |
-| `protocol-http/Policy` | 0.38 | 9 | 7 | 100% |
-| `protocol-http/Resolver` | 0.77 | 23 | 6 | 100% |
+| `protocol-http/Policy` | 0.38 | 10 | 7 | 100% |
+| `protocol-http/Resolver` | 0.77 | 24 | 6 | 100% |
 | `protocol-rpc/Exceptions` | 0.25 | 2 | 4 | 50% |
 | `protocol-rpc/Execution` | 0.91 | 5 | 3 | 100% |
 | `protocol-rpc/Normalizer` | 0.60 | 6 | 8 | 75% |
@@ -171,6 +171,6 @@ quadrantChart
 | `sources/Inspection` | 0.83 | 0 | 1 | 0% |
 | `sources/Normalizer` | 0.78 | 8 | 15 | 53% |
 | `sources/Policy` | 0.20 | 7 | 1 | 100% |
-| `sources/Resolver` | 0.60 | 29 | 15 | 100% |
+| `sources/Resolver` | 0.60 | 29 | 16 | 100% |
 
 **Refactor-now list** (untested churn): `sources/Inspection`, `expression/Internal`

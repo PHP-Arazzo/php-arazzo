@@ -15,7 +15,7 @@ the declaration honest.
 ```mermaid
 flowchart LR
     subgraph S_core["Core domain"]
-        S_contracts_Spec["contracts:Spec<br/><small>3034 LOC</small>"]:::coreDomain
+        S_contracts_Spec["contracts:Spec<br/><small>3044 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
         S_cli_Console["cli:Console<br/><small>1474 LOC</small>"]:::supportingDomain
@@ -23,9 +23,9 @@ flowchart LR
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2475 LOC</small>"]:::supportingDomain
         S_document_Validator["document:Validator<br/><small>1154 LOC</small>"]:::supportingDomain
-        S_protocol_http_Resolver["protocol-http:Resolver<br/><small>616 LOC</small>"]:::supportingDomain
+        S_protocol_http_Resolver["protocol-http:Resolver<br/><small>627 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>136 LOC</small>"]:::supportingDomain
-        S_sources_Resolver["sources:Resolver<br/><small>953 LOC</small>"]:::supportingDomain
+        S_sources_Resolver["sources:Resolver<br/><small>986 LOC</small>"]:::supportingDomain
     end
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
@@ -66,10 +66,10 @@ flowchart LR
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>303 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
-        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>327 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>2798 LOC</small>"]:::unknownDomain
+        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>343 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>2803 LOC</small>"]:::unknownDomain
         S_protocol_http_Plugins["protocol-http:Plugins<br/><small>70 LOC</small>"]:::unknownDomain
-        S_protocol_http_Policy["protocol-http:Policy<br/><small>685 LOC</small>"]:::unknownDomain
+        S_protocol_http_Policy["protocol-http:Policy<br/><small>708 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>187 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>378 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>697 LOC</small>"]:::unknownDomain
@@ -104,10 +104,10 @@ flowchart LR
 
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
-| Core domain | 1 | 3,034 | 0 | 6% |
-| Supporting | 8 | 7,266 | 0 | 15% |
+| Core domain | 1 | 3,044 | 0 | 6% |
+| Supporting | 8 | 7,310 | 0 | 15% |
 | Generic subdomain | 5 | 1,980 | 0 | 4% |
-| Unclassified | 60 | 35,368 | 0 | 74% |
+| Unclassified | 60 | 35,412 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

@@ -244,10 +244,12 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
               - workflowId: parentSaga
                 steps:
                   - stepId: getSeed
+                    timeout: 5000
                     operationId: "\$sourceDescriptions.rest.getSeed"
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                     outputs: { x: "\$response.body#/x", y: "\$response.body#/y" }
                   - stepId: runMathChild
+                    timeout: 5000
                     workflowId: mathChild
                     parameters:
                       - { name: a, value: "\$steps.getSeed.outputs.x" }
@@ -259,6 +261,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
               - workflowId: mathChild
                 steps:
                   - stepId: soapAdd
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters:
                       - { name: a, value: "\$inputs.a" }
@@ -272,6 +275,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
                         selector: "//*[local-name()='result']/text()"
                         type: xpath
                   - stepId: rpcBonus
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
@@ -287,12 +291,14 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
               - workflowId: soapRecovery
                 steps:
                   - stepId: riskySoap
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters: [{ name: a, value: 1 }, { name: b, value: 2 }]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                     onFailure:
                       - { name: recoverHttp, type: goto, stepId: httpFallback }
                   - stepId: httpFallback
+                    timeout: 5000
                     operationId: "\$sourceDescriptions.rest.recordFallback"
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                     outputs: { source: "\$response.body#/source" }
@@ -375,9 +381,11 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
               - workflowId: pipeline
                 steps:
                   - stepId: ping
+                    timeout: 5000
                     operationId: "\$sourceDescriptions.rest.ping"
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                   - stepId: add
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters: [{ name: a, in: body, value: 3 }, { name: b, in: body, value: 5 }]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
@@ -433,6 +441,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
               - workflowId: restartable
                 steps:
                   - stepId: soapInit
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters: [{ name: a, value: 4 }, { name: b, value: 6 }]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
@@ -442,6 +451,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                         selector: "//*[local-name()='result']/text()"
                         type: xpath
                   - stepId: waitWebhook
+                    timeout: 5000
                     action: receive
                     channelPath: https://broker.test/resume
                     correlationId: "\$inputs.corr"
@@ -450,6 +460,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                     outputs:
                       delta: "\$response.body#/delta"
                   - stepId: rpcFinish
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     dependsOn: [waitWebhook]

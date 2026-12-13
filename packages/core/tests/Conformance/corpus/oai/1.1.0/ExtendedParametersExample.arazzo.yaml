@@ -1,0 +1,28 @@
+arazzo: 1.1.0
+info:
+  title: Public Zoo API
+  version: '1.0'
+sourceDescriptions:
+  - name: animals
+    type: openapi
+    url: ./animals.yaml
+workflows:
+  - workflowId: animal-workflow
+    parameters:
+      - in: cookie
+        name: workflowLevelParamOne
+        value: someValue
+      - in: header
+        name: workflowLevelParamTwo
+        value: someValue
+    steps:
+      - stepId: post-step
+        timeout: 5000
+        parameters:
+          - in: cookie
+            name: authentication
+            value: SUPER_SECRET
+        operationId: $sourceDescriptions.animals.postAnimal
+      - stepId: get-step
+        timeout: 5000
+        operationId: $sourceDescriptions.animals.getRandomAnimal

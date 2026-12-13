@@ -175,6 +175,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
               - workflowId: hybridPipeline
                 steps:
                   - stepId: fetchOperands
+                    timeout: 5000
                     operationId: "\$sourceDescriptions.rest.getOperands"
                     successCriteria:
                       - condition: "\$statusCode == 200"
@@ -182,6 +183,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                       a: "\$response.body#/a"
                       b: "\$response.body#/b"
                   - stepId: soapAdd
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters:
                       - name: a
@@ -199,6 +201,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                         selector: "//*[local-name()='result']/text()"
                         type: xpath
                   - stepId: rpcAdd
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
@@ -216,6 +219,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                     outputs:
                       total: "\$response.body#/result"
                   - stepId: publishAudit
+                    timeout: 5000
                     action: send
                     channelPath: https://events.test/audit
                     requestBody:
@@ -293,6 +297,7 @@ it('fails preflight across SOAP, RPC, and unclaimed protocols with zero outbound
               - workflowId: wf
                 steps:
                   - stepId: badSoap
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.NonExistent"
             YAML);
 
@@ -305,6 +310,7 @@ it('fails preflight across SOAP, RPC, and unclaimed protocols with zero outbound
               - workflowId: wf
                 steps:
                   - stepId: badRpc
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Missing"
                     rpcProtocol: twirp
             YAML);
@@ -318,6 +324,7 @@ it('fails preflight across SOAP, RPC, and unclaimed protocols with zero outbound
               - workflowId: wf
                 steps:
                   - stepId: gqlStep
+                    timeout: 5000
                     graphqlOperation:
                       schema: "$sourceDescriptions.gql"
                       operation: "query Ping { ping }"
@@ -391,19 +398,23 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
           - workflowId: repeated
             steps:
               - stepId: soap1
+                timeout: 5000
                 operationName: "$sourceDescriptions.soap.Add"
                 parameters: [{ name: a, value: 1 }, { name: b, value: 2 }]
                 successCriteria: [{ condition: "$statusCode == 200" }]
               - stepId: soap2
+                timeout: 5000
                 operationName: "$sourceDescriptions.soap.Add"
                 parameters: [{ name: a, value: 1 }, { name: b, value: 2 }]
                 successCriteria: [{ condition: "$statusCode == 200" }]
               - stepId: rpc1
+                timeout: 5000
                 rpcMethod: "$sourceDescriptions.rpc.CalculatorService/Add"
                 rpcProtocol: twirp
                 parameters: [{ name: endpoint, value: https://rpc.test/1 }, { name: a, value: 3 }, { name: b, value: 4 }]
                 successCriteria: [{ condition: "$statusCode == 200" }]
               - stepId: rpc2
+                timeout: 5000
                 rpcMethod: "$sourceDescriptions.rpc.CalculatorService/Add"
                 rpcProtocol: twirp
                 parameters: [{ name: endpoint, value: https://rpc.test/2 }, { name: a, value: 4 }, { name: b, value: 5 }]
@@ -461,16 +472,19 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
               - workflowId: durableHybrid
                 steps:
                   - stepId: soapStep
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.Add"
                     parameters: [{ name: a, value: 5 }, { name: b, value: 7 }]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                   - stepId: waitWebhook
+                    timeout: 5000
                     action: receive
                     channelPath: https://broker.test/callbacks
                     correlationId: "\$inputs.corrId"
                     dependsOn: [soapStep]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
                   - stepId: rpcStep
+                    timeout: 5000
                     rpcMethod: "\$sourceDescriptions.rpc.CalculatorService/Add"
                     rpcProtocol: twirp
                     dependsOn: [waitWebhook]
@@ -524,6 +538,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
               - workflowId: badWf
                 steps:
                   - stepId: s1
+                    timeout: 5000
                     operationName: "\$sourceDescriptions.soap.NoSuchOp"
             YAML);
 
@@ -668,6 +683,7 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
               - workflowId: fetchUser
                 steps:
                   - stepId: getUser
+                    timeout: 5000
                     graphqlOperation:
                       schema: "\$sourceDescriptions.gql"
                       operation: "query GetUser { GetUser { name } }"
@@ -688,6 +704,7 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
               - workflowId: badWf
                 steps:
                   - stepId: badStep
+                    timeout: 5000
                     graphqlOperation:
                       schema: "\$sourceDescriptions.gql"
                       operation: "query DeleteEverything { nuke }"
@@ -760,12 +777,14 @@ it('evaluates falsy JSONPath and XPath criteria consistently across HTTP and SOA
                   - workflowId: falsyCheck
                     steps:
                       - stepId: httpZero
+                        timeout: 5000
                         operationId: "\$sourceDescriptions.rest.getOperands"
                         successCriteria:
                           - { context: "\$response.body", condition: "$.errorCount", type: jsonpath }
                           - { context: "\$response.body", condition: "$.retryable", type: jsonpath }
                           - { context: "\$response.body", condition: "$.note", type: jsonpath }
                       - stepId: soapZero
+                        timeout: 5000
                         operationName: "\$sourceDescriptions.soap.Add"
                         parameters: [{ name: a, value: 0 }, { name: b, value: 0 }]
                         successCriteria:

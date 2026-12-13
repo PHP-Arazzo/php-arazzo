@@ -246,7 +246,7 @@ it('preserves seeded documents across withFetcher() while clearing fetched cache
         }
     };
 
-    $seeded = new SourceDocument('seeded', SourceType::Openapi, 'memory://seeded', ['seeded' => true]);
+    $seeded = new SourceDocument('seeded', SourceType::Openapi, 'file:///base/seeded.json', ['seeded' => true]);
     $resolver = (new DefaultSourceResolver(['file' => $firstFetcher]))->withDocument($seeded);
 
     // Fetch a remote/file doc into $cache
@@ -256,7 +256,7 @@ it('preserves seeded documents across withFetcher() while clearing fetched cache
     // Rebinding fetcher must preserve $seeded and clear $cache
     $rebound = $resolver->withFetcher('file', $secondFetcher);
     $fetched2 = $rebound->resolve(new SourceDescription('dynamic', 'api.json', SourceType::Openapi), '/base');
-    $resolvedSeeded = $rebound->resolve(new SourceDescription('seeded', 'ignored.json', SourceType::Openapi), '/base');
+    $resolvedSeeded = $rebound->resolve(new SourceDescription('seeded', 'seeded.json', SourceType::Openapi), '/base');
 
     expect($fetched2->content)->toBe(['source' => 'second'])
         ->and($resolvedSeeded)->toBe($seeded)
@@ -417,4 +417,177 @@ it('builds default fetchers with FetchPolicy timeouts and shared HttpFetcher ins
     $config = $client->getConfig();
     expect($config['connect_timeout'])->toBe(1.5)
         ->and($config['timeout'])->toBe(12.5);
+});
+
+it('does not poison cache across documents sharing source name', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+            $title = $urlOrPath === 'https://a.test/spec.json' ? 'A' : 'B';
+
+            return '{"openapi": "3.0.3", "info": {"title": "'.$title.'", "version": "1.0"}, "paths": {}}';
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['https' => $fetcher]);
+
+    $docA = $resolver->resolve(new SourceDescription('api', 'https://a.test/spec.json', SourceType::Openapi), '');
+    $docB = $resolver->resolve(new SourceDescription('api', 'https://b.test/spec.json', SourceType::Openapi), '');
+
+    expect($docA->content['info']['title'])->toBe('A')
+        ->and($docB->content['info']['title'])->toBe('B')
+        ->and($fetcher->calls)->toBe(2);
+});
+
+it('keys cached documents by resolved target so different bases stay distinct', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi": "3.0.3"}';
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['file' => $fetcher]);
+
+    $first = $resolver->resolve(new SourceDescription('api', 'api.json', SourceType::Openapi), '/base/a');
+    $second = $resolver->resolve(new SourceDescription('api', 'api.json', SourceType::Openapi), '/base/b');
+    $resolver->resolve(new SourceDescription('api', 'api.json', SourceType::Openapi), '/base/a');
+
+    expect($first->canonicalUri)->toBe('file:///base/a/api.json')
+        ->and($second->canonicalUri)->toBe('file:///base/b/api.json')
+        ->and($fetcher->calls)->toBe(2);
+});
+
+it('fetches one document when the same target is declared under two names', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi": "3.0.3"}';
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['https' => $fetcher]);
+
+    $first = $resolver->resolve(new SourceDescription('billing', 'https://a.test/spec.json', SourceType::Openapi), '');
+    $second = $resolver->resolve(new SourceDescription('payments', 'https://a.test/spec.json', SourceType::Openapi), '');
+
+    expect($second)->toBe($first)
+        ->and($fetcher->calls)->toBe(1);
+});
+
+it('does not report a circular reference for same-name sources at different targets', function (): void {
+    $resolverRef = null;
+    $fetcher = new class($resolverRef) implements SourceFetcher
+    {
+        public ?DefaultSourceResolver $resolver = null;
+
+        public function __construct(?DefaultSourceResolver &$ref)
+        {
+            $this->resolver = &$ref;
+        }
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            if ($urlOrPath === 'https://a.test/spec.json') {
+                $this->resolver->resolve(
+                    new SourceDescription('api', 'https://b.test/spec.json', SourceType::Openapi),
+                    $basePath,
+                );
+            }
+
+            return '{"openapi": "3.0.3"}';
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['https' => $fetcher]);
+    $resolverRef = $resolver;
+
+    $result = $resolver->resolve(new SourceDescription('api', 'https://a.test/spec.json', SourceType::Openapi), '');
+
+    expect($result->canonicalUri)->toBe('https://a.test/spec.json');
+});
+
+it('ignores a seeded document whose target disagrees and falls through to fetch', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi": "3.0.3", "info": {"title": "Fetched", "version": "1.0"}, "paths": {}}';
+        }
+    };
+
+    $seeded = new SourceDocument('api', SourceType::Openapi, 'https://a.test/spec.json', [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'Seeded', 'version' => '1.0'],
+        'paths' => [],
+    ]);
+    $resolver = (new DefaultSourceResolver(['https' => $fetcher]))->withDocument($seeded);
+
+    $fetched = $resolver->resolve(new SourceDescription('api', 'https://b.test/spec.json', SourceType::Openapi), '');
+    $matching = $resolver->resolve(new SourceDescription('api', 'https://a.test/spec.json', SourceType::Openapi), '');
+
+    expect($fetched->content['info']['title'])->toBe('Fetched')
+        ->and($matching)->toBe($seeded)
+        ->and($fetcher->calls)->toBe(1);
+});
+
+it('matches a seeded document by its self uri as well as its retrieval uri', function (): void {
+    $seeded = new SourceDocument(
+        name: 'api',
+        type: SourceType::Openapi,
+        canonicalUri: 'https://cache.test/spec.json',
+        content: ['openapi' => '3.0.3'],
+        selfUri: 'https://specs.test/spec.json',
+    );
+    $resolver = (new DefaultSourceResolver([]))->withDocument($seeded);
+
+    $bySelf = $resolver->resolve(new SourceDescription('api', 'https://specs.test/spec.json', SourceType::Openapi), '');
+    $byRetrieval = $resolver->resolve(new SourceDescription('api', 'https://cache.test/spec.json', SourceType::Openapi), '');
+
+    expect($bySelf)->toBe($seeded)
+        ->and($byRetrieval)->toBe($seeded);
+});
+
+it('does not match a seed through its un-resolved relative canonical uri', function (): void {
+    $fetcher = new class() implements SourceFetcher
+    {
+        public int $calls = 0;
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi":"3.0.3","info":{"title":"Fetched","version":"1.0"},"paths":{}}';
+        }
+    };
+
+    $seeded = new SourceDocument('api', SourceType::Openapi, 'api.json', [
+        'openapi' => '3.0.3',
+        'info' => ['title' => 'Seeded', 'version' => '1.0'],
+        'paths' => [],
+    ]);
+    $resolver = (new DefaultSourceResolver(['file' => $fetcher]))->withDocument($seeded);
+
+    $resolved = $resolver->resolve(new SourceDescription('api', 'api.json', SourceType::Openapi), '/base');
+
+    expect($resolved->content['info']['title'])->toBe('Fetched')
+        ->and($fetcher->calls)->toBe(1);
 });

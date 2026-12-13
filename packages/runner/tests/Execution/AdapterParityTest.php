@@ -41,8 +41,8 @@ function parityFixtures(): array
     file_put_contents($openapiFile, $openapiJson);
 
     $workflow = new Workflow('parity_wf', null, null, null, [], [
-        StepFactory::http('p1', null, new StepFlow(), new StepIo(), 'createRide'),
-        StepFactory::http('p2', null, new StepFlow(dependsOn: ['p1']), new StepIo(), 'createRide'),
+        StepFactory::http('p1', null, new StepFlow(timeout: 5000), new StepIo(), 'createRide'),
+        StepFactory::http('p2', null, new StepFlow(dependsOn: ['p1'], timeout: 5000), new StepIo(), 'createRide'),
     ], [], [], [], []);
 
     $document = new ArazzoDocument(

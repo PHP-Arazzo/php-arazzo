@@ -36,6 +36,11 @@ final class InvalidHttpPolicyException extends InvalidArgumentException
         return new self("RedirectPolicy maxRedirects must be zero or greater, got {$value}.");
     }
 
+    public static function totalBelowConnectTimeout(float $totalTimeout, float $connectTimeout): self
+    {
+        return new self("HttpPolicy totalTimeout ({$totalTimeout}) must not be less than connectTimeout ({$connectTimeout}).");
+    }
+
     public static function emptyAllowedSchemes(): self
     {
         return new self('NetworkPolicy allowedSchemes must contain at least one URI scheme.');
