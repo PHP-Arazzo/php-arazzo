@@ -10,8 +10,10 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Contracts\Spec\GraphQlOperation;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -187,6 +189,67 @@ it('covers ExecutionBudgets, ExecutionPolicy, and all SourcePolicyResolver rules
         ->and($resolver->resolveForStep($wsdlStep, $singleDoc, $execPolicy))->toBe($petPolicy)
         ->and($resolver->resolveForStep($unqualifiedStep, $singleDoc, $execPolicy))->toBe($petPolicy)
         ->and($resolver->resolveForStep($subWfStep, $singleDoc, $execPolicy))->toBeNull();
+});
+
+it('resolves $sourceDescriptions.<name>.* policies across all protocol target kinds in multi-source documents without leaking', function (): void {
+    $resolver = new SourcePolicyResolver();
+
+    $multiDoc = new ArazzoDocument(
+        '1.2.0',
+        new Info('Multi', null, null, '1'),
+        [
+            new SourceDescription('rest', 'https://rest.example/openapi.yaml', SourceType::Openapi),
+            new SourceDescription('soap', 'calculator.wsdl', SourceType::Wsdl),
+            new SourceDescription('rpc', 'calculator.proto', SourceType::Protobuf),
+            new SourceDescription('events', 'https://events.example/asyncapi.yaml', SourceType::Asyncapi),
+            new SourceDescription('gql', 'https://gql.example/schema.graphql', SourceType::Graphql),
+        ],
+        [],
+        new Components([], [], [], []),
+        [],
+    );
+
+    $restPolicy = SourcePolicy::default()->withServer('https://rest.override.example');
+    $soapPolicy = SourcePolicy::default()->withServer('https://soap.override.example');
+    $rpcPolicy = SourcePolicy::default()->withServer('https://rpc.override.example/CalculatorService/Add');
+    $eventsPolicy = SourcePolicy::default()->withServer('https://events.override.example');
+    $gqlPolicy = SourcePolicy::default()->withServer('https://gql.override.example/graphql');
+
+    $execPolicy = ExecutionPolicy::default()
+        ->withSourcePolicy('rest', $restPolicy)
+        ->withSourcePolicy('soap', $soapPolicy)
+        ->withSourcePolicy('rpc', $rpcPolicy)
+        ->withSourcePolicy('events', $eventsPolicy)
+        ->withSourcePolicy('gql', $gqlPolicy);
+
+    $restIdStep = StepFactory::http('rest_id', null, new StepFlow(), new StepIo(), operationId: '$sourceDescriptions.rest.getItem');
+    $restPathStep = StepFactory::http('rest_path', null, new StepFlow(), new StepIo(), operationPath: '$sourceDescriptions.rest#/paths/~1items/get');
+    $soapStep = new Step('soap_op', null, StepTarget::wsdl('$sourceDescriptions.soap.Add'), new StepFlow(), new StepIo());
+    $rpcStep = new Step('rpc_op', null, StepTarget::rpc('$sourceDescriptions.rpc.CalculatorService/Add', RpcProtocol::Twirp), new StepFlow(), new StepIo());
+    $asyncStep = new Step('async_op', null, StepTarget::async('send', '$sourceDescriptions.events.channels.orders'), new StepFlow(), new StepIo());
+    $gqlStep = new Step('gql_op', null, StepTarget::graphql(new GraphQlOperation('$sourceDescriptions.gql', 'query { ping }')), new StepFlow(), new StepIo());
+    $unknownRpcStep = new Step('unknown_rpc', null, StepTarget::rpc('$sourceDescriptions.other.CalculatorService/Add', RpcProtocol::Twirp), new StepFlow(), new StepIo());
+
+    expect($resolver->resolveForStep($restIdStep, $multiDoc, $execPolicy))->toBe($restPolicy)
+        ->and($resolver->resolveForStep($restPathStep, $multiDoc, $execPolicy))->toBe($restPolicy)
+        ->and($resolver->resolveForStep($soapStep, $multiDoc, $execPolicy))->toBe($soapPolicy)
+        ->and($resolver->resolveForStep($rpcStep, $multiDoc, $execPolicy))->toBe($rpcPolicy)
+        ->and($resolver->resolveForStep($asyncStep, $multiDoc, $execPolicy))->toBe($eventsPolicy)
+        ->and($resolver->resolveForStep($gqlStep, $multiDoc, $execPolicy))->toBe($gqlPolicy)
+        ->and($resolver->resolveForStep($unknownRpcStep, $multiDoc, $execPolicy))->toBeNull();
+
+    // Even in a single-source document, an explicit $sourceDescriptions.<other> reference must not inherit the single source's policy.
+    $singleDoc = new ArazzoDocument(
+        '1.2.0',
+        new Info('Single', null, null, '1'),
+        [new SourceDescription('rpc', 'calculator.proto', SourceType::Protobuf)],
+        [],
+        new Components([], [], [], []),
+        [],
+    );
+    $singlePolicy = ExecutionPolicy::default()->withSourcePolicy('rpc', $rpcPolicy);
+    expect($resolver->resolveForStep($unknownRpcStep, $singleDoc, $singlePolicy))->toBeNull()
+        ->and($resolver->resolveForStep($rpcStep, $singleDoc, $singlePolicy))->toBe($rpcPolicy);
 });
 
 it('covers Runner::preflight() with workflowId inputs schema validation', function (): void {

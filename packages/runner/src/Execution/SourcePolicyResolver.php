@@ -68,20 +68,34 @@ final class SourcePolicyResolver
             $document->nonArazzoSources(),
         );
 
-        if ($step->target->operationPath !== null && preg_match('/^\$sourceDescriptions\.([^.#\/]+)\./', $step->target->operationPath, $matches) === 1) {
-            return in_array($matches[1], $apiSources, true) ? $matches[1] : null;
-        }
-
-        foreach ([$step->target->operationId, $step->target->operationName, $step->target->rpcMethod, $step->target->channelPath] as $identifier) {
-            if ($identifier === null || !str_contains($identifier, '.')) {
-                continue;
+        foreach ($this->stepIdentifiers($step) as $identifier) {
+            if (preg_match('/^\$sourceDescriptions\.([^.#\/]+)(?:[.#\/]|$)/', $identifier, $matches) === 1) {
+                return in_array($matches[1], $apiSources, true) ? $matches[1] : null;
             }
-            $prefix = substr($identifier, 0, (int) strpos($identifier, '.'));
-            if (in_array($prefix, $apiSources, true)) {
-                return $prefix;
+
+            if (str_contains($identifier, '.')) {
+                $prefix = substr($identifier, 0, (int) strpos($identifier, '.'));
+                if (in_array($prefix, $apiSources, true)) {
+                    return $prefix;
+                }
             }
         }
 
         return count($apiSources) === 1 ? $apiSources[0] : null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function stepIdentifiers(Step $step): array
+    {
+        return array_values(array_filter([
+            $step->target->operationPath,
+            $step->target->operationId,
+            $step->target->operationName,
+            $step->target->rpcMethod,
+            $step->target->channelPath,
+            $step->target->graphqlOperation?->schema,
+        ], static fn (?string $identifier): bool => $identifier !== null));
     }
 }
