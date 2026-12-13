@@ -1274,6 +1274,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
 - `public static function schemeRefused(string $url, string $scheme): self`
 - `public static function unexpectedRedirect(string $url, int $statusCode): self`
+- `public static function unpinnedDispatchRefused(string $url): self`
 - `public static function unresolvableHost(string $host): self`
 
 #### `InvalidHttpPolicyException` class
@@ -1323,6 +1324,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withAllowedSchemes(array $allowedSchemes): self`
 - `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
 - `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
 - `public function withDeniedHosts(array $deniedHosts): self`
 - `public static function default(): self`
 

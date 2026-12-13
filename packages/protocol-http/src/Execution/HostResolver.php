@@ -18,10 +18,10 @@ use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 class HostResolver
 {
     /**
-     * Resolves A/AAAA DNS records and OS hosts entries for a hostname.
-     * Returns an empty list on lookup miss or for IP literals (fail-open
-     * contract: an unresolvable host is not an SSRF vector, so it must not
-     * fail-closed and block legitimate local/test usage).
+     * Resolves A/AAAA DNS records and IPv4/IPv6 OS hosts entries for a hostname.
+     * Returns an empty list on lookup miss or for IP literals (fail-open by
+     * default; enable {@see NetworkPolicy::$blockUnresolvable} for strict
+     * fail-closed enforcement in production).
      *
      * @return list<string>
      */
@@ -51,11 +51,56 @@ class HostResolver
     }
 
     /**
+     * Resolves OS host mappings across both IPv4 (`gethostbynamel`) and
+     * IPv4/IPv6 entries in the local OS hosts file (`/etc/hosts` or Windows
+     * `drivers\etc\hosts`).
+     *
      * @return list<string>|false
      */
     protected function queryOsHosts(string $host): array|false
     {
+        $ips = [];
+        $ipv4 = $this->queryIpv4OsHosts($host);
+
+        if (is_array($ipv4)) {
+            $ips = self::mergeUniqueIps($ips, $ipv4);
+        }
+
+        $hostsFileIps = self::extractHostsFileIps($this->readHostsFile(), $host);
+
+        return self::mergeUniqueIps($ips, $hostsFileIps);
+    }
+
+    /**
+     * @return list<string>|false
+     */
+    protected function queryIpv4OsHosts(string $host): array|false
+    {
         return @gethostbynamel($host);
+    }
+
+    protected function hostsFilePath(): string
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $systemRoot = getenv('SystemRoot');
+            $base = is_string($systemRoot) && $systemRoot !== '' ? $systemRoot : 'C:\\Windows';
+
+            return $base.'\\System32\\drivers\\etc\\hosts';
+        }
+
+        return '/etc/hosts';
+    }
+
+    protected function readHostsFile(): ?string
+    {
+        $path = $this->hostsFilePath();
+        if (!is_readable($path)) {
+            return null;
+        }
+
+        $contents = @file_get_contents($path);
+
+        return is_string($contents) ? $contents : null;
     }
 
     /**
@@ -77,6 +122,75 @@ class HostResolver
         }
 
         return $ips;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function extractHostsFileIps(?string $contents, string $host): array
+    {
+        if ($contents === null || $contents === '') {
+            return [];
+        }
+
+        $target = IpNetworkMatcher::normalizeHost($host);
+        if ($target === '') {
+            return [];
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $contents);
+        if (!is_array($lines)) {
+            return [];
+        }
+
+        $ips = [];
+        foreach ($lines as $line) {
+            $ip = self::extractHostsLineIp($line, $target);
+            if ($ip !== null && !in_array($ip, $ips, true)) {
+                $ips[] = $ip;
+            }
+        }
+
+        return $ips;
+    }
+
+    private static function extractHostsLineIp(string $line, string $target): ?string
+    {
+        $commentPos = strpos($line, '#');
+        if ($commentPos !== false) {
+            $line = substr($line, 0, $commentPos);
+        }
+
+        $trimmed = trim($line);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $tokens = preg_split('/\s+/', $trimmed);
+        if (!is_array($tokens) || count($tokens) < 2) {
+            return null;
+        }
+
+        $ip = self::normalizeHostsIp(array_shift($tokens));
+        if ($ip === null) {
+            return null;
+        }
+
+        foreach ($tokens as $alias) {
+            if (IpNetworkMatcher::normalizeHost($alias) === $target) {
+                return $ip;
+            }
+        }
+
+        return null;
+    }
+
+    private static function normalizeHostsIp(string $rawIp): ?string
+    {
+        $withoutZone = explode('%', $rawIp, 2)[0];
+        $normalized = IpNetworkMatcher::normalizeHost($withoutZone);
+
+        return filter_var($normalized, FILTER_VALIDATE_IP) !== false ? $normalized : null;
     }
 
     /**
