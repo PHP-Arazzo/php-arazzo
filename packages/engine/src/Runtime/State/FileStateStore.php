@@ -6,11 +6,12 @@ namespace Alama\Arazzo\Runtime\State;
 
 use Alama\Arazzo\Engine\Exceptions\StateStoreException;
 use Alama\Arazzo\Runtime\State\Interfaces\StateStoreInterface;
+use JsonException;
 
 /**
  * Filesystem-backed state store for CLI and single-process runs.
  *
- * One JSON document per execution at {dir}/{executionId}.json. TTL is
+ * One JSON document per execution at {dir}/{sha256(executionId)}.json. TTL is
  * accepted for interface parity but intentionally ignored: a resumed CLI
  * run must find its state even days later.
  *
@@ -24,8 +25,12 @@ final class FileStateStore implements StateStoreInterface
     {
         $this->dir = $dir ?? (getcwd() ?: '.').'/storage/executions';
 
-        if (!is_dir($this->dir) && !@mkdir($this->dir, 0777, true) && !is_dir($this->dir)) {
-            throw StateStoreException::directoryCreationFailed($this->dir);
+        if (!is_dir($this->dir)) {
+            if (!@mkdir($this->dir, 0700, true) && !is_dir($this->dir)) {
+                throw StateStoreException::directoryCreationFailed($this->dir);
+            }
+
+            @chmod($this->dir, 0700);
         }
     }
 
@@ -34,11 +39,27 @@ final class FileStateStore implements StateStoreInterface
      */
     public function save(string $executionId, array $state, ?int $ttlSeconds = null): void
     {
-        $json = json_encode($state, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
-        $bytesWritten = file_put_contents($this->path($executionId), $json);
+        try {
+            $json = json_encode($state, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw StateStoreException::persistFailed($executionId, $e);
+        }
 
-        if ($bytesWritten === false) {
-            throw StateStoreException::persistFailed($executionId);
+        $tmpPath = $this->createTempFile($executionId);
+        $renamed = false;
+
+        try {
+            if (@file_put_contents($tmpPath, $json) === false) {
+                throw StateStoreException::persistFailed($executionId);
+            }
+
+            @chmod($tmpPath, 0600);
+            $this->replaceFile($tmpPath, $this->path($executionId), $executionId);
+            $renamed = true;
+        } finally {
+            if (!$renamed && is_file($tmpPath)) {
+                @unlink($tmpPath);
+            }
         }
     }
 
@@ -53,21 +74,20 @@ final class FileStateStore implements StateStoreInterface
             return null;
         }
 
-        $raw = file_get_contents($path);
+        $raw = @file_get_contents($path);
 
         if ($raw === false) {
-            return null;
+            throw StateStoreException::readFailed($executionId);
         }
 
-        $decoded = json_decode($raw, true);
-
-        if (!is_array($decoded)) {
-            return null;
+        try {
+            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw StateStoreException::corruptState($executionId, $e);
         }
 
-        // JSON objects decode to string-keyed maps; skip anything else.
-        if (array_keys($decoded) !== array_filter(array_keys($decoded), 'is_string')) {
-            return null;
+        if (!is_array($decoded) || !$this->hasOnlyStringKeys($decoded)) {
+            throw StateStoreException::corruptState($executionId);
         }
 
         /** @var array<string, mixed> $decoded */
@@ -85,11 +105,65 @@ final class FileStateStore implements StateStoreInterface
 
     public function path(string $executionId): string
     {
-        return $this->dir.'/'.$this->sanitize($executionId).'.json';
+        return $this->dir.'/'.$this->encodeId($executionId).'.json';
     }
 
-    private function sanitize(string $executionId): string
+    private function encodeId(string $executionId): string
     {
-        return preg_replace('/[^a-zA-Z0-9._-]/', '_', $executionId) ?? 'execution';
+        return hash('sha256', $executionId);
+    }
+
+    private function createTempFile(string $executionId): string
+    {
+        if (!is_dir($this->dir)) {
+            throw StateStoreException::persistFailed($executionId);
+        }
+
+        $tmpPath = @tempnam($this->dir, 'arazzo_state_');
+
+        if ($tmpPath === false) {
+            throw StateStoreException::persistFailed($executionId);
+        }
+
+        $expectedDir = realpath($this->dir);
+        $actualDir = realpath(dirname($tmpPath));
+
+        if ($expectedDir === false || $actualDir !== $expectedDir) {
+            @unlink($tmpPath);
+            throw StateStoreException::persistFailed($executionId);
+        }
+
+        return $tmpPath;
+    }
+
+    private function replaceFile(string $tmpPath, string $targetPath, string $executionId): void
+    {
+        if (@rename($tmpPath, $targetPath)) {
+            return;
+        }
+
+        if (PHP_OS_FAMILY === 'Windows' && is_file($targetPath)) {
+            @unlink($targetPath);
+
+            if (@rename($tmpPath, $targetPath)) {
+                return;
+            }
+        }
+
+        throw StateStoreException::persistFailed($executionId);
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $data
+     */
+    private function hasOnlyStringKeys(array $data): bool
+    {
+        foreach (array_keys($data) as $key) {
+            if (!is_string($key)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
