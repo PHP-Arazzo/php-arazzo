@@ -96,7 +96,7 @@ final class HttpStepExecutor implements OperationExecutorPluginInterface
             ),
             $step,
             $context,
-            $sourceName,
+            $resolved,
             $this->injector,
         );
 

@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Execution;
 
+use Alama\Arazzo\Contracts\Observability\SpanInterface;
+use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
+use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
+use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
 use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationHandle;
@@ -25,8 +31,13 @@ use GuzzleHttp\Psr7\Response;
 use Mockery;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
+use Stringable;
+use Throwable;
 
 function executorTestHostResolver(): HostResolver
 {
@@ -351,4 +362,185 @@ it('handles cookies, request body, scalar/form body, schema casting types, and G
     $formExecutor->execute($resolved, new OpenApiPayload(body: ['a' => '1'], bodyMediaType: 'application/x-www-form-urlencoded'), timeoutSeconds: 5.0);
 
     expect($capturedFormBody)->toBe('a=1');
+});
+
+test('it_redacts_query_credentials_from_logs_and_traces', function (): void {
+    $openapiJson = <<<'JSON'
+    {
+      "openapi": "3.0.3",
+      "info": { "title": "Query Auth API", "version": "1.0" },
+      "servers": [{ "url": "https://api.example.com/v1" }],
+      "components": {
+        "securitySchemes": {
+          "query_key": { "type": "apiKey", "in": "query", "name": "api_key" },
+          "custom_sig": { "type": "apiKey", "in": "query", "name": "auth_sig" }
+        }
+      },
+      "paths": {
+        "/items": {
+          "get": {
+            "operationId": "listItems",
+            "security": [{ "query_key": [], "custom_sig": [] }],
+            "parameters": [
+              { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+            ]
+          }
+        }
+      }
+    }
+    JSON;
+
+    $openApi = Reader::readFromJson($openapiJson);
+    $source = new SourceDescription('catalog', 'catalog.json', SourceType::Openapi);
+    $normalized = new NormalizedOpenApiOperation(
+        path: '/items',
+        method: 'get',
+        resolvedServerUrl: 'https://api.example.com/v1',
+        queryParameters: [
+            'limit' => ['name' => 'limit', 'in' => 'query', 'schema' => ['type' => 'integer']],
+        ],
+    );
+    $resolved = new OpenApiOperationHandle(
+        new ResolvedOperation(source: $source, normalized: $normalized),
+        $openApi,
+        clone $openApi->paths->getPath('/items')->get,
+    );
+
+    $sourcePolicy = SourcePolicy::default()
+        ->withCredential('query_key', Credential::apiKey('top-secret'))
+        ->withCredential('custom_sig', Credential::apiKey('sig-secret-99'));
+
+    $logs = [];
+    $logger = new class($logs) extends AbstractLogger
+    {
+        /** @param list<array{level: mixed, message: string, context: array<mixed, mixed>}> $logs */
+        public function __construct(public array &$logs) {}
+
+        public function log($level, string|Stringable $message, array $context = []): void
+        {
+            $this->logs[] = ['level' => $level, 'message' => (string) $message, 'context' => $context];
+        }
+    };
+
+    $spans = [];
+    $tracer = new class($spans) implements TracerInterface
+    {
+        /** @param list<array<string, mixed>> $spans */
+        public function __construct(public array &$spans) {}
+
+        public function startSpan(string $name, array $attributes = []): SpanInterface
+        {
+            $idx = count($this->spans);
+            $this->spans[$idx] = [
+                'name' => $name,
+                'attributes' => $attributes,
+                'events' => [],
+                'statusDescription' => null,
+            ];
+            $ref = &$this->spans[$idx];
+
+            return new class($ref) implements SpanInterface
+            {
+                /** @param array<string, mixed> $slot */
+                public function __construct(private array &$slot) {}
+
+                public function setAttribute(string $key, bool|float|int|string $value): void
+                {
+                    $this->slot['attributes'][$key] = $value;
+                }
+
+                public function addEvent(string $name, array $attributes = []): void
+                {
+                    $this->slot['events'][] = ['name' => $name, 'attributes' => $attributes];
+                }
+
+                public function recordException(Throwable $exception): void {}
+
+                public function setStatus(bool $ok, ?string $description = null): void
+                {
+                    $this->slot['statusDescription'] = $description;
+                }
+
+                public function end(): void {}
+            };
+        }
+
+        public function injectContext(array &$carrier): void {}
+
+        public function extractContext(array $carrier): ?array
+        {
+            return null;
+        }
+    };
+
+    // 1. Success path: wire request carries real query secrets; logs and OTel url.full redact them.
+    $wireUrls = [];
+    $client = Mockery::mock(ClientInterface::class);
+    $client->shouldReceive('sendRequest')->once()->andReturnUsing(function (RequestInterface $request) use (&$wireUrls): Response {
+        $wireUrls[] = (string) $request->getUri();
+
+        return new Response(200, ['Content-Type' => 'application/json'], '{"ok":true}');
+    });
+
+    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), $logger, $tracer, executorUnsafeClientPolicy()))
+        ->withHostResolver(executorTestHostResolver());
+
+    $response = $executor->execute($resolved, new OpenApiPayload(query: ['limit' => 10]), timeoutSeconds: 5.0, sourcePolicy: $sourcePolicy);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($wireUrls[0])->toBe('https://api.example.com/v1/items?limit=10&api_key=top-secret&auth_sig=sig-secret-99');
+
+    $serializedLogs = json_encode($logs, JSON_THROW_ON_ERROR);
+    $serializedSpans = json_encode($spans, JSON_THROW_ON_ERROR);
+
+    expect($spans[0]['attributes']['url.full'])->toBe('https://api.example.com/v1/items?limit=10&api_key=REDACTED&auth_sig=REDACTED')
+        ->and($logs[0]['context']['url'])->toBe('https://api.example.com/v1/items?limit=10&api_key=REDACTED&auth_sig=REDACTED')
+        ->and($serializedLogs)->not->toContain('top-secret')
+        ->and($serializedLogs)->not->toContain('sig-secret-99')
+        ->and($serializedSpans)->not->toContain('top-secret')
+        ->and($serializedSpans)->not->toContain('sig-secret-99');
+
+    // 2. Transport failure path: error logs and span status/attributes also redact query secrets.
+    $logs = [];
+    $spans = [];
+    $failingClient = Mockery::mock(ClientInterface::class);
+    $failingClient->shouldReceive('sendRequest')->once()->andReturnUsing(function (RequestInterface $request): never {
+        throw new RuntimeException('Failed connecting to '.(string) $request->getUri());
+    });
+
+    $failingExecutor = (new DefaultOpenApiExecutor($failingClient, new HttpFactory(), $logger, $tracer, executorUnsafeClientPolicy()))
+        ->withHostResolver(executorTestHostResolver());
+
+    expect(fn () => $failingExecutor->execute($resolved, new OpenApiPayload(query: ['limit' => 10]), timeoutSeconds: 5.0, sourcePolicy: $sourcePolicy))
+        ->toThrow(RuntimeException::class);
+
+    $failLogs = json_encode($logs, JSON_THROW_ON_ERROR);
+    $failSpans = json_encode($spans, JSON_THROW_ON_ERROR);
+
+    expect($failLogs)->not->toContain('top-secret')
+        ->and($failLogs)->not->toContain('sig-secret-99')
+        ->and($failSpans)->not->toContain('top-secret')
+        ->and($failSpans)->not->toContain('sig-secret-99');
+
+    // 3. Policy violation failure path: HttpPolicyViolationException warning/event logs redact query secrets.
+    $logs = [];
+    $spans = [];
+    $deniedPolicy = HttpPolicy::default()->withSafety(
+        OutboundSafetyPolicy::default()
+            ->withNetwork(NetworkPolicy::default()->withDeniedHosts(['api.example.com']))
+            ->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+    );
+    $deniedExecutor = (new DefaultOpenApiExecutor(Mockery::mock(ClientInterface::class), new HttpFactory(), $logger, $tracer, $deniedPolicy))
+        ->withHostResolver(executorTestHostResolver());
+
+    expect(fn () => $deniedExecutor->execute($resolved, new OpenApiPayload(query: ['limit' => 10]), timeoutSeconds: 5.0, sourcePolicy: $sourcePolicy))
+        ->toThrow(HttpPolicyViolationException::class);
+
+    $deniedLogs = json_encode($logs, JSON_THROW_ON_ERROR);
+    $deniedSpans = json_encode($spans, JSON_THROW_ON_ERROR);
+
+    expect($deniedLogs)->not->toContain('top-secret')
+        ->and($deniedLogs)->not->toContain('sig-secret-99')
+        ->and($deniedSpans)->not->toContain('top-secret')
+        ->and($deniedSpans)->not->toContain('sig-secret-99');
 });
