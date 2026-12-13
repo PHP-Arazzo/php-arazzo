@@ -21,6 +21,12 @@ use Alama\Arazzo\Document\Parser\Exceptions\ParserException;
  */
 final class ValueParser extends FieldParser
 {
+    /** @var list<string> */
+    private const SELECTOR_KEYS = ['context', 'selector', 'type', 'version', 'namespaces'];
+
+    /** @var list<string> */
+    private const TYPE_OBJ_KEYS = ['type', 'version'];
+
     public function parseParameter(mixed $node, ParseContext $ctx): Parameter|Reusable
     {
         $obj = $this->requireObjectMap($node, $ctx);
@@ -63,14 +69,11 @@ final class ValueParser extends FieldParser
         }
 
         if (is_array($value)) {
-            if (array_key_exists('selector', $value) && array_key_exists('type', $value)) {
-                return $this->parseSelector($value, $ctx);
-            }
-
-            return $this->parseValueMapping($value, $ctx, $forceExpression);
+            return $this->tryParseSelector($value, $ctx)
+                ?? $this->parseValueMapping($value, $ctx, $forceExpression);
         }
 
-        if ($this->isScalarValue($value)) {
+        if (is_scalar($value) || $value === null) {
             return $value;
         }
 
@@ -125,9 +128,7 @@ final class ValueParser extends FieldParser
         $type = null;
         $version = null;
 
-        if (array_key_exists('type', $obj) && $obj['type'] !== null) {
-            $rawType = $obj['type'];
-
+        if (($rawType = $obj['type'] ?? null) !== null) {
             if (is_array($rawType)) {
                 $typeCtx = $ctx->push('type');
                 $typeNode = $this->requireObjectMap($rawType, $typeCtx);
@@ -167,7 +168,10 @@ final class ValueParser extends FieldParser
         $obj = $this->requireObjectMap($node, $ctx);
         $out = [];
         foreach ($obj as $k => $v) {
-            $out[$k] = $this->parseValueOrSelector($v, $ctx->push((string) $k), true);
+            $itemCtx = $ctx->push((string) $k);
+            $out[$k] = is_array($v)
+                ? $this->parseSelector($v, $itemCtx)
+                : $this->parseValueOrSelector($v, $itemCtx, true);
         }
 
         return $out;
@@ -180,8 +184,8 @@ final class ValueParser extends FieldParser
     public function parseInvokeParameters(array $d, ParseContext $ctx): array
     {
         $parameters = [];
-        if (array_key_exists('parameters', $d) && $d['parameters'] !== null) {
-            $paramsMap = $this->requireObjectMap($d['parameters'], $ctx->push('parameters'));
+        if (($rawParams = $d['parameters'] ?? null) !== null) {
+            $paramsMap = $this->requireObjectMap($rawParams, $ctx->push('parameters'));
             foreach ($paramsMap as $k => $v) {
                 $parameters[(string) $k] = $this->parseValueOrSelector($v, $ctx->push('parameters')->push((string) $k), true);
             }
@@ -196,7 +200,8 @@ final class ValueParser extends FieldParser
      */
     public function parseActionParameters(array $obj, ParseContext $ctx): array
     {
-        if (!isset($obj['parameters']) || !is_array($obj['parameters'])) {
+        $rawParams = $obj['parameters'] ?? null;
+        if (!is_array($rawParams)) {
             return [];
         }
 
@@ -205,7 +210,7 @@ final class ValueParser extends FieldParser
         }
 
         $params = [];
-        foreach (array_values($obj['parameters']) as $i => $item) {
+        foreach (array_values($rawParams) as $i => $item) {
             $params[] = $this->parseParameter($item, $ctx->push('parameters')->push((string) $i));
         }
 
@@ -218,12 +223,8 @@ final class ValueParser extends FieldParser
      */
     public function parseCriteriaList(array $obj, ParseContext $ctx): array
     {
-        $list = $this->optionalList($obj, 'criteria', $ctx);
-        if ($list === null) {
-            return [];
-        }
         $out = [];
-        foreach ($list as $i => $item) {
+        foreach ($this->optionalList($obj, 'criteria', $ctx) ?? [] as $i => $item) {
             $out[] = $this->parseSuccessCriterion($item, $ctx->push('criteria')->push($i));
         }
 
@@ -256,11 +257,23 @@ final class ValueParser extends FieldParser
         return $parsed;
     }
 
-    /**
-     * @phpstan-assert-if-true scalar|null $value
-     */
-    private function isScalarValue(mixed $value): bool
+    /** @param array<array-key,mixed> $value */
+    private function tryParseSelector(array $value, ParseContext $ctx): ?Selector
     {
-        return is_bool($value) || is_int($value) || is_float($value) || $value === null;
+        if (!isset($value['selector'], $value['type'])) {
+            return null;
+        }
+
+        $extraKeys = array_diff(array_keys($value), self::SELECTOR_KEYS);
+        $extraTypeKeys = is_array($value['type']) ? array_diff(array_keys($value['type']), self::TYPE_OBJ_KEYS) : [];
+        if ($extraKeys !== [] || $extraTypeKeys !== []) {
+            return null;
+        }
+
+        try {
+            return $this->parseSelector($value, $ctx);
+        } catch (ParserException) {
+            return null;
+        }
     }
 }

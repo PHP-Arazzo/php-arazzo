@@ -21,7 +21,16 @@ use Alama\Arazzo\Contracts\Validation\SymbolTable;
 final class StepParameterInValidRule implements ValidationRuleInterface
 {
     /** @var list<ParameterIn> */
-    private const SPEC_IN = [ParameterIn::Path, ParameterIn::Query, ParameterIn::Header, ParameterIn::Cookie];
+    private const SPEC_V1_0_IN = [ParameterIn::Path, ParameterIn::Query, ParameterIn::Header, ParameterIn::Cookie];
+
+    /** @var list<ParameterIn> */
+    private const SPEC_V1_1_IN = [
+        ParameterIn::Path,
+        ParameterIn::Query,
+        ParameterIn::Header,
+        ParameterIn::Cookie,
+        ParameterIn::Querystring,
+    ];
 
     /** @var list<ParameterIn> */
     private const V1_0_IN = [ParameterIn::Path, ParameterIn::Query, ParameterIn::Header, ParameterIn::Cookie];
@@ -70,14 +79,7 @@ final class StepParameterInValidRule implements ValidationRuleInterface
         }
 
         if ($isConformance) {
-            if (!in_array($p->in, self::SPEC_IN, true)) {
-                $raw = $p->rawIn ?? $p->in->value;
-                $errors->error(
-                    $this->code(),
-                    "Parameter 'in' value '{$raw}' is a non-spec extension and not allowed in strict conformance mode.",
-                    $path,
-                );
-            }
+            $this->checkConformance($p, $p->in, $doc, $errors, $path);
 
             return;
         }
@@ -90,6 +92,23 @@ final class StepParameterInValidRule implements ValidationRuleInterface
         $message = $p->in === ParameterIn::Querystring
             ? "Parameter 'in' value 'querystring' requires Arazzo 1.1.0."
             : "Parameter 'in' value '{$p->in->value}' is not allowed in Arazzo {$doc->arazzo}.";
+
+        $errors->error($this->code(), $message, $path);
+    }
+
+    private function checkConformance(Parameter $p, ParameterIn $in, ArazzoDocument $doc, ErrorCollector $errors, string $path): void
+    {
+        $raw = $p->rawIn ?? $in->value;
+        $isExtension = str_starts_with($raw, 'x-');
+        $allowed = $doc->specVersion === SpecVersion::V1_0 ? self::SPEC_V1_0_IN : self::SPEC_V1_1_IN;
+
+        if (!$isExtension && in_array($in, $allowed, true)) {
+            return;
+        }
+
+        $message = !$isExtension && $in === ParameterIn::Querystring
+            ? "Parameter 'in' value 'querystring' requires Arazzo 1.1.0."
+            : "Parameter 'in' value '{$raw}' is a non-spec extension and not allowed in strict conformance mode.";
 
         $errors->error($this->code(), $message, $path);
     }

@@ -30,8 +30,8 @@ targets. Regenerated before every commit.
 | `contracts:Support` | 5 | 177 | 12 | 0 | 0.00 |  |
 | `contracts:Validation` | 10 | 525 | 17 | 2 | 0.11 |  |
 | `(core root)` | 3 | 328 | 1 | 8 | 0.89 |  |
-| `document:Parser` | 34 | 2837 | 4 | 2 | 0.33 |  |
-| `document:Plugins` | 58 | 3801 | 1 | 7 | 0.88 |  |
+| `document:Parser` | 34 | 2878 | 4 | 2 | 0.33 |  |
+| `document:Plugins` | 58 | 3820 | 1 | 7 | 0.88 |  |
 | `document:Registries` | 1 | 96 | 1 | 4 | 0.80 |  |
 | `document:Validator` | 11 | 1245 | 2 | 7 | 0.78 |  |
 | `(document root)` | 3 | 154 | 2 | 6 | 0.75 |  |

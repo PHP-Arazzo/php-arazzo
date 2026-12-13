@@ -153,3 +153,71 @@ it('rejects beyond-spec in values on 1.1 docs when conformance mode is enabled',
         ->and($errs[0]->message)->toContain('non-spec extension')
         ->and($errs[1]->code)->toBe('step.parameter_in_valid');
 });
+
+it('allows querystring in arazzo 1.1 strict conformance', function () {
+    $doc11 = docWithParams([
+        new Parameter('p', ParameterIn::Path, '1', null, 'path'),
+        new Parameter('q', ParameterIn::Query, '2', null, 'query'),
+        new Parameter('h', ParameterIn::Header, '3', null, 'header'),
+        new Parameter('c', ParameterIn::Cookie, '4', null, 'cookie'),
+        new Parameter('qs', ParameterIn::Querystring, 'a=1&b=2', null, 'querystring'),
+    ], SpecVersion::V1_1);
+
+    $errors11 = new ErrorCollector();
+    (new StepParameterInValidRule(conformance: true))->check(
+        $doc11,
+        SymbolTable::build($doc11),
+        $errors11,
+    );
+    expect($errors11->errors())->toBe([]);
+
+    // Also passes when conformance is enabled via SymbolTable
+    $errorsViaSymbols = new ErrorCollector();
+    (new StepParameterInValidRule())->check(
+        $doc11,
+        SymbolTable::build($doc11, conformance: true),
+        $errorsViaSymbols,
+    );
+    expect($errorsViaSymbols->errors())->toBe([]);
+
+    // Arazzo 1.0 strict conformance allows only path, query, header, cookie and rejects querystring
+    $doc10Valid = docWithParams([
+        new Parameter('p', ParameterIn::Path, '1', null, 'path'),
+        new Parameter('q', ParameterIn::Query, '2', null, 'query'),
+        new Parameter('h', ParameterIn::Header, '3', null, 'header'),
+        new Parameter('c', ParameterIn::Cookie, '4', null, 'cookie'),
+    ], SpecVersion::V1_0);
+    $errors10Valid = new ErrorCollector();
+    (new StepParameterInValidRule(conformance: true))->check(
+        $doc10Valid,
+        SymbolTable::build($doc10Valid),
+        $errors10Valid,
+    );
+    expect($errors10Valid->errors())->toBe([]);
+
+    $doc10Qs = docWithParams([
+        new Parameter('qs', ParameterIn::Querystring, 'a=1', null, 'querystring'),
+    ], SpecVersion::V1_0);
+    $errors10Qs = new ErrorCollector();
+    (new StepParameterInValidRule(conformance: true))->check(
+        $doc10Qs,
+        SymbolTable::build($doc10Qs),
+        $errors10Qs,
+    );
+    expect($errors10Qs->errors())->toHaveCount(1)
+        ->and($errors10Qs->errors()[0]->code)->toBe('step.parameter_in_valid');
+
+    // Non-spec x-querystring spelling is still rejected in 1.1 strict conformance
+    $doc11XQs = docWithParams([
+        new Parameter('qs', ParameterIn::Querystring, 'a=1', null, 'x-querystring'),
+    ], SpecVersion::V1_1);
+    $errors11XQs = new ErrorCollector();
+    (new StepParameterInValidRule(conformance: true))->check(
+        $doc11XQs,
+        SymbolTable::build($doc11XQs),
+        $errors11XQs,
+    );
+    expect($errors11XQs->errors())->toHaveCount(1)
+        ->and($errors11XQs->errors()[0]->code)->toBe('step.parameter_in_valid')
+        ->and($errors11XQs->errors()[0]->message)->toContain('non-spec extension');
+});

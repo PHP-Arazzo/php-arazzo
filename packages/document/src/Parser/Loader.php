@@ -10,6 +10,7 @@ use Alama\Arazzo\Document\Parser\Decoders\NativeJsonDecoder;
 use Alama\Arazzo\Document\Parser\Decoders\SymfonyYamlDecoder;
 use Alama\Arazzo\Document\Parser\Exceptions\DecodeException;
 use Alama\Arazzo\Document\Parser\Exceptions\LoaderException;
+use Alama\Arazzo\Document\Parser\Exceptions\MaxBytesExceededException;
 use Alama\Arazzo\Document\Parser\Interfaces\DecoderInterface;
 
 /**
@@ -19,9 +20,12 @@ final class Loader
 {
     private readonly DecoderRegistry $decoders;
 
-    private function __construct(DecoderRegistry $decoders)
+    private readonly DecodePolicy $policy;
+
+    private function __construct(DecoderRegistry $decoders, ?DecodePolicy $policy = null)
     {
         $this->decoders = $decoders;
+        $this->policy = $policy ?? DecodePolicy::default();
     }
 
     /**
@@ -36,6 +40,7 @@ final class Loader
                 Format::Yaml->value => new SymfonyYamlDecoder($policy),
                 Format::Json->value => new NativeJsonDecoder($policy),
             ]),
+            $policy,
         );
     }
 
@@ -53,9 +58,9 @@ final class Loader
      *
      * @param  array<string, DecoderInterface>  $decoders  Keys are format values (e.g. 'yaml', 'json')
      */
-    public static function withDecoders(array $decoders): self
+    public static function withDecoders(array $decoders, ?DecodePolicy $policy = null): self
     {
-        return new self(DecoderRegistry::fromArray($decoders));
+        return new self(DecoderRegistry::fromArray($decoders), $policy);
     }
 
     public function load(string $path): RawDocument
@@ -76,10 +81,7 @@ final class Loader
             throw LoaderException::unsupportedFormat($format);
         }
 
-        $raw = @file_get_contents($path);
-        if ($raw === false) {
-            throw LoaderException::readFailed($path);
-        }
+        $raw = $this->readBoundedFile($path, $this->policy->maxBytes);
 
         return $this->decodeRaw($raw, $path, $format, $decoder);
     }
@@ -102,6 +104,32 @@ final class Loader
         }
 
         return $this->decodeRaw($content, $virtualPath, Format::Json, $decoder);
+    }
+
+    private function readBoundedFile(string $path, int $maxBytes): string
+    {
+        if ($maxBytes < 0) {
+            throw LoaderException::decodeFailed($path, MaxBytesExceededException::exceeded(0, $maxBytes));
+        }
+
+        clearstatcache(true, $path);
+        $size = @filesize($path);
+        if ($size !== false && $size > $maxBytes) {
+            throw LoaderException::decodeFailed($path, MaxBytesExceededException::exceeded($size, $maxBytes));
+        }
+
+        $readLimit = $maxBytes < PHP_INT_MAX ? $maxBytes + 1 : PHP_INT_MAX;
+        $raw = @file_get_contents($path, false, null, 0, $readLimit);
+        if ($raw === false) {
+            throw LoaderException::readFailed($path);
+        }
+
+        $actualBytes = strlen($raw);
+        if ($actualBytes > $maxBytes) {
+            throw LoaderException::decodeFailed($path, MaxBytesExceededException::exceeded($actualBytes, $maxBytes));
+        }
+
+        return $raw;
     }
 
     private function decodeRaw(string $raw, string $path, Format $format, DecoderInterface $decoder): RawDocument
