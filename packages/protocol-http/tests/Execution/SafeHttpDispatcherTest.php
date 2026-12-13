@@ -9,13 +9,14 @@ use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\OutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Http\Execution\SafeHttpDispatcher;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\RedirectPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
-use GuzzleHttp\Psr7\Utils;
 use Mockery;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\StreamInterface;
 
 function pinningResolver(array $map): HostResolver
 {
@@ -128,16 +129,19 @@ it('omits CURLOPT_RESOLVE for canonical IP literals and relative URIs', function
         ->and($capturedOptions[1])->not->toHaveKey('curl');
 });
 
-it('dispatches non-Guzzle PSR-18 clients via sendRequest after validating resolved IPs', function (): void {
+it('dispatches explicitly opted-in non-Guzzle PSR-18 clients via sendRequest after validating resolved IPs', function (): void {
     $psrClient = Mockery::mock(ClientInterface::class);
     $psrClient->shouldReceive('sendRequest')->once()->andReturn(new Response(200, [], 'psr18'));
 
     $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
     $dispatcher = new SafeHttpDispatcher($psrClient, new OutboundSafetyGuard($resolver));
+    $policy = OutboundSafetyPolicy::default()->withTransfer(
+        TransferPolicy::default()->withAllowUnsafeClient(true),
+    );
 
     $response = $dispatcher->dispatch(
         new Request('GET', 'https://api.example.com/items'),
-        OutboundSafetyPolicy::default(),
+        $policy,
         5.0,
     );
 
@@ -189,6 +193,28 @@ it('applies an explicit timeoutSeconds over the default total timeout', function
         ->and($capturedOptions[0]['connect_timeout'])->toBe(TransferPolicy::DEFAULT_CONNECT_TIMEOUT);
 });
 
+test('it_refuses_non_guzzle_psr18_client_even_when_step_timeout_is_set', function (): void {
+    $psrClient = Mockery::mock(ClientInterface::class);
+    $psrClient->shouldNotReceive('sendRequest');
+
+    $resolver = pinningResolver(['api.example.com' => ['93.184.216.34']]);
+    $dispatcher = new SafeHttpDispatcher($psrClient, new OutboundSafetyGuard($resolver));
+
+    try {
+        $dispatcher->dispatch(
+            new Request('GET', 'https://api.example.com/items'),
+            OutboundSafetyPolicy::default(),
+            5.0,
+        );
+        test()->fail('Expected HttpPolicyViolationException');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_NON_GUZZLE_TIMEOUT)
+            ->and($e->getMessage())->toContain('https://api.example.com/items')
+            ->and($e->getMessage())->toContain('GuzzleHttp\\ClientInterface')
+            ->and($e->getMessage())->toContain('withAllowUnsafeClient(true)');
+    }
+});
+
 it('rejects non-Guzzle PSR-18 clients when no timeout is set', function (): void {
     $psrClient = Mockery::mock(ClientInterface::class);
     $psrClient->shouldNotReceive('sendRequest');
@@ -203,17 +229,35 @@ it('rejects non-Guzzle PSR-18 clients when no timeout is set', function (): void
         );
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe('transport.non_guzzle_timeout_unsupported');
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_NON_GUZZLE_TIMEOUT)
+            ->and($e->getMessage())->toContain('https://api.example.com/items');
     }
 });
 
-it('enforces the response size cap for non-Guzzle PSR-18 clients without buffering the full stream', function (): void {
-    $stream = Utils::streamFor(str_repeat('a', 512));
+test('it_enforces_response_cap_for_opted_in_non_guzzle_client', function (): void {
+    $totalBytesRead = 0;
+    $reads = 0;
+    $stream = Mockery::mock(StreamInterface::class);
+    $stream->shouldReceive('isSeekable')->andReturn(false);
+    $stream->shouldReceive('eof')->andReturnUsing(static function () use (&$reads): bool {
+        return $reads >= 10;
+    });
+    $stream->shouldReceive('read')->andReturnUsing(static function (int $length) use (&$reads, &$totalBytesRead): string {
+        $reads++;
+        $chunk = str_repeat('a', min($length, 40));
+        $totalBytesRead += strlen($chunk);
+
+        return $chunk;
+    });
+    $stream->shouldReceive('close')->once();
+
     $psrClient = Mockery::mock(ClientInterface::class);
     $psrClient->shouldReceive('sendRequest')->once()->andReturn(new Response(200, [], $stream));
 
     $dispatcher = new SafeHttpDispatcher($psrClient, new OutboundSafetyGuard(pinningResolver([])));
-    $policy = OutboundSafetyPolicy::default()->withTransfer(new TransferPolicy(maxResponseBytes: 64));
+    $policy = OutboundSafetyPolicy::default()->withTransfer(
+        new TransferPolicy(maxResponseBytes: 64, allowUnsafeClient: true),
+    );
 
     try {
         $dispatcher->dispatch(
@@ -223,6 +267,59 @@ it('enforces the response size cap for non-Guzzle PSR-18 clients without bufferi
         );
         test()->fail('Expected HttpPolicyViolationException');
     } catch (HttpPolicyViolationException $e) {
-        expect($e->getErrorCode())->toBe('transport.response_too_large');
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_RESPONSE_TOO_LARGE)
+            ->and($totalBytesRead)->toBeLessThanOrEqual(65)
+            ->and($reads)->toBe(2);
     }
+});
+
+it('rejects unexpected 3xx redirects from opted-in non-Guzzle PSR-18 clients while permitting 304 Not Modified', function (): void {
+    // 1. 302 with Location when maxRedirects=0 is rejected via redirect_limit before a second hop.
+    $limitedClient = Mockery::mock(ClientInterface::class);
+    $limitedClient->shouldReceive('sendRequest')->once()->andReturn(
+        new Response(302, ['Location' => 'https://93.184.216.34/other']),
+    );
+
+    $noRedirectPolicy = OutboundSafetyPolicy::default()
+        ->withRedirects(RedirectPolicy::default()->withMaxRedirects(0))
+        ->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true));
+
+    $limitedDispatcher = new SafeHttpDispatcher($limitedClient, new OutboundSafetyGuard(pinningResolver([])));
+
+    try {
+        $limitedDispatcher->dispatch(new Request('GET', 'https://93.184.216.34/items'), $noRedirectPolicy, 5.0);
+        test()->fail('Expected HttpPolicyViolationException');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_REDIRECT_LIMIT);
+    }
+
+    // 2. 302 without Location (or 300/305) is rejected as unexpected_redirect and closes the response stream.
+    $closedBody = Mockery::mock(StreamInterface::class);
+    $closedBody->shouldReceive('close')->once();
+    $missingLocationClient = Mockery::mock(ClientInterface::class);
+    $missingLocationClient->shouldReceive('sendRequest')->once()->andReturn(
+        new Response(302, [], $closedBody),
+    );
+
+    $optedInPolicy = OutboundSafetyPolicy::default()->withTransfer(
+        TransferPolicy::default()->withAllowUnsafeClient(true),
+    );
+    $missingLocationDispatcher = new SafeHttpDispatcher($missingLocationClient, new OutboundSafetyGuard(pinningResolver([])));
+
+    try {
+        $missingLocationDispatcher->dispatch(new Request('GET', 'https://93.184.216.34/items'), $optedInPolicy, 5.0);
+        test()->fail('Expected HttpPolicyViolationException');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_UNEXPECTED_REDIRECT)
+            ->and($e->getMessage())->toContain('https://93.184.216.34/items')
+            ->and($e->getMessage())->toContain('302');
+    }
+
+    // 3. 304 Not Modified is cache revalidation, not a redirect, so it is returned normally.
+    $notModifiedClient = Mockery::mock(ClientInterface::class);
+    $notModifiedClient->shouldReceive('sendRequest')->once()->andReturn(new Response(304));
+    $notModifiedDispatcher = new SafeHttpDispatcher($notModifiedClient, new OutboundSafetyGuard(pinningResolver([])));
+
+    $response = $notModifiedDispatcher->dispatch(new Request('GET', 'https://93.184.216.34/items'), $optedInPolicy, 5.0);
+    expect($response->getStatusCode())->toBe(304);
 });

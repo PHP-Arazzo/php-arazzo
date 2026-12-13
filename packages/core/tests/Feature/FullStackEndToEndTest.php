@@ -13,6 +13,9 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Contracts\Validation\ErrorCollector;
 use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Execution\Defaults\ExecutionStoreCorrelationBridge;
@@ -229,8 +232,12 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
         ]);
 
         $factory = new HttpFactory();
+        $unsafeHttpPolicy = HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+        );
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
+            ->withProtocolPolicy($unsafeHttpPolicy)
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
 
         $doc = $arazzo->document()->loadFromYaml(<<<YAML
@@ -366,6 +373,9 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
 
         $standard = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
+            ->withProtocolPolicy(HttpPolicy::default()->withSafety(
+                OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+            ))
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
 
         $strictDocFacade = $standard->document()->withRule($strictOrgRule);

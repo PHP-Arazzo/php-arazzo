@@ -163,8 +163,11 @@ it('executes OpenAPI schema-driven parameter placement, idempotency injection, a
     $factory = new HttpFactory();
     $sources = Sources::make()->withDocument(httpIntegrationOpenApiSource());
 
+    $unsafeTransfer = TransferPolicy::default()->withAllowUnsafeClient(true);
+    $unsafeSafety = OutboundSafetyPolicy::default()->withTransfer($unsafeTransfer);
+
     $strictExecutor = HttpProtocol::make($client, $factory, $sources)
-        ->withPolicy(HttpPolicy::default()->withIdempotency(IdempotencyPolicy::enabled('Idempotency-Key')))
+        ->withPolicy(HttpPolicy::default()->withIdempotency(IdempotencyPolicy::enabled('Idempotency-Key'))->withSafety($unsafeSafety))
         ->executor(strictValidation: true);
 
     $strictExecutor->preflight($step, $arazzoDoc);
@@ -185,6 +188,7 @@ it('executes OpenAPI schema-driven parameter placement, idempotency injection, a
 
     // 3. Non-strict mode tolerates response schema violation.
     $lenientExecutor = HttpProtocol::make($client, $factory, $sources)
+        ->withPolicy(HttpPolicy::default()->withSafety($unsafeSafety))
         ->executor(strictValidation: false);
     $lenientOk = $lenientExecutor->execute($step, $context, $arazzoDoc, 'exec-shop-3');
     expect($lenientOk->isFailed())->toBeFalse()
@@ -210,13 +214,16 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
     $sources = Sources::make()->withDocument(httpIntegrationOpenApiSource());
     $factory = new HttpFactory();
 
+    $unsafeTransfer = TransferPolicy::default()->withAllowUnsafeClient(true);
+    $unsafeSafety = OutboundSafetyPolicy::default()->withTransfer($unsafeTransfer);
+
     // 1. Cross-origin redirect strips Authorization header on hopped request.
     $redirectClient = new HttpIntegrationClient([
         new Response(302, ['Location' => 'https://203.0.113.20/final']),
         new Response(200, ['Content-Type' => 'application/json'], '{"ok":true}'),
     ]);
     $redirectExec = HttpProtocol::make($redirectClient, $factory, $sources)
-        ->withPolicy(HttpPolicy::default()->withStrictValidation(false))
+        ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withSafety($unsafeSafety))
         ->executor();
     $redirectOutcome = $redirectExec->execute($step, $ctx, $doc, 'exec-redir');
     expect($redirectOutcome->isFailed())->toBeFalse()
@@ -231,7 +238,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
     ]);
     $downgradeExec = HttpProtocol::make($downgradeClient, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withSafety(
-            OutboundSafetyPolicy::default()->withRedirects(new RedirectPolicy(maxRedirects: 5, allowDowngrade: false)),
+            $unsafeSafety->withRedirects(new RedirectPolicy(maxRedirects: 5, allowDowngrade: false)),
         ))
         ->executor();
     $downgradeOutcome = $downgradeExec->execute($step, $ctx, $doc, 'exec-down');
@@ -242,7 +249,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
     $ssrfClient = new HttpIntegrationClient();
     $ssrfExec = HttpProtocol::make($ssrfClient, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withSafety(
-            OutboundSafetyPolicy::default()->withNetwork(new NetworkPolicy(deniedHosts: ['198.51.100.20'])),
+            $unsafeSafety->withNetwork(new NetworkPolicy(deniedHosts: ['198.51.100.20'])),
         ))
         ->executor();
     $ssrfOutcome = $ssrfExec->execute($step, $ctx, $doc, 'exec-ssrf');
@@ -255,7 +262,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
     ]);
     $capExec = HttpProtocol::make($bigClient, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withSafety(
-            OutboundSafetyPolicy::default()->withTransfer(new TransferPolicy(maxResponseBytes: 32)),
+            OutboundSafetyPolicy::default()->withTransfer(new TransferPolicy(maxResponseBytes: 32, allowUnsafeClient: true)),
         ))
         ->executor();
     $capOutcome = $capExec->execute($step, $ctx, $doc, 'exec-cap');
@@ -267,7 +274,7 @@ it('enforces outbound safety chain: cross-origin credential stripping, redirect 
         new Response(200, ['Content-Type' => 'application/json'], '{}'),
     ]);
     $rlExec = HttpProtocol::make($rlClient, $factory, $sources)
-        ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withRateLimit(
+        ->withPolicy(HttpPolicy::default()->withStrictValidation(false)->withSafety($unsafeSafety)->withRateLimit(
             new RateLimitPolicy(requestsPerSecond: 0.01, burst: 1, failFast: true),
         ))
         ->executor();

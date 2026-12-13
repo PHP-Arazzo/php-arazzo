@@ -13,6 +13,9 @@ use Alama\Arazzo\Protocol\Http\Execution\HostResolver;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
 use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
@@ -96,6 +99,15 @@ function classificationHostResolver(): HostResolver
     };
 }
 
+function classificationHttpPolicy(): HttpPolicy
+{
+    return HttpPolicy::default()->withSafety(
+        OutboundSafetyPolicy::default()->withTransfer(
+            TransferPolicy::default()->withAllowUnsafeClient(true),
+        ),
+    );
+}
+
 it('preserves raw body, content type, and transport category on synthetic failures', function () use ($classificationHarness): void {
     $fixture = requestConstructionFixture();
     $document = $classificationHarness->boot($fixture);
@@ -106,7 +118,7 @@ it('preserves raw body, content type, and transport category on synthetic failur
     $schemaValidator = new ResponseSchemaValidator($runtime->operations);
 
     $executor = new HttpStepExecutor(
-        (new DefaultOpenApiExecutor($classificationHarness->client(), new HttpFactory()))->withHostResolver(classificationHostResolver()),
+        (new DefaultOpenApiExecutor($classificationHarness->client(), new HttpFactory(), policy: classificationHttpPolicy()))->withHostResolver(classificationHostResolver()),
         $runtime->operations,
         $engine,
         $outputExtractor,
@@ -127,7 +139,7 @@ it('preserves raw body, content type, and transport category on synthetic failur
     $failingHttp->failWith(new RuntimeException('connection refused'));
 
     $executor = new HttpStepExecutor(
-        (new DefaultOpenApiExecutor($failingHttp, new HttpFactory()))->withHostResolver(classificationHostResolver()),
+        (new DefaultOpenApiExecutor($failingHttp, new HttpFactory(), policy: classificationHttpPolicy()))->withHostResolver(classificationHostResolver()),
         $runtime->operations,
         $engine,
         $outputExtractor,
@@ -150,7 +162,7 @@ it('preserves raw body, content type, and transport category on synthetic failur
     $http2->enqueue(new Response(200, ['Content-Type' => 'application/json'], '{"city":"paris"}'));
 
     $executor2 = new HttpStepExecutor(
-        (new DefaultOpenApiExecutor($http2, new HttpFactory()))->withHostResolver(classificationHostResolver()),
+        (new DefaultOpenApiExecutor($http2, new HttpFactory(), policy: classificationHttpPolicy()))->withHostResolver(classificationHostResolver()),
         $runtime->operations,
         $engine,
         $outputExtractor,
@@ -177,7 +189,7 @@ it('classifies unmet-criteria failures on step events while keeping execution fa
     }
 
     $httpPlugin = new HttpStepExecutor(
-        (new DefaultOpenApiExecutor($classificationHarness->client(), new HttpFactory()))->withHostResolver(classificationHostResolver()),
+        (new DefaultOpenApiExecutor($classificationHarness->client(), new HttpFactory(), policy: classificationHttpPolicy()))->withHostResolver(classificationHostResolver()),
         $runtime->operations,
         $engine,
         $outputExtractor,

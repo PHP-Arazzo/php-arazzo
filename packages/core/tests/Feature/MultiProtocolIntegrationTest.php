@@ -22,6 +22,9 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\Events\RunCompletedEvent;
@@ -151,8 +154,12 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
             ->withHttpClient($client, $factory)
             ->withDocument(integrationOpenApiOperandsDoc());
 
+        $unsafeHttpPolicy = HttpPolicy::default()->withSafety(
+            OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+        );
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
+            ->withProtocolPolicy($unsafeHttpPolicy)
             ->withSources($sources)
             ->withObservability(ObservabilityContext::make()->withEventDispatcher($dispatcher));
 
@@ -762,6 +769,9 @@ it('evaluates falsy JSONPath and XPath criteria consistently across HTTP and SOA
 
         $configured = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
+            ->withProtocolPolicy(HttpPolicy::default()->withSafety(
+                OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+            ))
             ->withSources($sources);
 
         Arazzo::swap($configured);

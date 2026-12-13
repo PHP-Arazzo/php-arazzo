@@ -13,10 +13,17 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Protocol\Http\Enum\RateLimitScope;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\Sources;
 use Alama\Arazzo\Sources\SourcesInterface;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
@@ -69,10 +76,18 @@ function createTestSources(ClientInterface $client, RequestFactoryInterface $fac
         ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.test/openapi.json', $openApi));
 }
 
+function cliUnsafeHttpPolicy(): HttpPolicy
+{
+    return HttpPolicy::default()->withSafety(
+        OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
+    );
+}
+
 function createTestArazzo(ClientInterface $client, RequestFactoryInterface $factory, SourcesInterface $sources): ArazzoFactory
 {
     return Arazzo::make()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))
+        ->withProtocolPolicy(cliUnsafeHttpPolicy())
         ->withSources($sources);
 }
 
@@ -151,7 +166,7 @@ it('exposes the facade result shape the CLI output rendering depends on', functi
     arazzoDoc($doc);
 
     $document = Document::make()->load($doc);
-    $http = HttpProtocol::make($client, $factory, $sources);
+    $http = HttpProtocol::make($client, $factory, $sources)->withPolicy(cliUnsafeHttpPolicy());
     $runner = Runner::make()
         ->withExecutor($http->executor());
 
@@ -216,13 +231,11 @@ function cliCommand(ClientInterface $client, RequestFactoryInterface $factory, S
 
 function okClient(): ClientInterface
 {
-    return new class() implements ClientInterface
-    {
-        public function sendRequest(RequestInterface $request): ResponseInterface
-        {
-            return new Response(200, ['Content-Type' => 'application/json'], '{}');
-        }
-    };
+    return new Client([
+        'handler' => HandlerStack::create(
+            static fn (): PromiseInterface => Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], '{}')),
+        ),
+    ]);
 }
 
 it('validates inputs before execution (S1)', function (): void {
@@ -1431,7 +1444,9 @@ it('resolves relative at input files from caller working directory', function ()
         $factory = new HttpFactory();
 
         $command = new RunCommand(
-            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, $factory)),
+            arazzo: Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($client, $factory))
+                ->withProtocolPolicy(cliUnsafeHttpPolicy()),
         );
         $tester = new CommandTester($command);
         $tester->execute([
@@ -1526,7 +1541,9 @@ it('restores caller working directory even when workflow execution fails or thro
         $factory = new HttpFactory();
 
         $failTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($failingClient, $factory)),
+            arazzo: Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($failingClient, $factory))
+                ->withProtocolPolicy(cliUnsafeHttpPolicy()),
         ));
         $failTester->execute([
             'file' => 'workflows/checkout.yaml',

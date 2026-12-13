@@ -55,10 +55,10 @@ targets. Regenerated before every commit.
 | `expression:Xpath` | 4 | 299 | 2 | 3 | 0.60 |  |
 | `(expression root)` | 9 | 1057 | 7 | 17 | 0.71 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
-| `protocol-http:Exceptions` | 6 | 337 | 4 | 2 | 0.33 |  |
-| `protocol-http:Execution` | 18 | 2785 | 3 | 14 | 0.82 | ⚠ unstable hub |
+| `protocol-http:Exceptions` | 6 | 348 | 4 | 2 | 0.33 |  |
+| `protocol-http:Execution` | 18 | 2817 | 3 | 14 | 0.82 | ⚠ unstable hub |
 | `protocol-http:Plugins` | 1 | 69 | 0 | 7 | 1.00 |  |
-| `protocol-http:Policy` | 7 | 701 | 5 | 3 | 0.38 |  |
+| `protocol-http:Policy` | 7 | 712 | 5 | 3 | 0.38 |  |
 | `protocol-http:Resolver` | 6 | 621 | 3 | 10 | 0.77 |  |
 | `(protocol-http root)` | 1 | 141 | 1 | 7 | 0.88 |  |
 | `protocol-rpc:Exceptions` | 4 | 228 | 4 | 1 | 0.20 |  |
