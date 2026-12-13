@@ -1,7 +1,7 @@
 # php-arazzo/arazzo-runner
 
 [![PHP Version](https://img.shields.io/badge/php-%5E8.4-8892BF.svg)](https://www.php.net/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE.md)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE.md)
 
 The protocol-agnostic, vendor-agnostic Arazzo 1.0.x / 1.1.0 workflow execution engine: synchronous in-process runs, durable queue-driven execution, `ExecutionPolicy` & per-source `SourcePolicy`, preflight validation, retry/goto/sub-workflow semantics, PSR-14 lifecycle events, PSR-3 logging, PSR-20 clocks, and vendor-agnostic tracing.
 

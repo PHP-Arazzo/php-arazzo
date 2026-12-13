@@ -3,7 +3,7 @@
 Arazzo source resolution, fetching, and zero-vendor OpenAPI normalization.
 
 [![PHP](https://img.shields.io/badge/PHP-^8.4-blue.svg)](https://www.php.net/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE.md)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE.md)
 
 `arazzo-sources` is responsible for fetching and indexing the external API source descriptions (such as OpenAPI 3.0 and 3.1 documents) that an Arazzo document references in `sourceDescriptions`.
 
