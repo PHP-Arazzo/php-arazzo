@@ -119,8 +119,7 @@ it('applies pointer payload replacements and delegates selector targets', functi
     $bySelector = $engine->replacePayload($selectorStep, ['user' => ['name' => 'old']]);
 
     expect($byPointer['a']['b'])->toBe('set');
-    // Selector-target writes follow PayloadReplacer semantics (scalar leaves are left untouched).
-    expect($bySelector)->toBe(['user' => ['name' => 'old']]);
+    expect($bySelector)->toBe(['user' => ['name' => 'Ada']]);
 });
 
 it('evaluates jsonpath and json pointer directly', function (): void {
