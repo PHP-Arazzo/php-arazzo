@@ -591,3 +591,54 @@ it('does not match a seed through its un-resolved relative canonical uri', funct
     expect($resolved->content['info']['title'])->toBe('Fetched')
         ->and($fetcher->calls)->toBe(1);
 });
+
+it('resolves raw WSDL and Protobuf sources without JSON/YAML SourceParseException', function (): void {
+    $wsdlXml = (string) file_get_contents(__DIR__.'/../fixtures/calculator.wsdl');
+    $protoText = "syntax = \"proto3\";\npackage calc;\nservice Calculator {\n  rpc Add (AddRequest) returns (AddResponse);\n}\n";
+
+    $fetcher = new class($wsdlXml, $protoText) implements SourceFetcher
+    {
+        public function __construct(
+            private readonly string $wsdlXml,
+            private readonly string $protoText,
+        ) {}
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            if (str_contains($urlOrPath, 'wsdl') || str_contains($urlOrPath, 'soap')) {
+                return $this->wsdlXml;
+            }
+
+            return $this->protoText;
+        }
+    };
+
+    $resolver = new DefaultSourceResolver(['file' => $fetcher, 'https' => $fetcher]);
+
+    // Explicit types
+    $explicitWsdl = $resolver->resolve(new SourceDescription('calc', './calculator.wsdl', SourceType::Wsdl), '/specs');
+    $explicitProto = $resolver->resolve(new SourceDescription('rpc', './calculator.proto', SourceType::Protobuf), '/specs');
+
+    expect($explicitWsdl->type)->toBe(SourceType::Wsdl)
+        ->and($explicitWsdl->content)->toBe(['raw' => $wsdlXml])
+        ->and($explicitProto->type)->toBe(SourceType::Protobuf)
+        ->and($explicitProto->content)->toBe(['raw' => $protoText]);
+
+    // Omitted types inferred from extension
+    $inferredExtWsdl = $resolver->resolve(new SourceDescription('calc-ext', './other.wsdl', null), '/specs');
+    $inferredExtProto = $resolver->resolve(new SourceDescription('rpc-ext', './other.proto', null), '/specs');
+
+    expect($inferredExtWsdl->type)->toBe(SourceType::Wsdl)
+        ->and($inferredExtWsdl->content)->toBe(['raw' => $wsdlXml])
+        ->and($inferredExtProto->type)->toBe(SourceType::Protobuf)
+        ->and($inferredExtProto->content)->toBe(['raw' => $protoText]);
+
+    // Omitted types inferred from raw payload content when URL has no extension
+    $inferredContentWsdl = $resolver->resolve(new SourceDescription('soap-url', 'https://api.example.com/soap', null), '');
+    $inferredContentProto = $resolver->resolve(new SourceDescription('rpc-url', 'https://api.example.com/schema', null), '');
+
+    expect($inferredContentWsdl->type)->toBe(SourceType::Wsdl)
+        ->and($inferredContentWsdl->content)->toBe(['raw' => $wsdlXml])
+        ->and($inferredContentProto->type)->toBe(SourceType::Protobuf)
+        ->and($inferredContentProto->content)->toBe(['raw' => $protoText]);
+});

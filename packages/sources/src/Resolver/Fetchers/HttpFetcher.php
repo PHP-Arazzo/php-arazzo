@@ -9,6 +9,7 @@ use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceFetcher;
+use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -113,14 +114,31 @@ final class HttpFetcher implements SourceFetcher
 
     private static function resolveUrl(string $urlOrPath, string $basePath): string
     {
-        if (str_starts_with($urlOrPath, 'http://') || str_starts_with($urlOrPath, 'https://')) {
-            return $urlOrPath;
+        $urlScheme = self::extractScheme($urlOrPath);
+        if ($urlScheme !== null) {
+            if (!self::isHttpScheme($urlScheme)) {
+                throw SourceFetchException::schemeDisallowed($urlScheme);
+            }
+
+            return UriReferenceResolver::resolve($urlOrPath, $basePath);
         }
 
-        if (str_starts_with($basePath, 'http://') || str_starts_with($basePath, 'https://')) {
-            return rtrim($basePath, '/').'/'.ltrim($urlOrPath, '/');
+        if (!self::isHttpScheme(self::extractScheme($basePath))) {
+            throw SourceFetchException::relativeUrlRequiresHttpBase($urlOrPath);
         }
 
-        throw SourceFetchException::relativeUrlRequiresHttpBase($urlOrPath);
+        return UriReferenceResolver::resolve($urlOrPath, $basePath);
+    }
+
+    private static function extractScheme(string $uri): ?string
+    {
+        $scheme = parse_url(trim($uri), PHP_URL_SCHEME);
+
+        return is_string($scheme) && strlen($scheme) > 1 ? strtolower($scheme) : null;
+    }
+
+    private static function isHttpScheme(?string $scheme): bool
+    {
+        return $scheme === 'http' || $scheme === 'https';
     }
 }

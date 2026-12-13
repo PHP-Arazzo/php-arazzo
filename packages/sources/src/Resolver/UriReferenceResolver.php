@@ -25,7 +25,7 @@ final readonly class UriReferenceResolver
 
         $targetScheme = parse_url($target, PHP_URL_SCHEME);
         if (is_string($targetScheme) && strlen($targetScheme) > 1) {
-            return $target;
+            return strtolower($targetScheme).substr($target, strlen($targetScheme));
         }
 
         if (self::isWindowsDrive($base)) {
