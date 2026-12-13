@@ -28,9 +28,13 @@ test('engine domain exception factories construct typed exceptions', function ()
         ->and(TypeCastException::toString()->getMessage())->toContain('string')
         ->and(StateStoreException::directoryCreationFailed('/tmp/nope'))->toBeInstanceOf(ArazzoException::class)
         ->and(StateStoreException::persistFailed('exec-1')->getMessage())->toContain('exec-1')
+        ->and(StateStoreException::readFailed('exec-1')->getMessage())->toContain('exec-1')
+        ->and(StateStoreException::corruptState('exec-1')->getMessage())->toContain('exec-1')
         ->and(StateStoreException::deleteFailed('exec-1')->getMessage())->toContain('exec-1')
+        ->and(LockException::directoryCreationFailed('/tmp/nope'))->toBeInstanceOf(ArazzoException::class)
         ->and(LockException::lockFileCreationFailed('/tmp/a.lock'))->toBeInstanceOf(ArazzoException::class)
         ->and(LockException::lockAcquisitionFailed('key-1')->getMessage())->toContain('key-1')
+        ->and(LockException::reentrantLock('key-1')->getMessage())->toContain('key-1')
         ->and(TelemetrySetupException::traceFileOpenFailed('/tmp/trace.jsonl'))->toBeInstanceOf(ArazzoException::class)
         ->and(ParameterResolutionException::unresolvableReference('$components.parameters.missing'))->toBeInstanceOf(ArazzoException::class);
 });
@@ -41,7 +45,12 @@ test('FileStateStore and FileLockStrategy throw typed domain exceptions when fil
         ->toThrow(StateStoreException::class);
 
     $unwritableLock = PHP_OS_FAMILY === 'Windows' ? 'CON/arazzo-cannot-create-lock' : '/dev/null/arazzo-cannot-create-lock';
-    $lock = new FileLockStrategy($unwritableLock);
+    expect(fn () => new FileLockStrategy($unwritableLock))
+        ->toThrow(LockException::class);
+
+    $ephemeralLockDir = sys_get_temp_dir().'/arazzo-lock-ephemeral-'.bin2hex(random_bytes(4));
+    $lock = new FileLockStrategy($ephemeralLockDir);
+    @rmdir($ephemeralLockDir);
     expect(fn () => $lock->acquire('k', 5, static fn (): bool => true))
         ->toThrow(LockException::class)
         ->and($lock->tryAcquire('k', 5))->toBeFalse();
