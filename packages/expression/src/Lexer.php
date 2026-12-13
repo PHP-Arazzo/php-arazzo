@@ -41,7 +41,18 @@ final class Lexer
             $absoluteOffset = $offset + $base;
 
             if ($character === '#') {
+                $tokens[] = new Token(TokenKind::Hash, $character, $absoluteOffset);
+                $offset++;
                 $inPointer = true;
+
+                continue;
+            }
+
+            if ($inPointer) {
+                [$token, $offset] = $this->scanPointerToken($inner, $offset, $length, $base, $raw);
+                $tokens[] = $token;
+
+                continue;
             }
 
             $kind = $this->singleCharacterKind($character);
@@ -54,7 +65,7 @@ final class Lexer
 
             if (preg_match(self::WORD_CHARACTER, $character) === 1) {
                 [$word, $offset] = $this->scanWord($inner, $offset, $length);
-                $tokens[] = new Token($this->wordKind($word, $inPointer), $word, $absoluteOffset);
+                $tokens[] = new Token($this->wordKind($word), $word, $absoluteOffset);
 
                 continue;
             }
@@ -63,6 +74,35 @@ final class Lexer
         }
 
         return $tokens;
+    }
+
+    /**
+     * Inside a JSON pointer the lexer stops interpreting `.`, `[`, spaces or
+     * UTF-8 as structural tokens: RFC 6901 lets any character except `/`, `~`
+     * (outside an escape) and the ABNF-excluded `{`/`}` appear in a reference
+     * token. Only `/` stays structural.
+     *
+     * @return array{Token, int}
+     */
+    private function scanPointerToken(string $inner, int $offset, int $length, int $base, string $raw): array
+    {
+        if ($inner[$offset] === '/') {
+            return [new Token(TokenKind::Slash, '/', $offset + $base), $offset + 1];
+        }
+
+        $start = $offset;
+        while ($offset < $length && $inner[$offset] !== '/') {
+            $character = $inner[$offset];
+            if ($character === '{' || $character === '}') {
+                throw ExpressionSyntaxException::illegalCharacter($character, $offset + $base, $raw);
+            }
+            $offset++;
+        }
+
+        return [
+            new Token(TokenKind::PointerSegment, substr($inner, $start, $offset - $start), $start + $base),
+            $offset,
+        ];
     }
 
     /**
@@ -114,12 +154,8 @@ final class Lexer
         return [substr($inner, $start, $offset - $start), $offset];
     }
 
-    private function wordKind(string $word, bool $inPointer): TokenKind
+    private function wordKind(string $word): TokenKind
     {
-        if ($inPointer) {
-            return TokenKind::PointerSegment;
-        }
-
         return in_array($word, self::KEYWORDS, true) ? TokenKind::Keyword : TokenKind::Name;
     }
 }

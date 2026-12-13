@@ -30,7 +30,7 @@ flowchart LR
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
         S_contracts_Support["contracts:Support<br/><small>182 LOC</small>"]:::genericDomain
-        S_expression_Support["expression:Support<br/><small>339 LOC</small>"]:::genericDomain
+        S_expression_Support["expression:Support<br/><small>401 LOC</small>"]:::genericDomain
         S_runner_Events["runner:Events<br/><small>187 LOC</small>"]:::genericDomain
         S_runner_Queue["runner:Queue<br/><small>25 LOC</small>"]:::genericDomain
     end
@@ -39,14 +39,14 @@ flowchart LR
         S_contracts_Attributes["contracts:Attributes<br/><small>100 LOC</small>"]:::unknownDomain
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
         S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
-        S_contracts_Data["contracts:Data<br/><small>807 LOC</small>"]:::unknownDomain
+        S_contracts_Data["contracts:Data<br/><small>820 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>501 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>416 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>526 LOC</small>"]:::unknownDomain
         S_contracts_Interfaces["contracts:Interfaces<br/><small>726 LOC</small>"]:::unknownDomain
         S_contracts_Observability["contracts:Observability<br/><small>108 LOC</small>"]:::unknownDomain
         S_contracts_Policy["contracts:Policy<br/><small>305 LOC</small>"]:::unknownDomain
-        S_contracts_Validation["contracts:Validation<br/><small>504 LOC</small>"]:::unknownDomain
+        S_contracts_Validation["contracts:Validation<br/><small>535 LOC</small>"]:::unknownDomain
         S_document_Plugins["document:Plugins<br/><small>3859 LOC</small>"]:::unknownDomain
         S_document_Registries["document:Registries<br/><small>97 LOC</small>"]:::unknownDomain
         S_engine_Data["engine:Data<br/><small>99 LOC</small>"]:::unknownDomain
@@ -54,13 +54,13 @@ flowchart LR
         S_engine_Exceptions["engine:Exceptions<br/><small>231 LOC</small>"]:::unknownDomain
         S_engine_Execution["engine:Execution<br/><small>1374 LOC</small>"]:::unknownDomain
         S_engine_Runtime["engine:Runtime<br/><small>1870 LOC</small>"]:::unknownDomain
-        S_expression_Ast["expression:Ast<br/><small>355 LOC</small>"]:::unknownDomain
-        S_expression_Criteria["expression:Criteria<br/><small>2275 LOC</small>"]:::unknownDomain
+        S_expression_Ast["expression:Ast<br/><small>362 LOC</small>"]:::unknownDomain
+        S_expression_Criteria["expression:Criteria<br/><small>2304 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>115 LOC</small>"]:::unknownDomain
         S_expression_Enum["expression:Enum<br/><small>54 LOC</small>"]:::unknownDomain
         S_expression_Exceptions["expression:Exceptions<br/><small>163 LOC</small>"]:::unknownDomain
         S_expression_Interfaces["expression:Interfaces<br/><small>22 LOC</small>"]:::unknownDomain
-        S_expression_Internal["expression:Internal<br/><small>998 LOC</small>"]:::unknownDomain
+        S_expression_Internal["expression:Internal<br/><small>1061 LOC</small>"]:::unknownDomain
         S_expression_JsonPath["expression:JsonPath<br/><small>2210 LOC</small>"]:::unknownDomain
         S_expression_Plugins["expression:Plugins<br/><small>1762 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
@@ -106,8 +106,8 @@ flowchart LR
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,044 | 0 | 6% |
 | Supporting | 8 | 7,310 | 0 | 15% |
-| Generic subdomain | 5 | 1,980 | 0 | 4% |
-| Unclassified | 60 | 35,412 | 0 | 74% |
+| Generic subdomain | 5 | 2,042 | 0 | 4% |
+| Unclassified | 60 | 35,555 | 0 | 74% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

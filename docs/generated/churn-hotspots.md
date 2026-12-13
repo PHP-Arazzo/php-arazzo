@@ -17,7 +17,7 @@ xychart-beta
     bar [66, 59, 40, 37, 35, 34, 27, 27, 24, 24, 23, 22]
 ```
 
-Analyzed 849 total file-touches across 74 modules.
+Analyzed 855 total file-touches across 74 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
@@ -39,8 +39,8 @@ Analyzed 849 total file-touches across 74 modules.
 | `expression:Data` | 20 | 2% | 115 | 173.9 |
 | `protocol-http:Plugins` | 20 | 2% | 70 | 285.7 |
 | `protocol-soap:Execution` | 16 | 2% | 630 | 25.4 |
+| `expression:Internal` | 15 | 2% | 1,061 | 14.1 |
 | `protocol-http:Resolver` | 15 | 2% | 627 | 23.9 |
-| `expression:Internal` | 14 | 2% | 998 | 14 |
 | `protocol-rpc:Execution` | 13 | 2% | 378 | 34.4 |
 | `protocol-soap:Plugins` | 11 | 1% | 275 | 40 |
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
@@ -48,34 +48,34 @@ Analyzed 849 total file-touches across 74 modules.
 | `expression:Xpath` | 10 | 1% | 303 | 33 |
 | `contracts:Attributes` | 9 | 1% | 100 | 90 |
 | `contracts:Exceptions` | 9 | 1% | 526 | 17.1 |
+| `expression:Criteria` | 9 | 1% | 2,304 | 3.9 |
 | `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
 | `expression:Registries` | 9 | 1% | 128 | 70.3 |
 | `runner:Preflight` | 9 | 1% | 256 | 35.2 |
-| `expression:Criteria` | 8 | 1% | 2,275 | 3.5 |
+| `contracts:Validation` | 8 | 1% | 535 | 15 |
 | `expression:JsonPath` | 8 | 1% | 2,210 | 3.6 |
 | `protocol-rpc:Normalizer` | 8 | 1% | 697 | 11.5 |
 | `protocol-rpc:Plugins` | 8 | 1% | 166 | 48.2 |
 | `runner:Policy` | 8 | 1% | 177 | 45.2 |
 | `contracts:Dependency` | 7 | 1% | 501 | 14 |
-| `contracts:Validation` | 7 | 1% | 504 | 13.9 |
 | `engine:Runtime` | 7 | 1% | 1,870 | 3.7 |
+| `expression:Ast` | 7 | 1% | 362 | 19.3 |
 | `protocol-http:Exceptions` | 7 | 1% | 343 | 20.4 |
 | `protocol-http:Policy` | 7 | 1% | 708 | 9.9 |
 | `contracts:Support` | 6 | 1% | 182 | 33 |
-| `expression:Ast` | 6 | 1% | 355 | 16.9 |
 | `protocol-rpc:Protocol` | 6 | 1% | 500 | 12 |
 | `runner:Events` | 6 | 1% | 187 | 32.1 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `cli:Generator` | 5 | 1% | 141 | 35.5 |
 | `contracts:Composition` | 5 | 1% | 319 | 15.7 |
+| `contracts:Data` | 5 | 1% | 820 | 6.1 |
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
+| `expression:Support` | 5 | 1% | 401 | 12.5 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |
 | `sources:Exceptions` | 5 | 1% | 287 | 17.4 |
-| `contracts:Data` | 4 | 0% | 807 | 5 |
 | `contracts:Discovery` | 4 | 0% | 416 | 9.6 |
 | `document:Registries` | 4 | 0% | 97 | 41.2 |
 | `engine:Exceptions` | 4 | 0% | 231 | 17.3 |
-| `expression:Support` | 4 | 0% | 339 | 11.8 |
 | `runner:Data` | 4 | 0% | 280 | 14.3 |
 | `sources:Inspection` | 4 | 0% | 158 | 25.3 |
 | `engine:Data` | 3 | 0% | 99 | 30.3 |

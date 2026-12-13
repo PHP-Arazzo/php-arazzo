@@ -52,12 +52,13 @@ final readonly class EvaluationContext
      * Default expression root when a selector omits its context: the current
      * step's response body, or an empty array when unavailable.
      *
+     * The raw body is returned as-is so XML/plain-text payloads survive; only
+     * a genuinely absent body falls back to an empty array.
+     *
      * Encapsulates the step-record array shape so callers do not reach into
      * getSteps()[$stepId]['response']['body'] themselves (Tell, Don't Ask).
-     *
-     * @return array<mixed, mixed>
      */
-    public function defaultRootBody(): array
+    public function defaultRootBody(): mixed
     {
         if ($this->currentStepId === null) {
             return [];
@@ -68,9 +69,7 @@ final readonly class EvaluationContext
             return [];
         }
 
-        $body = $response['body'] ?? null;
-
-        return is_array($body) ? $body : [];
+        return $response['body'] ?? [];
     }
 
     /** @return array<mixed, mixed>|null */
@@ -85,36 +84,24 @@ final readonly class EvaluationContext
         return $this->workflowContext->getStepRequest($stepId);
     }
 
-    /** @return array<mixed, mixed> */
-    public function responseBodyForStep(string $stepId): array
+    public function responseBodyForStep(string $stepId): mixed
     {
         $response = $this->stepResponse($stepId);
         if ($response === null) {
             return [];
         }
 
-        $body = $response['body'] ?? null;
-        if (!is_array($body)) {
-            return [];
-        }
-
-        return $body;
+        return $response['body'] ?? [];
     }
 
-    /** @return array<mixed, mixed> */
-    public function requestBodyForStep(string $stepId): array
+    public function requestBodyForStep(string $stepId): mixed
     {
         $request = $this->stepRequest($stepId);
         if ($request === null) {
             return [];
         }
 
-        $body = $request['body'] ?? null;
-        if (!is_array($body)) {
-            return [];
-        }
-
-        return $body;
+        return $request['body'] ?? [];
     }
 
     /**
@@ -149,8 +136,9 @@ final readonly class EvaluationContext
     }
 
     /**
-     * Case-insensitive header lookup on a step's response. Returns null when
-     * unavailable.
+     * Case-insensitive (RFC 9110) header lookup on a step's response. PSR-7
+     * array header values are comma-joined; non-scalars are ignored. Returns
+     * null when unavailable.
      */
     public function stepResponseHeader(string $stepId, string $name): ?string
     {
@@ -165,12 +153,37 @@ final readonly class EvaluationContext
         }
 
         foreach ($headers as $key => $value) {
-            if (is_string($key) && strcasecmp($key, $name) === 0 && is_scalar($value)) {
-                return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+            if (is_string($key) && strcasecmp($key, $name) === 0) {
+                return self::headerValue($value);
             }
         }
 
         return null;
+    }
+
+    /**
+     * Normalise a single header value to its wire representation. PSR-7
+     * exposes headers as `array<string>`; multiple values are comma-joined.
+     */
+    private static function headerValue(mixed $value): ?string
+    {
+        if (is_array($value)) {
+            $parts = [];
+            foreach ($value as $item) {
+                $part = self::headerValue($item);
+                if ($part !== null) {
+                    $parts[] = $part;
+                }
+            }
+
+            return $parts === [] ? null : implode(', ', $parts);
+        }
+
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
     }
 
     /** @param array<mixed, mixed> $stepData */

@@ -35,6 +35,19 @@ const OAI_UPSTREAM_DEFECTS = [
  */
 const OAI_PROSE_OVERRIDES = [];
 
+/**
+ * Examples that contain genuine upstream defects in bare runtime expressions
+ * (surfaced once ExpressionWalker inspects bare `$...` parameter values).
+ * Rejection is the intended outcome, so assert the expected error code
+ * explicitly rather than skipping the example.
+ */
+const OAI_TIER1_UPSTREAM_DEFECTS = [
+    'bnpl-arazzo' => [
+        'reason' => 'upstream example references undeclared step outputs (authenticateCustomerAndAuthorizeLoan.outputs.redirectAuthToken and initiateBnplTransaction.outputs.loanTransactionId)',
+        'code' => 'expr.unresolved_step_ref',
+    ],
+];
+
 function oaiHasSubWorkflowSteps(string $path): bool
 {
     $decoded = (new SymfonyYamlDecoder())->decode((string) file_get_contents($path));
@@ -65,6 +78,20 @@ it('parses and validates official OAI example', function (string $name, string $
         ));
 
         expect($messages)->toContain('Reusable Object value MUST be a string');
+
+        return;
+    }
+
+    if (array_key_exists($name, OAI_TIER1_UPSTREAM_DEFECTS)) {
+        $defect = OAI_TIER1_UPSTREAM_DEFECTS[$name];
+        expect($result->isValid())->toBeFalse($defect['reason']);
+
+        $codes = array_map(
+            static fn (Error $error): string => $error->code,
+            $result->errors,
+        );
+
+        expect($codes)->toContain($defect['code']);
 
         return;
     }

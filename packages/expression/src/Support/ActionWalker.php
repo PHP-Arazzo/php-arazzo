@@ -48,19 +48,38 @@ final class ActionWalker
     {
         if (array_is_list($parameters)) {
             foreach ($parameters as $pi => $p) {
-                if ($p instanceof Reusable) {
-                    continue;
-                }
-                $val = is_object($p) && property_exists($p, 'value') ? $p->value : $p;
-                if ($val instanceof Expression) {
-                    yield new ExpressionSite("{$basePointer}/{$pi}/value", $val, $syms, $stepId, $context);
-                }
+                $value = is_object($p) && property_exists($p, 'value') ? $p->value : $p;
+                yield from $this->walkParameterValue($value, "{$basePointer}/{$pi}/value", $syms, $stepId, $context);
             }
-        } else {
-            foreach ($parameters as $name => $value) {
-                if ($value instanceof Expression) {
-                    yield new ExpressionSite("{$basePointer}/{$name}", $value, $syms, $stepId, $context);
-                }
+
+            return;
+        }
+
+        foreach ($parameters as $name => $value) {
+            yield from $this->walkParameterValue($value, "{$basePointer}/{$name}", $syms, $stepId, $context);
+        }
+    }
+
+    /** @return iterable<ExpressionSite> */
+    private function walkParameterValue(mixed $value, string $pointer, ?WorkflowSymbols $syms, ?string $stepId, ExpressionContext $context): iterable
+    {
+        if ($value instanceof Expression) {
+            yield new ExpressionSite($pointer, $value, $syms, $stepId, $context);
+
+            return;
+        }
+
+        if (is_string($value)) {
+            if (str_starts_with($value, '$') || preg_match('/^\{\$[^{}]+\}$/', $value) === 1) {
+                yield new ExpressionSite($pointer, new Expression($value), $syms, $stepId, $context);
+            }
+
+            return;
+        }
+
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                yield from $this->walkParameterValue($item, "{$pointer}/{$key}", $syms, $stepId, $context);
             }
         }
     }

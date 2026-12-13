@@ -136,7 +136,11 @@ test('parse-and-validate is supported across the whole corpus', function () use 
 
         expect($evidence['ok'])->toBeTrue("'{$evidence['document']}' did not pass Tier 1");
 
-        expect($evidence['result'])->toBe('pass');
+        $expectedResult = $evidence['document'] === 'bnpl-arazzo'
+            ? 'expected-fail (upstream defect)'
+            : 'pass';
+
+        expect($evidence['result'])->toBe($expectedResult);
 
     }
 

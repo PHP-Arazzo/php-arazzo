@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Expression\Support;
 
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Expression;
-use Alama\Arazzo\Contracts\Spec\Reusable;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\Workflow;
@@ -43,16 +43,37 @@ final class ExpressionWalker
                 yield from $this->walkStep($s, $wi, $si, $syms);
             }
         }
+
+        yield from $this->walkComponents($doc->components);
+    }
+
+    /** @return iterable<ExpressionSite> */
+    private function walkComponents(Components $components): iterable
+    {
+        foreach ($components->parameters as $name => $p) {
+            yield from $this->extract($p->value, "/components/parameters/{$name}/value", null, null, ExpressionContext::Components);
+        }
+
+        yield from $this->actionWalker->walk(
+            $components->successActions,
+            '/components/successActions',
+            null,
+            null,
+            ExpressionContext::Components,
+        );
+        yield from $this->actionWalker->walk(
+            $components->failureActions,
+            '/components/failureActions',
+            null,
+            null,
+            ExpressionContext::Components,
+        );
     }
 
     /** @return iterable<ExpressionSite> */
     private function walkWorkflowParameters(Workflow $wf, int $wi, ?WorkflowSymbols $syms): iterable
     {
         foreach ($wf->parameters as $pi => $p) {
-            if ($p instanceof Reusable) {
-                continue;
-            }
-
             yield from $this->extract($p->value, "/workflows/{$wi}/parameters/{$pi}/value", $syms, null, ExpressionContext::WorkflowParameters);
         }
     }
@@ -98,10 +119,6 @@ final class ExpressionWalker
     private function walkStepParameters(Step $s, int $wi, int $si, ?WorkflowSymbols $syms): iterable
     {
         foreach ($s->io->parameters as $pi => $p) {
-            if ($p instanceof Reusable) {
-                continue;
-            }
-
             yield from $this->extract($p->value, "/workflows/{$wi}/steps/{$si}/parameters/{$pi}/value", $syms, $s->stepId, ExpressionContext::Parameters);
         }
     }
@@ -161,8 +178,34 @@ final class ExpressionWalker
     {
         if ($value instanceof Expression) {
             yield new ExpressionSite($pointer, $value, $syms, $stepId, $context);
-        } elseif ($value instanceof Selector && $value->context !== null && str_starts_with($value->context, '$')) {
-            yield new ExpressionSite("{$pointer}/context", new Expression('{'.$value->context.'}'), $syms, $stepId, $context);
+
+            return;
+        }
+
+        if ($value instanceof Selector) {
+            if ($value->context !== null && str_starts_with($value->context, '$')) {
+                yield new ExpressionSite("{$pointer}/context", new Expression('{'.$value->context.'}'), $syms, $stepId, $context);
+            }
+
+            return;
+        }
+
+        // Bare runtime expressions survive parsing as plain strings in
+        // parameter/payload positions; a leading `$` marks the whole string as
+        // a candidate. Embedded `{$...}` inside larger text is left alone
+        // (criteria conditions are covered by ActionWalker).
+        if (is_string($value)) {
+            if (str_starts_with($value, '$') || preg_match('/^\{\$[^{}]+\}$/', $value) === 1) {
+                yield new ExpressionSite($pointer, new Expression($value), $syms, $stepId, $context);
+            }
+
+            return;
+        }
+
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                yield from $this->extract($item, "{$pointer}/{$key}", $syms, $stepId, $context);
+            }
         }
     }
 }

@@ -58,7 +58,19 @@ final class ConformanceManifestBuilder
         'pet-coupons' => 'Sets a Reusable Object value to the integers 1 and 10; Arazzo 1.0.1 §4.6.10.1 types value as a string.',
     ];
 
+    /**
+     * Documents that fail Tier 1 due to genuine upstream defects in the
+     * vendored OAI example (surfaced now that ExpressionWalker inspects bare
+     * runtime expressions in parameter values). Deliberate rejections, not
+     * capability gaps.
+     */
+    private const TIER1_UPSTREAM_DEFECTS = [
+        'bnpl-arazzo' => 'Upstream example references undeclared step outputs (authenticateCustomerAndAuthorizeLoan.outputs.redirectAuthToken and initiateBnplTransaction.outputs.loanTransactionId).',
+    ];
+
     private const PROSE_OVERRIDE_RESULT = 'expected-fail (prose override)';
+
+    private const TIER1_UPSTREAM_DEFECT_RESULT = 'expected-fail (upstream defect)';
 
     private const CORPUS_TITLE = 'OAI Arazzo examples';
 
@@ -125,19 +137,25 @@ final class ConformanceManifestBuilder
         $tier1 = OaiCorpusRunner::tier1($path);
         $subWorkflow = self::hasSubWorkflowSteps($path);
         $proseOverride = self::PROSE_OVERRIDES[$name] ?? null;
+        $tier1Defect = self::TIER1_UPSTREAM_DEFECTS[$name] ?? null;
+
+        $parseValidate = match (true) {
+            $tier1->isValid() => 'pass',
+            $proseOverride !== null => self::PROSE_OVERRIDE_RESULT,
+            $tier1Defect !== null => self::TIER1_UPSTREAM_DEFECT_RESULT,
+            default => 'FAIL',
+        };
 
         $row = [
             'name' => $name,
             'version' => str_starts_with($name, 'pet-asyncapi') ? '1.1.0' : '1.0.0',
-            'parseValidate' => $tier1->isValid()
-                ? 'pass'
-                : ($proseOverride !== null ? self::PROSE_OVERRIDE_RESULT : 'FAIL'),
+            'parseValidate' => $parseValidate,
             'adapter' => '—',
             'execute' => 'skipped',
             'notes' => [],
         ];
 
-        if (!$tier1->isValid() && $proseOverride === null) {
+        if (!$tier1->isValid() && $proseOverride === null && $tier1Defect === null) {
             foreach ($tier1->errors as $error) {
                 $row['notes'][] = '['.$error->code.'] '.$error->message;
             }
@@ -147,6 +165,10 @@ final class ConformanceManifestBuilder
 
         if ($proseOverride !== null && !$tier1->isValid()) {
             $row['notes'][] = $proseOverride;
+        }
+
+        if ($tier1Defect !== null && !$tier1->isValid()) {
+            $row['notes'][] = $tier1Defect;
         }
 
         if (isset(self::MISSING_SOURCES[$name])) {
@@ -208,7 +230,7 @@ final class ConformanceManifestBuilder
                     fn (array $row): array => [
                         'document' => $row['name'],
                         'result' => $row['parseValidate'],
-                        'ok' => in_array($row['parseValidate'], ['pass', self::PROSE_OVERRIDE_RESULT], true),
+                        'ok' => in_array($row['parseValidate'], ['pass', self::PROSE_OVERRIDE_RESULT, self::TIER1_UPSTREAM_DEFECT_RESULT], true),
                     ],
                     $rows,
                 ),

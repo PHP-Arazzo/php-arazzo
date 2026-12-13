@@ -67,14 +67,14 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `EvaluationContext` class
 - `public function __construct(public WorkflowContextInterface $workflowContext, Step|string|null $step = null, public ?ArazzoDocument $document = null)`
-- `public function defaultRootBody(): array`
+- `public function defaultRootBody(): mixed`
 - `public function getCurrentStepId(): ?string`
 - `public function getDocument(): ?ArazzoDocument`
 - `public function getStep(): ?Step`
 - `public function getWorkflowContext(): WorkflowContextInterface`
 - `public function httpMetaForStep(string $stepId, string $field): mixed`
-- `public function requestBodyForStep(string $stepId): array`
-- `public function responseBodyForStep(string $stepId): array`
+- `public function requestBodyForStep(string $stepId): mixed`
+- `public function responseBodyForStep(string $stepId): mixed`
 - `public function stepInputs(string $stepId): array`
 - `public function stepOutputs(string $stepId): array`
 - `public function stepRequest(string $stepId): ?array`

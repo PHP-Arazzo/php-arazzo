@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Contracts\Validation;
 use Alama\Arazzo\Contracts\Data\KnownOperations;
 use Alama\Arazzo\Contracts\Data\SourceResolutionCollection;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 
@@ -69,7 +70,7 @@ final readonly class SymbolTable
 
         $workflows = [];
         foreach ($doc->workflows as $wf) {
-            $workflows[$wf->workflowId] = self::buildWorkflow($wf);
+            $workflows[$wf->workflowId] = self::buildWorkflow($wf, $doc->components);
         }
 
         $ops = match (true) {
@@ -112,10 +113,11 @@ final readonly class SymbolTable
         return $out;
     }
 
-    private static function buildWorkflow(Workflow $wf): WorkflowSymbols
+    private static function buildWorkflow(Workflow $wf, Components $components): WorkflowSymbols
     {
         $inputs = [];
-        $properties = $wf->inputs['properties'] ?? null;
+        $schema = self::resolveInputSchema($wf->inputs, $components);
+        $properties = $schema['properties'] ?? null;
         if (is_array($properties)) {
             foreach (array_keys($properties) as $k) {
                 $inputs[(string) $k] = true;
@@ -154,5 +156,34 @@ final readonly class SymbolTable
         }
 
         return new WorkflowSymbols($inputs, $params, $steps, $outputs, $dependsOn);
+    }
+
+    /**
+     * Resolve local `#/components/inputs/<name>` references on a workflow's
+     * input schema so referenced component input definitions contribute their
+     * declared properties to the symbol table.
+     *
+     * @param  array<string, mixed>|null  $schema
+     * @return array<string, mixed>|null
+     */
+    private static function resolveInputSchema(?array $schema, Components $components): ?array
+    {
+        $seen = [];
+        while (is_array($schema) && isset($schema['$ref']) && is_string($schema['$ref'])) {
+            $ref = $schema['$ref'];
+            if (isset($seen[$ref]) || !str_starts_with($ref, '#/components/inputs/')) {
+                break;
+            }
+            $seen[$ref] = true;
+            $key = substr($ref, strlen('#/components/inputs/'));
+            $target = $components->inputs[$key] ?? null;
+            if (!is_array($target)) {
+                break;
+            }
+            /** @var array<string, mixed> $target */
+            $schema = $target;
+        }
+
+        return $schema;
     }
 }

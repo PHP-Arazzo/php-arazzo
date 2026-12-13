@@ -70,17 +70,17 @@ test('evaluation context hosts step-record domain queries (Tell, Dont Ask)', fun
     expect($withStep->stepRequest('missing'))->toBeNull();
     expect($ctxS4->stepRequest('s5'))->toBeNull();
 
-    // responseBodyForStep / requestBodyForStep
+    // responseBodyForStep / requestBodyForStep preserve string/XML bodies
     expect($withStep->responseBodyForStep('s1'))->toEqual(['id' => 1]);
     expect($withStep->responseBodyForStep('missing'))->toEqual([]);
     expect($ctxS4->responseBodyForStep('s4'))->toEqual([]);
     $ctxS6 = new EvaluationContext($context);
-    expect($ctxS6->responseBodyForStep('s6'))->toEqual([]);
+    expect($ctxS6->responseBodyForStep('s6'))->toBe('not-an-array');
     expect($withStep->requestBodyForStep('s1'))->toEqual([]);
     expect($withStep->requestBodyForStep('missing'))->toEqual([]);
     expect($ctxS4->requestBodyForStep('s5'))->toEqual([]);
     $ctxS7 = new EvaluationContext($context);
-    expect($ctxS7->requestBodyForStep('s7'))->toEqual([]);
+    expect($ctxS7->requestBodyForStep('s7'))->toBe('not-an-array');
     $ctxS11 = new EvaluationContext($context);
     expect($ctxS11->requestBodyForStep('s11'))->toEqual(['key' => 'val']);
 

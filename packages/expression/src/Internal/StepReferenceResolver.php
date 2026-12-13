@@ -120,6 +120,8 @@ final readonly class StepReferenceResolver
             'query' => $this->headerAt($request, 'query', $part->headerName),
             'path' => $this->headerAt($request, 'path', $part->headerName),
             'body' => $this->values->body($request['body'] ?? null, $part->jsonPointer),
+            'url' => $request['url'] ?? null,
+            'method' => $request['method'] ?? null,
             default => null,
         };
     }
@@ -170,6 +172,38 @@ final readonly class StepReferenceResolver
             return null;
         }
 
-        return $value[$name] ?? null;
+        if ($key !== 'headers') {
+            return $value[$name] ?? null;
+        }
+
+        // RFC 9110 header field names are case-insensitive.
+        foreach ($value as $header => $headerValue) {
+            if (is_string($header) && strcasecmp($header, $name) === 0) {
+                return self::normalizeHeaderValue($headerValue);
+            }
+        }
+
+        return null;
+    }
+
+    private static function normalizeHeaderValue(mixed $value): ?string
+    {
+        if (is_array($value)) {
+            $parts = [];
+            foreach ($value as $item) {
+                $part = self::normalizeHeaderValue($item);
+                if ($part !== null) {
+                    $parts[] = $part;
+                }
+            }
+
+            return $parts === [] ? null : implode(', ', $parts);
+        }
+
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
     }
 }

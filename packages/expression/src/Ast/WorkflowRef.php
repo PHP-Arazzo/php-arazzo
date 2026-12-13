@@ -19,10 +19,17 @@ final readonly class WorkflowRef extends ExpressionAst
         public string $workflowId,
         public string $partKind,
         public string $name,
+        public ?string $jsonPointer = null,
     ) {}
 
     public function mapToExpressionReference(): ExpressionReference
     {
-        return new ExpressionReference(ReferenceKind::Workflow, $this->workflowId, $this->partKind, $this->name);
+        return new ExpressionReference(
+            ReferenceKind::Workflow,
+            $this->workflowId,
+            $this->partKind,
+            $this->name,
+            jsonPointer: $this->jsonPointer,
+        );
     }
 }

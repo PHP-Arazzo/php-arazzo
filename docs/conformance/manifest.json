@@ -35,7 +35,7 @@
                 },
                 {
                     "document": "bnpl-arazzo",
-                    "result": "pass",
+                    "result": "expected-fail (upstream defect)",
                     "ok": true
                 },
                 {
@@ -124,10 +124,12 @@
         {
             "name": "bnpl-arazzo",
             "version": "1.0.0",
-            "parseValidate": "pass",
+            "parseValidate": "expected-fail (upstream defect)",
             "adapter": "sync",
             "execute": "succeeded",
-            "notes": []
+            "notes": [
+                "Upstream example references undeclared step outputs (authenticateCustomerAndAuthorizeLoan.outputs.redirectAuthToken and initiateBnplTransaction.outputs.loanTransactionId)."
+            ]
         },
         {
             "name": "ExtendedParametersExample",

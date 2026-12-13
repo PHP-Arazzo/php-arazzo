@@ -88,7 +88,10 @@ final class ExpressionEvaluator
             return null;
         }
 
-        return $workflowData[$ast->partKind][$ast->name] ?? null;
+        return $this->values->withPointer(
+            $workflowData[$ast->partKind][$ast->name] ?? null,
+            $ast->jsonPointer,
+        );
     }
 
     private function component(ComponentRef $ast, EvaluationContext $context): mixed

@@ -513,33 +513,6 @@
         "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
     },
     {
-        "id": "gen-13",
-        "input": "$message.payload#/񟖯/_~1񟞀",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
-        "id": "gen-235",
-        "input": "$message.payload#/򥮢/S~1񛜧",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
-        "id": "gen-247",
-        "input": "$message.payload#/򯣩/A~1񄛴",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
         "id": "gen-397",
         "input": "$message.query.",
         "oracle": "accept",
@@ -846,24 +819,6 @@
         "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
     },
     {
-        "id": "gen-133",
-        "input": "$request.body#/򃐴/y~1􏊟",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
-        "id": "gen-361",
-        "input": "$request.body#/򊍙/K~1񌐓",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
         "id": "mut-133",
         "input": "$request.body/򃐴/y~1􏊟",
         "oracle": "accept",
@@ -1118,15 +1073,6 @@
     {
         "id": "gen-444",
         "input": "$request.query.\\t",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
-        "id": "gen-241",
-        "input": "$response.body#/󝎁/w~1򥥭",
         "oracle": "accept",
         "parser": "reject",
         "class": "leniency",
@@ -1395,15 +1341,6 @@
         "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
     },
     {
-        "id": "mut-17",
-        "input": "$sourceDescriptions.1.#𰵂\\uBCFE",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
         "id": "gen-131",
         "input": "$sourceDescriptions.1.+\\n",
         "oracle": "accept",
@@ -1487,15 +1424,6 @@
     {
         "id": "gen-156",
         "input": "$sourceDescriptions.3.򨰈\\\"",
-        "oracle": "accept",
-        "parser": "reject",
-        "class": "leniency",
-        "reason": "Grammar accepts but parser rejects (or vice versa); registered as divergence so the differential test skips it.",
-        "decision": "Keep as registered divergence; revisit if parser is aligned with grammar."
-    },
-    {
-        "id": "mut-268",
-        "input": "$sourceDescriptions.5.#⪞\\uBAED",
         "oracle": "accept",
         "parser": "reject",
         "class": "leniency",
