@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
+use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -15,6 +16,8 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapExecutionException;
+use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -45,6 +48,10 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
 
     private TracerInterface $tracer;
 
+    private SoapPolicy $policy;
+
+    private SoapOutboundSafetyGuard $safetyGuard;
+
     public function __construct(
         private WsdlOperationResolver $operationResolver,
         private SoapRequestBuilder $requestBuilder,
@@ -54,6 +61,8 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     ) {
         $this->logger = new NullLogger();
         $this->tracer = new NullTracer();
+        $this->policy = SoapPolicy::default();
+        $this->safetyGuard = new SoapOutboundSafetyGuard();
     }
 
     public function protocol(): string
@@ -88,7 +97,12 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         try {
             $request = $this->requestBuilder->build($step, $context, $document, $resolved, $executionId);
             $request = $this->decorateRequest($request, $sourcePolicy);
+            $this->safetyGuard->assertTargetAllowed($request->getUri(), $this->policy);
             $response = $this->httpClient->sendRequest($request);
+        } catch (SoapPolicyViolationException $e) {
+            $this->recordPolicyViolation($step->stepId, $span, $e);
+
+            throw $e;
         } catch (ClientExceptionInterface $e) {
             $span->recordException($e);
             $span->setStatus(false, $e->getMessage());
@@ -181,5 +195,35 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         $clone->tracer = $tracer;
 
         return $clone;
+    }
+
+    public function withPolicy(SoapPolicy $policy): self
+    {
+        $clone = clone $this;
+        $clone->policy = $policy;
+
+        return $clone;
+    }
+
+    public function withHostResolver(SoapHostResolver $hostResolver): self
+    {
+        $clone = clone $this;
+        $clone->safetyGuard = new SoapOutboundSafetyGuard($hostResolver);
+
+        return $clone;
+    }
+
+    private function recordPolicyViolation(string $stepId, SpanInterface $span, SoapPolicyViolationException $error): void
+    {
+        $details = [
+            'code' => $error->getErrorCode(),
+            'step' => $stepId,
+            'message' => $error->getMessage(),
+        ];
+        $span->addEvent($error->getErrorCode(), $details);
+        $span->recordException($error);
+        $span->setStatus(false, $error->getMessage());
+        $span->end();
+        $this->logger->warning($error->getErrorCode(), $details);
     }
 }

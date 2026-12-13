@@ -16,6 +16,7 @@ use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Alama\Arazzo\Sources\Sources;
@@ -1280,7 +1281,9 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             YAML);
 
         $soapTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($soapClient, $factory)),
+            arazzo: Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($soapClient, $factory))
+                ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)),
         ));
         $soapTester->execute(['file' => $soapDoc]);
 
