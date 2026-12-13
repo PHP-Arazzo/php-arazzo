@@ -15,6 +15,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
@@ -25,6 +26,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use Throwable;
 
 /**
  * Operation protocol plugin executing steps bound to a protobuf-described RPC
@@ -47,6 +49,8 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
 
     private TracerInterface $tracer;
 
+    private RpcOutboundSafetyGuard $safetyGuard;
+
     public function __construct(
         private ProtobufOperationResolver $operationResolver,
         private RpcRequestBuilder $requestBuilder,
@@ -56,6 +60,7 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
     ) {
         $this->logger = new NullLogger();
         $this->tracer = new NullTracer();
+        $this->safetyGuard = new RpcOutboundSafetyGuard();
     }
 
     public function protocol(): string
@@ -93,6 +98,7 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
         try {
             $request = $this->requestBuilder->build($step, $context, $document, $resolved);
             $request = $this->decorateRequest($request, $sourcePolicy);
+            $this->safetyGuard->assertTargetAllowed($request->getUri());
             $response = $this->httpClient->sendRequest($request);
         } catch (ClientExceptionInterface $e) {
             $span->recordException($e);
@@ -109,6 +115,12 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
                 new RpcResponseTransfer(status: 500, headers: [], rawBody: '', views: [], meta: ['error' => $e->getMessage()]),
                 'transport',
             );
+        } catch (Throwable $e) {
+            $span->recordException($e);
+            $span->setStatus(false, $e->getMessage());
+            $span->end();
+
+            throw $e;
         }
 
         $protocol = $resolved->rpcProtocol;
@@ -194,6 +206,19 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
     {
         $clone = clone $this;
         $clone->tracer = $tracer;
+
+        return $clone;
+    }
+
+    public function withSafetyPolicy(RpcOutboundSafetyPolicy $policy): self
+    {
+        return $this->withSafetyGuard(new RpcOutboundSafetyGuard($policy));
+    }
+
+    public function withSafetyGuard(RpcOutboundSafetyGuard $safetyGuard): self
+    {
+        $clone = clone $this;
+        $clone->safetyGuard = $safetyGuard;
 
         return $clone;
     }

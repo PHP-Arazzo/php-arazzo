@@ -7,6 +7,7 @@ use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
 use Alama\Arazzo\Cli\Console\Run\RunHttpPolicyBuilder;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
@@ -1289,43 +1290,51 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
             ->and($soapClient->requests)->toHaveCount(1)
             ->and((string) $soapClient->requests[0]->getUri())->toBe('http://localhost:8080/soap/calculator');
 
-        // 3. RPC workflow via local Protobuf
+        // 3. RPC workflow via Protobuf
         $rpcClient = new CliRecordingHttpClient([
             new Response(200, ['Content-Type' => 'application/protobuf'], "\x08\x05"),
         ]);
-        $protoPath = $dir.'/calculator.proto';
-        copy(__DIR__.'/../../../protocol-rpc/tests/Fixtures/calculator.proto', $protoPath);
+        $protoText = (string) file_get_contents(__DIR__.'/../../../protocol-rpc/tests/Fixtures/calculator.proto');
+        $protoFetcher = new class($protoText) implements SourceFetcherInterface
+        {
+            public function __construct(private readonly string $protoText) {}
+
+            public function fetch(string $urlOrPath, string $basePath = ''): string
+            {
+                return $this->protoText;
+            }
+        };
 
         $rpcDoc = $dir.'/rpc.yaml';
-        file_put_contents($rpcDoc, <<<YAML
+        file_put_contents($rpcDoc, <<<'YAML'
             arazzo: "1.1.0"
             info:
               title: CLI RPC
               version: "1"
             sourceDescriptions:
               - name: calc
-                url: {$protoPath}
+                url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
                 type: protobuf
             workflows:
               - workflowId: addRpc
                 steps:
                   - stepId: add
                     timeout: 5000
-                    rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
+                    rpcMethod: "$sourceDescriptions.calc.CalculatorService/Add"
                     rpcProtocol: twirp
                     parameters:
-                      - name: endpoint
-                        value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
                       - name: a
                         value: 2
                       - name: b
                         value: 3
                     successCriteria:
-                      - condition: "\$statusCode == 200"
+                      - condition: "$statusCode == 200"
             YAML);
 
         $rpcTester = new CommandTester(new RunCommand(
-            arazzo: Arazzo::make()->withTransport(TransportContext::fromPsrClient($rpcClient, $factory)),
+            arazzo: Arazzo::make()
+                ->withTransport(TransportContext::fromPsrClient($rpcClient, $factory))
+                ->withSources(Sources::make()->withFetcher('https', $protoFetcher)),
         ));
         $rpcTester->execute(['file' => $rpcDoc]);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Protocol\Rpc\Execution;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
@@ -132,15 +133,60 @@ it('frames grpc/grpc-web bodies and sends raw protobuf for twirp/connect', funct
     expect((string) rpcBuilderBuild($parameters, RpcProtocol::Connect)[0]->getBody())->toBe("\x08\x05\x10\x03");
 });
 
-it('prefers the url or endpoint override over the resolved server url', function (): void {
-    [$url] = rpcBuilderBuild([new Parameter('url', null, 'http://elsewhere:9191')]);
-    expect((string) $url->getUri())->toBe('http://elsewhere:9191');
+test('it_ignores_step_parameter_endpoint_overrides', function (): void {
+    [$injectedEndpoint] = rpcBuilderBuild(
+        [
+            new Parameter('endpoint', null, 'http://169.254.169.254/rpc'),
+            new Parameter('a', null, 5),
+            new Parameter('b', null, 3),
+        ],
+        serverUrl: 'https://rpc.example.com/demo.calculator.CalculatorService/Add',
+    );
+    expect((string) $injectedEndpoint->getUri())->toBe('https://rpc.example.com/demo.calculator.CalculatorService/Add');
 
-    [$endpoint] = rpcBuilderBuild([new Parameter('endpoint', null, 'http://elsewhere:9292')], serverUrl: 'http://localhost:9090');
-    expect((string) $endpoint->getUri())->toBe('http://elsewhere:9292');
+    [$injectedUrl] = rpcBuilderBuild(
+        [
+            new Parameter('url', null, 'http://169.254.169.254/latest/meta-data/'),
+            new Parameter('a', null, 5),
+            new Parameter('b', null, 3),
+        ],
+        serverUrl: 'https://rpc.example.com/demo.calculator.CalculatorService/Add',
+    );
+    expect((string) $injectedUrl->getUri())->toBe('https://rpc.example.com/demo.calculator.CalculatorService/Add');
 
-    [$fallback] = rpcBuilderBuild([]);
-    expect((string) $fallback->getUri())->toBe('http://localhost:9090');
+    $policyContext = rpcBuilderContext()->withActiveSourcePolicy(
+        SourcePolicy::default()->withServer('https://policy.example.com/demo.calculator.CalculatorService/Add'),
+    );
+    $policyRequest = rpcBuilder()->build(
+        rpcBuilderStep([
+            new Parameter('url', null, 'http://169.254.169.254/url'),
+            new Parameter('endpoint', null, 'http://169.254.169.254/endpoint'),
+            new Parameter('a', null, 5),
+            new Parameter('b', null, 3),
+        ]),
+        $policyContext,
+        rpcBuilderDocument(),
+        rpcBuilderResolvedOperation(
+            RpcProtocol::Grpc,
+            rpcBuilderAddFields(),
+            'https://rpc.example.com/demo.calculator.CalculatorService/Add',
+        ),
+    );
+    expect((string) $policyRequest->getUri())->toBe('https://policy.example.com/demo.calculator.CalculatorService/Add');
+
+    // SourcePolicy serverVariables are substituted cleanly when configured on the explicit server target.
+    $templatedContext = rpcBuilderContext()->withActiveSourcePolicy(
+        SourcePolicy::default()
+            ->withServer('https://{env}.rpc.example.com/demo.calculator.CalculatorService/Add')
+            ->withServerVariables(['env' => 'staging']),
+    );
+    $templatedRequest = rpcBuilder()->build(
+        rpcBuilderStep([new Parameter('endpoint', null, 'http://169.254.169.254/rpc')]),
+        $templatedContext,
+        rpcBuilderDocument(),
+        rpcBuilderResolvedOperation(RpcProtocol::Grpc, rpcBuilderAddFields(), ''),
+    );
+    expect((string) $templatedRequest->getUri())->toBe('https://staging.rpc.example.com/demo.calculator.CalculatorService/Add');
 });
 
 it('routes in:metadata parameters to request headers and keeps them out of the body', function (): void {

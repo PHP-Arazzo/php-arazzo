@@ -26,9 +26,13 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
+use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
+use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
@@ -129,7 +133,7 @@ function rpcExecutorDocument(): ArazzoDocument
 
 function rpcExecutorResolvedOperation(
     RpcProtocol $protocol = RpcProtocol::Grpc,
-    string $url = 'http://localhost:9090',
+    string $url = 'https://198.51.100.10:9090',
     bool $withResultFields = true,
 ): ResolvedOperation {
     return new ResolvedOperation(
@@ -201,7 +205,7 @@ it('posts a framed grpc message and reports the decoded transfer on success', fu
 
     expect($client->lastRequest)->not->toBeNull();
     expect($client->lastRequest->getMethod())->toBe('POST');
-    expect((string) $client->lastRequest->getUri())->toBe('http://localhost:9090');
+    expect((string) $client->lastRequest->getUri())->toBe('https://198.51.100.10:9090');
     expect($client->lastRequest->getHeaderLine('Content-Type'))->toBe('application/grpc');
 
     $codec = new RpcMessageCodec();
@@ -355,7 +359,7 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
         normalized: new NormalizedOpenApiOperation(
             path: '/calculator.CalculatorService/Add',
             method: 'post',
-            resolvedServerUrl: 'http://localhost:9090',
+            resolvedServerUrl: 'https://198.51.100.10:9090',
             requestBodies: ['application/protobuf' => ['requestFields' => [], 'responseFields' => []]],
         ),
         rpcProtocol: null,
@@ -366,7 +370,7 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
         {
             public function build(Step $step, WorkflowContext $context, ArazzoDocument $document, ResolvedOperation $resolved): RequestInterface
             {
-                return (new HttpFactory())->createRequest('POST', 'http://localhost:9090');
+                return (new HttpFactory())->createRequest('POST', 'https://198.51.100.10:9090');
             }
         },
         httpClient: new RpcExecutorFakeClient(new Response(200)),
@@ -376,4 +380,89 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
 
     expect(fn () => $nullProtoExecutor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'does not declare an rpcProtocol');
+});
+
+test('it_blocks_ssrf_rpc_endpoints', function (): void {
+    $blockedUrls = [
+        'http://169.254.169.254/demo.Svc/Call',
+        'http://localhost:9090/demo.Svc/Call',
+        'http://LOCALHOST./demo.Svc/Call',
+        'http://sub.localhost/demo.Svc/Call',
+        'http://127.0.0.1:9090/demo.Svc/Call',
+        'http://10.0.0.1/demo.Svc/Call',
+        'http://172.16.0.1/demo.Svc/Call',
+        'http://192.168.1.1/demo.Svc/Call',
+        'http://100.64.0.1/demo.Svc/Call',
+        'http://0.0.0.0/demo.Svc/Call',
+        'http://[::1]:9090/demo.Svc/Call',
+        'http://[::]/demo.Svc/Call',
+        'http://[fe80::1]/demo.Svc/Call',
+        'http://[fc00::1]/demo.Svc/Call',
+        'http://[::ffff:169.254.169.254]/demo.Svc/Call',
+        'http://[::127.0.0.1]/demo.Svc/Call',
+        'http://[64:ff9b::169.254.169.254]/demo.Svc/Call',
+        'http://[64:ff9b:1::10.0.0.1]/demo.Svc/Call',
+        'http://[::ffff:0:127.0.0.1]/demo.Svc/Call',
+        'http://[2002:a9fe:a9fe::1]/demo.Svc/Call',
+        'http://2130706433/demo.Svc/Call',
+        'http://0177.0.0.1/demo.Svc/Call',
+        'http://0x7f000001/demo.Svc/Call',
+        'http://127.1/demo.Svc/Call',
+        'http://169.254.43518/demo.Svc/Call',
+        'file:///etc/passwd',
+        'ftp://rpc.example.com/demo.Svc/Call',
+        'gopher://rpc.example.com/demo.Svc/Call',
+        'mem://calculator.proto',
+        '/local/path/calculator.proto',
+    ];
+
+    foreach ($blockedUrls as $blockedUrl) {
+        $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
+        $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: $blockedUrl)), $client);
+
+        expect(fn () => $executor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-ssrf'))
+            ->toThrow(RpcPolicyViolationException::class, null, "Expected SSRF target '{$blockedUrl}' to be rejected")
+            ->and($client->lastRequest)->toBeNull();
+    }
+});
+
+it('blocks hostnames resolving via DNS or OS hosts to private or link-local IPs before sendRequest', function (): void {
+    $resolver = new class() extends RpcHostResolver
+    {
+        protected function queryDnsRecords(string $host): array|false
+        {
+            return [['ip' => '169.254.169.254']];
+        }
+
+        protected function queryOsHosts(string $host): array|false
+        {
+            return false;
+        }
+    };
+
+    $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
+    $executor = rpcExecutor(
+        new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'https://rebind.example/demo.Svc/Call')),
+        $client,
+    )->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $resolver));
+
+    expect(fn () => $executor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-rebind'))
+        ->toThrow(RpcPolicyViolationException::class, '169.254.169.254')
+        ->and($client->lastRequest)->toBeNull();
+});
+
+it('allows localhost and private endpoints when explicitly opted in via RpcOutboundSafetyPolicy', function (): void {
+    $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc'], rpcExecutorBody(42)));
+    $localPolicy = RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false);
+
+    $executor = rpcExecutor(
+        new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'http://localhost:9090/demo.Svc/Call')),
+        $client,
+    )->withSafetyPolicy($localPolicy);
+
+    $outcome = $executor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-local');
+
+    expect($outcome->isFailed())->toBeFalse()
+        ->and($client->lastRequest)->not->toBeNull()
+        ->and((string) $client->lastRequest->getUri())->toBe('http://localhost:9090/demo.Svc/Call');
 });

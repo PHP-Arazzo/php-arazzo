@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
+use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
@@ -126,7 +127,6 @@ it('executes Protobuf RPC across all 4 wire profiles (grpc, grpc-web, twirp, con
                 rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
                 rpcProtocol: grpc
                 parameters:
-                  - { name: endpoint, value: https://rpc.test/demo.calculator.CalculatorService/Add }
                   - { name: x-tenant, in: metadata, value: "acme-rpc" }
                   - { name: a, value: 40 }
                   - { name: b, value: 59 }
@@ -134,21 +134,18 @@ it('executes Protobuf RPC across all 4 wire profiles (grpc, grpc-web, twirp, con
                 rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
                 rpcProtocol: grpc-web
                 parameters:
-                  - { name: endpoint, value: https://rpc.test/demo.calculator.CalculatorService/Add }
                   - { name: a, value: 40 }
                   - { name: b, value: 59 }
               - stepId: twirpStep
                 rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
                 rpcProtocol: twirp
                 parameters:
-                  - { name: endpoint, value: https://rpc.test/twirp/demo.calculator.CalculatorService/Add }
                   - { name: a, value: 40 }
                   - { name: b, value: 59 }
               - stepId: connectStep
                 rpcMethod: "\$sourceDescriptions.calc.CalculatorService/Add"
                 rpcProtocol: connect
                 parameters:
-                  - { name: endpoint, value: https://rpc.test/demo.calculator.CalculatorService/Add }
                   - { name: a, value: 40 }
                   - { name: b, value: 59 }
               - stepId: missingMethod
@@ -165,7 +162,8 @@ it('executes Protobuf RPC across all 4 wire profiles (grpc, grpc-web, twirp, con
     expect(fn () => $executor->preflight($steps[4], $doc))->toThrow(RpcExecutionException::class);
     expect($client->requests)->toBeEmpty();
 
-    $wfCtx = new WorkflowContext('def-rpc', [], [], [], 'profiles', 'exec-rpc-1');
+    $wfCtx = (new WorkflowContext('def-rpc', [], [], [], 'profiles', 'exec-rpc-1'))
+        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://rpc.test/demo.calculator.CalculatorService/Add'));
     $expectedTypes = ['application/grpc', 'application/grpc-web+proto', 'application/protobuf', 'application/connect+proto'];
 
     $expr = Expression::make();
@@ -257,7 +255,6 @@ it('encodes repeated scalar protobuf fields and maps non-OK gRPC and Twirp error
                 rpcMethod: "$sourceDescriptions.tags.TagService/Create"
                 rpcProtocol: twirp
                 parameters:
-                  - { name: endpoint, value: https://tags.test/twirp/demo.tags.TagService/Create }
                   - { name: title, value: "Hello" }
                   - { name: tags, value: ["php", "arazzo"] }
                   - { name: published, value: true }
@@ -265,12 +262,12 @@ it('encodes repeated scalar protobuf fields and maps non-OK gRPC and Twirp error
                 rpcMethod: "$sourceDescriptions.tags.TagService/Create"
                 rpcProtocol: grpc
                 parameters:
-                  - { name: endpoint, value: https://tags.test/demo.tags.TagService/Create }
                   - { name: title, value: "Denied" }
         YAML);
 
     $steps = $doc->firstWorkflow()->steps->all();
-    $wfCtx = new WorkflowContext('def-tags', [], [], [], 'tagFlow', 'exec-tags');
+    $wfCtx = (new WorkflowContext('def-tags', [], [], [], 'tagFlow', 'exec-tags'))
+        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://tags.test/demo.tags.TagService/Create'));
 
     $ok = $executor->execute($steps[0], $wfCtx, $doc, 'exec-tags-1');
     $decodedReq = $codec->decodeBinary(
