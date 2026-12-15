@@ -1,7 +1,7 @@
 {
     "sources": {
         "API-Flows/api-flows-studio": {
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "JaredCE/Arazzo-Generator": {
             "endpoints": {
@@ -10,35 +10,35 @@
                     "lastTag": "0.0.4"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/Arazzo-Specification": {
             "branches": {
                 "dev": {
-                    "headSha": "47b07a60083638a1303c4ebbe79a03b9db4dcb05"
+                    "headSha": "c088de0fd31cdca33526098ffe2e2ff6ca024c10"
                 },
                 "main": {
-                    "headSha": "cb014a8dc3d3972c146af09e9d569235e0135ef5"
+                    "headSha": "95f2ddc68f03aa57f33ba8d50846f65687f15d46"
                 },
                 "v1.1-dev": {
-                    "headSha": "3a6856ae0a4ea469bda8fbd83f17218ca271b4d2"
+                    "headSha": "a840ae51586046487d5db64e4a831f44790d3b7f"
                 },
                 "v1.2-dev": {
-                    "headSha": "dad25d29655540df217c3663e149901700781f2a"
+                    "headSha": "21bff219516c116e9f90498a25dfd51f0272790e"
                 }
             },
             "endpoints": {
                 "branches": {
-                    "lastSeenUpdatedAt": "2026-12-09T17:12:43Z"
+                    "lastSeenUpdatedAt": "2026-12-14T15:36:08Z"
                 },
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-09T17:11:28Z"
+                    "lastSeenUpdatedAt": "2026-12-14T15:20:12Z"
                 },
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-10T01:46:18Z"
+                    "lastSeenUpdatedAt": "2026-12-14T17:24:54Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-13T14:21:01Z"
+                    "lastSeenUpdatedAt": "2026-12-15T00:52:45Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-05-18T11:11:50Z",
@@ -49,10 +49,10 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-12T00:19:17Z"
+                    "lastSeenUpdatedAt": "2026-12-14T20:00:15Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-13T06:25:13Z"
+                    "lastSeenUpdatedAt": "2026-12-14T23:59:56Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -69,7 +69,7 @@
                     "lastSeenUpdatedAt": "2026-07-27T12:55:37Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/Overlay-Specification": {
             "endpoints": {
@@ -88,16 +88,16 @@
         "OAI/build-infra": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-10-28T17:20:58Z"
+                    "lastSeenUpdatedAt": "2026-12-09T19:19:51Z"
                 },
                 "issues": {
                     "lastSeenUpdatedAt": "2026-10-11T17:18:19Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-04T22:24:17Z"
+                    "lastSeenUpdatedAt": "2026-12-14T22:25:04Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/community": {
             "endpoints": {
@@ -108,31 +108,31 @@
                     "lastSeenUpdatedAt": "2026-07-24T14:41:16Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/landscape": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-11-30T05:53:23Z"
+                    "lastSeenUpdatedAt": "2026-12-14T05:52:58Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/learn.openapis.org": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-05T00:09:17Z"
+                    "lastSeenUpdatedAt": "2026-12-09T03:44:22Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-07T17:43:37Z"
+                    "lastSeenUpdatedAt": "2026-12-14T17:43:27Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-13T21:26:17+00:00"
+                    "lastSeenUpdatedAt": "2026-12-15T01:30:10+00:00"
                 }
             }
         },
@@ -145,7 +145,7 @@
                     "lastSeenUpdatedAt": "2026-11-28T20:13:36Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/sig-moonwalk": {
             "endpoints": {
@@ -156,23 +156,23 @@
                     "lastSeenUpdatedAt": "2025-11-12T00:10:49Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/sig-security": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-10-25T21:03:25Z"
+                    "lastSeenUpdatedAt": "2026-12-08T17:45:50Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "OAI/spec.openapis.org": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-10T17:35:50Z"
+                    "lastSeenUpdatedAt": "2026-12-14T11:00:07Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-12T06:49:26Z"
+                    "lastSeenUpdatedAt": "2026-12-14T11:00:10Z"
                 }
             }
         },
@@ -185,13 +185,13 @@
                     "lastSeenUpdatedAt": "2026-11-16T17:43:02Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-11T14:23:10Z",
-                    "lastTag": "@redocly/respect-core@2.91.0"
+                    "lastSeenUpdatedAt": "2026-12-14T16:09:47Z",
+                    "lastTag": "@redocly/respect-core@2.92.0"
                 }
             }
         },
@@ -210,7 +210,7 @@
                     "lastTag": "v0.0.6"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "frankkilcommins/arazzo2openapi": {
             "endpoints": {
@@ -219,10 +219,10 @@
                     "lastTag": "v1.1.0"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "imminent-technology/tapestry": {
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "jentic/arazzo-engine": {
             "endpoints": {
@@ -238,16 +238,16 @@
         "jentic/jentic-arazzo-tools": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-10T12:14:03Z",
-                    "lastTag": "v1.0.0-alpha.35"
+                    "lastSeenUpdatedAt": "2026-12-14T13:34:57Z",
+                    "lastTag": "v1.0.0-alpha.36"
                 }
             }
         },
         "jentic/jentic-public-apis": {
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "lornajane/apitapviz": {
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "npm.@usearazzo/cli": {
             "endpoints": {
@@ -292,13 +292,13 @@
         "openapi.tools": {
             "endpoints": {
                 "tool_collection": {
-                    "lastSeenUpdatedAt": "2026-12-07T19:10:44+00:00"
+                    "lastSeenUpdatedAt": "2026-12-15T01:31:06+00:00"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "openapis.org.blog": {
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "speakeasy-api/openapi": {
             "endpoints": {
@@ -307,39 +307,39 @@
                     "lastTag": "v1.28.1"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "spec.arazzo.html": {
             "endpoints": {
                 "spec_html_checksum": {
-                    "lastSeenUpdatedAt": "2026-12-10T17:36:59+00:00"
+                    "lastSeenUpdatedAt": "2026-12-14T11:01:14+00:00"
                 }
             }
         },
         "spec.arazzo.schema.1.0": {
             "endpoints": {
                 "schema_checksum": {
-                    "lastSeenUpdatedAt": "2026-12-07T11:43:39+00:00"
+                    "lastSeenUpdatedAt": "2026-12-14T11:01:14+00:00"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "spec.arazzo.schema.1.1": {
             "endpoints": {
                 "schema_checksum": {
-                    "lastSeenUpdatedAt": "2026-12-07T11:43:39+00:00"
+                    "lastSeenUpdatedAt": "2026-12-14T11:01:14+00:00"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "speclynx/apidom": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-06T13:12:36Z",
-                    "lastTag": "v7.2.0"
+                    "lastSeenUpdatedAt": "2026-12-13T14:21:06Z",
+                    "lastTag": "v7.5.0"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "stoplightio/spectral": {
             "endpoints": {
@@ -348,7 +348,7 @@
                     "lastTag": "v6.17.1"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "strefethen/arazzo-cli": {
             "endpoints": {
@@ -371,7 +371,7 @@
                     "lastTag": "v1.2.0"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "swaggerexpert/arazzo-runtime-expression": {
             "endpoints": {
@@ -380,15 +380,15 @@
                     "lastTag": "v3.4.0"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         },
         "usearazzo/arazzo-toolkit": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-13T20:35:49Z"
+                    "lastSeenUpdatedAt": "2026-12-13T21:58:09Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-13T20:49:04Z"
+                    "lastSeenUpdatedAt": "2026-12-14T23:21:25Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-13T20:46:40Z",
@@ -399,7 +399,7 @@
         "usearazzo/website": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-13T20:40:13Z"
+                    "lastSeenUpdatedAt": "2026-12-13T21:54:16Z"
                 }
             }
         },
@@ -413,7 +413,7 @@
         "usearazzo/website.feed": {
             "endpoints": {
                 "article": {
-                    "lastSeenUpdatedAt": "2026-12-10T00:00:00+00:00"
+                    "lastSeenUpdatedAt": "2026-12-13T00:00:00+00:00"
                 }
             }
         },
@@ -426,7 +426,7 @@
                     "lastSeenUpdatedAt": "2026-11-19T07:59:59Z"
                 }
             },
-            "lastPolledAt": "2026-12-07"
+            "lastPolledAt": "2026-12-15"
         }
     },
     "version": 1
