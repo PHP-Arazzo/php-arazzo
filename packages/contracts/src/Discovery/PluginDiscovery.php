@@ -36,6 +36,10 @@ final class PluginDiscovery
             }
 
             $reflection = new ReflectionClass($class);
+            if ($reflection->isAbstract()) {
+                continue;
+            }
+
             if ($reflection->getAttributes($attributeClass) !== []) {
                 $matched[] = $class;
             }
