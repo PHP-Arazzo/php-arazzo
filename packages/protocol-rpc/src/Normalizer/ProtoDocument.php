@@ -27,6 +27,22 @@ final readonly class ProtoDocument
      */
     public function messageFields(string $typeName): array
     {
-        return $this->messages[$typeName] ?? [];
+        if (isset($this->messages[$typeName])) {
+            return $this->messages[$typeName];
+        }
+
+        $normalized = ltrim($typeName, '.');
+        if (isset($this->messages[$normalized])) {
+            return $this->messages[$normalized];
+        }
+
+        if ($this->package !== '' && str_starts_with($normalized, $this->package.'.')) {
+            $short = substr($normalized, strlen($this->package) + 1);
+            if (isset($this->messages[$short])) {
+                return $this->messages[$short];
+            }
+        }
+
+        return [];
     }
 }

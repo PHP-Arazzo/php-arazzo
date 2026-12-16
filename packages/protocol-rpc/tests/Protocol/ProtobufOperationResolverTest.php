@@ -88,21 +88,33 @@ it('rejects action steps even when a protobuf source is described', function ():
     expect($resolver->supportsStep($step, $document))->toBeFalse();
 });
 
-it('resolves a dotted rpc reference into a ResolvedOperation carrying the step protocol', function (): void {
+it('resolves both package-qualified and unqualified dotted rpc references into canonical package-qualified operations', function (): void {
     $resolver = makeRpcOperationResolver();
-    [$document, $step] = rpcStepDocument(
+    [$document, $unqualifiedStep] = rpcStepDocument(
         [rpcSource('calculator', RPC_FIXTURE)],
         '$sourceDescriptions.calculator.CalculatorService/Add',
         RpcProtocol::Grpc,
     );
 
-    $resolved = $resolver->resolve($step, $document);
+    $resolved = $resolver->resolve($unqualifiedStep, $document);
 
-    expect($resolved)->toBeInstanceOf(ResolvedOperation::class);
-    expect($resolved->source->name)->toBe('calculator');
-    expect($resolved->rpcProtocol)->toBe(RpcProtocol::Grpc);
-    expect($resolved->rpcMethod)->toBe('CalculatorService/Add');
-    expect($resolved->normalized->path)->toBe('CalculatorService/Add');
+    expect($resolved)->toBeInstanceOf(ResolvedOperation::class)
+        ->and($resolved->source->name)->toBe('calculator')
+        ->and($resolved->rpcProtocol)->toBe(RpcProtocol::Grpc)
+        ->and($resolved->rpcMethod)->toBe('demo.calculator.CalculatorService/Add')
+        ->and($resolved->normalized->path)->toBe('demo.calculator.CalculatorService/Add');
+
+    [$qualifiedDocument, $qualifiedStep] = rpcStepDocument(
+        [rpcSource('calculator', RPC_FIXTURE)],
+        '$sourceDescriptions.calculator.demo.calculator.CalculatorService/Add',
+        RpcProtocol::Connect,
+    );
+
+    $qualifiedResolved = $resolver->resolve($qualifiedStep, $qualifiedDocument);
+
+    expect($qualifiedResolved->rpcProtocol)->toBe(RpcProtocol::Connect)
+        ->and($qualifiedResolved->rpcMethod)->toBe('demo.calculator.CalculatorService/Add')
+        ->and($qualifiedResolved->normalized->path)->toBe('demo.calculator.CalculatorService/Add');
 });
 
 it('throws when the referenced method does not exist in the .proto', function (): void {

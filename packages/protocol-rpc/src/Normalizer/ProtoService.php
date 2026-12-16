@@ -17,10 +17,13 @@ final readonly class ProtoService
     public function __construct(
         public string $name,
         public array $methods,
+        public string $package = '',
     ) {}
 
-    public function methodReference(ProtoMethod $method): string
+    public function methodReference(ProtoMethod $method, ?string $package = null): string
     {
-        return $this->name.'/'.$method->name;
+        $pkg = $package ?? $this->package;
+
+        return $pkg !== '' ? $pkg.'.'.$this->name.'/'.$method->name : $this->name.'/'.$method->name;
     }
 }

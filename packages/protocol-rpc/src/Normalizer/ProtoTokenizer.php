@@ -96,14 +96,24 @@ final class ProtoTokenizer
     private static function scanQuoted(string $content, int $i): array
     {
         $quote = $content[$i];
-        $start = ++$i;
+        $i++;
         $length = strlen($content);
+        $value = '';
 
         while ($i < $length && $content[$i] !== $quote) {
+            if ($content[$i] === '\\' && $i + 1 < $length) {
+                $next = $content[$i + 1];
+                $value .= ($next === $quote || $next === '\\') ? $next : '\\'.$next;
+                $i += 2;
+
+                continue;
+            }
+
+            $value .= $content[$i];
             $i++;
         }
 
-        return [['string', substr($content, $start, $i - $start)], min($i + 1, $length)];
+        return [['string', $value], min($i + 1, $length)];
     }
 
     /**

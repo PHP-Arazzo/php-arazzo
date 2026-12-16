@@ -67,7 +67,7 @@ class ProtobufOperationResolver
             source: $resolved->source,
             normalized: $resolved->normalized,
             rpcProtocol: $step->target->rpcProtocol,
-            rpcMethod: $operationReference,
+            rpcMethod: $resolved->rpcMethod ?? $operationReference,
         );
     }
 
