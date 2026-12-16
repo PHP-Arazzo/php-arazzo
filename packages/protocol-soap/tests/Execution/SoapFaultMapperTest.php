@@ -47,3 +47,24 @@ it('keeps the response body to the transfer when the fault keys are absent', fun
 
     expect($outcome->responseBody)->toBe(['transfer' => $transfer]);
 });
+
+it('copies the optional SOAP fault actor, subcode and detail keys onto the response body', function (): void {
+    $transfer = new SoapResponseTransfer(
+        status: 400,
+        headers: [],
+        rawBody: '<env:Fault/>',
+        meta: [
+            'soap.faultcode' => 'env:Sender',
+            'soap.faultstring' => 'Quantity must be positive',
+            'soap.faultsubcode' => 'm:InvalidQuantity',
+            'soap.faultactor' => 'https://soap.example/role/validator',
+            'soap.faultdetail' => '<m:Max xmlns:m="urn:errors">10</m:Max>',
+        ],
+    );
+
+    $outcome = (new SoapFaultMapper())->map($transfer);
+
+    expect($outcome->responseBody['soap.faultsubcode'])->toBe('m:InvalidQuantity');
+    expect($outcome->responseBody['soap.faultactor'])->toBe('https://soap.example/role/validator');
+    expect($outcome->responseBody['soap.faultdetail'])->toBe('<m:Max xmlns:m="urn:errors">10</m:Max>');
+});

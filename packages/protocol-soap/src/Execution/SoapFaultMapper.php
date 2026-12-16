@@ -20,12 +20,21 @@ use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
  */
 final class SoapFaultMapper
 {
+    /** @var list<string> */
+    private const FAULT_META_KEYS = [
+        'soap.faultcode',
+        'soap.faultstring',
+        'soap.faultsubcode',
+        'soap.faultactor',
+        'soap.faultdetail',
+    ];
+
     public function map(SoapResponseTransfer $transfer, string $failureCategory = 'soap-fault'): StepExecutionOutcome
     {
         $meta = $transfer->meta();
 
         $responseBody = ['transfer' => $transfer];
-        foreach (['soap.faultcode', 'soap.faultstring'] as $key) {
+        foreach (self::FAULT_META_KEYS as $key) {
             if (array_key_exists($key, $meta)) {
                 $responseBody[$key] = $meta[$key];
             }
