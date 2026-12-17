@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-16T17:09:05+00:00"
+                    "lastSeenUpdatedAt": "2026-12-17T12:56:56+00:00"
                 }
             }
         },
@@ -169,10 +169,10 @@
         "OAI/spec.openapis.org": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-14T11:00:07Z"
+                    "lastSeenUpdatedAt": "2026-12-17T10:41:29Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-14T11:00:10Z"
+                    "lastSeenUpdatedAt": "2026-12-17T10:41:32Z"
                 }
             }
         },
@@ -190,8 +190,8 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-16T08:00:20Z",
-                    "lastTag": "@redocly/respect-core@2.94.0"
+                    "lastSeenUpdatedAt": "2026-12-17T11:04:40Z",
+                    "lastTag": "@redocly/respect-core@2.95.0"
                 }
             }
         },
@@ -312,7 +312,7 @@
         "spec.arazzo.html": {
             "endpoints": {
                 "spec_html_checksum": {
-                    "lastSeenUpdatedAt": "2026-12-14T11:01:14+00:00"
+                    "lastSeenUpdatedAt": "2026-12-17T10:42:52+00:00"
                 }
             }
         },
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-15T14:30:07Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-15T23:19:41Z"
+                    "lastSeenUpdatedAt": "2026-12-16T23:20:19Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-15T14:53:26Z",

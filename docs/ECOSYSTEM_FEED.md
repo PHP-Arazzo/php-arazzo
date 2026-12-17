@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-16T17:09:46+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-17T12:57:30+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -29,14 +29,13 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 2 collapsed
+## Watch — 1 collapsed
 
 <details>
-<summary>2 topic-matched items — click to expand</summary>
+<summary>1 topic-matched items — click to expand</summary>
 
-- `2026-12-16` [Clarify the Step Object `action`: is it required, and may it differ from the AsyncAPI operation?](https://github.com/OAI/Arazzo-Specification/issues/692) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
-- `2026-12-16` [feat(about): refresh the Arazzo Specification contribution counts](https://github.com/usearazzo/website/commit/2053d96c4c83c700424dc077dd07e76365ca9987) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-17` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 2 bot PRs
+suppressed: 9 bot PRs
