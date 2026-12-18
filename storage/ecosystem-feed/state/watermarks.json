@@ -35,10 +35,10 @@
                     "lastSeenUpdatedAt": "2026-12-15T10:45:15Z"
                 },
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-16T09:35:10Z"
+                    "lastSeenUpdatedAt": "2026-12-17T22:24:55Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-15T16:59:30Z"
+                    "lastSeenUpdatedAt": "2026-12-18T00:52:42Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-05-18T11:11:50Z",
@@ -49,10 +49,10 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-15T15:24:22Z"
+                    "lastSeenUpdatedAt": "2026-12-18T08:16:02Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-15T15:03:34Z"
+                    "lastSeenUpdatedAt": "2026-12-18T03:17:38Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-17T12:56:56+00:00"
+                    "lastSeenUpdatedAt": "2026-12-18T12:37:40+00:00"
                 }
             }
         },
@@ -190,16 +190,16 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-17T11:04:40Z",
-                    "lastTag": "@redocly/respect-core@2.95.0"
+                    "lastSeenUpdatedAt": "2026-12-18T11:10:19Z",
+                    "lastTag": "@redocly/respect-core@2.96.0"
                 }
             }
         },
         "Specmatic/specmatic": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-02T09:20:38Z",
-                    "lastTag": "2.58.0"
+                    "lastSeenUpdatedAt": "2026-12-17T16:44:21Z",
+                    "lastTag": "2.58.1"
                 }
             }
         },
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-15T14:30:07Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-16T23:20:19Z"
+                    "lastSeenUpdatedAt": "2026-12-17T23:18:39Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-15T14:53:26Z",

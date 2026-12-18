@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-17T12:57:30+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-18T12:38:16+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,19 +23,28 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-_No peer releases in this window._
+<details>
+<summary><code>Specmatic/specmatic</code> — 1</summary>
+
+- `2026-12-17` [2.58.1](https://github.com/specmatic/specmatic/releases/tag/2.58.1) — version → `2.58.1`
+
+</details>
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 1 collapsed
+## Watch — 5 collapsed
 
 <details>
-<summary>1 topic-matched items — click to expand</summary>
+<summary>5 topic-matched items — click to expand</summary>
 
-- `2026-12-17` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-17` [2.58.1](https://github.com/specmatic/specmatic/releases/tag/2.58.1) — `Specmatic/specmatic` · `release.published` · version → `2.58.1` · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-18` [v3.1: make Link targets in pass fixtures resolve](https://github.com/OAI/OpenAPI-Specification/pull/5630) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-17` [add the learn site to the list of PRs to review](https://github.com/OAI/OpenAPI-Specification/pull/5623) — `OAI/OpenAPI-Specification` · `pr.state_changed` · state `open` → `closed`
+- `2026-12-17` [v3.1 backport schema fixes](https://github.com/OAI/OpenAPI-Specification/pull/5628) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-18` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 9 bot PRs
+suppressed: 10 bot PRs
