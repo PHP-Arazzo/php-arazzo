@@ -8,10 +8,12 @@ use Alama\Arazzo\Contracts\Exceptions\PluginInstantiationException;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
+use ReflectionUnionType;
 
 /**
- * Instantiates stateless attribute-annotated plugin classes via zero-arg
- * `static make()`, type-matched service injection, or zero-arg constructor.
+ * Instantiates stateless attribute-annotated plugin classes via `static make()`
+ * (with type-matched service forwarding), type-matched constructor injection,
+ * or zero-arg constructor.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -25,15 +27,17 @@ final class PluginInstantiator
     public static function instantiate(string $class, string $attributeClass, array $services = []): object
     {
         $reflection = new ReflectionClass($class);
+        if ($reflection->isAbstract() || $reflection->isInterface() || $reflection->isTrait()) {
+            throw new PluginInstantiationException(
+                "Plugin '{$class}' decorated with #[{$attributeClass}] cannot be auto-instantiated: class is abstract or non-concrete.",
+                '',
+                'plugin.abstract_class',
+            );
+        }
 
-        if ($reflection->hasMethod('make')) {
-            $factory = $reflection->getMethod('make');
-            if ($factory->isPublic() && $factory->isStatic() && $factory->getNumberOfRequiredParameters() === 0) {
-                $instance = $factory->invoke(null);
-                if (is_object($instance)) {
-                    return $instance;
-                }
-            }
+        $factoryInstance = self::tryInvokeFactory($reflection, $services);
+        if ($factoryInstance !== null) {
+            return $factoryInstance;
         }
 
         $constructor = $reflection->getConstructor();
@@ -45,26 +49,52 @@ final class PluginInstantiator
             throw PluginInstantiationException::nonPublicConstructor($class, $attributeClass);
         }
 
-        $args = self::resolveConstructorArgs($constructor->getParameters(), $services, $class, $attributeClass);
+        $args = self::tryResolveArgs($constructor->getParameters(), $services);
+        if ($args === null) {
+            throw PluginInstantiationException::missingConstructorArguments($class, $attributeClass);
+        }
 
         return $reflection->newInstanceArgs($args);
     }
 
     /**
+     * @param  ReflectionClass<object>  $reflection
+     * @param  list<object>  $services
+     */
+    private static function tryInvokeFactory(ReflectionClass $reflection, array $services): ?object
+    {
+        if (!$reflection->hasMethod('make')) {
+            return null;
+        }
+
+        $factory = $reflection->getMethod('make');
+        if (!$factory->isPublic() || !$factory->isStatic()) {
+            return null;
+        }
+
+        $args = self::tryResolveArgs($factory->getParameters(), $services);
+        if ($args === null) {
+            return null;
+        }
+
+        $instance = $factory->invokeArgs(null, $args);
+
+        return is_object($instance) ? $instance : null;
+    }
+
+    /**
      * @param  list<ReflectionParameter>  $parameters
      * @param  list<object>  $services
-     * @param  class-string  $class
-     * @param  class-string  $attributeClass
-     * @return list<mixed>
+     * @return list<mixed>|null
      */
-    private static function resolveConstructorArgs(
-        array $parameters,
-        array $services,
-        string $class,
-        string $attributeClass,
-    ): array {
+    private static function tryResolveArgs(array $parameters, array $services): ?array
+    {
         $args = [];
         foreach ($parameters as $param) {
+            if ($param->isVariadic()) {
+                continue;
+            }
+
             $matched = self::matchService($param, $services);
             if ($matched !== null) {
                 $args[] = $matched;
@@ -78,7 +108,7 @@ final class PluginInstantiator
                 continue;
             }
 
-            throw PluginInstantiationException::missingConstructorArguments($class, $attributeClass);
+            return null;
         }
 
         return $args;
@@ -90,7 +120,32 @@ final class PluginInstantiator
     private static function matchService(ReflectionParameter $param, array $services): ?object
     {
         $type = $param->getType();
-        if (!$type instanceof ReflectionNamedType || $type->isBuiltin()) {
+        if ($type instanceof ReflectionNamedType) {
+            return self::matchNamedType($type, $services);
+        }
+
+        if ($type instanceof ReflectionUnionType) {
+            foreach ($type->getTypes() as $member) {
+                if (!$member instanceof ReflectionNamedType) {
+                    continue;
+                }
+
+                $matched = self::matchNamedType($member, $services);
+                if ($matched !== null) {
+                    return $matched;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  list<object>  $services
+     */
+    private static function matchNamedType(ReflectionNamedType $type, array $services): ?object
+    {
+        if ($type->isBuiltin()) {
             return null;
         }
 

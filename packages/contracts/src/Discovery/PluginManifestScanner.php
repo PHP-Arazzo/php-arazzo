@@ -5,60 +5,111 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Contracts\Discovery;
 
 use Composer\InstalledVersions;
-use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 
 /**
  * Scans installed Composer packages' `extra.arazzo.plugins` directories/entries
- * to collect candidate attribute-annotated plugin class names.
+ * to collect candidate attribute-annotated plugin class names in deterministic
+ * 3-tier override order: core (`php-arazzo/*`), third-party vendor, then root.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final class PluginManifestScanner
 {
+    private const CORE_PREFIX = 'php-arazzo/';
+
     /**
      * @return list<class-string>
      */
     public static function scan(): array
     {
-        $classes = [];
-        foreach (self::manifestPaths() as $manifestPath) {
-            foreach (self::readPluginsFromManifest($manifestPath) as $class) {
-                $classes[$class] = true;
+        if (!class_exists(InstalledVersions::class)) {
+            return [];
+        }
+
+        $packagePaths = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $packagePaths[$package] = InstalledVersions::getInstallPath($package);
+        }
+
+        $root = InstalledVersions::getRootPackage();
+
+        return self::scanPackages($packagePaths, $root['name'], $root['install_path']);
+    }
+
+    /**
+     * @param  array<string, ?string>  $packagePaths  package name => install path
+     * @return list<class-string>
+     */
+    public static function scanPackages(
+        array $packagePaths,
+        string $rootPackage = '',
+        ?string $rootPath = null,
+    ): array {
+        $ordered = [];
+        foreach (self::orderedManifestPaths($packagePaths, $rootPackage, $rootPath) as $manifestPath) {
+            $pkgClasses = self::readPluginsFromManifest($manifestPath);
+            sort($pkgClasses);
+            foreach ($pkgClasses as $class) {
+                unset($ordered[$class]);
+                $ordered[$class] = true;
             }
         }
 
         /** @var list<class-string> $result */
-        $result = array_keys($classes);
-        sort($result);
+        $result = array_keys($ordered);
 
         return $result;
     }
 
     /**
+     * @param  array<string, ?string>  $packagePaths
      * @return list<string>
      */
-    private static function manifestPaths(): array
-    {
-        if (!class_exists(InstalledVersions::class)) {
-            return [];
-        }
+    private static function orderedManifestPaths(
+        array $packagePaths,
+        string $rootPackage,
+        ?string $rootPath,
+    ): array {
+        $rootManifest = self::resolveManifest($rootPath);
+        $core = [];
+        $thirdParty = [];
 
-        $paths = [];
-        $packages = InstalledVersions::getInstalledPackages();
-        sort($packages);
-
-        foreach ($packages as $package) {
-            $manifest = self::resolveManifest(InstalledVersions::getInstallPath($package));
-            if ($manifest !== null) {
-                $paths[$manifest] = true;
+        foreach ($packagePaths as $package => $installPath) {
+            if ($package === $rootPackage) {
+                continue;
             }
+
+            $manifest = self::resolveManifest($installPath);
+            if ($manifest === null || $manifest === $rootManifest) {
+                continue;
+            }
+
+            if (str_starts_with($package, self::CORE_PREFIX)) {
+                $core[$package] = $manifest;
+
+                continue;
+            }
+
+            $thirdParty[$package] = $manifest;
         }
 
-        $root = InstalledVersions::getRootPackage();
-        $rootManifest = self::resolveManifest($root['install_path']);
+        ksort($core);
+        ksort($thirdParty);
+
+        return self::deduplicateManifests([...array_values($core), ...array_values($thirdParty)], $rootManifest);
+    }
+
+    /**
+     * @param  list<string>  $vendorManifests
+     * @return list<string>
+     */
+    private static function deduplicateManifests(array $vendorManifests, ?string $rootManifest): array
+    {
+        $paths = [];
+        foreach ($vendorManifests as $manifest) {
+            $paths[$manifest] = true;
+        }
+
         if ($rootManifest !== null) {
             $paths[$rootManifest] = true;
         }
@@ -72,8 +123,9 @@ final class PluginManifestScanner
             return null;
         }
 
-        $manifest = $installPath.'/composer.json';
-        if (!is_file($manifest)) {
+        $normalized = rtrim(str_replace('\\', '/', $installPath), '/');
+        $manifest = $normalized.'/composer.json';
+        if (!is_file($manifest) || !is_readable($manifest)) {
             return null;
         }
 
@@ -94,12 +146,12 @@ final class PluginManifestScanner
         $classes = [];
 
         foreach ($entries as $entry) {
-            foreach (self::resolveEntry($packageDir, $entry) as $class) {
+            foreach (PluginDirectoryScanner::resolveEntry($packageDir, $entry) as $class) {
                 $classes[] = $class;
             }
         }
 
-        return $classes;
+        return array_values(array_unique($classes));
     }
 
     /**
@@ -118,16 +170,8 @@ final class PluginManifestScanner
         }
 
         $extra = $decoded['extra'] ?? null;
-        if (!is_array($extra)) {
-            return [];
-        }
-
-        $arazzo = $extra['arazzo'] ?? null;
-        if (!is_array($arazzo)) {
-            return [];
-        }
-
-        $plugins = $arazzo['plugins'] ?? null;
+        $arazzo = is_array($extra) ? ($extra['arazzo'] ?? null) : null;
+        $plugins = is_array($arazzo) ? ($arazzo['plugins'] ?? null) : null;
         if (!is_array($plugins)) {
             return [];
         }
@@ -136,78 +180,5 @@ final class PluginManifestScanner
             $plugins,
             static fn (mixed $entry): bool => is_string($entry) && $entry !== '',
         ));
-    }
-
-    /**
-     * @return list<class-string>
-     */
-    private static function resolveEntry(string $packageDir, string $entry): array
-    {
-        $candidatePath = $packageDir.'/'.ltrim($entry, '/');
-        if (is_dir($candidatePath)) {
-            return self::scanDirectory($candidatePath);
-        }
-
-        if (is_file($candidatePath) && str_ends_with($candidatePath, '.php')) {
-            $class = self::extractAttributedClass($candidatePath);
-
-            return $class !== null ? [$class] : [];
-        }
-
-        if (str_contains($entry, '\\')) {
-            /** @var class-string $entry */
-            return [$entry];
-        }
-
-        return [];
-    }
-
-    /**
-     * @return list<class-string>
-     */
-    private static function scanDirectory(string $directory): array
-    {
-        $classes = [];
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-        );
-
-        /** @var SplFileInfo $file */
-        foreach ($iterator as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $class = self::extractAttributedClass($file->getPathname());
-            if ($class !== null) {
-                $classes[] = $class;
-            }
-        }
-
-        return $classes;
-    }
-
-    /**
-     * @return class-string|null
-     */
-    private static function extractAttributedClass(string $filePath): ?string
-    {
-        $code = @file_get_contents($filePath);
-        if (!is_string($code) || preg_match('/^#\[As[A-Z]\w*/m', $code) !== 1) {
-            return null;
-        }
-
-        if (preg_match('/^namespace\s+([^;]+);/m', $code, $ns) !== 1) {
-            return null;
-        }
-
-        if (preg_match('/^(?:final\s+)?(?:readonly\s+)?class\s+(\w+)/m', $code, $cl) !== 1) {
-            return null;
-        }
-
-        /** @var class-string $fqcn */
-        $fqcn = trim($ns[1]).'\\'.$cl[1];
-
-        return $fqcn;
     }
 }
