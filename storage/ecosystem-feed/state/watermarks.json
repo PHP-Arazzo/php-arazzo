@@ -52,7 +52,7 @@
                     "lastSeenUpdatedAt": "2026-12-18T08:16:02Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-18T03:17:38Z"
+                    "lastSeenUpdatedAt": "2026-12-19T00:10:47Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-18T12:37:40+00:00"
+                    "lastSeenUpdatedAt": "2026-12-19T11:57:46+00:00"
                 }
             }
         },
@@ -190,16 +190,16 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-18T11:10:19Z",
-                    "lastTag": "@redocly/respect-core@2.96.0"
+                    "lastSeenUpdatedAt": "2026-12-18T15:05:17Z",
+                    "lastTag": "@redocly/respect-core@2.97.0"
                 }
             }
         },
         "Specmatic/specmatic": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-17T16:44:21Z",
-                    "lastTag": "2.58.1"
+                    "lastSeenUpdatedAt": "2026-12-19T05:52:44Z",
+                    "lastTag": "2.58.2"
                 }
             }
         },
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-15T14:30:07Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-17T23:18:39Z"
+                    "lastSeenUpdatedAt": "2026-12-18T23:13:40Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-15T14:53:26Z",
