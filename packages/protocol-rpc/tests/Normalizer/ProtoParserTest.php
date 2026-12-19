@@ -8,6 +8,7 @@ use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoField;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoMethod;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoParser;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoService;
+use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoTokenizer;
 use InvalidArgumentException;
 
 if (!\function_exists(__NAMESPACE__.'\\calcProtoContent')) {
@@ -120,4 +121,115 @@ it('rejects malformed tokens for expected word, symbol, string, and field number
         ->and(fn () => $parser->parse('syntax "proto3";'))->toThrow(InvalidArgumentException::class, "Expected '='")
         ->and(fn () => $parser->parse('syntax = 123;'))->toThrow(InvalidArgumentException::class, 'Expected a string literal')
         ->and(fn () => $parser->parse('syntax = "proto3"; message M { string x = nope; }'))->toThrow(InvalidArgumentException::class, 'Expected a field number');
+});
+
+test('it_parses_rpc_option_blocks_optional_fields_nested_enums_and_leading_dot_types', function (): void {
+    $proto = <<<'PROTO'
+    syntax = "proto3";
+
+    package demo.v1;
+
+    import "google/protobuf/empty.proto";
+
+    option (doc) = "Escaped \"quotes\" and trailing backslash \\";
+
+    extend google.protobuf.MethodOptions {
+      optional string scope = 50001;
+    }
+
+    service ItemService {
+      option (google.api.default_host) = "items.example";
+
+      rpc Get (Req) returns (.google.protobuf.Empty) {
+        option deprecated = true;
+        option (google.api.http) = {
+          get: "/v1/items/{id}"
+        };
+      }
+
+      rpc Create (.demo.v1.Req) returns (Resp) {
+        option (description) = "Create \"item\"";
+      };
+
+      rpc Ping (.google.protobuf.Empty) returns (.google.protobuf.Empty);
+    }
+
+    message Req {
+      enum Status {
+        STATUS_UNSPECIFIED = 0;
+        ACTIVE = 1;
+      }
+
+      optional string tag = 1;
+      Status status = 2;
+      .google.protobuf.Empty marker = 3;
+      optional .demo.v1.Resp previous = 4;
+    }
+
+    message Resp {
+      string id = 1 [
+        (google.api.field_behavior) = REQUIRED,
+        (custom) = { tags: ["a", "b"] }
+      ];
+    }
+    PROTO;
+
+    $doc = (new ProtoParser())->parse($proto);
+
+    expect($doc->package)->toBe('demo.v1')
+        ->and($doc->services)->toHaveCount(1);
+
+    $service = $doc->services[0];
+    expect($service->name)->toBe('ItemService')
+        ->and($service->package)->toBe('demo.v1')
+        ->and(array_map(static fn (ProtoMethod $m): string => $m->name, $service->methods))->toBe(['Get', 'Create', 'Ping'])
+        ->and($service->methods[0]->requestType)->toBe('Req')
+        ->and($service->methods[0]->responseType)->toBe('.google.protobuf.Empty')
+        ->and($service->methods[1]->requestType)->toBe('.demo.v1.Req')
+        ->and($service->methods[1]->responseType)->toBe('Resp')
+        ->and($service->methodReference($service->methods[0]))->toBe('demo.v1.ItemService/Get')
+        ->and($service->methodReference($service->methods[0], ''))->toBe('ItemService/Get');
+
+    expect($doc->messages)->toHaveKeys(['Req', 'Resp'])
+        ->and(array_map(static fn (ProtoField $f): string => $f->name, $doc->messages['Req']))->toBe(['tag', 'status', 'marker', 'previous'])
+        ->and($doc->messages['Req'][0]->type)->toBe('string')
+        ->and($doc->messages['Req'][0]->number)->toBe(1)
+        ->and($doc->messages['Req'][2]->type)->toBe('.google.protobuf.Empty')
+        ->and($doc->messages['Req'][3]->type)->toBe('.demo.v1.Resp')
+        ->and($doc->messageFields('.demo.v1.Req'))->toHaveCount(4)
+        ->and($doc->messageFields('demo.v1.Req'))->toHaveCount(4);
+});
+
+it('tokenizes backslash-escaped quotes and backslashes inside string literals', function (): void {
+    $tokens = ProtoTokenizer::tokenize('option a = "hello \"world\""; option b = \'it\\\'s\'; option c = "path\\\\";');
+
+    $strings = array_values(array_map(
+        static fn (array $t): string => (string) $t[1],
+        array_filter($tokens, static fn (array $t): bool => $t[0] === 'string'),
+    ));
+
+    expect($strings)->toBe([
+        'hello "world"',
+        "it's",
+        'path\\',
+    ]);
+});
+
+it('builds unqualified method references when no package is declared', function (): void {
+    $proto = <<<'PROTO'
+    syntax = "proto3";
+
+    service Echo {
+      rpc Send (Req) returns (Resp);
+    }
+
+    message Req { string msg = 1; }
+    message Resp { string msg = 1; }
+    PROTO;
+
+    $doc = (new ProtoParser())->parse($proto);
+    $service = $doc->services[0];
+
+    expect($doc->package)->toBe('')
+        ->and($service->methodReference($service->methods[0]))->toBe('Echo/Send');
 });

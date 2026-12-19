@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Selector;
@@ -292,4 +293,132 @@ it('encodes repeated scalar protobuf fields and maps non-OK gRPC and Twirp error
     // Twirp HTTP 404 JSON error maps to failed outcome.
     $twirpNotFound = $executor->execute($steps[0], $wfCtx, $doc, 'exec-tags-3');
     expect($twirpNotFound->isFailed())->toBeTrue();
+});
+
+it('executes a real-world proto3 vertical slice with option blocks, optional fields, nested enums, leading-dot types, payload, credentials, and step outputs', function (): void {
+    $proto = <<<'PROTO'
+        syntax = "proto3";
+
+        package acme.orders.v1;
+
+        import "google/protobuf/empty.proto";
+
+        option (doc) = "Orders API with \"escaped\" quotes";
+
+        service OrderService {
+          rpc CreateOrder (CreateOrderRequest) returns (CreateOrderResponse) {
+            option (google.api.http) = {
+              post: "/v1/orders"
+              body: "*"
+            };
+          }
+
+          rpc Health (.google.protobuf.Empty) returns (.google.protobuf.Empty) {
+            option deprecated = true;
+          }
+        }
+
+        message CreateOrderRequest {
+          enum Priority {
+            PRIORITY_UNSPECIFIED = 0;
+            PRIORITY_HIGH = 1;
+          }
+
+          string sku = 1;
+          optional int32 quantity = 2;
+        }
+
+        message CreateOrderResponse {
+          string order_id = 1;
+          int32 total_cents = 2;
+        }
+        PROTO;
+
+    $codec = new RpcMessageCodec();
+    $respBytes = $codec->encodeBinary(
+        [
+            ['name' => 'order_id', 'type' => 'string', 'number' => 1, 'repeated' => false],
+            ['name' => 'total_cents', 'type' => 'int32', 'number' => 2, 'repeated' => false],
+        ],
+        ['order_id' => 'ord-100', 'total_cents' => 2500],
+    );
+
+    $client = new RpcIntegrationClient([
+        new Response(200, ['Content-Type' => 'application/grpc', 'grpc-status' => '0'], rpcGrpcFrame($respBytes)),
+        new Response(200, ['Content-Type' => 'application/protobuf'], $respBytes),
+    ]);
+
+    $ctx = rpcIntegrationContext($client, ['mem://orders.proto' => $proto]);
+    $bindings = (new RpcProtocolExtension())->register($ctx, new ProtocolBindings());
+    $executor = $bindings->executors[0];
+
+    $doc = Document::make()->loadFromYaml(<<<'YAML'
+        arazzo: "1.2.0"
+        info: { title: Orders RPC Vertical Slice, version: "1.0" }
+        sourceDescriptions:
+          - { name: orders, url: "mem://orders.proto", type: protobuf }
+        workflows:
+          - workflowId: createOrders
+            steps:
+              - stepId: createGrpc
+                rpcMethod: "$sourceDescriptions.orders.acme.orders.v1.OrderService/CreateOrder"
+                rpcProtocol: grpc
+                requestBody:
+                  contentType: application/grpc
+                  payload:
+                    sku: "BOOK-1"
+                    quantity: 1
+                  replacements:
+                    - target: /quantity
+                      value: $inputs.qty
+                outputs:
+                  orderId: $response.body#/order_id
+                  totalCents:
+                    context: $response.body
+                    selector: $.total_cents
+                    type: jsonpath
+              - stepId: createTwirp
+                rpcMethod: "$sourceDescriptions.orders.OrderService/CreateOrder"
+                rpcProtocol: twirp
+                requestBody:
+                  contentType: application/protobuf
+                  payload:
+                    sku: "BOOK-2"
+                    quantity: 3
+                outputs:
+                  orderId: $response.body#/order_id
+        YAML);
+
+    $steps = $doc->firstWorkflow()->steps->all();
+    $wfCtx = (new WorkflowContext('def-orders', inputs: ['qty' => 5], workflowId: 'createOrders', executionId: 'exec-ord'))
+        ->withActiveSourcePolicy(
+            SourcePolicy::default()
+                ->withServer('https://198.51.100.20:8443')
+                ->withHeader('X-Tenant', 'acme')
+                ->withCredential('auth', Credential::bearer('live-token')),
+        );
+
+    $grpcOutcome = $executor->execute($steps[0], $wfCtx, $doc, 'exec-ord-1');
+    $twirpOutcome = $executor->execute($steps[1], $wfCtx, $doc, 'exec-ord-2');
+
+    expect($grpcOutcome->isFailed())->toBeFalse()
+        ->and((string) $client->requests[0]->getUri())->toBe('https://198.51.100.20:8443/acme.orders.v1.OrderService/CreateOrder')
+        ->and($client->requests[0]->getHeaderLine('Authorization'))->toBe('Bearer live-token')
+        ->and($client->requests[0]->getHeaderLine('X-Tenant'))->toBe('acme')
+        ->and($grpcOutcome->outputs)->toBe(['orderId' => 'ord-100', 'totalCents' => 2500]);
+
+    $unframedGrpcReq = $codec->unframe($client->bodies[0]);
+    expect($unframedGrpcReq)->not->toBeNull()
+        ->and($codec->decodeBinary(
+            [
+                ['name' => 'sku', 'type' => 'string', 'number' => 1, 'repeated' => false],
+                ['name' => 'quantity', 'type' => 'int32', 'number' => 2, 'repeated' => false],
+            ],
+            $unframedGrpcReq,
+        ))->toBe(['sku' => 'BOOK-1', 'quantity' => 5]);
+
+    expect($twirpOutcome->isFailed())->toBeFalse()
+        ->and((string) $client->requests[1]->getUri())->toBe('https://198.51.100.20:8443/twirp/acme.orders.v1.OrderService/CreateOrder')
+        ->and($client->requests[1]->getHeaderLine('Authorization'))->toBe('Bearer live-token')
+        ->and($twirpOutcome->outputs)->toBe(['orderId' => 'ord-100']);
 });
