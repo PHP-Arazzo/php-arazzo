@@ -44,6 +44,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class Expression implements ExpressionInterface
 {
+    private const string BARE_EXPRESSION_PATTERN = '/^\$(?:inputs|outputs|steps|workflows|sourceDescriptions|components|request|response|message|url|method|statusCode|self)(?:[\.#\[]|\z)/';
+
     private ExpressionDependencyProvider $provider;
 
     private ExpressionEvaluatorRegistry $expressionRegistry;
@@ -159,9 +161,10 @@ final readonly class Expression implements ExpressionInterface
 
         // A whole value may instead be a bare runtime expression (`$inputs.x`).
         // A bare `$` carries no closing delimiter, so it is only meaningful
-        // when it is the entire value. Evaluating it directly preserves native
-        // types (ints, bools, arrays) instead of stringifying via interpolation.
-        if (preg_match('/^\$[A-Za-z]/', $value) === 1 && !str_contains($value, ' ')) {
+        // when it is the entire value under a recognised Arazzo root; literal
+        // `$`-prefixed strings such as `$USD` or `$foo` pass through verbatim.
+        // Evaluating directly preserves native types (ints, bools, arrays, null).
+        if (preg_match(self::BARE_EXPRESSION_PATTERN, $value) === 1 && !str_contains($value, ' ')) {
             return $this->evaluate(new SpecExpression($value), $context);
         }
 
