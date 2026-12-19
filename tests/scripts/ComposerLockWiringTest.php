@@ -250,6 +250,115 @@ it('keeps psr and guzzle constraints aligned across all packages', function () u
     expect($violations)->toBe([]);
 });
 
+test('it_excludes_phpstan_rules_from_core_production_autoload', function () use ($repo): void {
+    /** @var array{autoload?: array<string, mixed>, autoload-dev?: array<string, mixed>} $coreManifest */
+    $coreManifest = json_decode((string) file_get_contents($repo.'/packages/core/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+    /** @var array{autoload?: array<string, mixed>, autoload-dev?: array<string, mixed>} $rootManifest */
+    $rootManifest = json_decode((string) file_get_contents($repo.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+    /** @var array{packages?: list<array{name?: string, autoload?: array<string, mixed>, autoload-dev?: array<string, mixed>}>} $lock */
+    $lock = json_decode((string) file_get_contents($repo.'/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+
+    $coreProdPsr4 = is_array($coreManifest['autoload']['psr-4'] ?? null) ? $coreManifest['autoload']['psr-4'] : [];
+    $coreDevPsr4 = is_array($coreManifest['autoload-dev']['psr-4'] ?? null) ? $coreManifest['autoload-dev']['psr-4'] : [];
+    $rootProdPsr4 = is_array($rootManifest['autoload']['psr-4'] ?? null) ? $rootManifest['autoload']['psr-4'] : [];
+    $rootDevPsr4 = is_array($rootManifest['autoload-dev']['psr-4'] ?? null) ? $rootManifest['autoload-dev']['psr-4'] : [];
+
+    expect($coreProdPsr4)->not->toHaveKey('Arazzo\\PHPStan\\Rules\\')
+        ->and($coreDevPsr4['Arazzo\\PHPStan\\Rules\\'] ?? null)->toBe('phpstan/rules/')
+        ->and($rootProdPsr4)->not->toHaveKey('Arazzo\\PHPStan\\Rules\\')
+        ->and($rootDevPsr4['Arazzo\\PHPStan\\Rules\\'] ?? null)->toBe('packages/core/phpstan/rules/');
+
+    $lockedCore = null;
+    foreach ($lock['packages'] ?? [] as $package) {
+        if (($package['name'] ?? null) === 'php-arazzo/arazzo-core') {
+            $lockedCore = $package;
+            break;
+        }
+    }
+
+    expect($lockedCore)->toBeArray();
+    $lockedCoreProdPsr4 = is_array($lockedCore['autoload']['psr-4'] ?? null) ? $lockedCore['autoload']['psr-4'] : [];
+    $lockedCoreDevPsr4 = is_array($lockedCore['autoload-dev']['psr-4'] ?? null) ? $lockedCore['autoload-dev']['psr-4'] : [];
+
+    expect($lockedCoreProdPsr4)->not->toHaveKey('Arazzo\\PHPStan\\Rules\\')
+        ->and($lockedCoreDevPsr4['Arazzo\\PHPStan\\Rules\\'] ?? null)->toBe('phpstan/rules/');
+});
+
+test('it_excludes_phpstan_rules_from_all_publishable_packages_production_autoload', function () use ($repo): void {
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect($manifests)->not->toBeEmpty();
+
+    $violations = [];
+
+    foreach ($manifests as $manifestFile) {
+        /** @var array{name: string, autoload?: array<string, mixed>} $manifest */
+        $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+        $violations = [...$violations, ...phpstanProductionAutoloadViolations($manifest['name'], $manifest['autoload'] ?? [])];
+    }
+
+    /** @var array{packages?: list<array{name?: string, autoload?: array<string, mixed>}>} $lock */
+    $lock = json_decode((string) file_get_contents($repo.'/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+
+    foreach ($lock['packages'] ?? [] as $package) {
+        $name = (string) ($package['name'] ?? '');
+        if (!str_starts_with($name, 'php-arazzo/')) {
+            continue;
+        }
+
+        $violations = [...$violations, ...phpstanProductionAutoloadViolations($name.' (composer.lock)', $package['autoload'] ?? [])];
+    }
+
+    sort($violations);
+    expect($violations)->toBe([]);
+});
+
+/**
+ * Inspect a Composer `autoload` block for any dev-only PHPStan rule namespace or path.
+ *
+ * @param  array<string, mixed>  $autoload
+ * @return list<string>
+ */
+function phpstanProductionAutoloadViolations(string $owner, array $autoload): array
+{
+    $violations = [];
+
+    foreach (['psr-4', 'psr-0'] as $section) {
+        $entries = $autoload[$section] ?? [];
+        if (!is_array($entries)) {
+            continue;
+        }
+
+        foreach ($entries as $namespace => $paths) {
+            $pathList = is_array($paths) ? $paths : [$paths];
+            if (stripos((string) $namespace, 'phpstan') !== false) {
+                $violations[] = sprintf('%s: %s registers dev-only namespace %s', $owner, $section, (string) $namespace);
+            }
+
+            foreach ($pathList as $path) {
+                if (stripos((string) $path, 'phpstan') !== false) {
+                    $violations[] = sprintf('%s: %s maps %s to dev-only path %s', $owner, $section, (string) $namespace, (string) $path);
+                }
+            }
+        }
+    }
+
+    foreach (['classmap', 'files'] as $section) {
+        $entries = $autoload[$section] ?? [];
+        if (!is_array($entries)) {
+            continue;
+        }
+
+        foreach ($entries as $path) {
+            if (stripos((string) $path, 'phpstan') !== false) {
+                $violations[] = sprintf('%s: %s references dev-only path %s', $owner, $section, (string) $path);
+            }
+        }
+    }
+
+    return $violations;
+}
+
 /**
  * Run the check in a directory of its own, so the sandbox's manifest is what
  * composer reads and the working tree is never touched.
