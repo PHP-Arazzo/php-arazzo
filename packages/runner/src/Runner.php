@@ -17,6 +17,7 @@ use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
 use Alama\Arazzo\Runner\Execution\Data\RunnerOptions;
+use Alama\Arazzo\Runner\Execution\RetrySleeper;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Preflight\Preflight;
@@ -184,5 +185,10 @@ final readonly class Runner implements RunnerInterface
     public function withClock(ClockInterface $clock): static
     {
         return new self($this->document, $this->expression, $this->options->withClock($clock));
+    }
+
+    public function withSleeper(RetrySleeper $sleeper): static
+    {
+        return new self($this->document, $this->expression, $this->options->withSleeper($sleeper));
     }
 }

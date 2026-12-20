@@ -52,9 +52,9 @@ class WorkflowExecutor
 
     private ClockInterface $clock;
 
-    private WorkflowPreflightRunner $preflightRunner;
+    private ExecutionDeadline $deadline;
 
-    private ?float $runStartedAt = null;
+    private WorkflowPreflightRunner $preflightRunner;
 
     public function __construct(
         private StepExecutor $stepExecutor,
@@ -71,6 +71,7 @@ class WorkflowExecutor
         $this->logger = $observability->logger;
         $this->tracer = $observability->tracer;
         $this->clock = $observability->clock;
+        $this->deadline = new ExecutionDeadline($observability->clock, $observability->sleeper);
         $this->preflightRunner = new WorkflowPreflightRunner($preflight, $document);
     }
 
@@ -96,7 +97,7 @@ class WorkflowExecutor
         );
         $context = $context->withWorkflowData($workflow->workflowId, ['inputs' => $inputs]);
 
-        return $this->withRunClock(
+        return $this->deadline->run(
             fn (): WorkflowExecutionResult => $this->executeWithDependencies($workflow, $document, $inputs, ExecutionState::fromContext($context), $executionId),
         );
     }
@@ -150,7 +151,7 @@ class WorkflowExecutor
             $this->clock->now(),
         ));
 
-        return $this->withRunClock(function () use ($document, $workflow, $stepId, $stepSequence, $state, $runSpan, $executionId): WorkflowExecutionResult {
+        return $this->deadline->run(function () use ($document, $workflow, $stepId, $stepSequence, $state, $runSpan, $executionId): WorkflowExecutionResult {
             try {
                 $result = $this->executeStepSequence($document, $workflow, $stepId, $stepSequence, $state);
                 $runSpan->setStatus($result->status === ExecutionStatus::Succeeded);
@@ -177,11 +178,12 @@ class WorkflowExecutor
         ExecutionState $state,
     ): WorkflowExecutionResult {
         $results = [];
+        $timeout = $this->stepExecutor->policy()->executionTimeout();
         foreach ($stepSequence as $currentStepId) {
-            $this->assertWithinExecutionDeadline($state->executionId);
+            $this->deadline->assertWithin($state->executionId, $timeout);
             $role = ($currentStepId === $stepId) ? StepRole::Target : StepRole::Dependency;
             [$state, $stepResult, $transition] = $this->runStepIteration($document, $workflow, $currentStepId, $state, $role);
-            $this->assertWithinExecutionDeadline($state->executionId);
+            $this->deadline->assertWithin($state->executionId, $timeout);
             $results[$currentStepId] = $stepResult;
 
             if (!$stepResult->isSucceeded()) {
@@ -319,17 +321,20 @@ class WorkflowExecutor
         $stepId = $workflow->firstStep()?->stepId;
         /** @var array<string, StepExecutionResult> $results */
         $results = [];
+        $timeout = $this->stepExecutor->policy()->executionTimeout();
 
         try {
             while ($stepId !== null) {
-                $this->assertWithinExecutionDeadline($executionId);
+                $this->deadline->assertWithin($executionId, $timeout);
                 [$state, $stepResult, $transition] = $this->runStepIteration($document, $currentWorkflow, $stepId, $state);
-                $this->assertWithinExecutionDeadline($executionId);
+                $this->deadline->assertWithin($executionId, $timeout);
                 $results[$stepId] = $stepResult;
 
                 if ($transition->isTerminal()) {
                     return $this->finishTerminal($currentWorkflow, $transition, $state, $results);
                 }
+
+                $this->deadline->waitForRetry($executionId, $transition, $timeout);
 
                 if ($transition->workflowId !== null && $transition->workflowId !== $currentWorkflow->workflowId) {
                     $currentWorkflow = $document->findWorkflow($transition->workflowId)
@@ -417,8 +422,9 @@ class WorkflowExecutor
                 $workflow->workflowId,
                 $result->stepId,
                 $state->attemptFor($result->stepId),
-                null,
+                $result->error,
                 $this->clock->now(),
+                $transition->delaySeconds,
             ));
         }
 
@@ -507,39 +513,6 @@ class WorkflowExecutor
         $this->events->dispatch(new RunFailedEvent($executionId, $workflow->workflowId, $exception, $this->clock->now(), $category));
 
         throw $exception;
-    }
-
-    private function assertWithinExecutionDeadline(string $executionId): void
-    {
-        $timeoutSeconds = $this->stepExecutor->policy()->executionTimeout();
-        if ($timeoutSeconds === null || $this->runStartedAt === null) {
-            return;
-        }
-
-        $elapsed = $this->currentTimestamp() - $this->runStartedAt;
-        if ($elapsed > $timeoutSeconds) {
-            throw ExecutionTimeoutException::exceeded($executionId, $timeoutSeconds, $elapsed);
-        }
-    }
-
-    /**
-     * @param  callable(): WorkflowExecutionResult  $fn
-     */
-    private function withRunClock(callable $fn): WorkflowExecutionResult
-    {
-        $previousStart = $this->runStartedAt;
-        $this->runStartedAt ??= $this->currentTimestamp();
-
-        try {
-            return $fn();
-        } finally {
-            $this->runStartedAt = $previousStart;
-        }
-    }
-
-    private function currentTimestamp(): float
-    {
-        return (float) $this->clock->now()->format('U.u');
     }
 
     /**
