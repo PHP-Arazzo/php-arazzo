@@ -155,7 +155,8 @@ enum RpcWireProfile: string
         }
 
         $normalized = ltrim($trimmed, '0') ?: '0';
+        $value = (int) $normalized;
 
-        return filter_var($normalized, FILTER_VALIDATE_INT);
+        return (string) $value === $normalized ? $value : false;
     }
 }
