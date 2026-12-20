@@ -116,3 +116,45 @@ test('it_links_local_license_in_every_package_readme', function (): void {
     expect($checkedLinks)->toBeGreaterThanOrEqual(count($readmes))
         ->and($violations)->toBe([]);
 });
+
+test('it_declares_core_umbrella_library_scope_and_excludes_phpstan_from_production_autoload', function (): void {
+    $repoRoot = dirname(__DIR__, 4);
+    $coreDir = $repoRoot.'/packages/core';
+    /** @var array{type?: string, require?: array<string, string>, suggest?: array<string, string>, autoload?: array{psr-4?: array<string, string>, files?: list<string>}, autoload-dev?: array{psr-4?: array<string, string>}} $manifest */
+    $manifest = json_decode((string) file_get_contents($coreDir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+
+    $srcPhpFiles = glob($coreDir.'/src/*.php') ?: [];
+    sort($srcPhpFiles);
+    $srcFileNames = array_map('basename', $srcPhpFiles);
+
+    // packages/core/src ships real PHP entry-point classes, so type MUST stay "library" (#513).
+    expect($srcFileNames)->toContain('Arazzo.php')
+        ->and($srcFileNames)->toContain('ArazzoFactory.php')
+        ->and($srcFileNames)->toContain('functions.php')
+        ->and($manifest['type'] ?? null)->toBe('library');
+
+    $requiredPackages = array_keys($manifest['require'] ?? []);
+    $suggestedPackages = array_keys($manifest['suggest'] ?? []);
+
+    expect($requiredPackages)->toContain(
+        'php-arazzo/arazzo-contracts',
+        'php-arazzo/arazzo-document',
+        'php-arazzo/arazzo-engine',
+        'php-arazzo/arazzo-expression',
+        'php-arazzo/arazzo-protocol-http',
+        'php-arazzo/arazzo-runner',
+        'php-arazzo/arazzo-sources',
+        'guzzlehttp/guzzle',
+        'guzzlehttp/psr7',
+    )->and($suggestedPackages)->toContain(
+        'php-arazzo/arazzo-protocol-rpc',
+        'php-arazzo/arazzo-protocol-soap',
+    );
+
+    $prodPsr4 = $manifest['autoload']['psr-4'] ?? [];
+    $devPsr4 = $manifest['autoload-dev']['psr-4'] ?? [];
+
+    expect($prodPsr4)->toHaveKey('Alama\\Arazzo\\', 'src/')
+        ->and($prodPsr4)->not->toHaveKey('Arazzo\\PHPStan\\Rules\\')
+        ->and($devPsr4)->toHaveKey('Arazzo\\PHPStan\\Rules\\', 'phpstan/rules/');
+});

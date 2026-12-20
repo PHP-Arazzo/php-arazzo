@@ -1333,7 +1333,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "931106d1cd59531cc63571665d815ac3fbe4642e"
+                "reference": "77c016fa6b3eb75f95b6d2175b4213e707d3ca95"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1371,13 +1371,13 @@
                     "src/functions.php"
                 ],
                 "psr-4": {
-                    "Alama\\Arazzo\\": "src/",
-                    "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"
+                    "Alama\\Arazzo\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Alama\\Arazzo\\Tests\\": "tests/"
+                    "Alama\\Arazzo\\Tests\\": "tests/",
+                    "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"
                 }
             },
             "license": [

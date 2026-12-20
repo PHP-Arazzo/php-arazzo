@@ -40,13 +40,13 @@
             "src/functions.php"
         ],
         "psr-4": {
-            "Alama\\Arazzo\\": "src/",
-            "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"
+            "Alama\\Arazzo\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Alama\\Arazzo\\Tests\\": "tests/"
+            "Alama\\Arazzo\\Tests\\": "tests/",
+            "Arazzo\\PHPStan\\Rules\\": "phpstan/rules/"
         }
     },
     "config": {
