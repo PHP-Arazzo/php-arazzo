@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-19T11:58:19+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-20T12:06:39+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,12 +23,7 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-<details>
-<summary><code>Specmatic/specmatic</code> — 1</summary>
-
-- `2026-12-19` [2.58.2](https://github.com/specmatic/specmatic/releases/tag/2.58.2) — version → `2.58.2`
-
-</details>
+_No peer releases in this window._
 
 ## Meeting agenda
 
@@ -39,9 +34,9 @@ _No scheduled meeting items._
 <details>
 <summary>2 topic-matched items — click to expand</summary>
 
-- `2026-12-19` [2.58.2](https://github.com/specmatic/specmatic/releases/tag/2.58.2) — `Specmatic/specmatic` · `release.published` · version → `2.58.2`
-- `2026-12-19` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-19` [vX.Y: ...](https://github.com/OAI/OpenAPI-Specification/issues/5631) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
+- `2026-12-20` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 3 bot PRs
+suppressed: none
