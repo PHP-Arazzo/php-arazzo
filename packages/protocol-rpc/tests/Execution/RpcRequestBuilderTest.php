@@ -127,7 +127,7 @@ it('uses the canonical Content-Type for every wire variant', function (): void {
     expect(rpcBuilderBuild([], RpcProtocol::Grpc)[0]->getHeaderLine('Content-Type'))->toBe('application/grpc');
     expect(rpcBuilderBuild([], RpcProtocol::GrpcWeb)[0]->getHeaderLine('Content-Type'))->toBe('application/grpc-web+proto');
     expect(rpcBuilderBuild([], RpcProtocol::Twirp)[0]->getHeaderLine('Content-Type'))->toBe('application/protobuf');
-    expect(rpcBuilderBuild([], RpcProtocol::Connect)[0]->getHeaderLine('Content-Type'))->toBe('application/connect+proto');
+    expect(rpcBuilderBuild([], RpcProtocol::Connect)[0]->getHeaderLine('Content-Type'))->toBe('application/proto');
 });
 
 it('frames grpc/grpc-web bodies and sends raw protobuf for twirp/connect', function (): void {
