@@ -207,7 +207,7 @@ it('supports SOAP 1.2 binding envelopes and maps SOAP Fault responses to failed 
           </binding>
           <service name="BillingService">
             <port name="BillingPort" binding="tns:BillingSoap12Binding">
-              <soap12:address location="https://billing.test/soap12"/>
+              <soap12:address location="https://billing.example/soap12"/>
             </port>
           </service>
         </definitions>
@@ -220,6 +220,7 @@ it('supports SOAP 1.2 binding envelopes and maps SOAP Fault responses to failed 
         new Response(200, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $soap12Ok),
         new Response(200, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $soap12Fault),
         new Response(500, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $soap12Fault),
+        new Response(400, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $soap12Fault),
     ]);
 
     $ctx = soapIntegrationContext($client, ['mem://billing12.wsdl' => $soap12Wsdl]);
@@ -258,13 +259,44 @@ it('supports SOAP 1.2 binding envelopes and maps SOAP Fault responses to failed 
         ->and($faultTransfer->meta()['soap.faultstring'] ?? '')->toContain('Insufficient funds')
         ->and($faultTransfer->meta()['soap.faultcode'] ?? '')->toContain('Sender');
 
-    // 3. Non-2xx SOAP Fault (HTTP 500) maps to a failed outcome with transport error metadata.
+    // 3. SOAP 1.2 Fault on HTTP 500 (SOAP 1.2 §7.5.1.2) maps to a soap-fault outcome with fault metadata and an xml view.
     $httpFault = $executor->execute($step, $wfContext, $doc, 'exec-s12-3');
     $httpFaultTransfer = $httpFault->responseBody['transfer'] ?? null;
     expect($httpFault->isFailed())->toBeTrue()
         ->and($httpFault->statusCode)->toBe(500)
+        ->and($httpFault->failureCategory)->toBe('soap-fault')
         ->and($httpFaultTransfer)->toBeInstanceOf(SoapResponseTransfer::class)
-        ->and($httpFaultTransfer->meta())->toHaveKey('error');
+        ->and($httpFaultTransfer->hasView('xml'))->toBeTrue()
+        ->and($httpFaultTransfer->meta())->not->toHaveKey('error')
+        ->and($httpFaultTransfer->meta()['soap.faultcode'] ?? '')->toBe('env:Sender')
+        ->and($httpFaultTransfer->meta()['soap.faultstring'] ?? '')->toBe('Insufficient funds');
+
+    // 4. SOAP 1.2 Sender Fault on HTTP 400 exposes its xml view to $response.body XPath selectors.
+    $http400Fault = $executor->execute($step, $wfContext, $doc, 'exec-s12-4');
+    $http400Transfer = $http400Fault->responseBody['transfer'] ?? null;
+    expect($http400Fault->isFailed())->toBeTrue()
+        ->and($http400Fault->statusCode)->toBe(400)
+        ->and($http400Fault->failureCategory)->toBe('soap-fault')
+        ->and($http400Transfer)->toBeInstanceOf(SoapResponseTransfer::class)
+        ->and($http400Transfer->hasView('xml'))->toBeTrue();
+
+    $faultCtx = new WorkflowContext(
+        definitionId: 'def-s12',
+        steps: [
+            'charge' => [
+                'response' => [
+                    'statusCode' => $http400Fault->statusCode,
+                    'headers' => $http400Fault->responseHeaders,
+                    'body' => $http400Transfer,
+                ],
+            ],
+        ],
+    );
+
+    expect(Expression::make()->evaluateSelector(
+        new Selector('$response.body', "//*[local-name()='Text']/text()", ExpressionType::XPath),
+        new EvaluationContext($faultCtx, 'charge'),
+    ))->toBe('Insufficient funds');
 });
 
 it('blocks localhost WSDL targets by default in SoapProtocolExtension and honours explicit extension policy opt-in', function (): void {

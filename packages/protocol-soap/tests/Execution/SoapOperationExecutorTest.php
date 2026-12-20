@@ -257,6 +257,42 @@ it('maps a SOAP fault returned with HTTP 200 into a failed outcome', function ()
     expect($outcome->responseBody['transfer'])->toBeInstanceOf(SoapResponseTransfer::class);
 });
 
+it('maps a SOAP 1.1 fault returned with HTTP 500 into a soap-fault outcome, not a transport failure', function (): void {
+    $faultBody = '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><soapenv:Fault><faultcode>soapenv:Client</faultcode><faultstring>Bad input</faultstring></soapenv:Fault></soapenv:Body></soapenv:Envelope>';
+    $client = new SoapExecutorFakeClient(new Response(500, ['Content-Type' => 'text/xml; charset=utf-8'], $faultBody));
+    $executor = soapExecutor($client, new SoapExecutorFakeResolver(soapExecutorResolvedOperation()));
+
+    $outcome = $executor->execute(soapExecutorStep([new Parameter('a', null, 5), new Parameter('b', null, 3)]), soapExecutorContext(), soapExecutorDocument(), 'exec-1');
+
+    expect($outcome->failureCategory)->toBe('soap-fault');
+    expect($outcome->statusCode)->toBe(500);
+    expect($outcome->responseBody['soap.faultcode'])->toBe('soapenv:Client');
+    expect($outcome->responseBody['soap.faultstring'])->toBe('Bad input');
+    expect($outcome->responseBody['transfer']->hasView('xml'))->toBeTrue();
+});
+
+it('maps a SOAP 1.2 Sender fault returned with HTTP 400 into a soap-fault outcome with subcode and detail', function (): void {
+    $faultBody = '<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope"><env:Body><env:Fault>'
+        .'<env:Code><env:Value>env:Sender</env:Value><env:Subcode><env:Value xmlns:m="urn:calc">m:BadOperand</env:Value></env:Subcode></env:Code>'
+        .'<env:Reason><env:Text xml:lang="en">Operand out of range</env:Text></env:Reason>'
+        .'<env:Role>https://soap.example/calc</env:Role>'
+        .'<env:Detail><m:Field xmlns:m="urn:calc">a</m:Field></env:Detail>'
+        .'</env:Fault></env:Body></env:Envelope>';
+    $client = new SoapExecutorFakeClient(new Response(400, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $faultBody));
+    $executor = soapExecutor($client, new SoapExecutorFakeResolver(soapExecutorResolvedOperation('1.2')));
+
+    $outcome = $executor->execute(soapExecutorStep([new Parameter('a', null, -1)]), soapExecutorContext(), soapExecutorDocument(), 'exec-400');
+
+    expect($outcome->failureCategory)->toBe('soap-fault');
+    expect($outcome->statusCode)->toBe(400);
+    expect($outcome->responseBody['soap.faultcode'])->toBe('env:Sender');
+    expect($outcome->responseBody['soap.faultstring'])->toBe('Operand out of range');
+    expect($outcome->responseBody['soap.faultsubcode'])->toBe('m:BadOperand');
+    expect($outcome->responseBody['soap.faultactor'])->toBe('https://soap.example/calc');
+    expect($outcome->responseBody['soap.faultdetail'])->toBe('<m:Field xmlns:m="urn:calc">a</m:Field>');
+    expect($outcome->responseBody['transfer']->hasView('xml'))->toBeTrue();
+});
+
 it('maps a non-2xx response into a transport failure', function (): void {
     $client = new SoapExecutorFakeClient(new Response(502, ['Content-Type' => 'text/plain'], 'bad gateway'));
     $executor = soapExecutor($client, new SoapExecutorFakeResolver(soapExecutorResolvedOperation()));
