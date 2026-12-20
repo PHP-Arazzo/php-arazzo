@@ -17,8 +17,9 @@ use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcCodecException;
  * merge semantics. Encoding an unsupported type throws rather than emitting
  * wrong bytes; decoding skips unknown fields, unexpected wire types, and
  * nested-message fields (standard protobuf "skip unknown" behaviour). Both
- * grpc styles use flag byte 0 (uncompressed) — a non-zero flag short-circuits
- * unframing.
+ * grpc styles use flag byte 0x00 for uncompressed data frames; gRPC-Web also
+ * supports flag byte 0x80 for uncompressed trailer frames — compressed or
+ * unknown flags short-circuit unframing.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
@@ -68,10 +69,7 @@ final class RpcMessageCodec
      */
     public function decodeBinary(array $fields, string $bytes): array
     {
-        $byNumber = [];
-        foreach ($fields as $field) {
-            $byNumber[$field['number']] = $field;
-        }
+        $byNumber = array_column($fields, null, 'number');
 
         $offset = 0;
         $length = strlen($bytes);
@@ -104,31 +102,80 @@ final class RpcMessageCodec
     }
 
     /**
-     * Returns the first gRPC frame's message payload, or null when the body is
-     * too short or the frame is compressed (flag != 0). Trailing grpc-web
-     * frames after the first message are ignored (unary reads one message).
+     * Returns the first gRPC data frame's message payload, or null when the
+     * body is empty, malformed, compressed, or carries only trailer frames.
      */
     public function unframe(string $framed): ?string
     {
-        if (strlen($framed) < 5 || ord($framed[0]) !== 0) {
+        return $this->unframeWithTrailers($framed)['message'] ?? null;
+    }
+
+    /**
+     * Parses a sequence of 5-byte length-prefixed gRPC / gRPC-Web frames into
+     * the first uncompressed data payload (flag 0x00) and merged trailer headers
+     * from any 0x80 trailer frames. Returns null on empty, truncated,
+     * compressed (0x01/0x81), or unknown-flag frame input.
+     *
+     * @return array{message: ?string, trailers: array<string, string>}|null
+     */
+    public function unframeWithTrailers(string $framed): ?array
+    {
+        $total = strlen($framed);
+        if ($total === 0) {
             return null;
         }
 
-        $unpacked = unpack('N', substr($framed, 1, 4));
-        if ($unpacked === false) {
+        $offset = 0;
+        $message = null;
+        $trailers = [];
+
+        while ($offset < $total) {
+            $frame = self::readNextFrame($framed, $offset, $total);
+            if ($frame === null) {
+                return null;
+            }
+
+            if ($frame['flag'] === 0x00) {
+                $message ??= $frame['payload'];
+
+                continue;
+            }
+
+            if ($frame['flag'] !== 0x80) {
+                return null;
+            }
+
+            preg_match_all('/^[ \t]*([^:\s][^:\r\n]*):(.*)$/m', $frame['payload'], $matches);
+            $names = array_map(static fn (string $k): string => strtolower(trim($k)), $matches[1]);
+            $trailers = array_merge($trailers, array_combine($names, array_map(trim(...), $matches[2])));
+        }
+
+        return ['message' => $message, 'trailers' => $trailers];
+    }
+
+    /**
+     * Reads one 5-byte length-prefixed gRPC frame starting at `$offset`.
+     *
+     * @return array{flag: int, payload: string}|null
+     */
+    private static function readNextFrame(string $framed, int &$offset, int $total): ?array
+    {
+        if ($total - $offset < 5) {
             return null;
         }
 
-        $length = $unpacked[1];
-        if (!is_int($length)) {
+        $flag = ord($framed[$offset]);
+        $length = RpcWirePrimitives::unpackInt('N', substr($framed, $offset + 1, 4));
+        $offset += 5;
+
+        if ($length > $total - $offset) {
             return null;
         }
 
-        if (strlen($framed) < 5 + $length) {
-            return null;
-        }
+        $payload = substr($framed, $offset, $length);
+        $offset += $length;
 
-        return substr($framed, 5, $length);
+        return ['flag' => $flag, 'payload' => $payload];
     }
 
     /**
