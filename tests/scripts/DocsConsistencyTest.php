@@ -226,3 +226,432 @@ it('it_keeps_document_and_sources_readme_snippets_executable', function () {
         @rmdir($tmpDir);
     }
 });
+
+/**
+ * Resolve a short class name against a PHP snippet's `use` import map.
+ *
+ * @param  array<string, string>  $imports
+ */
+function resolveSnippetSymbol(string $name, array $imports): string
+{
+    $trimmed = ltrim($name, '\\');
+
+    if (str_contains($trimmed, '\\')) {
+        return $trimmed;
+    }
+
+    return $imports[$trimmed] ?? $trimmed;
+}
+
+/**
+ * Verify a reflected class/interface/enum is public (not tagged `@internal`).
+ */
+function assertPublicApiClass(string $fqcn, string $context): ReflectionClass
+{
+    $exists = class_exists($fqcn) || interface_exists($fqcn) || enum_exists($fqcn);
+    expect($exists)->toBeTrue("Referenced symbol {$fqcn} does not exist ({$context})");
+
+    /** @var class-string $fqcn */
+    $reflection = new ReflectionClass($fqcn);
+    $docComment = (string) $reflection->getDocComment();
+
+    expect(preg_match('/@internal\b/', $docComment) === 1)->toBeFalse(
+        "README snippet must not reference @internal class {$fqcn} ({$context})",
+    );
+
+    return $reflection;
+}
+
+/**
+ * Walk a balanced parenthesis group starting at `$offset` (pointing to `(`) and return the index after `)`.
+ */
+function skipBalancedParens(string $code, int $offset): ?int
+{
+    $length = strlen($code);
+    if ($offset >= $length || $code[$offset] !== '(') {
+        return null;
+    }
+
+    $depth = 0;
+    $inSingle = false;
+    $inDouble = false;
+
+    for ($i = $offset; $i < $length; $i++) {
+        $ch = $code[$i];
+
+        if ($inSingle) {
+            if ($ch === '\\') {
+                $i++;
+            } elseif ($ch === "'") {
+                $inSingle = false;
+            }
+
+            continue;
+        }
+
+        if ($inDouble) {
+            if ($ch === '\\') {
+                $i++;
+            } elseif ($ch === '"') {
+                $inDouble = false;
+            }
+
+            continue;
+        }
+
+        if ($ch === "'") {
+            $inSingle = true;
+        } elseif ($ch === '"') {
+            $inDouble = true;
+        } elseif ($ch === '(') {
+            $depth++;
+        } elseif ($ch === ')') {
+            $depth--;
+            if ($depth === 0) {
+                return $i + 1;
+            }
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Extract only the top-level chained `->method(...)` names immediately following `$offset` in `$code`.
+ *
+ * @return list<string>
+ */
+function extractTopLevelMethodChain(string $code, int $offset): array
+{
+    $methods = [];
+    $length = strlen($code);
+    $cursor = $offset;
+
+    while ($cursor < $length) {
+        if (preg_match('/\G\s*->([A-Za-z_]\w*)\s*\(/', $code, $match, PREG_OFFSET_CAPTURE, $cursor) !== 1) {
+            break;
+        }
+
+        $methods[] = $match[1][0];
+        $openParenPos = $match[0][1] + strlen($match[0][0]) - 1;
+        $afterClose = skipBalancedParens($code, $openParenPos);
+        if ($afterClose === null) {
+            break;
+        }
+
+        $cursor = $afterClose;
+    }
+
+    return $methods;
+}
+
+/**
+ * Resolve the static method return class/interface name from Reflection or `@method static` docblocks.
+ */
+function verifyStaticMethodCall(ReflectionClass $class, string $method, string $context): ?string
+{
+    if ($class->hasMethod($method)) {
+        $refMethod = $class->getMethod($method);
+        expect($refMethod->isPublic())->toBeTrue("{$class->getName()}::{$method}() must be public ({$context})")
+            ->and($refMethod->isStatic())->toBeTrue("{$class->getName()}::{$method}() must be static ({$context})")
+            ->and(preg_match('/@internal\b/', (string) $refMethod->getDocComment()) === 1)->toBeFalse(
+                "{$class->getName()}::{$method}() must not be @internal ({$context})",
+            );
+
+        $returnType = $refMethod->getReturnType();
+        if ($returnType instanceof ReflectionNamedType && !$returnType->isBuiltin()) {
+            $typeName = $returnType->getName();
+
+            return match ($typeName) {
+                'self', 'static' => $class->getName(),
+                default => $typeName,
+            };
+        }
+
+        return null;
+    }
+
+    // Facade static proxies such as Alama\Arazzo\Arazzo expose `@method static ReturnType method(...)`
+    $docComment = (string) $class->getDocComment();
+    $pattern = '/@method\s+static\s+([^\s]+)\s+'.preg_quote($method, '/').'\s*\(/';
+    $matched = preg_match($pattern, $docComment, $match) === 1;
+
+    expect($class->hasMethod('__callStatic') && $matched)->toBeTrue(
+        "Static method {$class->getName()}::{$method}() does not exist ({$context})",
+    );
+
+    $returnShort = ltrim($match[1], '?\\');
+    $sourceFile = $class->getFileName();
+    if ($sourceFile === false) {
+        return null;
+    }
+
+    $source = (string) file_get_contents($sourceFile);
+    $fileImports = [];
+    if (preg_match_all('/^use\s+([^;\s]+)(?:\s+as\s+([A-Za-z_]\w*))?;/m', $source, $useMatches, PREG_SET_ORDER) > 0) {
+        foreach ($useMatches as $useMatch) {
+            $fqcn = ltrim($useMatch[1], '\\');
+            $alias = $useMatch[2] ?? basename(str_replace('\\', '/', $fqcn));
+            $fileImports[$alias] = $fqcn;
+        }
+    }
+
+    $resolved = $fileImports[$returnShort] ?? ($class->getNamespaceName().'\\'.$returnShort);
+
+    return (class_exists($resolved) || interface_exists($resolved) || enum_exists($resolved)) ? $resolved : null;
+}
+
+/**
+ * Verify an instance method call exists, is public, and is not `@internal`, returning its return type if known.
+ */
+function verifyInstanceMethodCall(string $receiverFqcn, string $method, string $context): ?string
+{
+    $refClass = assertPublicApiClass($receiverFqcn, $context);
+    expect($refClass->hasMethod($method))->toBeTrue(
+        "Method {$receiverFqcn}::{$method}() does not exist ({$context})",
+    );
+
+    $refMethod = $refClass->getMethod($method);
+    expect($refMethod->isPublic())->toBeTrue("{$receiverFqcn}::{$method}() must be public ({$context})")
+        ->and(preg_match('/@internal\b/', (string) $refMethod->getDocComment()) === 1)->toBeFalse(
+            "{$receiverFqcn}::{$method}() must not be @internal ({$context})",
+        );
+
+    $returnType = $refMethod->getReturnType();
+    if ($returnType instanceof ReflectionNamedType && !$returnType->isBuiltin()) {
+        $typeName = $returnType->getName();
+
+        return match ($typeName) {
+            'self', 'static' => $receiverFqcn,
+            default => $typeName,
+        };
+    }
+
+    return null;
+}
+
+it('it_keeps_root_and_core_readme_snippets_valid', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $rootReadme = (string) file_get_contents($repo.'/README.md');
+    $coreReadme = (string) file_get_contents($repo.'/packages/core/README.md');
+
+    foreach (['README.md' => $rootReadme, 'packages/core/README.md' => $coreReadme] as $label => $markdown) {
+        expect($markdown)
+            ->not->toContain('RunnerFacade')
+            ->not->toContain('Alama\\Arazzo\\Validator')
+            ->not->toContain('alama/arazzo-core')
+            ->not->toContain('arazzi-protocol-http')
+            ->not->toContain('softcreatr/jsonpath')
+            ->not->toContain('::create(')
+            ->not->toContain('->execute(')
+            ->not->toContain('$document->workflows[0]');
+    }
+
+    // Root README must list all 11 real php-arazzo/* packages and real CLI command `list-workflows`.
+    $expectedPackages = [
+        'php-arazzo/arazzo-contracts',
+        'php-arazzo/arazzo-core',
+        'php-arazzo/arazzo-engine',
+        'php-arazzo/arazzo-runner',
+        'php-arazzo/arazzo-document',
+        'php-arazzo/arazzo-expression',
+        'php-arazzo/arazzo-sources',
+        'php-arazzo/arazzo-protocol-http',
+        'php-arazzo/arazzo-protocol-rpc',
+        'php-arazzo/arazzo-protocol-soap',
+        'php-arazzo/arazzo-cli',
+    ];
+
+    foreach ($expectedPackages as $packageName) {
+        expect(str_contains($rootReadme, $packageName))->toBeTrue("README.md package table must list {$packageName}");
+    }
+
+    expect($rootReadme)
+        ->toContain('list-workflows')
+        ->not->toContain('`list`')
+        ->toContain('Arazzo::document()')
+        ->toContain('Document::make()')
+        ->toContain('Runner::make()')
+        ->toContain('HttpProtocol::make()')
+        ->toContain('Sources::make()');
+
+    expect($coreReadme)
+        ->toContain('php-arazzo/arazzo-core')
+        ->toContain('Arazzo::make()')
+        ->toContain('Document::make()')
+        ->toContain('Runner::make()')
+        ->toContain('HttpProtocol::make()')
+        ->toContain('firstWorkflow()')
+        ->toContain('$result->status->value');
+
+    $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzo-root-core-docs-'.bin2hex(random_bytes(8));
+    mkdir($tmpDir, 0777, true);
+
+    try {
+        foreach (['README.md' => $rootReadme, 'packages/core/README.md' => $coreReadme] as $label => $markdown) {
+            preg_match_all('/```php\r?\n(.*?)\r?\n```/s', $markdown, $matches);
+            expect($matches[1])->not->toBeEmpty("Expected PHP code snippets in {$label}");
+
+            foreach ($matches[1] as $index => $snippet) {
+                $context = "{$label} snippet #{$index}";
+
+                // 1. Lint PHP syntax via `php -l`
+                $lintBody = preg_match('/^\s*<\?php\b/', $snippet) === 1
+                    ? $snippet."\n"
+                    : "<?php\n\ndeclare(strict_types=1);\n\n".$snippet."\n";
+                $safeLabel = preg_replace('/[^a-z0-9]+/i', '_', $label);
+                $file = $tmpDir.DIRECTORY_SEPARATOR."{$safeLabel}_{$index}.php";
+                file_put_contents($file, $lintBody);
+
+                $process = proc_open(
+                    [PHP_BINARY, '-l', $file],
+                    [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                    $pipes,
+                );
+                expect($process)->not->toBeFalse();
+                fclose($pipes[0]);
+                $stdout = (string) stream_get_contents($pipes[1]);
+                $stderr = (string) stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+
+                expect(proc_close($process))->toBe(
+                    0,
+                    "PHP lint failed for {$context}:\n{$stdout}\n{$stderr}",
+                );
+
+                // 2. Verify all imported classes exist and are not @internal
+                $imports = [];
+                if (preg_match_all('/^\s*use\s+([^;\s]+)(?:\s+as\s+([A-Za-z_]\w*))?;/m', $snippet, $useMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($useMatches as $useMatch) {
+                        $fqcn = ltrim($useMatch[1], '\\');
+                        $alias = $useMatch[2] ?? basename(str_replace('\\', '/', $fqcn));
+                        $imports[$alias] = $fqcn;
+
+                        assertPublicApiClass($fqcn, $context);
+                    }
+                }
+
+                // 3. Verify all `new ClassName(...)` instantiations reference existing, instantiable, public classes
+                if (preg_match_all('/\bnew\s+([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)\s*\(/', $snippet, $newMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($newMatches as $newMatch) {
+                        $fqcn = resolveSnippetSymbol($newMatch[1], $imports);
+                        $ref = assertPublicApiClass($fqcn, $context);
+                        expect($ref->isInstantiable())->toBeTrue("{$fqcn} must be instantiable ({$context})");
+                    }
+                }
+
+                // 4. Verify all static calls `ClassName::method(...)` and any top-level chained `->method(...)` calls
+                if (preg_match_all('/([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)::([A-Za-z_][A-Za-z0-9_]*)\s*\(/', $snippet, $staticMatches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) > 0) {
+                    foreach ($staticMatches as $staticMatch) {
+                        $fqcn = resolveSnippetSymbol($staticMatch[1][0], $imports);
+                        $ref = assertPublicApiClass($fqcn, $context);
+                        $currentType = verifyStaticMethodCall($ref, $staticMatch[2][0], $context);
+
+                        $openParenPos = $staticMatch[0][1] + strlen($staticMatch[0][0]) - 1;
+                        $afterClose = skipBalancedParens($snippet, $openParenPos);
+                        if ($afterClose !== null && $currentType !== null) {
+                            foreach (extractTopLevelMethodChain($snippet, $afterClose) as $chainedMethod) {
+                                if ($currentType !== null) {
+                                    $currentType = verifyInstanceMethodCall($currentType, $chainedMethod, $context);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 5. Track typed variable assignments and verify top-level chained instance method calls via Reflection
+                $varTypes = [];
+                $lines = preg_split('/\R/', $snippet) ?: [];
+                $statement = '';
+
+                foreach ($lines as $line) {
+                    $trimmed = trim($line);
+                    if ($trimmed === '' || str_starts_with($trimmed, '//')) {
+                        continue;
+                    }
+
+                    $statement .= ($statement === '' ? '' : ' ').$trimmed;
+                    if (!str_ends_with($trimmed, ';')) {
+                        continue;
+                    }
+
+                    // Match `$var = Class::staticMethod(...)` with optional top-level `->method(...)` chain
+                    if (preg_match('/^\$([A-Za-z_]\w*)\s*=\s*([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)::([A-Za-z_]\w*)\s*\(/', $statement, $assignStatic, PREG_OFFSET_CAPTURE) === 1) {
+                        $targetVar = $assignStatic[1][0];
+                        $fqcn = resolveSnippetSymbol($assignStatic[2][0], $imports);
+                        $currentType = verifyStaticMethodCall(assertPublicApiClass($fqcn, $context), $assignStatic[3][0], $context);
+
+                        $openParenPos = $assignStatic[0][1] + strlen($assignStatic[0][0]) - 1;
+                        $afterClose = skipBalancedParens($statement, $openParenPos);
+                        if ($afterClose !== null && $currentType !== null) {
+                            foreach (extractTopLevelMethodChain($statement, $afterClose) as $chainedMethod) {
+                                if ($currentType !== null) {
+                                    $currentType = verifyInstanceMethodCall($currentType, $chainedMethod, $context);
+                                }
+                            }
+                        }
+
+                        if ($currentType !== null) {
+                            $varTypes[$targetVar] = $currentType;
+                        }
+                    } elseif (preg_match('/^\$([A-Za-z_]\w*)\s*=\s*arazzo\s*\(\s*\)/', $statement, $assignHelper, PREG_OFFSET_CAPTURE) === 1) {
+                        expect(function_exists('arazzo'))->toBeTrue("Helper function arazzo() must exist ({$context})");
+                        $helperRef = new ReflectionFunction('arazzo');
+                        $helperRet = $helperRef->getReturnType();
+                        $currentType = $helperRet instanceof ReflectionNamedType && !$helperRet->isBuiltin()
+                            ? $helperRet->getName()
+                            : null;
+
+                        $afterHelper = $assignHelper[0][1] + strlen($assignHelper[0][0]);
+                        foreach (extractTopLevelMethodChain($statement, $afterHelper) as $chainedMethod) {
+                            if ($currentType !== null) {
+                                $currentType = verifyInstanceMethodCall($currentType, $chainedMethod, $context);
+                            }
+                        }
+
+                        if ($currentType !== null) {
+                            $varTypes[$assignHelper[1][0]] = $currentType;
+                        }
+                    } elseif (preg_match('/^\$([A-Za-z_]\w*)\s*=\s*\$([A-Za-z_]\w*)(?=\s*->)/', $statement, $assignVar, PREG_OFFSET_CAPTURE) === 1) {
+                        $targetVar = $assignVar[1][0];
+                        $sourceVar = $assignVar[2][0];
+                        $currentType = $varTypes[$sourceVar] ?? null;
+                        $afterVar = $assignVar[0][1] + strlen($assignVar[0][0]);
+
+                        if ($currentType !== null) {
+                            foreach (extractTopLevelMethodChain($statement, $afterVar) as $chainedMethod) {
+                                if ($currentType !== null) {
+                                    $currentType = verifyInstanceMethodCall($currentType, $chainedMethod, $context);
+                                }
+                            }
+                        }
+
+                        if ($currentType !== null) {
+                            $varTypes[$targetVar] = $currentType;
+                        }
+                    }
+
+                    $statement = '';
+                }
+
+                // 6. Verify any `$var->method()` calls on tracked variables anywhere in the snippet (e.g., inside `if (...)`)
+                if (preg_match_all('/\$([A-Za-z_]\w*)->([A-Za-z_]\w*)\s*\(/', $snippet, $varCallMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($varCallMatches as $varCall) {
+                        $varName = $varCall[1];
+                        $methodName = $varCall[2];
+                        if (isset($varTypes[$varName])) {
+                            verifyInstanceMethodCall($varTypes[$varName], $methodName, $context);
+                        }
+                    }
+                }
+            }
+        }
+    } finally {
+        foreach (glob($tmpDir.DIRECTORY_SEPARATOR.'*.php') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir($tmpDir);
+    }
+});
