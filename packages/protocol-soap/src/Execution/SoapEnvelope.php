@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Protocol\Soap\Execution;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapEnvelopeException;
 use DOMDocument;
 use DOMElement;
+use DOMException;
 
 /**
  * DOM-based SOAP envelope builder (plan F4.2).
@@ -65,6 +66,29 @@ final class SoapEnvelope
         return new self($dom);
     }
 
+    public static function fromXml(string $xml): self
+    {
+        if (trim($xml) === '') {
+            throw SoapEnvelopeException::invalidXml();
+        }
+
+        $dom = new DOMDocument('1.0', 'UTF-8');
+        $previous = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        try {
+            $loaded = $dom->loadXML($xml, LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        if (!$loaded) {
+            throw SoapEnvelopeException::invalidXml();
+        }
+
+        return new self($dom);
+    }
+
     private function __construct(private readonly DOMDocument $dom) {}
 
     /**
@@ -85,7 +109,15 @@ final class SoapEnvelope
 
     private static function appendParameter(DOMDocument $dom, DOMElement $parent, string $name, mixed $value): void
     {
-        $element = $dom->createElement($name);
+        if (is_array($value) && $value !== [] && array_is_list($value)) {
+            foreach ($value as $item) {
+                self::appendParameter($dom, $parent, $name, $item);
+            }
+
+            return;
+        }
+
+        $element = self::createElement($dom, $name);
         $parent->appendChild($element);
 
         if (is_array($value)) {
@@ -112,9 +144,22 @@ final class SoapEnvelope
         return is_scalar($value) ? (string) $value : '';
     }
 
+    private static function createElement(DOMDocument $dom, string $name): DOMElement
+    {
+        try {
+            return $dom->createElement($name);
+        } catch (DOMException $e) {
+            throw SoapEnvelopeException::invalidElementName($name, $e);
+        }
+    }
+
     private static function element(DOMDocument $dom, string $namespace, string $qualifiedName): DOMElement
     {
-        $element = $dom->createElementNS($namespace, $qualifiedName);
+        try {
+            $element = $dom->createElementNS($namespace, $qualifiedName);
+        } catch (DOMException $e) {
+            throw SoapEnvelopeException::invalidElementName($qualifiedName, $e);
+        }
 
         if ($element === false) {
             throw SoapEnvelopeException::elementCreationFailed();

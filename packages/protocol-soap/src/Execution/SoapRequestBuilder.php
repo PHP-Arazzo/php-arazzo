@@ -44,6 +44,11 @@ final class SoapRequestBuilder
         private ?ReplacementTargetResolverInterface $replacementResolver = null,
     ) {}
 
+    public function expression(): ExpressionInterface
+    {
+        return $this->expression;
+    }
+
     public function build(
         Step $step,
         WorkflowContext $context,
@@ -63,8 +68,8 @@ final class SoapRequestBuilder
             throw SoapExecutionException::namespaceMissing($step->stepId);
         }
 
-        $evaluationContext = new EvaluationContext($context, $step, $document);
-        $compiled = (new RequestCompiler($this->expression))->compile($evaluationContext);
+        $evalContext = new EvaluationContext($context, $step, $document);
+        $compiled = (new RequestCompiler($this->expression))->compile($evalContext);
         $inputs = $compiled['resolvedInputs'];
 
         $target = $this->resolveTargetEndpoint($context, $normalized->resolvedServerUrl);
@@ -74,10 +79,13 @@ final class SoapRequestBuilder
 
         $soapAction = $this->override($inputs, 'soapAction') ?? $this->declaredSoapAction($resolved);
         $operationName = $resolved->operationName ?? $normalized->path;
-        $bodyParameters = array_diff_key($inputs, array_flip(self::OVERRIDE_PARAMETERS));
+        $compiledBody = is_array($compiled['payload']->body) ? $compiled['payload']->body : null;
+        $body = $this->resolveBody($step, $evalContext, $inputs, $compiledBody);
+        $envelope = is_string($body)
+            ? SoapEnvelope::fromXml($body)
+            : SoapEnvelope::build($operationName, $namespace, $body, $executionId, $soapVersion);
 
-        $envelope = SoapEnvelope::build($operationName, $namespace, $bodyParameters, $executionId, $soapVersion);
-        $this->applyReplacements($evaluationContext, $envelope);
+        $this->applyReplacements($evalContext, $envelope);
 
         $request = $this->requestFactory->createRequest('POST', $target);
         $request = $request->withBody($this->streamFactory->createStream((string) $envelope));
@@ -85,21 +93,53 @@ final class SoapRequestBuilder
         return $this->applyMediaHeaders($request, $soapVersion, $soapAction);
     }
 
+    /**
+     * @param  array<string, mixed>  $inputs
+     * @param  array<array-key, mixed>|null  $compiledBody
+     * @return string|array<string, mixed>
+     */
+    private function resolveBody(Step $step, EvaluationContext $evalContext, array $inputs, ?array $compiledBody): string|array
+    {
+        $payload = $compiledBody;
+        if ($payload === null && $step->io->requestBody?->payload !== null) {
+            $payload = $this->expression->resolveValue($step->io->requestBody->payload, $evalContext);
+        }
+
+        if (is_string($payload) && str_starts_with(ltrim($payload), '<')) {
+            return $payload;
+        }
+
+        $fields = array_diff_key($inputs, array_flip(self::OVERRIDE_PARAMETERS));
+        if (!is_array($payload)) {
+            return $fields;
+        }
+
+        foreach ($payload as $key => $value) {
+            if (is_string($key)) {
+                $fields[$key] = $value;
+            }
+        }
+
+        return $fields;
+    }
+
     private function resolveTargetEndpoint(WorkflowContext $context, ?string $wsdlEndpoint): ?string
     {
         $sourcePolicy = $context->getActiveSourcePolicy();
         $policyServer = $sourcePolicy?->server();
+        $target = ($policyServer !== null && trim($policyServer) !== '')
+            ? trim($policyServer)
+            : ($wsdlEndpoint !== null && trim($wsdlEndpoint) !== '' ? trim($wsdlEndpoint) : null);
 
-        if ($policyServer !== null && trim($policyServer) !== '') {
-            $target = trim($policyServer);
-            foreach ($sourcePolicy->serverVariables() as $varName => $value) {
-                $target = str_replace('{'.$varName.'}', $value, $target);
-            }
-
+        if ($target === null || $sourcePolicy === null) {
             return $target;
         }
 
-        return $wsdlEndpoint !== null && trim($wsdlEndpoint) !== '' ? trim($wsdlEndpoint) : null;
+        foreach ($sourcePolicy->serverVariables() as $varName => $value) {
+            $target = str_replace('{'.$varName.'}', $value, $target);
+        }
+
+        return $target;
     }
 
     /**
