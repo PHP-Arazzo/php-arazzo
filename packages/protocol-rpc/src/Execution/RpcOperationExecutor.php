@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
+use Alama\Arazzo\Contracts\Policy\CredentialType;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
+use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -157,9 +162,11 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
             'status' => $statusCode,
         ]);
 
+        $outputs = $this->extractOutputs($step, $context, $document, $transfer);
+
         return StepExecutionOutcome::resolved(
             statusCode: $statusCode,
-            outputs: [],
+            outputs: $outputs,
             responseBody: ['transfer' => $transfer],
             responseHeaders: $transfer->headers(),
             rawBody: $transfer->rawPayload(),
@@ -174,6 +181,10 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
                     $request = $request->withHeader($name, $value);
                 }
             }
+
+            foreach ($sourcePolicy->credentials as $schemeName => $credential) {
+                $request = $this->applyCredential($request, $schemeName, $credential);
+            }
         }
 
         $carrier = [];
@@ -183,6 +194,80 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
         }
 
         return $request;
+    }
+
+    private function applyCredential(RequestInterface $request, string $schemeName, Credential $credential): RequestInterface
+    {
+        if ($credential->type === CredentialType::ApiKey) {
+            $header = trim($schemeName);
+
+            return $header !== '' && !$request->hasHeader($header)
+                ? $request->withHeader($header, (string) $credential->value)
+                : $request;
+        }
+
+        if ($request->hasHeader('Authorization')) {
+            return $request;
+        }
+
+        $authValue = $credential->type === CredentialType::Basic
+            ? 'Basic '.base64_encode(((string) $credential->username).':'.((string) $credential->password))
+            : ($credential->tokenType ?? 'Bearer').' '.((string) $credential->value);
+
+        return $request->withHeader('Authorization', $authValue);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function extractOutputs(
+        Step $step,
+        WorkflowContext $context,
+        ArazzoDocument $document,
+        RpcResponseTransfer $transfer,
+    ): array {
+        if ($step->io->outputs === []) {
+            return [];
+        }
+
+        $stepContext = $context->withStepResponse($step->stepId, [
+            'statusCode' => $transfer->httpStatusCode(),
+            'headers' => $transfer->headers(),
+            'body' => ['transfer' => $transfer],
+            'rawBody' => $transfer->rawPayload(),
+        ]);
+        $evalContext = new EvaluationContext($stepContext, $step, $document);
+        $decodedBody = $transfer->view('json') ?? $transfer->view('proto');
+        $bodyData = is_array($decodedBody) ? $decodedBody : [];
+
+        $outputs = [];
+        foreach ($step->io->outputs as $name => $spec) {
+            $outputs[$name] = $this->evaluateOutput($spec, $evalContext, $bodyData);
+        }
+
+        return $outputs;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $bodyData
+     */
+    private function evaluateOutput(mixed $spec, EvaluationContext $evalContext, array $bodyData): mixed
+    {
+        $expr = $this->requestBuilder->expression();
+
+        if ($spec instanceof Selector) {
+            return $expr->evaluateSelector($spec, $evalContext);
+        }
+
+        if (!$spec instanceof Expression) {
+            return $spec;
+        }
+
+        $raw = trim($spec->raw);
+
+        return str_starts_with($raw, '$.')
+            ? $expr->jsonPath($raw, $bodyData)
+            : $expr->evaluate($spec, $evalContext);
     }
 
     private function resolve(Step $step, ArazzoDocument $document): ResolvedOperation

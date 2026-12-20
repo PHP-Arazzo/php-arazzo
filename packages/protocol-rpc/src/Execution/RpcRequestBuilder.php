@@ -8,6 +8,7 @@ use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
+use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -48,6 +49,11 @@ class RpcRequestBuilder
         private RpcMessageCodec $codec,
     ) {}
 
+    public function expression(): ExpressionInterface
+    {
+        return $this->expression;
+    }
+
     public function build(
         Step $step,
         WorkflowContext $context,
@@ -74,13 +80,16 @@ class RpcRequestBuilder
 
         $metadataHeaders = $this->metadataHeaders($step, $document, $inputs);
         $requestFields = RpcFieldBag::normalize($bags['requestFields']);
-        $messageFields = array_diff_key($inputs, $metadataHeaders);
+        $messageFields = $this->mergeMessageFields(array_diff_key($inputs, $metadataHeaders), $compiled['payload']->body);
 
         $profile = RpcWireProfile::fromProtocol($protocol);
         $message = $this->codec->encodeBinary($requestFields, $messageFields);
         $body = $profile->framesMessages() ? $this->codec->frame($message) : $message;
 
         $request = $this->requestFactory->createRequest('POST', $target);
+        $uri = $request->getUri();
+        $methodPath = $this->resolveMethodPath($bags, $resolved);
+        $request = $request->withUri($uri->withPath($this->appendRpcPath($uri->getPath(), $methodPath, $protocol)));
         $request = $request->withHeader('Content-Type', $profile->requestContentType());
 
         foreach ($metadataHeaders as $name => $value) {
@@ -88,6 +97,71 @@ class RpcRequestBuilder
         }
 
         return $request->withBody($this->streamFactory->createStream($body));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $bags
+     */
+    private function resolveMethodPath(array $bags, ResolvedOperation $resolved): string
+    {
+        $service = self::bagString($bags, 'service');
+        $method = self::bagString($bags, 'method');
+        if ($service !== '' && $method !== '') {
+            $pkg = self::bagString($bags, 'package');
+
+            return $pkg !== '' ? $pkg.'.'.$service.'/'.$method : $service.'/'.$method;
+        }
+
+        return ltrim($resolved->rpcMethod ?? $resolved->normalized->path, '/');
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $bags
+     */
+    private static function bagString(array $bags, string $key): string
+    {
+        $value = $bags[$key] ?? null;
+
+        return is_string($value) ? trim($value) : '';
+    }
+
+    private function appendRpcPath(string $currentPath, string $methodPath, RpcProtocol $protocol): string
+    {
+        $trimmed = ltrim($methodPath, '/');
+        if ($trimmed === '') {
+            return $currentPath;
+        }
+
+        $basePath = rtrim($currentPath, '/');
+        if (str_ends_with($basePath, '/'.$trimmed) || str_ends_with($basePath, '.'.$trimmed)) {
+            return $currentPath;
+        }
+
+        $suffix = $protocol === RpcProtocol::Twirp && !str_ends_with($basePath, '/twirp')
+            ? '/twirp/'.$trimmed
+            : '/'.$trimmed;
+
+        return $basePath.$suffix;
+    }
+
+    /**
+     * @param  array<string, mixed>  $paramFields
+     * @return array<string, mixed>
+     */
+    private function mergeMessageFields(array $paramFields, mixed $payloadBody): array
+    {
+        if (!is_array($payloadBody)) {
+            return $paramFields;
+        }
+
+        $bodyFields = [];
+        foreach ($payloadBody as $key => $value) {
+            if (is_string($key)) {
+                $bodyFields[$key] = $value;
+            }
+        }
+
+        return array_merge($paramFields, $bodyFields);
     }
 
     private function resolveTarget(WorkflowContext $context, ResolvedOperation $resolved): ?string

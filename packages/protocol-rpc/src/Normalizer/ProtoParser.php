@@ -61,12 +61,16 @@ final class ProtoParser
             match ($keyword) {
                 'package' => $package = $this->qualifiedName($cursor),
                 'import', 'option' => $this->skipToTerminator($cursor, ';'),
-                'enum' => $this->skipBlock($cursor),
+                'enum', 'extend', 'oneof' => $this->skipBlock($cursor),
                 'message' => $this->parseMessage($cursor, $messages),
                 'service' => $services[] = $this->parseService($cursor),
-                'extend', 'oneof' => $this->skipDeclaration($cursor),
             };
         }
+
+        $services = array_map(
+            static fn (ProtoService $service): ProtoService => new ProtoService($service->name, $service->methods, $package),
+            $services,
+        );
 
         return new ProtoDocument($package, $services, $messages);
     }
@@ -81,16 +85,15 @@ final class ProtoParser
 
         $fields = [];
         while (!$cursor->atSymbol('}') && $cursor->hasMore()) {
-            $token = $cursor->peek();
-
-            if ($token[0] === 'sym') {
+            if ($cursor->atSymbol(';')) {
                 $cursor->consume();
 
                 continue;
             }
 
-            $keyword = $token[1];
-            if (!in_array($keyword, ['repeated', 'map', 'message', 'oneof', 'group', 'extensions', 'reserved', 'option', 'extend'], true)) {
+            $token = $cursor->peek();
+            $keyword = $token[0] === 'ident' ? (string) $token[1] : '';
+            if (!in_array($keyword, ['repeated', 'optional', 'map', 'enum', 'message', 'oneof', 'group', 'extensions', 'reserved', 'option', 'extend'], true)) {
                 $fields[] = $this->parseField($cursor, repeated: false);
 
                 continue;
@@ -99,8 +102,9 @@ final class ProtoParser
 
             match ($keyword) {
                 'repeated' => $fields[] = $this->parseField($cursor, repeated: true),
-                'map', 'reserved', 'option', 'extend' => $this->skipToTerminator($cursor, ';'),
-                'message', 'oneof', 'group', 'extensions' => $this->skipBlock($cursor),
+                'optional' => $fields[] = $this->parseField($cursor, repeated: false),
+                'map', 'reserved', 'option' => $this->skipToTerminator($cursor, ';'),
+                'enum', 'message', 'oneof', 'group', 'extensions', 'extend' => $this->skipBlock($cursor),
             };
         }
         $cursor->expectSymbol('}');
@@ -176,15 +180,25 @@ final class ProtoParser
 
         if ($cursor->atSymbol('{')) {
             $this->skipBlock($cursor);
+            if ($cursor->atSymbol(';')) {
+                $cursor->consume();
+            }
+        } else {
+            $cursor->expectSymbol(';');
         }
-        $cursor->expectSymbol(';');
 
         return new ProtoMethod($name, $requestType, $responseType, $requestStreaming, $responseStreaming);
     }
 
     private function qualifiedName(ProtoTokenCursor $cursor): string
     {
-        $name = $cursor->expectWord('name');
+        $prefix = '';
+        if ($cursor->atSymbol('.')) {
+            $cursor->consume();
+            $prefix = '.';
+        }
+
+        $name = $prefix.$cursor->expectWord('name');
         while ($cursor->atSymbol('.')) {
             $cursor->consume();
             $name .= '.'.$cursor->expectWord('name-segment');
@@ -198,8 +212,8 @@ final class ProtoParser
      */
     private function skipBlock(ProtoTokenCursor $cursor): void
     {
-        if ($cursor->peekWord() !== null && !$cursor->atSymbol('{')) {
-            $cursor->consume();
+        if ($cursor->atSymbol('.') || $cursor->peekWord() !== null) {
+            $this->qualifiedName($cursor);
         }
         $cursor->expectSymbol('{');
 
@@ -207,11 +221,11 @@ final class ProtoParser
         while ($cursor->hasMore() && $depth > 0) {
             $token = $cursor->consume();
             if ($token[0] === 'sym') {
-                if ($token[1] === '{') {
-                    $depth++;
-                } elseif ($token[1] === '}') {
-                    $depth--;
-                }
+                $depth += match ($token[1]) {
+                    '{' => 1,
+                    '}' => -1,
+                    default => 0,
+                };
             }
         }
     }
@@ -231,7 +245,7 @@ final class ProtoParser
     }
 
     /**
-     * Advances to the first `$terminal` symbol at brace depth zero.
+     * Advances to the first `$terminal` symbol at brace and bracket depth zero.
      */
     private function skipToTerminator(ProtoTokenCursor $cursor, string $terminal): void
     {
@@ -241,13 +255,15 @@ final class ProtoParser
             if ($token[0] !== 'sym') {
                 continue;
             }
-            if ($token[1] === '{') {
-                $depth++;
-            } elseif ($token[1] === '}') {
-                $depth--;
-            } elseif ($token[1] === $terminal && $depth === 0) {
+            $sym = $token[1];
+            if ($sym === $terminal && $depth === 0) {
                 return;
             }
+            $depth += match ($sym) {
+                '{', '[' => 1,
+                '}', ']' => -1,
+                default => 0,
+            };
         }
     }
 }

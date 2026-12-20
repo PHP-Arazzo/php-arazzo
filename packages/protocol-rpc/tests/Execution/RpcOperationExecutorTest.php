@@ -9,16 +9,22 @@ use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Contracts\Spec\Enum\ParameterIn;
 use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\Expression;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
+use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
+use Alama\Arazzo\Contracts\Spec\RequestBody;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
@@ -26,6 +32,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Exceptions\ExecutionException;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
@@ -49,7 +56,7 @@ use RuntimeException;
 
 class RpcExecutorMockEngine extends TestExpression
 {
-    public function evaluate(Expression $expression, EvaluationContext $context): mixed
+    public function evaluate(SpecExpression $expression, EvaluationContext $context): mixed
     {
         return $expression->raw;
     }
@@ -205,7 +212,7 @@ it('posts a framed grpc message and reports the decoded transfer on success', fu
 
     expect($client->lastRequest)->not->toBeNull();
     expect($client->lastRequest->getMethod())->toBe('POST');
-    expect((string) $client->lastRequest->getUri())->toBe('https://198.51.100.10:9090');
+    expect((string) $client->lastRequest->getUri())->toBe('https://198.51.100.10:9090/CalculatorService/Add');
     expect($client->lastRequest->getHeaderLine('Content-Type'))->toBe('application/grpc');
 
     $codec = new RpcMessageCodec();
@@ -456,7 +463,7 @@ it('allows localhost and private endpoints when explicitly opted in via RpcOutbo
     $localPolicy = RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false);
 
     $executor = rpcExecutor(
-        new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'http://localhost:9090/demo.Svc/Call')),
+        new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'http://localhost:9090/CalculatorService/Add')),
         $client,
     )->withSafetyPolicy($localPolicy);
 
@@ -464,5 +471,172 @@ it('allows localhost and private endpoints when explicitly opted in via RpcOutbo
 
     expect($outcome->isFailed())->toBeFalse()
         ->and($client->lastRequest)->not->toBeNull()
-        ->and((string) $client->lastRequest->getUri())->toBe('http://localhost:9090/demo.Svc/Call');
+        ->and((string) $client->lastRequest->getUri())->toBe('http://localhost:9090/CalculatorService/Add');
+});
+
+test('it_wires_outputs_payload_and_source_policy_credentials', function (): void {
+    $publicResolver = new class() extends RpcHostResolver
+    {
+        protected function queryDnsRecords(string $host): array|false
+        {
+            return [['ip' => '198.51.100.10']];
+        }
+
+        protected function queryOsHosts(string $host): array|false
+        {
+            return false;
+        }
+    };
+
+    $client = new RpcExecutorFakeClient(new Response(
+        200,
+        ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc', 'X-Request-Id' => 'req-99'],
+        rpcExecutorBody(42),
+    ));
+
+    $resolved = new ResolvedOperation(
+        source: new SourceDescription('calculator', 'calculator.proto', SourceType::Protobuf),
+        normalized: new NormalizedOpenApiOperation(
+            path: 'demo.calculator.CalculatorService/Add',
+            method: 'POST',
+            resolvedServerUrl: 'https://fallback.example',
+            requestBodies: ['application/protobuf' => [
+                'package' => 'demo.calculator',
+                'service' => 'CalculatorService',
+                'method' => 'Add',
+                'requestFields' => rpcExecutorAddFields(),
+                'responseFields' => rpcExecutorResultFields(),
+            ]],
+        ),
+        rpcProtocol: RpcProtocol::Grpc,
+        rpcMethod: 'demo.calculator.CalculatorService/Add',
+    );
+
+    $psr17 = new HttpFactory();
+    $executor = (new RpcOperationExecutor(
+        operationResolver: new RpcExecutorFakeResolver($resolved),
+        requestBuilder: new RpcRequestBuilder(
+            requestFactory: $psr17,
+            streamFactory: $psr17,
+            expression: Expression::make(),
+            codec: new RpcMessageCodec(),
+        ),
+        httpClient: $client,
+        responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
+        failureMapper: new RpcFailureMapper(),
+    ))->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+
+    $step = new Step(
+        'addStep',
+        null,
+        StepTarget::rpc('$sourceDescriptions.calculator.demo.calculator.CalculatorService/Add', RpcProtocol::Grpc),
+        new StepFlow(),
+        new StepIo(
+            requestBody: new RequestBody(
+                contentType: 'application/grpc',
+                payload: ['a' => 12, 'b' => 1],
+                replacements: [new PayloadReplacement('/b', '$inputs.second')],
+            ),
+            outputs: [
+                'sum' => new SpecExpression('$response.body#/result'),
+                'sumSelector' => new Selector('$response.body', '$.result', ExpressionType::JsonPath),
+                'sumJsonPath' => new SpecExpression('$.result'),
+                'requestId' => new SpecExpression('$response.header.x-request-id'),
+                'label' => 'computed',
+            ],
+        ),
+    );
+
+    $context = (new WorkflowContext('def_1', inputs: ['second' => 30], workflowId: 'wf_1', executionId: 'exec_1'))
+        ->withActiveSourcePolicy(
+            SourcePolicy::default()
+                ->withServer('https://rpc.example')
+                ->withHeader('X-Rpc-Tenant', 'acme')
+                ->withCredential('bearerAuth', Credential::bearer('secret-rpc-token')),
+        );
+
+    $outcome = $executor->execute($step, $context, rpcExecutorDocument(), 'exec-1');
+
+    expect($client->lastRequest)->not->toBeNull()
+        ->and((string) $client->lastRequest->getUri())->toBe('https://rpc.example/demo.calculator.CalculatorService/Add')
+        ->and($client->lastRequest->getHeaderLine('Authorization'))->toBe('Bearer secret-rpc-token')
+        ->and($client->lastRequest->getHeaderLine('X-Rpc-Tenant'))->toBe('acme');
+
+    $codec = new RpcMessageCodec();
+    $unframed = $codec->unframe((string) $client->lastRequest->getBody());
+    expect($unframed)->not->toBeNull()
+        ->and($codec->decodeBinary(rpcExecutorAddFields(), $unframed))->toBe(['a' => 12, 'b' => 30]);
+
+    expect($outcome->isFailed())->toBeFalse()
+        ->and($outcome->outputs)->toBe([
+            'sum' => 42,
+            'sumSelector' => 42,
+            'sumJsonPath' => 42,
+            'requestId' => 'req-99',
+            'label' => 'computed',
+        ]);
+});
+
+it('applies basic, oauth2, and apiKey SourcePolicy credentials without clobbering explicit step metadata headers', function (): void {
+    $publicResolver = new class() extends RpcHostResolver
+    {
+        protected function queryDnsRecords(string $host): array|false
+        {
+            return [['ip' => '198.51.100.10']];
+        }
+
+        protected function queryOsHosts(string $host): array|false
+        {
+            return false;
+        }
+    };
+
+    $cases = [
+        'basic' => [
+            SourcePolicy::default()->withServer('https://rpc.example')->withCredential('basicAuth', Credential::basic('alice', 's3cr3t')),
+            'Authorization',
+            'Basic '.base64_encode('alice:s3cr3t'),
+        ],
+        'oauth2' => [
+            SourcePolicy::default()->withServer('https://rpc.example')->withCredential('oauth', Credential::oauth2('tok-9', 'DPoP')),
+            'Authorization',
+            'DPoP tok-9',
+        ],
+        'apiKey' => [
+            SourcePolicy::default()->withServer('https://rpc.example')->withCredential('X-Api-Key', Credential::apiKey('key-123')),
+            'X-Api-Key',
+            'key-123',
+        ],
+    ];
+
+    foreach ($cases as [$policy, $header, $expectedValue]) {
+        $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
+        $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
+            ->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+
+        $executor->execute(
+            rpcExecutorStep(),
+            rpcExecutorContext()->withActiveSourcePolicy($policy),
+            rpcExecutorDocument(),
+            'exec-cred',
+        );
+
+        expect($client->lastRequest?->getHeaderLine($header))->toBe($expectedValue);
+    }
+
+    // Explicit step metadata Authorization header is preserved over SourcePolicy bearer credential.
+    $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
+    $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
+        ->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+
+    $executor->execute(
+        rpcExecutorStep([new Parameter('Authorization', ParameterIn::Metadata, 'Bearer step-override')]),
+        rpcExecutorContext()->withActiveSourcePolicy(
+            SourcePolicy::default()->withServer('https://rpc.example')->withCredential('bearerAuth', Credential::bearer('policy-token')),
+        ),
+        rpcExecutorDocument(),
+        'exec-override',
+    );
+
+    expect($client->lastRequest?->getHeaderLine('Authorization'))->toBe('Bearer step-override');
 });

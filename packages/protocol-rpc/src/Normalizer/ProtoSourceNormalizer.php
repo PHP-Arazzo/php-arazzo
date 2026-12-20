@@ -46,10 +46,17 @@ final class ProtoSourceNormalizer implements SourceNormalizerInterface
         $index = [];
         foreach ($parsed->services as $service) {
             foreach ($service->methods as $method) {
-                $reference = $service->methodReference($method);
+                $qualified = $service->methodReference($method, $parsed->package);
+                $unqualified = $service->methodReference($method, '');
                 $resolved = $this->resolveOperation($source, $parsed, $service, $method);
-                $index[$reference] = $resolved;
-                $index['$sourceDescriptions.'.$source->name.'.'.$reference] = $resolved;
+
+                $index[$qualified] = $resolved;
+                $index['$sourceDescriptions.'.$source->name.'.'.$qualified] = $resolved;
+
+                if ($unqualified !== $qualified) {
+                    $index[$unqualified] = $resolved;
+                    $index['$sourceDescriptions.'.$source->name.'.'.$unqualified] = $resolved;
+                }
             }
         }
 
@@ -62,7 +69,7 @@ final class ProtoSourceNormalizer implements SourceNormalizerInterface
         ProtoService $service,
         ProtoMethod $method,
     ): ResolvedOperation {
-        $reference = $service->methodReference($method);
+        $reference = $service->methodReference($method, $parsed->package);
         $normalized = new NormalizedOpenApiOperation(
             path: $reference,
             method: 'POST',
