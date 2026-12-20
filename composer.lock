@@ -1287,10 +1287,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "b11034d6785c9d7ae1ed4d7c62f902e6d6775b64"
+                "reference": "e23db3955f064178cbc06b1cae2d35e7981771ab"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
+                "ext-tokenizer": "*",
                 "php": "^8.4",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",

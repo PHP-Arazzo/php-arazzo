@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Parser\Decoders;
 
+use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Document\Parser\DecodePolicy;
 use Alama\Arazzo\Document\Parser\Decoders\SymfonyYamlDecoder;
 use Alama\Arazzo\Document\Parser\Decoders\YamlSecurityScanner;
@@ -265,4 +266,33 @@ YAML;
         ->and($decoded['info']['condition'])->toBe('$statusCode != 200')
         ->and($decoded['info']['nonSpecific'])->toBe('123')
         ->and($decoded['info']['jsonLike'])->toBe(['a' => '!not-a-tag', 'b' => '*not-an-alias']);
+});
+
+// S3 (R3, Usable): YamlSecurityScanner accepts !important and *bold* inside YAML block scalars
+it('allows bang and asterisk tokens inside block scalars', function (): void {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: "1.0"
+  summary: >
+    Use *bold* and !important in folded descriptions.
+  description: |
+    Note: !important *bold*
+sourceDescriptions:
+  - name: api
+    url: https://example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: demo
+    steps:
+      - stepId: first
+        operationId: getDemo
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+
+    expect($document->info->title)->toBe('Demo')
+        ->and($document->info->description)->toContain('!important *bold*')
+        ->and($document->info->summary)->toContain('*bold* and !important');
 });

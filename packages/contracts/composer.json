@@ -17,6 +17,7 @@
     "require": {
         "php": "^8.4",
         "composer-runtime-api": "^2.0",
+        "ext-tokenizer": "*",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/http-client": "^1.0",
