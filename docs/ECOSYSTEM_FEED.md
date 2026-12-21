@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-20T12:06:39+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-21T15:06:26+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -29,14 +29,19 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 2 collapsed
+## Watch — 7 collapsed
 
 <details>
-<summary>2 topic-matched items — click to expand</summary>
+<summary>7 topic-matched items — click to expand</summary>
 
-- `2026-12-19` [vX.Y: ...](https://github.com/OAI/OpenAPI-Specification/issues/5631) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
-- `2026-12-20` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-20` [fix(tests): identify the source description with a Runtime Expression in the operationPath example](https://github.com/OAI/Arazzo-Specification/pull/696) — `OAI/Arazzo-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-20` [fix(spec): make the 1.1 Arazzo Specification Object Example valid](https://github.com/OAI/Arazzo-Specification/pull/695) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
+- `2026-12-20` [feat(guides): add the Streaming JSON guide](https://github.com/usearazzo/website/commit/edbb3966c3eff2a02ae02f835904195a55bf46ac) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-21` [H](https://github.com/OAI/OpenAPI-Specification/issues/5633) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-21` [Rename README.md to HISN README.md](https://github.com/OAI/OpenAPI-Specification/pull/5632) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
+- `2026-12-20` [vX.Y: ...](https://github.com/OAI/OpenAPI-Specification/issues/5631) — `OAI/OpenAPI-Specification` · `issue.state_changed` · state `open` → `closed`
+- `2026-12-21` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: none
+suppressed: 5 bot PRs, 2 dependency/CI noise

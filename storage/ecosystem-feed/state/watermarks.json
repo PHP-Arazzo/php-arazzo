@@ -38,7 +38,7 @@
                     "lastSeenUpdatedAt": "2026-12-17T22:24:55Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-18T00:52:42Z"
+                    "lastSeenUpdatedAt": "2026-12-21T01:18:45Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-05-18T11:11:50Z",
@@ -49,10 +49,10 @@
         "OAI/OpenAPI-Specification": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-19T18:54:17Z"
+                    "lastSeenUpdatedAt": "2026-12-21T08:19:01Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-19T19:45:49Z"
+                    "lastSeenUpdatedAt": "2026-12-21T08:19:00Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-09-10T17:18:00Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-20T12:06:04+00:00"
+                    "lastSeenUpdatedAt": "2026-12-21T15:05:54+00:00"
                 }
             }
         },
@@ -190,8 +190,8 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-18T15:05:17Z",
-                    "lastTag": "@redocly/respect-core@2.97.0"
+                    "lastSeenUpdatedAt": "2026-12-21T13:42:43Z",
+                    "lastTag": "@redocly/respect-core@2.98.0"
                 }
             }
         },
@@ -385,7 +385,7 @@
         "usearazzo/arazzo-toolkit": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-15T14:30:07Z"
+                    "lastSeenUpdatedAt": "2026-12-20T23:44:01Z"
                 },
                 "pulls": {
                     "lastSeenUpdatedAt": "2026-12-18T23:13:40Z"
@@ -399,7 +399,7 @@
         "usearazzo/website": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-16T08:11:05Z"
+                    "lastSeenUpdatedAt": "2026-12-20T13:18:19Z"
                 }
             }
         },
