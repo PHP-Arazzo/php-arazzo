@@ -1,12 +1,12 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-21T15:06:26+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-22T13:56:22+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
-## Act — since last digest (0)
+## Act — since last digest (1)
 
-_No Act events since the last digest._
+- `2026-12-15` **breaking** [v4.0.0](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v4.0.0) — `swaggerexpert/arazzo-runtime-expression` · `release.published` · version → `4.0.0`
 
 ## Watchlist — tracked upstream items
 
@@ -23,25 +23,90 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-_No peer releases in this window._
+<details>
+<summary><code>npm.@usearazzo/cli</code> — 1</summary>
+
+- `2026-12-22` [@usearazzo/cli@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/parser</code> — 1</summary>
+
+- `2026-12-22` [@usearazzo/parser@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/resolver</code> — 1</summary>
+
+- `2026-12-22` [@usearazzo/resolver@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/runner</code> — 1</summary>
+
+- `2026-12-22` [@usearazzo/runner@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/validator</code> — 1</summary>
+
+- `2026-12-22` [@usearazzo/validator@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
+
+<details>
+<summary><code>speclynx/apidom</code> — 1</summary>
+
+- `2026-12-20` [v7.6.0](https://github.com/speclynx/apidom/releases/tag/v7.6.0) — version → `7.6.0`
+
+</details>
+
+<details>
+<summary><code>swaggerexpert/arazzo-runtime-expression</code> — 3</summary>
+
+- `2026-12-20` [v4.0.1](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v4.0.1) — version → `4.0.1`
+- `2026-12-15` [v4.0.0](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v4.0.0) — version → `4.0.0`
+- `2026-12-15` [v3.4.1](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v3.4.1) — version → `3.4.1`
+
+</details>
+
+<details>
+<summary><code>usearazzo/arazzo-toolkit</code> — 1</summary>
+
+- `2026-12-22` [v1.0.1-alpha.50](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.50) — version → `1.0.1-alpha.50`
+
+</details>
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 7 collapsed
+## Watch — 16 collapsed
 
 <details>
-<summary>7 topic-matched items — click to expand</summary>
+<summary>16 topic-matched items — click to expand</summary>
 
-- `2026-12-20` [fix(tests): identify the source description with a Runtime Expression in the operationPath example](https://github.com/OAI/Arazzo-Specification/pull/696) — `OAI/Arazzo-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-20` [fix(spec): make the 1.1 Arazzo Specification Object Example valid](https://github.com/OAI/Arazzo-Specification/pull/695) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
-- `2026-12-20` [feat(guides): add the Streaming JSON guide](https://github.com/usearazzo/website/commit/edbb3966c3eff2a02ae02f835904195a55bf46ac) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-21` [H](https://github.com/OAI/OpenAPI-Specification/issues/5633) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
-- `2026-12-21` [Rename README.md to HISN README.md](https://github.com/OAI/OpenAPI-Specification/pull/5632) — `OAI/OpenAPI-Specification` · `entity.created` · state → `closed`
-- `2026-12-20` [vX.Y: ...](https://github.com/OAI/OpenAPI-Specification/issues/5631) — `OAI/OpenAPI-Specification` · `issue.state_changed` · state `open` → `closed`
-- `2026-12-21` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-20` [v4.0.1](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v4.0.1) — `swaggerexpert/arazzo-runtime-expression` · `release.published` · version → `4.0.1`
+- `2026-12-15` [v3.4.1](https://github.com/swaggerexpert/arazzo-runtime-expression/releases/tag/v3.4.1) — `swaggerexpert/arazzo-runtime-expression` · `release.published` · version → `3.4.1`
+- `2026-12-22` [@usearazzo/validator@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.50) — `npm.@usearazzo/validator` · `package.version` · version → `1.0.1-alpha.50` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-22` [v1.0.1-alpha.50](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.50) — `usearazzo/arazzo-toolkit` · `release.published` · version → `1.0.1-alpha.50`
+- `2026-12-22` [@usearazzo/runner@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.50) — `npm.@usearazzo/runner` · `package.version` · version → `1.0.1-alpha.50` · topics `runner` → `plan:phase-e-runner-oms`
+- `2026-12-22` [@usearazzo/cli@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.50) — `npm.@usearazzo/cli` · `package.version` · version → `1.0.1-alpha.50` · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-22` [@usearazzo/parser@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.50) — `npm.@usearazzo/parser` · `package.version` · version → `1.0.1-alpha.50` · topics `criterion-regex` → `plan:expression-evaluation-parity-hardening`
+- `2026-12-20` [v7.6.0](https://github.com/speclynx/apidom/releases/tag/v7.6.0) — `speclynx/apidom` · `release.published` · version → `7.6.0`
+- `2026-12-22` [feat(spec): decode x-operation as a typed Step target](https://github.com/strefethen/arazzo-cli/commit/643dcbc9f8e1d0a38ad08654b598ae93208c08a2) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
+- `2026-12-22` [@usearazzo/resolver@1.0.1-alpha.50](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.50) — `npm.@usearazzo/resolver` · `package.version` · version → `1.0.1-alpha.50`
+- `2026-12-22` [refactor(validate): move parameter-context checks into parameter_context](https://github.com/strefethen/arazzo-cli/commit/e68efc12202b757b3137d11ce8c1f2644ad57835) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `loop` → `plan:phase-e-runner-oms`
+- `2026-12-22` [feat(validate): accept x-operation steps and raw-only documents](https://github.com/strefethen/arazzo-cli/commit/fba3237efab2ab1aaf6b9044c389dee9adfc0b1d) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-22` [feat(runtime): execute x-operation steps](https://github.com/strefethen/arazzo-cli/commit/2e14ffdc41e187ac1537bf3eeb0a7f210dd40dc4) — `strefethen/arazzo-cli` · `entity.created` · entity.created
+- `2026-12-20` [Add RapiFlow](https://github.com/workflows-guru/awesome-arazzo/pull/4) — `workflows-guru/awesome-arazzo` · `entity.created` · state → `open`
+- `2026-12-22` [openapi.tools checksum a87475c4a905](https://openapi.tools/collections/arazzo) — `openapi.tools` · `entity.created` · entity.created
+- `2026-12-22` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 5 bot PRs, 2 dependency/CI noise
+suppressed: 13 bot PRs, 3 dependency/CI noise
