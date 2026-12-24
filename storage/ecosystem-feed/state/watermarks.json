@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-23T13:41:03+00:00"
+                    "lastSeenUpdatedAt": "2026-12-24T13:46:25+00:00"
                 }
             }
         },
@@ -172,7 +172,7 @@
                     "lastSeenUpdatedAt": "2026-12-17T10:41:29Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-23T07:18:20Z"
+                    "lastSeenUpdatedAt": "2026-12-23T21:10:05Z"
                 }
             }
         },
@@ -190,8 +190,8 @@
         "Redocly/redocly-cli": {
             "endpoints": {
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-21T13:42:43Z",
-                    "lastTag": "@redocly/respect-core@2.98.0"
+                    "lastSeenUpdatedAt": "2026-12-24T09:36:59Z",
+                    "lastTag": "@redocly/respect-core@2.99.0"
                 }
             }
         },
@@ -353,14 +353,14 @@
         "strefethen/arazzo-cli": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-22T19:53:26Z"
+                    "lastSeenUpdatedAt": "2026-12-23T20:09:45Z"
                 },
                 "issues": {
                     "lastSeenUpdatedAt": "2026-08-26T23:48:42Z"
                 },
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-12T08:15:51Z",
-                    "lastTag": "v0.13.0"
+                    "lastSeenUpdatedAt": "2026-12-23T22:15:24Z",
+                    "lastTag": "v0.14.0"
                 }
             }
         },
@@ -388,7 +388,7 @@
                     "lastSeenUpdatedAt": "2026-12-22T16:26:36Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-22T23:26:02Z"
+                    "lastSeenUpdatedAt": "2026-12-23T23:31:59Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-22T08:05:24Z",
