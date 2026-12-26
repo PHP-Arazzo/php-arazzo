@@ -16,5 +16,6 @@ final readonly class StepRetriedEvent
         public int $attempt,
         public ?Throwable $lastError,
         public DateTimeImmutable $at,
+        public ?int $delaySeconds = null,
     ) {}
 }

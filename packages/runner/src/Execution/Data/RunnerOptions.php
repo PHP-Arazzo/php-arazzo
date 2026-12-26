@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Runner\Execution\Data;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Runner\AsyncRunner;
+use Alama\Arazzo\Runner\Execution\RetrySleeper;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Psr\Clock\ClockInterface;
@@ -81,6 +82,15 @@ final readonly class RunnerOptions
             $this->executors,
             $this->policy,
             $this->observability->withClock($clock),
+        );
+    }
+
+    public function withSleeper(RetrySleeper $sleeper): self
+    {
+        return new self(
+            $this->executors,
+            $this->policy,
+            $this->observability->withSleeper($sleeper),
         );
     }
 }
