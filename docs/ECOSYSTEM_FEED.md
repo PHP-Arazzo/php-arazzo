@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-25T13:40:27+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-26T12:57:10+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,29 +23,70 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-_No peer releases in this window._
+<details>
+<summary><code>npm.@usearazzo/cli</code> — 1</summary>
+
+- `2026-12-25` [@usearazzo/cli@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/parser</code> — 1</summary>
+
+- `2026-12-25` [@usearazzo/parser@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/resolver</code> — 1</summary>
+
+- `2026-12-25` [@usearazzo/resolver@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/runner</code> — 1</summary>
+
+- `2026-12-25` [@usearazzo/runner@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
+
+<details>
+<summary><code>npm.@usearazzo/validator</code> — 1</summary>
+
+- `2026-12-25` [@usearazzo/validator@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
+
+<details>
+<summary><code>usearazzo/arazzo-toolkit</code> — 1</summary>
+
+- `2026-12-25` [v1.0.1-alpha.51](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.51) — version → `1.0.1-alpha.51`
+
+</details>
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 11 collapsed
+## Watch — 12 collapsed
 
 <details>
-<summary>11 topic-matched items — click to expand</summary>
+<summary>12 topic-matched items — click to expand</summary>
 
-- `2026-12-25` [feat: support Node.js 18](https://github.com/usearazzo/arazzo-toolkit/pull/495) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-24` [fix(spec): keep sourceDescriptions type optional and check source URLs](https://github.com/strefethen/arazzo-cli/commit/d4651eef68a033c8388d702ab6a69842f7950579) — `strefethen/arazzo-cli` · `entity.created` · entity.created · topics `mcp` → `plan:phase-f-protocol-packages`
-- `2026-12-25` [Install on any Node.js version, and name the required one when a feature needs it](https://github.com/usearazzo/arazzo-toolkit/issues/494) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
-- `2026-12-25` [feat(compare): move to the conformance results of 24 December](https://github.com/usearazzo/website/commit/c96ae8a0c1678bebe89eb215c10d328c15a58ccc) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-24` [fix(spec): refuse a written null as step outputs](https://github.com/strefethen/arazzo-cli/commit/dd208421baa629ae0dd268e8c4ed9f284def8a18) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-24` [fix(runtime): publish a workflow step's declared outputs](https://github.com/strefethen/arazzo-cli/commit/122171474d1af288625303e222d18a12a7d83b29) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-24` [fix(generate): percent-encode the generated source document url](https://github.com/strefethen/arazzo-cli/commit/5f9664c455cc3c9f554bbcc311ede557242469ac) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-24` [fix(runtime): pass workflow parameters to workflow-target steps](https://github.com/strefethen/arazzo-cli/commit/b247949e7470dca03f379775a0a14b50f59e65bf) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-24` [fix(runtime): emit the terminal event on scheduler failure exits](https://github.com/strefethen/arazzo-cli/commit/16314ea8e50cb8b9a4071fb32c69448e9ad29727) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-24` [fix(generate): refuse every relative server URL the runtime refuses](https://github.com/strefethen/arazzo-cli/commit/af6c3583cf1d17baf18b191e456f23778b0277a0) — `strefethen/arazzo-cli` · `entity.created` · entity.created
-- `2026-12-25` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-25` [feat: support Node.js 18](https://github.com/usearazzo/arazzo-toolkit/pull/495) — `usearazzo/arazzo-toolkit` · `pr.state_changed` · state `open` → `merged` · topics `runner` → `plan:phase-e-runner-oms`
+- `2026-12-25` [@usearazzo/validator@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.51) — `npm.@usearazzo/validator` · `package.version` · version → `1.0.1-alpha.51` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-25` [v1.0.1-alpha.51](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.51) — `usearazzo/arazzo-toolkit` · `release.published` · version → `1.0.1-alpha.51`
+- `2026-12-25` [@usearazzo/runner@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.51) — `npm.@usearazzo/runner` · `package.version` · version → `1.0.1-alpha.51` · topics `runner` → `plan:phase-e-runner-oms`
+- `2026-12-25` [@usearazzo/parser@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.51) — `npm.@usearazzo/parser` · `package.version` · version → `1.0.1-alpha.51` · topics `criterion-regex` → `plan:expression-evaluation-parity-hardening`
+- `2026-12-25` [@usearazzo/cli@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.51) — `npm.@usearazzo/cli` · `package.version` · version → `1.0.1-alpha.51` · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-25` [@usearazzo/resolver@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.51) — `npm.@usearazzo/resolver` · `package.version` · version → `1.0.1-alpha.51`
+- `2026-12-25` [feat(blog): add the post on running on an older Node.js](https://github.com/usearazzo/website/commit/e4e476de10c6b95d9712be308445a3c3b8dde06f) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-25` [feat(compare): move to the validation results of 25 December](https://github.com/usearazzo/website/commit/18f3ddb1db679cb94024e4823200c71f8a8faf4e) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-25` [Can You Run Arazzo Workflows on an Older Node.js?](https://usearazzo.com/blog/can-you-run-arazzo-workflows-on-an-older-node-js/) — `usearazzo/website.feed` · `entity.created` · entity.created
+- `2026-12-25` [Register x-effect extension](https://github.com/OAI/spec.openapis.org/pull/175) — `OAI/spec.openapis.org` · `entity.created` · state → `open`
+- `2026-12-26` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 7 bot PRs, 5 dependency/CI noise
+suppressed: 4 bot PRs, 1 dependency/CI noise

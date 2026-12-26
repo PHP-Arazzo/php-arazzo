@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-25T13:39:56+00:00"
+                    "lastSeenUpdatedAt": "2026-12-26T12:56:36+00:00"
                 }
             }
         },
@@ -172,7 +172,7 @@
                     "lastSeenUpdatedAt": "2026-12-17T10:41:29Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-24T19:04:54Z"
+                    "lastSeenUpdatedAt": "2026-12-25T21:18:18Z"
                 }
             }
         },
@@ -252,40 +252,40 @@
         "npm.@usearazzo/cli": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:09:58+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:23:53+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.51"
                 }
             }
         },
         "npm.@usearazzo/parser": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:09:44+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:27:11+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.51"
                 }
             }
         },
         "npm.@usearazzo/resolver": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:11:50+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:26:13+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.51"
                 }
             }
         },
         "npm.@usearazzo/runner": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:12:58+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:29:23+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.51"
                 }
             }
         },
         "npm.@usearazzo/validator": {
             "endpoints": {
                 "npm": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:10:22+00:00",
-                    "lastSeenVersion": "1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:26:18+00:00",
+                    "lastSeenVersion": "1.0.1-alpha.51"
                 }
             }
         },
@@ -385,21 +385,21 @@
         "usearazzo/arazzo-toolkit": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-25T09:52:00Z"
+                    "lastSeenUpdatedAt": "2026-12-25T15:15:18Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-25T12:02:02Z"
+                    "lastSeenUpdatedAt": "2026-12-25T23:12:00Z"
                 },
                 "releases": {
-                    "lastSeenUpdatedAt": "2026-12-22T08:05:24Z",
-                    "lastTag": "v1.0.1-alpha.50"
+                    "lastSeenUpdatedAt": "2026-12-25T19:19:44Z",
+                    "lastTag": "v1.0.1-alpha.51"
                 }
             }
         },
         "usearazzo/website": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-25T09:57:04Z"
+                    "lastSeenUpdatedAt": "2026-12-25T20:20:45Z"
                 }
             }
         },
@@ -413,7 +413,7 @@
         "usearazzo/website.feed": {
             "endpoints": {
                 "article": {
-                    "lastSeenUpdatedAt": "2026-12-22T00:00:00+00:00"
+                    "lastSeenUpdatedAt": "2026-12-25T00:00:00+00:00"
                 }
             }
         },
