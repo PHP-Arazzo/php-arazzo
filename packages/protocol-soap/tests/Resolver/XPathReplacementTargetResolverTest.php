@@ -82,3 +82,29 @@ it('returns null for an invalid xpath expression', function (): void {
 
     expect($resolver->resolve($dom, '/Envelope[', 'x'))->toBeNull();
 });
+
+test('it_escapes_ampersands_in_xml_attributes', function (): void {
+    $resolver = new XPathReplacementTargetResolver();
+
+    $dom = xpathResolverDom('<root id="old"/>');
+    $touched = $resolver->resolve($dom, '/root/@id', 'a & b < c');
+
+    expect($touched)->toBe(1)
+        ->and($dom->saveXML($dom->documentElement))->toBe('<root id="a &amp; b &lt; c"/>');
+
+    $reloaded = new DOMDocument();
+    expect($reloaded->loadXML((string) $dom->saveXML()))->toBeTrue()
+        ->and($reloaded->documentElement?->getAttribute('id'))->toBe('a & b < c');
+
+    $nsDom = xpathResolverDom('<root xmlns:tns="urn:test" tns:id="old"/>');
+    $nsTouched = $resolver->resolve($nsDom, '/root/@tns:id', 'a & b < c > d "e"');
+
+    expect($nsTouched)->toBe(1)
+        ->and($nsDom->saveXML($nsDom->documentElement))->toBe('<root xmlns:tns="urn:test" tns:id="a &amp; b &lt; c &gt; d &quot;e&quot;"/>');
+
+    $textDom = xpathResolverDom('<root>old</root>');
+    $textTouched = $resolver->resolve($textDom, '/root/text()', 'a & b < c');
+
+    expect($textTouched)->toBe(1)
+        ->and($textDom->saveXML($textDom->documentElement))->toBe('<root>a &amp; b &lt; c</root>');
+});

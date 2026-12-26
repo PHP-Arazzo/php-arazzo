@@ -80,13 +80,27 @@ final class XPathReplacementTargetResolver implements ReplacementTargetResolverI
             if ($node instanceof DOMElement) {
                 $node->textContent = $text;
                 $touched++;
-            } elseif ($node instanceof DOMAttr || $node instanceof DOMText) {
-                $node->nodeValue = $text;
+            } elseif ($node instanceof DOMAttr && $node->ownerElement instanceof DOMElement) {
+                self::replaceAttribute($node, $node->ownerElement, $text);
+                $touched++;
+            } elseif ($node instanceof DOMText) {
+                $node->data = $text;
                 $touched++;
             }
         }
 
         return $touched;
+    }
+
+    private static function replaceAttribute(DOMAttr $attr, DOMElement $owner, string $text): void
+    {
+        if ($attr->namespaceURI !== null && $attr->namespaceURI !== '') {
+            $owner->setAttributeNS($attr->namespaceURI, $attr->nodeName, $text);
+
+            return;
+        }
+
+        $owner->setAttribute($attr->name, $text);
     }
 
     private static function document(mixed $container): ?DOMDocument
