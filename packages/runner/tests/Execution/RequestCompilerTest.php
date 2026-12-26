@@ -186,10 +186,9 @@ it('resolves runtime expressions in payload body values before replacements', fu
     ]);
 });
 
-// `$bodyData === [] ? null : $bodyData` collapses an empty replacement result
-// to a null body. A document with `requestBody.payload: {}` and no replacements
-// reaches it for real: the engine is handed [] and hands [] straight back.
-it('keeps the body null when the engine returns an empty replacement result', function (): void {
+// Explicit empty-object (`{}` -> `[]`) requestBody payloads are preserved
+// rather than collapsed to null (#535).
+it('preserves an empty array body when the engine returns an empty replacement result', function (): void {
     $engine = \Mockery::mock(ExpressionInterface::class);
     $engine->shouldReceive('replacePayload')->once()->andReturn([]);
 
@@ -201,7 +200,7 @@ it('keeps the body null when the engine returns an empty replacement result', fu
 
     $result = requestCompilerFor($engine)->compile(new EvaluationContext(new WorkflowContext('def-1'), $step, requestCompilerDocument()));
 
-    expect($result['payload']->body)->toBeNull();
+    expect($result['payload']->body)->toBe([]);
 });
 
 it('builds the canonical request record from the request and the payload', function (): void {
