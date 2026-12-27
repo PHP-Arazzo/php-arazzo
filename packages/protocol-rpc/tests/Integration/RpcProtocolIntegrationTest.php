@@ -164,8 +164,8 @@ it('executes Protobuf RPC across all 4 wire profiles (grpc, grpc-web, twirp, con
     expect($client->requests)->toBeEmpty();
 
     $wfCtx = (new WorkflowContext('def-rpc', [], [], [], 'profiles', 'exec-rpc-1'))
-        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://rpc.test/demo.calculator.CalculatorService/Add'));
-    $expectedTypes = ['application/grpc', 'application/grpc-web+proto', 'application/protobuf', 'application/connect+proto'];
+        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://rpc.example/demo.calculator.CalculatorService/Add'));
+    $expectedTypes = ['application/grpc', 'application/grpc-web+proto', 'application/protobuf', 'application/proto'];
 
     $expr = Expression::make();
     for ($i = 0; $i < 4; $i++) {
@@ -268,7 +268,7 @@ it('encodes repeated scalar protobuf fields and maps non-OK gRPC and Twirp error
 
     $steps = $doc->firstWorkflow()->steps->all();
     $wfCtx = (new WorkflowContext('def-tags', [], [], [], 'tagFlow', 'exec-tags'))
-        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://tags.test/demo.tags.TagService/Create'));
+        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://tags.example/demo.tags.TagService/Create'));
 
     $ok = $executor->execute($steps[0], $wfCtx, $doc, 'exec-tags-1');
     $decodedReq = $codec->decodeBinary(
@@ -290,9 +290,12 @@ it('encodes repeated scalar protobuf fields and maps non-OK gRPC and Twirp error
     $grpcDenied = $executor->execute($steps[1], $wfCtx, $doc, 'exec-tags-2');
     expect($grpcDenied->isFailed())->toBeTrue();
 
-    // Twirp HTTP 404 JSON error maps to failed outcome.
+    // Twirp HTTP 404 JSON error maps to failed rpc-error outcome with Twirp code and message.
     $twirpNotFound = $executor->execute($steps[0], $wfCtx, $doc, 'exec-tags-3');
-    expect($twirpNotFound->isFailed())->toBeTrue();
+    expect($twirpNotFound->isFailed())->toBeTrue()
+        ->and($twirpNotFound->failureCategory)->toBe('rpc-error')
+        ->and($twirpNotFound->responseBody['rpc.error'])->toBe('not_found')
+        ->and($twirpNotFound->responseBody['rpc.message'])->toBe('tag missing');
 });
 
 it('executes a real-world proto3 vertical slice with option blocks, optional fields, nested enums, leading-dot types, payload, credentials, and step outputs', function (): void {

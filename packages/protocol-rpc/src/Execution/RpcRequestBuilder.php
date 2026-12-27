@@ -30,10 +30,10 @@ use Psr\Http\Message\StreamFactoryInterface;
  *   resolvedServerUrl. Step parameters named `url` or `endpoint` never
  *   override the transport destination URI.
  * - content-type: the canonical wire profile value per rpcProtocol variant.
- * - body: the protobuf-encoded request message, gRPC-framed (5-byte prefix)
- *   for grpc/grpc-web and raw for twirp/connect. Message fields are the
- *   resolved step inputs minus `in: metadata` parameters (which become
- *   request headers).
+ * - body: the protobuf-encoded request message, 5-byte framed for grpc,
+ *   grpc-web, and streaming connect, and raw for twirp and unary connect.
+ *   Message fields are the resolved step inputs minus `in: metadata`
+ *   parameters (which become request headers).
  *
  * rpcProtocol lives on the step target; a null discriminator here is an
  * authoring error naming the four supported variants.
@@ -82,21 +82,31 @@ class RpcRequestBuilder
         $requestFields = RpcFieldBag::normalize($bags['requestFields']);
         $messageFields = $this->mergeMessageFields(array_diff_key($inputs, $metadataHeaders), $compiled['payload']->body);
 
+        $isStreaming = self::isStreamingMethod($bags);
         $profile = RpcWireProfile::fromProtocol($protocol);
         $message = $this->codec->encodeBinary($requestFields, $messageFields);
-        $body = $profile->framesMessages() ? $this->codec->frame($message) : $message;
+        $body = $profile->framesMessages($isStreaming) ? $this->codec->frame($message) : $message;
 
         $request = $this->requestFactory->createRequest('POST', $target);
         $uri = $request->getUri();
         $methodPath = $this->resolveMethodPath($bags, $resolved);
         $request = $request->withUri($uri->withPath($this->appendRpcPath($uri->getPath(), $methodPath, $protocol)));
-        $request = $request->withHeader('Content-Type', $profile->requestContentType());
+        $request = $request->withHeader('Content-Type', $profile->requestContentType($isStreaming));
 
         foreach ($metadataHeaders as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
 
         return $request->withBody($this->streamFactory->createStream($body));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $bags
+     */
+    private static function isStreamingMethod(array $bags): bool
+    {
+        return ($bags['requestStreaming'] ?? false) === true
+            || ($bags['responseStreaming'] ?? false) === true;
     }
 
     /**

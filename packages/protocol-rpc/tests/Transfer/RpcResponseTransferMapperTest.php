@@ -76,27 +76,30 @@ it('maps a twirp success without an error header to the HTTP status', function (
     expect($transfer->meta())->toBe([]);
 });
 
-it('maps a twirp failure to the string X-Twirp-Error code', function (): void {
+it('maps a twirp JSON error body to the string Twirp error code and message', function (): void {
     $transfer = rpcResponseMapper()->map(
-        new Response(404, ['X-Twirp-Error' => 'not_found'], 'NotFound: route does not exist'),
+        new Response(404, ['Content-Type' => 'application/json'], '{"code":"not_found","msg":"route does not exist"}'),
         RpcProtocol::Twirp,
         addResultFields(),
     );
 
     expect($transfer->status())->toBe('not_found');
-    expect($transfer->meta())->toMatchArray(['rpc.error' => 'not_found', 'rpc.message' => 'NotFound: route does not exist']);
+    expect($transfer->meta())->toMatchArray(['rpc.error' => 'not_found', 'rpc.message' => 'route does not exist']);
+    expect($transfer->failureCategory())->toBe('rpc-error');
     expect($transfer->hasView('proto'))->toBeFalse();
 });
 
-it('maps a connect failure to the string Connect-Error-Code', function (): void {
+it('maps a connect JSON error body to the string Connect error code and message', function (): void {
     $transfer = rpcResponseMapper()->map(
-        new Response(500, ['Connect-Error-Code' => 'unavailable'], ''),
+        new Response(500, ['Content-Type' => 'application/json'], '{"code":"unavailable","message":"upstream down"}'),
         RpcProtocol::Connect,
         addResultFields(),
     );
 
     expect($transfer->status())->toBe('unavailable');
-    expect($transfer->meta())->toMatchArray(['rpc.error' => 'unavailable']);
+    expect($transfer->meta())->toMatchArray(['rpc.error' => 'unavailable', 'rpc.message' => 'upstream down']);
+    expect($transfer->failureCategory())->toBe('rpc-error');
+    expect($transfer->hasView('proto'))->toBeFalse();
 });
 
 it('decodes a JSON content-type body into a json view', function (): void {

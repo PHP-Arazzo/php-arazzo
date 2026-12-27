@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Soap\Execution;
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\ResponseValidatorInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
+use Alama\Arazzo\Contracts\Policy\CredentialType;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
+use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -20,12 +26,14 @@ use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
+use Alama\Arazzo\Protocol\Soap\Validation\XsdResponseValidator;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use Throwable;
 
 /**
  * Operation protocol plugin executing steps bound to a WSDL-described SOAP
@@ -51,6 +59,8 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     private SoapPolicy $policy;
 
     private SoapOutboundSafetyGuard $safetyGuard;
+
+    private ?ResponseValidatorInterface $responseValidator = null;
 
     public function __construct(
         private WsdlOperationResolver $operationResolver,
@@ -135,6 +145,17 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         }
 
         $statusCode = $transfer->httpStatusCode();
+
+        try {
+            $this->validateResponse($step, $sourcePolicy, $response->getHeaderLine('Content-Type'), $transfer, $document);
+        } catch (Throwable $e) {
+            $span->recordException($e);
+            $span->setStatus(false, $e->getMessage());
+            $span->end();
+
+            throw $e;
+        }
+
         $span->setAttribute('http.response.status_code', $statusCode);
         $span->setStatus(true);
         $span->end();
@@ -144,9 +165,11 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
             'status' => $statusCode,
         ]);
 
+        $outputs = $this->extractOutputs($step, $context, $document, $transfer);
+
         return StepExecutionOutcome::resolved(
             statusCode: $statusCode,
-            outputs: [],
+            outputs: $outputs,
             responseBody: ['transfer' => $transfer],
             responseHeaders: $transfer->headers(),
             rawBody: $transfer->rawXmlBody(),
@@ -161,6 +184,10 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
                     $request = $request->withHeader($name, $value);
                 }
             }
+
+            foreach ($sourcePolicy->credentials as $schemeName => $credential) {
+                $request = $this->applyCredential($request, $schemeName, $credential);
+            }
         }
 
         $carrier = [];
@@ -170,6 +197,93 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         }
 
         return $request;
+    }
+
+    private function applyCredential(RequestInterface $request, string $schemeName, Credential $credential): RequestInterface
+    {
+        if ($credential->type === CredentialType::ApiKey) {
+            $header = trim($schemeName);
+
+            return $header !== '' && !$request->hasHeader($header)
+                ? $request->withHeader($header, (string) $credential->value)
+                : $request;
+        }
+
+        if ($request->hasHeader('Authorization')) {
+            return $request;
+        }
+
+        $authValue = $credential->type === CredentialType::Basic
+            ? 'Basic '.base64_encode(((string) $credential->username).':'.((string) $credential->password))
+            : ($credential->tokenType ?? 'Bearer').' '.((string) $credential->value);
+
+        return $request->withHeader('Authorization', $authValue);
+    }
+
+    private function validateResponse(
+        Step $step,
+        ?SourcePolicy $sourcePolicy,
+        string $contentType,
+        SoapResponseTransfer $transfer,
+        ArazzoDocument $document,
+    ): void {
+        $strict = $step->flow->strictValidation ?? $sourcePolicy?->strictValidation();
+        $enabled = $strict ?? ($this->responseValidator !== null);
+        if (!$enabled) {
+            return;
+        }
+
+        $validator = $this->responseValidator ?? new XsdResponseValidator($this->operationResolver);
+        $validator->validateResponseSchema($step, $transfer->httpStatusCode(), $contentType, $transfer->view('xml'), $document);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function extractOutputs(
+        Step $step,
+        WorkflowContext $context,
+        ArazzoDocument $document,
+        SoapResponseTransfer $transfer,
+    ): array {
+        if ($step->io->outputs === []) {
+            return [];
+        }
+
+        $stepContext = $context->withStepResponse($step->stepId, [
+            'statusCode' => $transfer->httpStatusCode(),
+            'headers' => $transfer->headers(),
+            'body' => ['transfer' => $transfer],
+            'rawBody' => $transfer->rawXmlBody(),
+        ]);
+        $evalContext = new EvaluationContext($stepContext, $step, $document);
+
+        $outputs = [];
+        foreach ($step->io->outputs as $name => $spec) {
+            $outputs[$name] = $this->evaluateOutput($spec, $evalContext, $transfer);
+        }
+
+        return $outputs;
+    }
+
+    private function evaluateOutput(mixed $spec, EvaluationContext $evalContext, SoapResponseTransfer $transfer): mixed
+    {
+        $expr = $this->requestBuilder->expression();
+
+        if ($spec instanceof Selector) {
+            return $expr->evaluateSelector($spec, $evalContext);
+        }
+
+        if (!$spec instanceof Expression) {
+            return $spec;
+        }
+
+        $raw = trim($spec->raw);
+        if (str_starts_with($raw, '/') && $transfer->hasView('xml')) {
+            return $expr->xpath($raw, $transfer->view('xml'));
+        }
+
+        return $expr->evaluate($spec, $evalContext);
     }
 
     private function resolve(Step $step, ArazzoDocument $document): ResolvedOperation
@@ -209,6 +323,14 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     {
         $clone = clone $this;
         $clone->safetyGuard = new SoapOutboundSafetyGuard($hostResolver);
+
+        return $clone;
+    }
+
+    public function withResponseValidator(?ResponseValidatorInterface $validator): self
+    {
+        $clone = clone $this;
+        $clone->responseValidator = $validator;
 
         return $clone;
     }

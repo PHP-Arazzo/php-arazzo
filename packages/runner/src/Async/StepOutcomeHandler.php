@@ -212,6 +212,7 @@ class StepOutcomeHandler
             $attempt,
             null,
             $this->clock->now(),
+            $transition->delaySeconds,
         ));
 
         $targetWorkflow = $document->findWorkflow($transition->targetWorkflowId($workflow)) ?? $workflow;

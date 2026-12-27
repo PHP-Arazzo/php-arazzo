@@ -92,6 +92,39 @@ it('frames and unframes messages with the grpc 5-byte prefix', function (): void
     expect($codec->unframe("\x00\x00\x00\x00"))->toBeNull();
     // compressed frames (flag != 0) are refused
     expect($codec->unframe("\x01\x00\x00\x00\x00"))->toBeNull();
+    // truncated payload length is refused
+    expect($codec->unframe("\x00\x00\x00\x00\x05abc"))->toBeNull();
+});
+
+it('unframes grpc-web 0x00 data and 0x80 trailer frames while rejecting compressed or truncated frames', function (): void {
+    $codec = new RpcMessageCodec();
+    $message = "\x08\x05\x10\x03";
+    $trailerPayload = "Grpc-Status: 7\r\nGrpc-Message: denied: scope\r\n  : skipped\r\nmalformed\r\n";
+    $trailerFrame = "\x80".pack('N', strlen($trailerPayload)).$trailerPayload;
+
+    expect($codec->unframeWithTrailers($codec->frame($message).$trailerFrame))->toBe([
+        'message' => $message,
+        'trailers' => [
+            'grpc-status' => '7',
+            'grpc-message' => 'denied: scope',
+        ],
+    ]);
+
+    // Trailers-only response produces null message and parsed trailer map.
+    expect($codec->unframeWithTrailers($trailerFrame))->toBe([
+        'message' => null,
+        'trailers' => [
+            'grpc-status' => '7',
+            'grpc-message' => 'denied: scope',
+        ],
+    ]);
+    expect($codec->unframe($trailerFrame))->toBeNull();
+
+    // Compressed trailer (0x81), unknown flag (0x02), empty, and truncated trailer frames are refused.
+    expect($codec->unframeWithTrailers(''))->toBeNull();
+    expect($codec->unframeWithTrailers("\x81\x00\x00\x00\x00"))->toBeNull();
+    expect($codec->unframeWithTrailers("\x02\x00\x00\x00\x00"))->toBeNull();
+    expect($codec->unframeWithTrailers($codec->frame($message)."\x80\x00\x00"))->toBeNull();
 });
 
 it('throws when encoding an unsupported field type', function (): void {

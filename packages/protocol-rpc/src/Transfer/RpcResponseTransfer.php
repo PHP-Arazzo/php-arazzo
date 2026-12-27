@@ -14,9 +14,10 @@ use Alama\Arazzo\Contracts\Interfaces\ResponseTransferInterface;
  * Key homes (documented, consumed by the RPC executor + criteria layer):
  *   - status()               = `$response.status#/code`: the integer grpc
  *                              status (0 = OK) for grpc/grpc-web when a
- *                              `grpc-status` header is present, the string
- *                              error code for twirp/connect when their error
- *                              header is present, else the HTTP status.
+ *                              numeric `grpc-status` header or gRPC-Web 0x80
+ *                              trailer is present, the string error code for
+ *                              twirp/connect JSON error bodies, else the HTTP
+ *                              status.
  *   - view('proto')          = decoded protobuf message, as an assoc map
  *   - view('json')           = json-decoded body, for JSON content-types
  *   - meta['rpc.error']      = RPC error code (int for grpc, string for

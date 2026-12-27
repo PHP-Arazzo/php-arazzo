@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-20T12:06:39+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-27T13:08:47+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -29,14 +29,17 @@ _No peer releases in this window._
 
 _No scheduled meeting items._
 
-## Watch — 2 collapsed
+## Watch — 5 collapsed
 
 <details>
-<summary>2 topic-matched items — click to expand</summary>
+<summary>5 topic-matched items — click to expand</summary>
 
-- `2026-12-19` [vX.Y: ...](https://github.com/OAI/OpenAPI-Specification/issues/5631) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open`
-- `2026-12-20` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-26` [1.1: say when a `receive` step starts listening (the non-blocking default from #367 is not in the text)](https://github.com/OAI/Arazzo-Specification/issues/705) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
+- `2026-12-27` [Install on any Node.js version, and name the required one when a feature needs it](https://github.com/usearazzo/arazzo-toolkit/issues/494) — `usearazzo/arazzo-toolkit` · `issue.state_changed` · state `open` → `closed`
+- `2026-12-27` [Why does the JSON schema for 3.0 specify patternProperties for component names but allows additional properties?](https://github.com/OAI/OpenAPI-Specification/issues/3720) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-26` [feat(homepage): say which Node.js versions UseArazzo runs on](https://github.com/usearazzo/website/commit/598ab506d28931ce9a2c904da5332b83db38a891) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-27` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: none
+suppressed: 1 bot PR, 1 dependency/CI noise

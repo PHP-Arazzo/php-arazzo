@@ -19,33 +19,33 @@ The [Arazzo Specification](https://github.com/OAI/Arazzo-Specification) is an ex
 
 ## 📦 Packages
 
-This repository is organized as a monorepo containing the following Composer packages:
+This repository is organized as a monorepo containing 11 Composer packages:
 
 | Package | Description | Version |
 |---------|-------------|---------|
-| **[arazzo-contracts](packages/contracts)** | Shared contracts, DTOs, port interfaces, and parsed document model (Spec, Workflow, Step, SourceDescription, ExecutionState, WorkflowContext). | `^1.0.0-alpha.1` |
-| **[arazzo-core](packages/core)** | Framework-agnostic PHP engine. Includes the Arazzo parser, validator, document loader, shared services. | `^1.0.0-alpha.1` |
-| **[arazzo-engine](packages/engine)** | Application core: step state machine, execution pipeline, retry policy, telemetry, lock strategies, state stores. Merged from `engine` + `runtime`. | `^1.0.0-alpha.1` |
-| **[arazzo-runner](packages/runner)** | Workflow execution facade (`RunnerFacade`), execution machinery, events. Includes folded-in `events` package. | `^1.0.0-alpha.1` |
-| **[arazzo-document](packages/document)** | Document parsing, validation and vendor-free model types. | `^1.0.0-alpha.1` |
-| **[arazzo-expression](packages/expression)** | Unified `Expression` (`ExpressionInterface`) engine: parsing, evaluation, criteria evaluation, JSONPath, XPath, JSON Pointer, string interpolation, payload replacement. | `^1.0.0-alpha.1` |
-| **[arazzo-sources](packages/sources)** | Source resolution, fetching, OpenAPI normalization. | `^1.0.0-alpha.1` |
-| **[arazzi-protocol-http](packages/protocol-http)** | HTTP/OpenAPI + AsyncAPI vertical slice: normalizers, operation executors, transport, response validation. | `^1.0.0-alpha.1` |
-| **[arazzo-protocol-rpc](packages/protocol-rpc)** | Protocol-Buffer RPC vertical slice: gRPC, gRPC-Web, Twirp and Connect executors. | `^1.0.0-alpha.1` |
-| **[arazzo-protocol-soap](packages/protocol-soap)** | SOAP vertical slice: SOAP executor, SoapResponseTransfer mapper, XSD response validator. | `^1.0.0-alpha.1` |
-| **[arazzo-cli](packages/cli)** | Console terminal edge: `arazzo run`, `validate`, `list`, `explain`, `render` commands. Thin OSS port using `RunnerFacadeInterface`. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-contracts](packages/contracts)** | Shared contracts, DTOs, port interfaces, plugin attributes, and parsed document model (`ArazzoDocument`, `Workflow`, `Step`, `SourceDescription`, `ExecutionState`, `WorkflowContext`). | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-core](packages/core)** | Umbrella library and framework-agnostic composition root (`Arazzo`, `ArazzoFactory`, `arazzo()`). Requires `arazzo-contracts`, `arazzo-document`, `arazzo-expression`, `arazzo-engine`, `arazzo-sources`, `arazzo-runner`, and `arazzo-protocol-http`, and suggests `arazzo-protocol-soap` and `arazzo-protocol-rpc`. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-engine](packages/engine)** | Application core: step state machine, execution pipeline, retry policy, OpenTelemetry adapter, lock strategies, and state stores. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-runner](packages/runner)** | Synchronous (`Runner` / `RunnerInterface`) and durable queue-driven (`AsyncRunner` / `AsyncRunnerInterface`) workflow execution engines, `ExecutionPolicy`, preflight validation, and PSR-14 lifecycle events. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-document](packages/document)** | Document parsing (`Document::make()`), JSON/YAML loading, JSON Schema 2020-12 input validation, and plugin-extensible specification validation. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-expression](packages/expression)** | Unified `Expression` (`ExpressionInterface`) engine: parsing, evaluation, criteria evaluation, native RFC 9535 JSONPath, XPath, JSON Pointer, string interpolation, and payload replacement. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-sources](packages/sources)** | Source resolution (`Sources::make()`), HTTP/file fetching with SSRF and scheme policies, and OpenAPI/WSDL/Protobuf/Arazzo source normalization. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-protocol-http](packages/protocol-http)** | HTTP/OpenAPI + AsyncAPI vertical slice (`HttpProtocol::make()`): normalizers, operation executors, transport, and request/response schema validation. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-protocol-rpc](packages/protocol-rpc)** | Protocol-Buffer RPC vertical slice: gRPC, gRPC-Web, Twirp, and Connect executors plus vendored `.proto` parser. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-protocol-soap](packages/protocol-soap)** | SOAP vertical slice: SOAP executor, `SoapResponseTransfer` mapper, and XSD response validator. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-cli](packages/cli)** | Standalone Symfony Console CLI (`vendor/bin/arazzo`): `validate`, `run`, `list-workflows`, `explain`, and `render` commands built on `ArazzoFactory`. | `^1.0.0-alpha.1` |
 
 > **Note:** `php-arazzo/laravel-arazzo` has been extracted to its own repository at [`php-arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo). Use that repo for Laravel integration.
 >
-> **Modular Validation Discovery:** Installing `php-arazzo/arazzo-document` standalone validates structural and referential Arazzo rules only. Expression & selector validation rules ship in `php-arazzo/arazzo-expression` (and WSDL/RPC step rules in `arazzo-protocol-soap` / `arazzo-protocol-rpc`) and are auto-discovered via `extra.arazzo.plugins` whenever installed — in default setups using `php-arazzo/arazzo-core`, all of them are installed and active automatically.
+> **Modular Plugin & Validation Discovery:** Installing `php-arazzo/arazzo-document` standalone validates structural and referential Arazzo rules only. Expression & selector validation rules ship in `php-arazzo/arazzo-expression` (and WSDL/RPC step rules in `php-arazzo/arazzo-protocol-soap` / `php-arazzo/arazzo-protocol-rpc`) and are auto-discovered via `extra.arazzo.plugins` whenever installed. Installing `php-arazzo/arazzo-core` pulls in the default HTTP/OpenAPI stack (`contracts`, `document`, `expression`, `engine`, `sources`, `runner`, `protocol-http`) automatically; install `php-arazzo/arazzo-protocol-soap` or `php-arazzo/arazzo-protocol-rpc` to auto-enable SOAP or Protobuf/RPC workflows.
 
 ---
 
 ## 🚀 Features
 
-- **Framework-agnostic core**: Works natively with any PSR-compliant PHP application (PSR-7, PSR-18, PSR-3, PSR-16, PSR-14, PSR-11).
+- **Framework-agnostic core**: Works natively with any PSR-compliant PHP application (PSR-7, PSR-17, PSR-18, PSR-3, PSR-14, PSR-16, PSR-20).
 - **Sub-workflow invocation**: Steps can reference and execute other workflows (`workflowId` steps).
-- **Expression Resolution**: Dynamically resolves `$inputs`, `$steps`, `$response.body`, `$sourceDescriptions`, and custom variables using powerful JSONPath expressions.
+- **Expression Resolution**: Dynamically resolves `$inputs`, `$steps`, `$response.body`, `$sourceDescriptions`, and custom variables using native RFC 9535 JSONPath, XPath, and JSON Pointer expressions.
 - **Dependency Management**: Automatically resolves and guarantees step execution dependencies (`dependsOn`).
 - **Success Criteria Evaluation**: Enforces criteria validation natively before proceeding to the next steps.
 - **Sub-workflow outputs**: Child workflow outputs are exposed to parent `$steps.<childStepId>.outputs`.
@@ -58,24 +58,48 @@ This repository is organized as a monorepo containing the following Composer pac
 
 ---
 
-## 💻 Installation
+## 💻 Installation & Quickstart
 
-Depending on your framework, you can install the core or protocol packages.
+### Recommended: All-in-one (`php-arazzo/arazzo-core`)
 
-### For Plain PHP Projects
+Install the umbrella package to get the full HTTP/OpenAPI workflow stack with zero-config protocol discovery:
+
+```bash
+composer require php-arazzo/arazzo-core
+```
+
+```php
+use Alama\Arazzo\Arazzo;
+use RuntimeException;
+
+$document = Arazzo::document()->load('workflow.arazzo.yaml');
+$workflow = $document->firstWorkflow();
+
+if ($workflow === null) {
+    throw new RuntimeException('Document defines no workflows.');
+}
+
+$result = Arazzo::runner()->run(
+    $document,
+    $workflow->workflowId,
+    ['username' => 'testuser', 'password' => 'secret'],
+);
+
+echo $result->status->value."\n"; // 'succeeded' or 'failed'
+```
+
+### Standalone / Modular Wiring (`Document::make()`, `Runner::make()`, `HttpProtocol::make()`)
+
+If you prefer installing individual packages and wiring collaborators explicitly without auto-discovery:
+
 ```bash
 composer require php-arazzo/arazzo-document php-arazzo/arazzo-sources php-arazzo/arazzo-runner php-arazzo/arazzo-protocol-http
 ```
 
-The `php-arazzo/arazzo-runner` package exposes `RunnerFacade` as the execution entry point:
 ```php
 use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Expression\Expression;
-use Alama\Arazzo\Protocol\Http\Execution\DefaultOpenApiExecutor;
-use Alama\Arazzo\Protocol\Http\Execution\ResponseSchemaValidator;
-use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
-use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
-use Alama\Arazzo\Runner\RunnerFacade;
+use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -84,30 +108,40 @@ $httpClient = new Client();
 $httpFactory = new HttpFactory();
 
 // 1. Load the Arazzo document
-$documentFacade = Document::make();
-$document = $documentFacade->load('workflow.arazzo.yaml');
+$document = Document::make()->load('workflow.arazzo.yaml');
 
-// 2. Wire up source resolution and operation resolver
+// 2. Wire up source resolution and HTTP/OpenAPI protocol execution
 $sources = Sources::make()->withHttpClient($httpClient, $httpFactory);
-$operationResolver = OpenApiOperationResolver::make($sources);
-$expression = Expression::make();
-
-// 3. Assemble runner and execute
-$runner = new RunnerFacade(
-    document: $documentFacade,
-    operationResolver: $operationResolver,
-    expression: $expression,
-    inspector: null,
-    openApiExecutor: new DefaultOpenApiExecutor($httpClient, $httpFactory),
-    outputExtractor: new StepOutputExtractor($operationResolver, $expression),
-    schemaValidator: new ResponseSchemaValidator($operationResolver),
+$http = HttpProtocol::make(
+    httpClient: $httpClient,
+    requestFactory: $httpFactory,
+    sources: $sources,
 );
 
-$result = $runner->execute(
+// 3. Assemble the runner and execute a workflow
+$runner = Runner::make()->withExecutor($http->executor());
+
+$result = $runner->run(
     $document,
     'loginFlow',
-    ['username' => 'testuser', 'password' => 'secret']
+    ['username' => 'testuser', 'password' => 'secret'],
 );
+
+if ($result->isSucceeded()) {
+    var_dump($result->outputs);
+}
+```
+
+### CLI Usage (`php-arazzo/arazzo-cli`)
+
+```bash
+composer require --dev php-arazzo/arazzo-cli
+
+vendor/bin/arazzo validate workflow.arazzo.yaml
+vendor/bin/arazzo list-workflows workflow.arazzo.yaml
+vendor/bin/arazzo explain workflow.arazzo.yaml --workflow=loginFlow
+vendor/bin/arazzo run workflow.arazzo.yaml --workflow=loginFlow --input='{"username":"testuser"}'
+vendor/bin/arazzo render workflow.arazzo.yaml --format=mermaid
 ```
 
 ---
@@ -144,7 +178,7 @@ $result = $documentFacade->validate($document, $knownOperations);
 
 if (!$result->isValid()) {
     foreach ($result->errors as $error) {
-        echo "Error: {$error->message} at {$error->path}\n";
+        echo "[{$error->code}] {$error->message} at {$error->path}\n";
     }
     exit(1);
 }

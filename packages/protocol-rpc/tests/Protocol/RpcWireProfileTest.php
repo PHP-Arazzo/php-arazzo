@@ -18,14 +18,23 @@ it('declares the canonical request Content-Type per variant', function (): void 
     expect(RpcWireProfile::Grpc->requestContentType())->toBe('application/grpc');
     expect(RpcWireProfile::GrpcWeb->requestContentType())->toBe('application/grpc-web+proto');
     expect(RpcWireProfile::Twirp->requestContentType())->toBe('application/protobuf');
-    expect(RpcWireProfile::Connect->requestContentType())->toBe('application/connect+proto');
+    expect(RpcWireProfile::Connect->requestContentType())->toBe('application/proto');
+    expect(RpcWireProfile::Connect->requestContentType(true))->toBe('application/connect+proto');
 });
 
-it('frames messages only on the grpc and grpc-web variants', function (): void {
+it('frames messages on grpc, grpc-web, and streaming connect variants', function (): void {
     expect(RpcWireProfile::Grpc->framesMessages())->toBeTrue();
     expect(RpcWireProfile::GrpcWeb->framesMessages())->toBeTrue();
     expect(RpcWireProfile::Twirp->framesMessages())->toBeFalse();
     expect(RpcWireProfile::Connect->framesMessages())->toBeFalse();
+    expect(RpcWireProfile::Connect->framesMessages(true))->toBeTrue();
+});
+
+it('enables in-band trailer frames only for grpc-web', function (): void {
+    expect(RpcWireProfile::Grpc->supportsTrailerFrames())->toBeFalse();
+    expect(RpcWireProfile::GrpcWeb->supportsTrailerFrames())->toBeTrue();
+    expect(RpcWireProfile::Twirp->supportsTrailerFrames())->toBeFalse();
+    expect(RpcWireProfile::Connect->supportsTrailerFrames())->toBeFalse();
 });
 
 it('reads an integer grpc status only for grpc and grpc-web', function (): void {
@@ -35,9 +44,14 @@ it('reads an integer grpc status only for grpc and grpc-web', function (): void 
     expect(RpcWireProfile::Connect->statusIsInteger())->toBeFalse();
 });
 
-it('names the error-code wire home per variant', function (): void {
+it('names the error-code wire home and JSON error message key per variant', function (): void {
     expect(RpcWireProfile::Grpc->statusHeaders())->toBe(['grpc-status']);
     expect(RpcWireProfile::GrpcWeb->statusHeaders())->toBe(['grpc-status']);
-    expect(RpcWireProfile::Twirp->statusHeaders())->toBe(['x-twirp-error']);
-    expect(RpcWireProfile::Connect->statusHeaders())->toBe(['connect-error-code']);
+    expect(RpcWireProfile::Twirp->statusHeaders())->toBe([]);
+    expect(RpcWireProfile::Connect->statusHeaders())->toBe([]);
+
+    expect(RpcWireProfile::Grpc->jsonErrorMessageKey())->toBeNull();
+    expect(RpcWireProfile::GrpcWeb->jsonErrorMessageKey())->toBeNull();
+    expect(RpcWireProfile::Twirp->jsonErrorMessageKey())->toBe('msg');
+    expect(RpcWireProfile::Connect->jsonErrorMessageKey())->toBe('message');
 });
