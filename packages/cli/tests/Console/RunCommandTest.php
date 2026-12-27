@@ -58,7 +58,7 @@ function arazzoDoc(string $tmp): void
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: pingFlow
@@ -75,7 +75,7 @@ function createTestSources(ClientInterface $client, RequestFactoryInterface $fac
 {
     return Sources::make()
         ->withHttpClient($client, $factory)
-        ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.test/openapi.json', $openApi));
+        ->withDocument(new SourceDocument('api', SourceType::Openapi, 'https://mini.example/openapi.json', $openApi));
 }
 
 function cliUnsafeHttpPolicy(): HttpPolicy
@@ -212,7 +212,7 @@ info:
   version: "1"
 sourceDescriptions:
   - name: api
-    url: https://mini.test/openapi.json
+    url: https://mini.example/openapi.json
     type: openapi
 workflows:
   - workflowId: {$workflowId}
@@ -480,7 +480,7 @@ it('sends the real request through the injected HTTP client (method, URL, path, 
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: updatePet
@@ -539,7 +539,7 @@ it('exposes step outputs to downstream steps and workflow outputs', function ():
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: petFlow
@@ -591,7 +591,7 @@ it('fails the run and renders the violation when a response breaks its schema', 
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: petFlow
@@ -631,7 +631,7 @@ it('fails the run when success criteria are not met', function (): void {
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: petFlow
@@ -780,7 +780,7 @@ function multiWorkflowDoc(string $tmp): void
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: flowA
@@ -809,7 +809,7 @@ function singleStepOutputDoc(string $tmp): void
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: authFlow
@@ -842,7 +842,7 @@ function singleStepDoc(string $tmp): void
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: checkout
@@ -1132,7 +1132,7 @@ it('halts single-step execution when a sub-workflow dependency without successCr
           version: "1"
         sourceDescriptions:
           - name: api
-            url: https://mini.test/openapi.json
+            url: https://mini.example/openapi.json
             type: openapi
         workflows:
           - workflowId: authChild
@@ -1230,7 +1230,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
                   - stepId: publish
                     timeout: 5000
                     action: send
-                    channelPath: https://broker.test/events
+                    channelPath: https://broker.example/events
                     successCriteria:
                       - condition: "$statusCode == 202"
             YAML);
@@ -1245,7 +1245,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
         expect($asyncTester->getStatusCode())->toBe(0)
             ->and($asyncTester->getDisplay())->toContain('publishEvent: succeeded')
             ->and($asyncClient->requests)->toHaveCount(1)
-            ->and((string) $asyncClient->requests[0]->getUri())->toBe('https://broker.test/events');
+            ->and((string) $asyncClient->requests[0]->getUri())->toBe('https://broker.example/events');
 
         // 2. SOAP workflow via local WSDL
         $soapClient = new CliRecordingHttpClient([
@@ -1318,7 +1318,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
               version: "1"
             sourceDescriptions:
               - name: calc
-                url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
+                url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add
                 type: protobuf
             workflows:
               - workflowId: addRpc
@@ -1346,7 +1346,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
         expect($rpcTester->getStatusCode())->toBe(0)
             ->and($rpcTester->getDisplay())->toContain('addRpc: succeeded')
             ->and($rpcClient->requests)->toHaveCount(1)
-            ->and((string) $rpcClient->requests[0]->getUri())->toBe('https://rpc.test/twirp/demo.calculator.CalculatorService/Add');
+            ->and((string) $rpcClient->requests[0]->getUri())->toBe('https://rpc.example/twirp/demo.calculator.CalculatorService/Add');
     } finally {
         chdir($previousCwd);
         array_map('unlink', glob($dir.'/*') ?: []);
@@ -1371,7 +1371,7 @@ function createRelativeProjectFixture(): array
           title: Relative API
           version: "1.0.0"
         servers:
-          - url: https://mini.test
+          - url: https://mini.example
         paths:
           /greet:
             get:
@@ -1474,7 +1474,7 @@ it('resolves relative at input files from caller working directory', function ()
             ->and($tester->getStatusCode())->toBe(0)
             ->and($tester->getDisplay())->toContain('checkout: succeeded')
             ->and($client->requests)->toHaveCount(1)
-            ->and((string) $client->requests[0]->getUri())->toBe('https://mini.test/greet?username=alice')
+            ->and((string) $client->requests[0]->getUri())->toBe('https://mini.example/greet?username=alice')
             ->and($cwdAfter)->toBe($expectedCwd);
     } finally {
         restore_error_handler();

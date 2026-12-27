@@ -86,7 +86,7 @@ function integrationOpenApiOperandsDoc(): SourceDocument
     return new SourceDocument(
         name: 'rest',
         type: SourceType::Openapi,
-        canonicalUri: 'https://rest.test/openapi.json',
+        canonicalUri: 'https://rest.example/openapi.json',
         content: [
             'openapi' => '3.0.3',
             'info' => ['title' => 'Operands API', 'version' => '1.0'],
@@ -183,13 +183,13 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
               version: "1.0"
             sourceDescriptions:
               - name: rest
-                url: https://rest.test/openapi.json
+                url: https://rest.example/openapi.json
                 type: openapi
               - name: soap
                 url: {$wsdlPath}
                 type: wsdl
               - name: rpc
-                url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add
+                url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add
                 type: protobuf
             workflows:
               - workflowId: hybridPipeline
@@ -239,7 +239,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                   - stepId: publishAudit
                     timeout: 5000
                     action: send
-                    channelPath: https://events.test/audit
+                    channelPath: https://events.example/audit
                     requestBody:
                       contentType: application/json
                       payload:
@@ -279,9 +279,9 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
             ->and((string) $client->requests[0]->getUri())->toBe('https://198.51.100.10/operands')
             ->and((string) $client->requests[1]->getUri())->toBe('http://localhost:8080/soap/calculator')
             ->and($client->bodies[1])->toContain('<a>4</a>')->toContain('<b>6</b>')
-            ->and((string) $client->requests[2]->getUri())->toBe('https://rpc.test/twirp/demo.calculator.CalculatorService/Add')
+            ->and((string) $client->requests[2]->getUri())->toBe('https://rpc.example/twirp/demo.calculator.CalculatorService/Add')
             ->and($decodedRpcRequest)->toBe(['a' => 10, 'b' => 5])
-            ->and((string) $client->requests[3]->getUri())->toBe('https://events.test/audit')
+            ->and((string) $client->requests[3]->getUri())->toBe('https://events.example/audit')
             ->and(json_decode($client->bodies[3], true))->toBe(['total' => 15])
             ->and($events)->toBe([
                 RunStartedEvent::class,
@@ -337,7 +337,7 @@ it('fails preflight across SOAP, RPC, and unclaimed protocols with zero outbound
             arazzo: "1.2.0"
             info: { title: Unclaimed GraphQL, version: "1" }
             sourceDescriptions:
-              - { name: gql, url: https://gql.test/schema.graphql, type: graphql }
+              - { name: gql, url: https://gql.example/schema.graphql, type: graphql }
             workflows:
               - workflowId: wf
                 steps:
@@ -373,7 +373,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
     $wsdlXml = (string) file_get_contents(__DIR__.'/../../../protocol-soap/tests/fixtures/calculator.wsdl');
     $protoText = (string) file_get_contents(__DIR__.'/../../../protocol-rpc/tests/Fixtures/calculator.proto');
 
-    $countingFetcher = new class(['mem://calc.wsdl' => $wsdlXml, 'https://rpc.test/calc.proto' => $protoText]) implements SourceFetcherInterface
+    $countingFetcher = new class(['mem://calc.wsdl' => $wsdlXml, 'https://rpc.example/calc.proto' => $protoText]) implements SourceFetcherInterface
     {
         /** @var array<string, int> */
         public array $hits = [];
@@ -413,7 +413,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
         info: { title: Memoized Multi-Step, version: "1" }
         sourceDescriptions:
           - { name: soap, url: "mem://calc.wsdl", type: wsdl }
-          - { name: rpc, url: "https://rpc.test/calc.proto", type: protobuf }
+          - { name: rpc, url: "https://rpc.example/calc.proto", type: protobuf }
         workflows:
           - workflowId: repeated
             steps:
@@ -452,7 +452,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
         ->and($result->isSucceeded())->toBeTrue()
         ->and($countingFetcher->hits)->toBe([
             'mem://calc.wsdl' => 1,
-            'https://rpc.test/calc.proto' => 1,
+            'https://rpc.example/calc.proto' => 1,
         ]);
 });
 
@@ -499,7 +499,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
             info: { title: Durable Hybrid Async, version: "1" }
             sourceDescriptions:
               - { name: soap, url: {$wsdlPath}, type: wsdl }
-              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
+              - { name: rpc, url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: durableHybrid
                 steps:
@@ -511,7 +511,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
                   - stepId: waitWebhook
                     timeout: 5000
                     action: receive
-                    channelPath: https://broker.test/callbacks
+                    channelPath: https://broker.example/callbacks
                     correlationId: "\$inputs.corrId"
                     dependsOn: [soapStep]
                     successCriteria: [{ condition: "\$statusCode == 200" }]
@@ -557,7 +557,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
         expect($store->statusOf('durable-1'))->toBe(ExecutionStatus::Succeeded)
             ->and($client->requests)->toHaveCount(2)
             ->and((string) $client->requests[0]->getUri())->toBe('http://localhost:8080/soap/calculator')
-            ->and((string) $client->requests[1]->getUri())->toBe('https://rpc.test/twirp/demo.calculator.CalculatorService/Add');
+            ->and((string) $client->requests[1]->getUri())->toBe('https://rpc.example/twirp/demo.calculator.CalculatorService/Add');
 
         // AsyncRunner::start() also enforces multi-protocol preflight before enqueueing any job.
         $badDoc = $arazzo->document()->loadFromYaml(<<<YAML
@@ -608,7 +608,7 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
                         normalized: new NormalizedOpenApiOperation(
                             path: $field,
                             method: 'POST',
-                            resolvedServerUrl: 'https://gql.test/graphql',
+                            resolvedServerUrl: 'https://gql.example/graphql',
                         ),
                     );
                     $ops[$field] = $resolved;
@@ -675,7 +675,7 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
                         $this->preflight($step, $document);
                         $query = $step->target->graphqlOperation?->operation ?? '';
                         $request = $this->context->transport->requestFactory
-                            ->createRequest('POST', 'https://gql.test/graphql')
+                            ->createRequest('POST', 'https://gql.example/graphql')
                             ->withHeader('Content-Type', 'application/json')
                             ->withBody($this->context->transport->streamFactory->createStream(
                                 (string) json_encode(['query' => $query]),
@@ -763,7 +763,7 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
             expect($result->isSucceeded())->toBeTrue()
                 ->and($result->outputs)->toBe(['name' => 'Ada'])
                 ->and($client->requests)->toHaveCount(1)
-                ->and((string) $client->requests[0]->getUri())->toBe('https://gql.test/graphql')
+                ->and((string) $client->requests[0]->getUri())->toBe('https://gql.example/graphql')
                 ->and(json_decode($client->bodies[0], true))->toBe(['query' => 'query GetUser { GetUser { name } }']);
         } finally {
             Arazzo::reset();
@@ -806,7 +806,7 @@ it('evaluates falsy JSONPath and XPath criteria consistently across HTTP and SOA
                 arazzo: "1.2.0"
                 info: { title: Falsy Criteria Across Protocols, version: "1" }
                 sourceDescriptions:
-                  - { name: rest, url: https://rest.test/openapi.json, type: openapi }
+                  - { name: rest, url: https://rest.example/openapi.json, type: openapi }
                   - { name: soap, url: {$wsdlPath}, type: wsdl }
                 workflows:
                   - workflowId: falsyCheck

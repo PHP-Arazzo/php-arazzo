@@ -57,8 +57,9 @@ final readonly class SoapNetworkMatcher
     public static function isIpLiteral(string $host): bool
     {
         $normalized = self::normalizeHost($host);
+        $packed = @inet_pton($normalized);
 
-        return $normalized !== '' && @inet_pton($normalized) !== false;
+        return $packed !== false && (strlen($packed) === 16 || @inet_ntop($packed) === $normalized);
     }
 
     public static function isLocalhost(string $host): bool
@@ -71,9 +72,9 @@ final readonly class SoapNetworkMatcher
     public static function isNonCanonicalIpv4(string $host): bool
     {
         $normalized = self::normalizeHost($host);
+        $packed = @inet_pton($normalized);
 
-        return $normalized !== ''
-            && @inet_pton($normalized) === false
+        return ($packed === false || @inet_ntop($packed) !== $normalized)
             && preg_match('/^(?:[0-9]+|0x[0-9a-f]+)(?:\.(?:[0-9]+|0x[0-9a-f]+)){0,3}$/', $normalized) === 1;
     }
 
