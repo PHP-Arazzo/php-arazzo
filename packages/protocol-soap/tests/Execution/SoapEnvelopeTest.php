@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
+use Alama\Arazzo\Protocol\Soap\Exceptions\SoapEnvelopeException;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapEnvelope;
 use DOMDocument;
 
@@ -59,4 +60,44 @@ it('round-trips through DOMDocument::loadXML as well-formed XML', function (): v
 
     $dom = new DOMDocument();
     expect($dom->loadXML($xml))->toBeTrue();
+});
+
+test('it_serializes_list_arrays_and_validates_element_names', function (): void {
+    $xml = (string) SoapEnvelope::build('AddItems', 'urn:orders', [
+        'items' => ['a', 'b'],
+        'lines' => [
+            ['sku' => 'A1', 'qty' => 2],
+            ['sku' => 'B2', 'qty' => 1],
+        ],
+        'flags' => [true, null, false],
+        'empty' => [],
+    ]);
+
+    expect($xml)
+        ->toContain('<items>a</items><items>b</items>')
+        ->toContain('<lines><sku>A1</sku><qty>2</qty></lines><lines><sku>B2</sku><qty>1</qty></lines>')
+        ->toContain('<flags>true</flags><flags/><flags>false</flags>')
+        ->toContain('<empty/>');
+
+    $dom = new DOMDocument();
+    expect($dom->loadXML($xml))->toBeTrue();
+
+    expect(fn () => SoapEnvelope::build('Add', 'urn:calc', ['123bad' => 'v']))
+        ->toThrow(SoapEnvelopeException::class, '123bad');
+    expect(fn () => SoapEnvelope::build('Add', 'urn:calc', ['bad name' => 'v']))
+        ->toThrow(SoapEnvelopeException::class, 'bad name');
+    expect(fn () => SoapEnvelope::build('Add', 'urn:calc', ['' => 'v']))
+        ->toThrow(SoapEnvelopeException::class);
+    expect(fn () => SoapEnvelope::build('Add', 'urn:calc', ['nested' => [1 => 'sparse']]))
+        ->toThrow(SoapEnvelopeException::class, '1');
+    expect(fn () => SoapEnvelope::build('123Bad', 'urn:calc', ['a' => 1]))
+        ->toThrow(SoapEnvelopeException::class, '123Bad');
+
+    $loaded = SoapEnvelope::fromXml('<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><tns:Ping xmlns:tns="urn:ping"/></soapenv:Body></soapenv:Envelope>');
+    expect((string) $loaded)->toContain('<tns:Ping');
+
+    expect(fn () => SoapEnvelope::fromXml('   '))
+        ->toThrow(SoapEnvelopeException::class, 'well-formed XML');
+    expect(fn () => SoapEnvelope::fromXml('<not-well-formed'))
+        ->toThrow(SoapEnvelopeException::class, 'well-formed XML');
 });

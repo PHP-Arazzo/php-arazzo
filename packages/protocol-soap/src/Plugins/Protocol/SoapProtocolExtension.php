@@ -15,6 +15,7 @@ use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
+use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 
 /**
@@ -46,6 +47,7 @@ final readonly class SoapProtocolExtension implements ProtocolExtensionInterface
                 $context->transport->requestFactory,
                 $context->transport->streamFactory,
                 $context->expression,
+                new XPathReplacementTargetResolver(),
             ),
             httpClient: $context->transport->httpClient,
             responseMapper: new SoapResponseTransferMapper(),

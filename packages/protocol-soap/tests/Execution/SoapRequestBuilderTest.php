@@ -11,6 +11,8 @@ use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
+use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
+use Alama\Arazzo\Contracts\Spec\RequestBody;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -20,6 +22,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
+use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use GuzzleHttp\Psr7\HttpFactory;
 
 function soapBuilderDocument(): ArazzoDocument
@@ -128,4 +131,103 @@ it('derives the SOAP endpoint from explicit SourcePolicy::server() ahead of WSDL
 
     expect((string) $request->getUri())->toBe('https://staging.billing.example.com/v2/soap')
         ->and((string) $request->getBody())->toContain('<amount>99</amount>');
+});
+
+it('wires requestBody.payload arrays, expression payloads, raw XML payloads, and SourcePolicy server variables', function (): void {
+    $httpFactory = new HttpFactory();
+    $builder = new SoapRequestBuilder(
+        $httpFactory,
+        $httpFactory,
+        Expression::make(),
+        new XPathReplacementTargetResolver(),
+    );
+    $document = soapBuilderDocument();
+    $resolved = soapBuilderResolved('https://{region}.billing.example/soap');
+
+    $context = (new WorkflowContext(
+        definitionId: 'def_1',
+        inputs: [
+            'amount' => 150,
+            'tags' => ['alpha', 'beta'],
+            'dynamicPayload' => ['amount' => 300, 'currency' => 'USD'],
+            'attrVal' => 'a & b < c',
+        ],
+        workflowId: 'wf_1',
+        executionId: 'exec_1',
+    ))->withActiveSourcePolicy(
+        SourcePolicy::default()->withServerVariables(['region' => 'eu']),
+    );
+
+    // 1. Array payload merges with step parameters (payload overrides same key) and serializes lists.
+    $arrayPayloadStep = new Step(
+        stepId: 'chargePayload',
+        description: null,
+        target: StepTarget::wsdl('$sourceDescriptions.billing.Charge'),
+        flow: new StepFlow(),
+        io: new StepIo(
+            parameters: [
+                new Parameter(name: 'amount', in: null, value: 10),
+                new Parameter(name: 'note', in: null, value: 'from-param'),
+            ],
+            requestBody: new RequestBody(
+                contentType: 'application/xml',
+                payload: [
+                    'amount' => '$inputs.amount',
+                    'tags' => '$inputs.tags',
+                ],
+            ),
+        ),
+    );
+
+    $arrayRequest = $builder->build($arrayPayloadStep, $context, $document, $resolved, 'exec-payload-1');
+    expect((string) $arrayRequest->getUri())->toBe('https://eu.billing.example/soap')
+        ->and((string) $arrayRequest->getBody())
+        ->toContain('<amount>150</amount>')
+        ->toContain('<note>from-param</note>')
+        ->toContain('<tags>alpha</tags><tags>beta</tags>');
+
+    // 2. Expression string payload resolving to an array.
+    $exprPayloadStep = new Step(
+        stepId: 'chargeExprPayload',
+        description: null,
+        target: StepTarget::wsdl('$sourceDescriptions.billing.Charge'),
+        flow: new StepFlow(),
+        io: new StepIo(
+            requestBody: new RequestBody(
+                contentType: 'application/xml',
+                payload: '$inputs.dynamicPayload',
+            ),
+        ),
+    );
+
+    $exprRequest = $builder->build($exprPayloadStep, $context, $document, $resolved, 'exec-payload-2');
+    expect((string) $exprRequest->getBody())
+        ->toContain('<amount>300</amount>')
+        ->toContain('<currency>USD</currency>');
+
+    // 3. Raw XML string payload with embedded expression and XPath attribute replacement containing &.
+    $xmlPayloadStep = new Step(
+        stepId: 'chargeXmlPayload',
+        description: null,
+        target: StepTarget::wsdl('$sourceDescriptions.billing.Charge'),
+        flow: new StepFlow(),
+        io: new StepIo(
+            requestBody: new RequestBody(
+                contentType: 'application/xml',
+                payload: '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><tns:Charge xmlns:tns="urn:billing" ref="old"><amount>{$inputs.amount}</amount></tns:Charge></soapenv:Body></soapenv:Envelope>',
+                replacements: [
+                    new PayloadReplacement(
+                        target: "//*[local-name()='Charge']/@ref",
+                        value: '$inputs.attrVal',
+                        targetSelectorType: 'xpath',
+                    ),
+                ],
+            ),
+        ),
+    );
+
+    $xmlRequest = $builder->build($xmlPayloadStep, $context, $document, $resolved, 'exec-payload-3');
+    expect((string) $xmlRequest->getBody())
+        ->toContain('ref="a &amp; b &lt; c"')
+        ->toContain('<amount>150</amount>');
 });

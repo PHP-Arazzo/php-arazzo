@@ -38,7 +38,9 @@ test('protocol-soap domain exception factories construct typed exceptions', func
         ->and(WsdlResolutionException::operationNotFound('Add', 'soap')->getMessage())->toContain('Add')
         ->and(InvalidWsdlDocumentException::invalidXml())->toBeInstanceOf(InvalidArgumentException::class)
         ->and(InvalidWsdlDocumentException::notWsdl11()->getMessage())->toContain('WSDL 1.1')
-        ->and(SoapEnvelopeException::elementCreationFailed())->toBeInstanceOf(EngineException::class);
+        ->and(SoapEnvelopeException::elementCreationFailed())->toBeInstanceOf(EngineException::class)
+        ->and(SoapEnvelopeException::invalidElementName('0', $cause)->getMessage())->toContain('0')
+        ->and(SoapEnvelopeException::invalidXml()->getMessage())->toContain('well-formed XML');
 });
 
 test('SoapResponseTransfer exposes failure, status, and body domain queries (Tell, Dont Ask)', function (): void {

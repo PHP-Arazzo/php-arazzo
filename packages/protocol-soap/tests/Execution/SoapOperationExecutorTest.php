@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Observability\NullSpan;
 use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Contracts\Policy\Credential;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Expression;
@@ -20,6 +23,7 @@ use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\RequestBody;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\Selector;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
@@ -39,6 +43,7 @@ use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
+use Alama\Arazzo\Protocol\Soap\Validation\XsdResponseValidator;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -525,4 +530,186 @@ test('it_blocks_ssrf_soap_endpoints', function (): void {
     expect(fn () => $policyExecutor->execute(soapExecutorStep(), $ssrfPolicyContext, soapExecutorDocument(), 'exec-policy'))
         ->toThrow(SoapPolicyViolationException::class);
     expect($policyClient->lastRequest)->toBeNull();
+});
+
+test('it_wires_outputs_payload_source_policy_and_xsd_validation', function (): void {
+    $wsdlPath = realpath(__DIR__.'/../fixtures/order-service.wsdl');
+    expect($wsdlPath)->not->toBeFalse();
+
+    $publicHostResolver = new class() extends SoapHostResolver
+    {
+        public function resolveIps(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    };
+
+    $document = new ArazzoDocument(
+        arazzo: '1.1.0',
+        info: new Info(title: 'Orders', summary: null, description: null, version: '1.0.0'),
+        sourceDescriptions: [
+            new SourceDescription(name: 'orders', url: (string) $wsdlPath, type: SourceType::Wsdl),
+        ],
+        workflows: [],
+        components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
+        specificationExtensions: [],
+        specVersion: SpecVersion::V1_1,
+    );
+
+    $step = new Step(
+        stepId: 'getOrder',
+        description: null,
+        target: StepTarget::wsdl('$sourceDescriptions.orders.GetOrder'),
+        flow: new StepFlow(),
+        io: new StepIo(
+            requestBody: new RequestBody(
+                contentType: 'application/xml',
+                payload: ['orderId' => '{$inputs.orderId}'],
+            ),
+            outputs: [
+                'status' => new Selector('$response.body', "//*[local-name()='status']/text()", ExpressionType::XPath),
+                'total' => new Expression("//*[local-name()='total']/text()"),
+                'statusCode' => new Expression('$statusCode'),
+                'traceId' => new Expression('$response.header.X-Order-Trace'),
+                'protocol' => 'soap',
+            ],
+        ),
+    );
+
+    $context = (new WorkflowContext(
+        definitionId: 'def_orders',
+        inputs: ['orderId' => 'ORD-42'],
+        workflowId: 'wf_orders',
+        executionId: 'exec_orders',
+    ))->withActiveSourcePolicy(
+        SourcePolicy::default()
+            ->withServer('https://{env}.soap.example/orders')
+            ->withServerVariables(['env' => 'api'])
+            ->withCredential('bearerAuth', Credential::bearer('soap-secret-token'))
+            ->withHeader('X-Tenant', 'acme')
+            ->withStrictValidation(true),
+    );
+
+    $validXml = '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">'
+        .'<soapenv:Body><tns:GetOrderResponse xmlns:tns="urn:orders"><status>paid</status><total>12.50</total></tns:GetOrderResponse></soapenv:Body>'
+        .'</soapenv:Envelope>';
+
+    $psr17 = new HttpFactory();
+    $resolver = new WsdlOperationResolver(fetcher: new LocalFetcher(), normalizer: new WsdlSourceNormalizer());
+    $client = new SoapExecutorFakeClient(new Response(200, [
+        'Content-Type' => 'text/xml; charset=utf-8',
+        'X-Order-Trace' => 'tr-99',
+    ], $validXml));
+
+    $executor = (new SoapOperationExecutor(
+        operationResolver: $resolver,
+        requestBuilder: new SoapRequestBuilder($psr17, $psr17, ExpressionFacade::make(), new XPathReplacementTargetResolver()),
+        httpClient: $client,
+        responseMapper: new SoapResponseTransferMapper(),
+        faultMapper: new SoapFaultMapper(),
+    ))->withHostResolver($publicHostResolver);
+
+    $outcome = $executor->execute($step, $context, $document, 'exec-orders-1');
+
+    expect($client->lastRequest)->not->toBeNull()
+        ->and((string) $client->lastRequest->getUri())->toBe('https://api.soap.example/orders')
+        ->and($client->lastRequest->getHeaderLine('Authorization'))->toBe('Bearer soap-secret-token')
+        ->and($client->lastRequest->getHeaderLine('X-Tenant'))->toBe('acme')
+        ->and((string) $client->lastRequest->getBody())->toContain('<orderId>ORD-42</orderId>')
+        ->and($outcome->isFailed())->toBeFalse()
+        ->and($outcome->statusCode)->toBe(200)
+        ->and($outcome->outputs)->toBe([
+            'status' => 'paid',
+            'total' => '12.50',
+            'statusCode' => 200,
+            'traceId' => 'tr-99',
+            'protocol' => 'soap',
+        ]);
+
+    // Invalid XSD response (missing required <total> element) must fail XSD validation.
+    $invalidXml = '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">'
+        .'<soapenv:Body><tns:GetOrderResponse xmlns:tns="urn:orders"><status>paid</status></tns:GetOrderResponse></soapenv:Body>'
+        .'</soapenv:Envelope>';
+    $invalidClient = new SoapExecutorFakeClient(new Response(200, ['Content-Type' => 'text/xml; charset=utf-8'], $invalidXml));
+    $invalidExecutor = (new SoapOperationExecutor(
+        operationResolver: $resolver,
+        requestBuilder: new SoapRequestBuilder($psr17, $psr17, ExpressionFacade::make()),
+        httpClient: $invalidClient,
+        responseMapper: new SoapResponseTransferMapper(),
+        faultMapper: new SoapFaultMapper(),
+    ))->withHostResolver($publicHostResolver);
+
+    expect(fn () => $invalidExecutor->execute($step, $context, $document, 'exec-orders-2'))
+        ->toThrow(SchemaValidationException::class, "for step 'getOrder'");
+
+    // Explicit withResponseValidator() validates even when strictValidation is unset, and StepFlow(strictValidation: false) disables it.
+    $explicitExecutor = $invalidExecutor->withResponseValidator(new XsdResponseValidator($resolver));
+    $noStrictContext = (new WorkflowContext('def_orders', ['orderId' => 'ORD-42'], [], [], 'wf_orders', 'exec_orders'))
+        ->withActiveSourcePolicy(SourcePolicy::default()->withServer('https://soap.example/orders'));
+
+    expect(fn () => $explicitExecutor->execute($step, $noStrictContext, $document, 'exec-orders-3'))
+        ->toThrow(SchemaValidationException::class, "for step 'getOrder'");
+
+    $optOutStep = new Step(
+        stepId: 'getOrder',
+        description: null,
+        target: StepTarget::wsdl('$sourceDescriptions.orders.GetOrder'),
+        flow: new StepFlow(strictValidation: false),
+        io: $step->io,
+    );
+    $optOutOutcome = $explicitExecutor->execute($optOutStep, $noStrictContext, $document, 'exec-orders-4');
+    expect($optOutOutcome->isFailed())->toBeFalse()
+        ->and($optOutOutcome->outputs['status'])->toBe('paid');
+});
+
+it('applies Basic, OAuth2, and ApiKey SourcePolicy credentials without overwriting explicit headers', function (): void {
+    $responseBody = '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><AddResponse xmlns="urn:calculator">8</AddResponse></soapenv:Body></soapenv:Envelope>';
+    $publicHostResolver = new class() extends SoapHostResolver
+    {
+        public function resolveIps(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    };
+
+    $cases = [
+        'basic' => [
+            SourcePolicy::default()->withServer('https://soap.example/calc')->withCredential('basicAuth', Credential::basic('alice', 's3cr3t')),
+            'Authorization',
+            'Basic '.base64_encode('alice:s3cr3t'),
+        ],
+        'oauth2' => [
+            SourcePolicy::default()->withServer('https://soap.example/calc')->withCredential('oauth', Credential::oauth2('tok-9', 'MAC')),
+            'Authorization',
+            'MAC tok-9',
+        ],
+        'apiKey' => [
+            SourcePolicy::default()->withServer('https://soap.example/calc')->withCredential('X-Api-Key', Credential::apiKey('key-123')),
+            'X-Api-Key',
+            'key-123',
+        ],
+        'explicit header wins over credential' => [
+            SourcePolicy::default()
+                ->withServer('https://soap.example/calc')
+                ->withHeader('Authorization', 'Custom override')
+                ->withCredential('bearerAuth', Credential::bearer('ignored')),
+            'Authorization',
+            'Custom override',
+        ],
+    ];
+
+    foreach ($cases as [$policy, $header, $expected]) {
+        $client = new SoapExecutorFakeClient(new Response(200, ['Content-Type' => 'text/xml; charset=utf-8'], $responseBody));
+        $executor = soapExecutor($client, new SoapExecutorFakeResolver(soapExecutorResolvedOperation('1.1', 'https://soap.example/calc')))
+            ->withHostResolver($publicHostResolver);
+
+        $executor->execute(
+            soapExecutorStep([new Parameter('a', null, 1)]),
+            soapExecutorContext()->withActiveSourcePolicy($policy),
+            soapExecutorDocument(),
+            'exec-cred',
+        );
+
+        expect($client->lastRequest?->getHeaderLine($header))->toBe($expected);
+    }
 });
