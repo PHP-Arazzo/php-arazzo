@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Expression\JsonPath;
 
+use Alama\Arazzo\Contracts\Support\Regex\RegexBudgetGuard;
+
 /**
  * Pragmatic RFC 9485 I-Regexp to PCRE translator for RFC 9535 `match()` / `search()`.
  *
@@ -15,24 +17,32 @@ namespace Alama\Arazzo\Expression\JsonPath;
  */
 final class IRegexpTranslator
 {
+    public function __construct(
+        private readonly RegexBudgetGuard $regexGuard = new RegexBudgetGuard(),
+    ) {}
+
     public function match(string $subject, string $pattern): bool
     {
+        $this->regexGuard->assertWithinBounds($pattern, $subject);
+
         $translated = $this->translate($pattern);
         if ($translated === null) {
             return false;
         }
 
-        return $this->runPcre('/\A(?:'.$translated.')\z/u', $subject);
+        return $this->runPcre('/\A(?:'.$translated.')\z/u', $subject, $pattern);
     }
 
     public function search(string $subject, string $pattern): bool
     {
+        $this->regexGuard->assertWithinBounds($pattern, $subject);
+
         $translated = $this->translate($pattern);
         if ($translated === null) {
             return false;
         }
 
-        return $this->runPcre('/'.$translated.'/u', $subject);
+        return $this->runPcre('/'.$translated.'/u', $subject, $pattern);
     }
 
     private function translate(string $pattern): ?string
@@ -94,15 +104,8 @@ final class IRegexpTranslator
         return [$ch === '/' ? '\/' : $ch, false, 0];
     }
 
-    private function runPcre(string $regex, string $subject): bool
+    private function runPcre(string $regex, string $subject, ?string $rawPattern = null): bool
     {
-        set_error_handler(static fn (): bool => true);
-        try {
-            $matched = preg_match($regex, $subject);
-        } finally {
-            restore_error_handler();
-        }
-
-        return $matched === 1;
+        return $this->regexGuard->match($regex, $subject, $rawPattern) === 1;
     }
 }

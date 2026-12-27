@@ -9,6 +9,7 @@ use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
 use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
+use Alama\Arazzo\Contracts\Support\Regex\RegexBudgetGuard;
 use Alama\Arazzo\Expression\Criteria\Condition\ConditionEvaluator;
 use Alama\Arazzo\Expression\Criteria\Exceptions\CriterionEvaluationException;
 use Alama\Arazzo\Expression\Internal\ScalarStringifier;
@@ -32,12 +33,16 @@ final readonly class BuiltInCriterionEvaluator
 {
     private SelectorMatcher $matcher;
 
+    private RegexBudgetGuard $regexGuard;
+
     public function __construct(
         ExpressionInterface $expression,
         private ConditionEvaluator $conditionEvaluator,
         ?SelectorMatcher $matcher = null,
+        ?RegexBudgetGuard $regexGuard = null,
     ) {
         $this->matcher = $matcher ?? new SelectorMatcher($expression);
+        $this->regexGuard = $regexGuard ?? new RegexBudgetGuard();
     }
 
     public function evaluate(
@@ -56,31 +61,13 @@ final readonly class BuiltInCriterionEvaluator
 
     private function evaluateRegex(SuccessCriterion $criterion, mixed $root): bool
     {
-        $pattern = self::escapeRegexDelimiter($criterion->condition);
-
-        set_error_handler(static fn (): bool => true, E_WARNING);
-        try {
-            $matched = preg_match('/'.$pattern.'/', self::stringify($root));
-        } finally {
-            restore_error_handler();
-        }
+        $matched = $this->regexGuard->matchPattern($criterion->condition, self::stringify($root));
 
         if ($matched === false) {
             throw CriterionEvaluationException::invalidRegex($criterion->condition);
         }
 
         return $matched === 1;
-    }
-
-    /**
-     * Escape only unescaped `/` delimiters (preceded by an even number of
-     * backslashes) so pre-escaped `\/` patterns are not double-escaped into `\\/`.
-     */
-    private static function escapeRegexDelimiter(string $pattern): string
-    {
-        $escaped = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\\/', $pattern);
-
-        return $escaped ?? $pattern;
     }
 
     private function evaluateJsonPath(SuccessCriterion $criterion, mixed $root): bool

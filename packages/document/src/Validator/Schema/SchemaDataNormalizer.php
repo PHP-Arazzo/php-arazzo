@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Document\Validator\Schema;
 
+use Alama\Arazzo\Contracts\Support\Regex\RegexBudgetGuard;
+
 /**
  * Normalizes decoded PHP arrays into JSON-Schema-ready values (`stdClass` for
  * objects, lists for arrays) using the prepared Arazzo schema to resolve PHP's
@@ -18,6 +20,7 @@ final class SchemaDataNormalizer
      */
     public function __construct(
         private readonly array $rootSchema,
+        private readonly RegexBudgetGuard $regexGuard = new RegexBudgetGuard(),
     ) {}
 
     /**
@@ -137,7 +140,7 @@ final class SchemaDataNormalizer
                 $found[] = $props[$name];
             }
 
-            $found = [...$found, ...self::matchPatternProps($node, $name)];
+            $found = [...$found, ...$this->matchPatternProps($node, $name)];
 
             $additional = $node['additionalProperties'] ?? null;
             if (is_array($additional)) {
@@ -152,7 +155,7 @@ final class SchemaDataNormalizer
      * @param  array<array-key, mixed>  $node
      * @return list<array<array-key, mixed>>
      */
-    private static function matchPatternProps(array $node, string $name): array
+    private function matchPatternProps(array $node, string $name): array
     {
         $patterns = $node['patternProperties'] ?? null;
         if (!is_array($patterns)) {
@@ -161,8 +164,7 @@ final class SchemaDataNormalizer
 
         $matched = [];
         foreach ($patterns as $pattern => $subschema) {
-            $regex = '/'.str_replace('/', '\/', (string) $pattern).'/';
-            if (is_array($subschema) && preg_match($regex, $name) === 1) {
+            if (is_array($subschema) && $this->regexGuard->matchPattern((string) $pattern, $name) === 1) {
                 $matched[] = $subschema;
             }
         }
