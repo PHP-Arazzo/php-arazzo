@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Engine\Execution;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
+use Alama\Arazzo\Contracts\Spec\Parameter;
 use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -47,12 +48,41 @@ final readonly class RequestCompiler
             throw ExecutionException::missingCompilationContext('document');
         }
 
-        $resolvedInputs = [];
         $parameters = new ReusableParameterResolver()->resolve($step->io->parameters, $document);
+        $routed = $this->routeParameters($parameters, $evaluationContext);
+        $body = $this->compileBody($step, $evaluationContext);
 
+        $payload = new OpenApiPayload(
+            path: $routed['path'],
+            query: $routed['query'],
+            header: $routed['header'],
+            cookie: $routed['cookie'],
+            auto: $routed['auto'],
+            body: $body,
+            bodyMediaType: $this->resolveContentType($step, $routed['header']),
+        );
+
+        return ['payload' => $payload, 'resolvedInputs' => $routed['resolvedInputs']];
+    }
+
+    /**
+     * @param  array<Parameter>  $parameters
+     * @return array{
+     *     path: array<string, mixed>,
+     *     query: array<string, mixed>,
+     *     header: array<string, mixed>,
+     *     cookie: array<string, mixed>,
+     *     auto: array<string, mixed>,
+     *     resolvedInputs: array<string, mixed>
+     * }
+     */
+    private function routeParameters(array $parameters, EvaluationContext $evaluationContext): array
+    {
+        $resolvedInputs = [];
         $path = [];
         $query = [];
         $header = [];
+        $cookie = [];
         $auto = [];
 
         foreach ($parameters as $param) {
@@ -64,49 +94,86 @@ final readonly class RequestCompiler
                 'query' => $query[$param->name] = $val,
                 'header' => $header[$param->name] = $val,
                 'path' => $path[$param->name] = $val,
+                'cookie' => $cookie[$param->name] = $val,
                 default => $auto[$param->name] = $val,
             };
         }
 
-        $body = $this->compileBody($step, $evaluationContext);
+        if ($cookie !== []) {
+            $header = $this->mergeCookieHeader($header, $cookie);
+        }
+
+        return [
+            'path' => $path,
+            'query' => $query,
+            'header' => $header,
+            'cookie' => $cookie,
+            'auto' => $auto,
+            'resolvedInputs' => $resolvedInputs,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $header
+     * @param  array<string, mixed>  $cookie
+     * @return array<string, mixed>
+     */
+    private function mergeCookieHeader(array $header, array $cookie): array
+    {
+        $existing = [];
+        foreach ($header as $key => $val) {
+            if (strcasecmp($key, 'Cookie') === 0) {
+                unset($header[$key]);
+                if (is_scalar($val) && (string) $val !== '') {
+                    $existing[] = (string) $val;
+                }
+            }
+        }
+
+        $serialized = (new ParameterSerializer())->serialize('cookie', [], $cookie);
+        $header['Cookie'] = implode('; ', [...$existing, ...array_values($serialized)]);
+
+        return $header;
+    }
+
+    /**
+     * @param  array<string, mixed>  $header
+     */
+    private function resolveContentType(Step $step, array $header): ?string
+    {
         $contentType = $step->io->requestBody !== null
             ? $step->io->requestBody->contentType
             : ($header['Content-Type'] ?? $header['content-type'] ?? null);
 
-        $payload = new OpenApiPayload(
-            path: $path,
-            query: $query,
-            header: $header,
-            auto: $auto,
-            body: $body,
-            bodyMediaType: is_string($contentType) ? $contentType : null,
-        );
-
-        return ['payload' => $payload, 'resolvedInputs' => $resolvedInputs];
+        return is_string($contentType) ? $contentType : null;
     }
 
-    /**
-     * @return array<array-key, mixed>|null
-     */
-    private function compileBody(Step $step, EvaluationContext $evaluationContext): ?array
+    private function compileBody(Step $step, EvaluationContext $evaluationContext): mixed
     {
-        if ($step->io->requestBody === null || $step->io->requestBody->payload === null) {
+        $requestBody = $step->io->requestBody;
+        if ($requestBody === null || $requestBody->payload === null) {
             return null;
         }
 
-        $payloadBody = is_array($step->io->requestBody->payload) ? $step->io->requestBody->payload : [];
+        $rawPayload = $requestBody->payload;
+        $payloadBody = is_array($rawPayload)
+            ? $this->resolveBodyValues($rawPayload, $evaluationContext)
+            : $this->expression->resolveValue($rawPayload, $evaluationContext);
+
+        if (!is_array($payloadBody)) {
+            return $payloadBody;
+        }
+
         $workflowContext = $evaluationContext->workflowContext instanceof WorkflowContext
             ? $evaluationContext->workflowContext
             : null;
 
-        $bodyData = $this->expression->replacePayload(
+        return $this->expression->replacePayload(
             $step,
-            $this->resolveBodyValues($payloadBody, $evaluationContext),
+            $payloadBody,
             fn (PayloadReplacement $replacement) => $this->expression->resolveValue($replacement->value, $evaluationContext),
             $workflowContext,
         );
-
-        return $bodyData === [] ? null : $bodyData;
     }
 
     /**
