@@ -286,3 +286,253 @@ it('applies the same step discrimination to 1.2 documents', function (): void {
     expect($accepted->errors())->toBeEmpty()
         ->and($rejected->errors())->not->toBeEmpty();
 });
+
+it('rejects flattened version and unknown fields on criterion objects across 1.0, 1.1, and 1.2', function (string $version): void {
+    $flattened = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => 'jsonpath',
+            'version' => 'draft-goessner-dispatch-jsonpath-00',
+        ]],
+    ]]));
+
+    $unknownCriterionKey = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => 'jsonpath',
+            'unknownKey' => true,
+        ]],
+    ]]));
+
+    $unknownExprTypeKey = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => [
+                'type' => 'jsonpath',
+                'version' => 'draft-goessner-dispatch-jsonpath-00',
+                'extraKey' => 'nope',
+            ],
+        ]],
+    ]]));
+
+    $withExtensions = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'x-custom' => true,
+            'type' => [
+                'type' => 'jsonpath',
+                'version' => 'draft-goessner-dispatch-jsonpath-00',
+                'x-expr-ext' => 'ok',
+            ],
+        ]],
+    ]]));
+
+    expect($flattened->errors())->not->toBeEmpty()
+        ->and($flattened->errors()[0]->code)->toBe('schema.invalid')
+        ->and($unknownCriterionKey->errors())->not->toBeEmpty()
+        ->and($unknownCriterionKey->errors()[0]->code)->toBe('schema.invalid')
+        ->and($unknownExprTypeKey->errors())->not->toBeEmpty()
+        ->and($unknownExprTypeKey->errors()[0]->code)->toBe('schema.invalid')
+        ->and($withExtensions->errors())->toBeEmpty();
+})->with(['1.0.1', '1.1.0', '1.2.0']);
+
+it('requires context when criterion type is set across 1.0, 1.1, and 1.2', function (string $version): void {
+    $stepSimple = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'condition' => '$statusCode == 200',
+            'type' => 'simple',
+        ]],
+    ]]));
+
+    $actionCriterion = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'onSuccess' => [[
+            'name' => 'done',
+            'type' => 'end',
+            'criteria' => [[
+                'condition' => '$.id',
+                'type' => 'jsonpath',
+            ]],
+        ]],
+    ]]));
+
+    $componentCriterion = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+    ]], [
+        'failureActions' => [
+            'abort' => [
+                'name' => 'abort',
+                'type' => 'end',
+                'criteria' => [[
+                    'condition' => '$statusCode == 500',
+                    'type' => 'simple',
+                ]],
+            ],
+        ],
+    ]));
+
+    $omittedType = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'condition' => '$statusCode == 200',
+        ]],
+    ]]));
+
+    $simpleWithContext = proseErrors(proseRaw($version, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$statusCode',
+            'condition' => '$statusCode == 200',
+            'type' => 'simple',
+        ]],
+    ]]));
+
+    expect($stepSimple->errors())->not->toBeEmpty()
+        ->and($stepSimple->errors()[0]->code)->toBe('schema.invalid')
+        ->and($actionCriterion->errors())->not->toBeEmpty()
+        ->and($actionCriterion->errors()[0]->code)->toBe('schema.invalid')
+        ->and($componentCriterion->errors())->not->toBeEmpty()
+        ->and($componentCriterion->errors()[0]->code)->toBe('schema.invalid')
+        ->and($omittedType->errors())->toBeEmpty()
+        ->and($simpleWithContext->errors())->toBeEmpty();
+})->with(['1.0.1', '1.1.0', '1.2.0']);
+
+it('validates criterion expression type and version pairings on 1.0', function (string $exprType, string $exprVersion, bool $valid): void {
+    $errors = proseErrors(proseRaw('1.0.1', [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => ['type' => $exprType, 'version' => $exprVersion],
+        ]],
+    ]]));
+
+    if ($valid) {
+        expect($errors->errors())->toBeEmpty();
+    } else {
+        expect($errors->errors())->not->toBeEmpty()
+            ->and($errors->errors()[0]->code)->toBe('schema.invalid');
+    }
+})->with([
+    '1.0 jsonpath goessner valid' => ['jsonpath', 'draft-goessner-dispatch-jsonpath-00', true],
+    '1.0 xpath-10 valid' => ['xpath', 'xpath-10', true],
+    '1.0 xpath-20 valid' => ['xpath', 'xpath-20', true],
+    '1.0 xpath-30 valid' => ['xpath', 'xpath-30', true],
+    '1.0 jsonpath rfc9535 invalid' => ['jsonpath', 'rfc9535', false],
+    '1.0 jsonpath unknown version invalid' => ['jsonpath', 'not-a-version', false],
+    '1.0 jsonpath xpath-10 mismatch invalid' => ['jsonpath', 'xpath-10', false],
+    '1.0 xpath-31 invalid' => ['xpath', 'xpath-31', false],
+    '1.0 xpath goessner mismatch invalid' => ['xpath', 'draft-goessner-dispatch-jsonpath-00', false],
+    '1.0 jsonpointer invalid' => ['jsonpointer', 'rfc6901', false],
+]);
+
+it('validates criterion expression type and version pairings on 1.1 and 1.2', function (string $arazzo, string $exprType, string $exprVersion, bool $valid): void {
+    $errors = proseErrors(proseRaw($arazzo, [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => ['type' => $exprType, 'version' => $exprVersion],
+        ]],
+    ]]));
+
+    if ($valid) {
+        expect($errors->errors())->toBeEmpty();
+    } else {
+        expect($errors->errors())->not->toBeEmpty()
+            ->and($errors->errors()[0]->code)->toBe('schema.invalid');
+    }
+})->with([
+    '1.1 jsonpath rfc9535 valid' => ['1.1.0', 'jsonpath', 'rfc9535', true],
+    '1.1 jsonpath goessner valid' => ['1.1.0', 'jsonpath', 'draft-goessner-dispatch-jsonpath-00', true],
+    '1.1 xpath-10 valid' => ['1.1.0', 'xpath', 'xpath-10', true],
+    '1.1 xpath-20 valid' => ['1.1.0', 'xpath', 'xpath-20', true],
+    '1.1 xpath-30 valid' => ['1.1.0', 'xpath', 'xpath-30', true],
+    '1.1 xpath-31 valid' => ['1.1.0', 'xpath', 'xpath-31', true],
+    '1.1 jsonpointer rfc6901 valid' => ['1.1.0', 'jsonpointer', 'rfc6901', true],
+    '1.1 jsonpath xpath-10 mismatch invalid' => ['1.1.0', 'jsonpath', 'xpath-10', false],
+    '1.1 jsonpath unknown invalid' => ['1.1.0', 'jsonpath', 'not-a-version', false],
+    '1.1 xpath rfc9535 mismatch invalid' => ['1.1.0', 'xpath', 'rfc9535', false],
+    '1.1 jsonpointer wrong version invalid' => ['1.1.0', 'jsonpointer', 'rfc9535', false],
+    '1.2 jsonpath rfc9535 valid' => ['1.2.0', 'jsonpath', 'rfc9535', true],
+    '1.2 jsonpointer rfc6901 valid' => ['1.2.0', 'jsonpointer', 'rfc6901', true],
+    '1.2 jsonpath xpath-10 mismatch invalid' => ['1.2.0', 'jsonpath', 'xpath-10', false],
+    '1.2 xpath unknown invalid' => ['1.2.0', 'xpath', 'xpath-99', false],
+]);
+
+it('reports 1.0 criterion type mismatch at the type property pointer via properties.type.oneOf', function (): void {
+    $errors = proseErrors(proseRaw('1.0.1', [[
+        'stepId' => 's',
+        'operationId' => 'getPet',
+        'successCriteria' => [[
+            'context' => '$response.body',
+            'condition' => '$.id',
+            'type' => 'unknown-type',
+        ]],
+    ]]));
+
+    $paths = array_map(static fn ($e): string => $e->path, $errors->errors());
+
+    expect($errors->errors())->not->toBeEmpty()
+        ->and($errors->errors()[0]->code)->toBe('schema.invalid')
+        ->and($paths)->toContain('/workflows/0/steps/0/successCriteria/0/type');
+});
+
+it('rejects all four OAI #336 repro defects in conformance mode', function (): void {
+    $errors = proseErrors(proseRaw('1.0.1', [[
+        'stepId' => 's1',
+        'operationId' => 'getPet',
+        'successCriteria' => [
+            [
+                'context' => '$response.body',
+                'condition' => '$.id',
+                'type' => 'jsonpath',
+                'version' => 'draft-goessner-dispatch-jsonpath-00',
+            ],
+            [
+                'condition' => '$statusCode == 200',
+                'type' => 'simple',
+            ],
+            [
+                'context' => '$response.body',
+                'condition' => '$.id',
+                'type' => ['type' => 'jsonpath', 'version' => 'not-a-version'],
+            ],
+        ],
+        'onSuccess' => [[
+            'name' => 'done',
+            'type' => 'end',
+            'criteria' => [[
+                'condition' => '$.id',
+                'type' => 'jsonpath',
+            ]],
+        ]],
+    ]]));
+
+    $paths = array_map(static fn ($e): string => $e->path, $errors->errors());
+
+    expect($paths)->toContain('/workflows/0/steps/0/successCriteria/0')
+        ->and($paths)->toContain('/workflows/0/steps/0/successCriteria/1')
+        ->and($paths)->toContain('/workflows/0/steps/0/successCriteria/2/type')
+        ->and($paths)->toContain('/workflows/0/steps/0/onSuccess/0/criteria/0');
+});

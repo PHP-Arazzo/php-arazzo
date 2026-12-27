@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Validation\Rules;
 
+use Alama\Arazzo\Contracts\Spec\Action\FailureEndAction;
+use Alama\Arazzo\Contracts\Spec\Action\SuccessEndAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
@@ -99,4 +101,69 @@ it('skips reusable parameters in StepParametersHaveNameRule', function (): void 
     $ec = new ErrorCollector();
     (new StepParametersHaveNameRule())->check($doc, SymbolTable::build($doc), $ec);
     expect($ec->errors())->toBe([]);
+});
+
+it('validates action and component criteria in StepCriteriaTypeContextRule', function (): void {
+    $badJsonPath = new SuccessCriterion(null, '$.id', CriterionType::JsonPath);
+    $badXPath = new SuccessCriterion('   ', '//id', CriterionType::XPath);
+    $badRegex = new SuccessCriterion(null, '^ok$', CriterionType::Regex);
+    $goodJsonPath = new SuccessCriterion('$response.body', '$.id', CriterionType::JsonPath);
+
+    $step = StepFactory::http(
+        'x', null,
+        new StepFlow(
+            onSuccess: [
+                new Reusable('$components.successActions.done'),
+                new SuccessEndAction('stepOk', [$badJsonPath, $goodJsonPath]),
+            ],
+            onFailure: [
+                new FailureEndAction('stepFail', [$badXPath]),
+            ],
+        ),
+        new StepIo(),
+        operationId: 'op',
+    );
+
+    $workflow = new Workflow(
+        'w',
+        null,
+        null,
+        null,
+        [],
+        [$step],
+        [new SuccessEndAction('wfOk', [$badRegex])],
+        [new FailureEndAction('wfFail', [$badJsonPath]), new Reusable('$components.failureActions.abort')],
+        [],
+        [],
+    );
+
+    $doc = new ArazzoDocument(
+        '1.0.1',
+        new Info('T', null, null, '1'),
+        [],
+        [$workflow],
+        new Components(
+            [],
+            [],
+            ['done' => new SuccessEndAction('done', [$badXPath])],
+            ['abort' => new FailureEndAction('abort', [$badRegex])],
+        ),
+        [],
+    );
+
+    $ec = new ErrorCollector();
+    (new StepCriteriaTypeContextRule())->check($doc, SymbolTable::build($doc), $ec);
+
+    $paths = array_map(static fn ($e): string => $e->path, $ec->errors());
+    $codes = array_unique(array_map(static fn ($e): string => $e->code, $ec->errors()));
+
+    expect($codes)->toBe(['step.criteria_type_context'])
+        ->and($paths)->toBe([
+            '/workflows/0/steps/0/onSuccess/1/criteria/0/context',
+            '/workflows/0/steps/0/onFailure/0/criteria/0/context',
+            '/workflows/0/successActions/0/criteria/0/context',
+            '/workflows/0/failureActions/0/criteria/0/context',
+            '/components/successActions/done/criteria/0/context',
+            '/components/failureActions/abort/criteria/0/context',
+        ]);
 });

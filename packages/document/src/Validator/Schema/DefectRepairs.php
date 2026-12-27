@@ -24,9 +24,10 @@ final class DefectRepairs
             return $schema;
         }
 
-        if ($minor === '1.0') {
-            $defs = self::criterionExpressionType($defs);
-        } else {
+        $defs = self::criterionObject($defs, $minor);
+        $defs = self::expressionTypeObject($defs, $minor);
+
+        if ($minor !== '1.0') {
             $defs = self::stepObjectDiscrimination($defs);
             $defs = self::rejectSendWithCorrelationId($defs);
             $defs = self::payloadReplacementValue($defs);
@@ -104,44 +105,134 @@ final class DefectRepairs
     }
 
     /**
-     * Arazzo 1.0.1 §4.6.11.3 defines Criterion Object `type` as either the
-     * simple/regex/jsonpath/xpath string enum or a Criterion Expression Type
-     * Object (§4.6.12). The vendored 1.0 schema applies the expression-type
-     * object to the Criterion Object itself instead of to its `type` property,
-     * so the documented object form can never validate.
+     * Repairs Criterion Object across Arazzo 1.0, 1.1, and 1.2 for draft-07
+     * validation (`justinrainbow/json-schema`):
+     * - Arazzo 1.0.1 §4.6.11.3 (OAI PR #338): move `type` from root `anyOf`
+     *   to `properties.type.oneOf` so Criterion Expression Type Object validates
+     *   against the `type` property rather than the criterion root.
+     * - Translate draft 2020-12 `dependentRequired` (`type` -> `context`) to
+     *   draft-07 `dependencies`.
+     * - Enforce draft-07 `additionalProperties: false` alongside `^x-`
+     *   `patternProperties` so flattened `version` (OAI #336) and unknown keys
+     *   fail while `x-*` extensions remain valid.
      *
      * @param  array<array-key, mixed>  $defs
      * @return array<array-key, mixed>
      */
-    private static function criterionExpressionType(array $defs): array
+    private static function criterionObject(array $defs, string $minor): array
     {
         $criterion = $defs['criterion-object'] ?? null;
         if (!is_array($criterion)) {
             return $defs;
         }
 
-        $criterion['anyOf'] = [
-            [
-                'type' => 'object',
-                'properties' => [
-                    'type' => [
-                        'description' => 'The type of condition to be applied',
+        if ($minor === '1.0') {
+            unset($criterion['anyOf']);
+            $props = is_array($criterion['properties'] ?? null) ? $criterion['properties'] : [];
+            $props['type'] = [
+                'description' => 'The type of condition to be applied or a reference to a criterion expression type object',
+                'oneOf' => [
+                    [
+                        'type' => 'string',
                         'enum' => ['simple', 'regex', 'jsonpath', 'xpath'],
                         'default' => 'simple',
                     ],
+                    [
+                        '$ref' => '#/$defs/criterion-expression-type-object',
+                    ],
                 ],
+            ];
+            $criterion['properties'] = $props;
+        }
+
+        $depReq = $criterion['dependentRequired'] ?? null;
+        if (is_array($depReq)) {
+            $criterion['dependencies'] = $depReq;
+            unset($criterion['dependentRequired']);
+        }
+
+        $defs['criterion-object'] = self::closeWithExtensions($criterion);
+
+        return $defs;
+    }
+
+    /**
+     * Repairs Criterion Expression Type Object (1.0 §4.6.12) and Expression
+     * Type Object (1.1/1.2) for draft-07 validation:
+     * - Replace `justinrainbow`-ignored `allOf[].if/then` `type`/`version`
+     *   checks with draft-07 `oneOf` branches per expression `type`.
+     * - Enforce `additionalProperties: false` alongside `^x-` `patternProperties`
+     *   so unknown keys are rejected while `x-*` extensions remain valid.
+     *
+     * @param  array<array-key, mixed>  $defs
+     * @return array<array-key, mixed>
+     */
+    private static function expressionTypeObject(array $defs, string $minor): array
+    {
+        $isV10 = $minor === '1.0';
+        $defKey = $isV10 ? 'criterion-expression-type-object' : 'expression-type-object';
+        $def = $defs[$defKey] ?? null;
+        if (!is_array($def)) {
+            return $defs;
+        }
+
+        unset($def['allOf']);
+        $def['oneOf'] = $isV10 ? [
+            [
+                'properties' => [
+                    'type' => ['const' => 'jsonpath'],
+                    'version' => ['const' => 'draft-goessner-dispatch-jsonpath-00'],
+                ],
+                'required' => ['type', 'version'],
             ],
             [
-                'type' => 'object',
                 'properties' => [
-                    'type' => ['$ref' => '#/$defs/criterion-expression-type-object'],
+                    'type' => ['const' => 'xpath'],
+                    'version' => ['enum' => ['xpath-10', 'xpath-20', 'xpath-30']],
                 ],
+                'required' => ['type', 'version'],
+            ],
+        ] : [
+            [
+                'properties' => [
+                    'type' => ['const' => 'jsonpath'],
+                    'version' => ['enum' => ['rfc9535', 'draft-goessner-dispatch-jsonpath-00']],
+                ],
+                'required' => ['type', 'version'],
+            ],
+            [
+                'properties' => [
+                    'type' => ['const' => 'xpath'],
+                    'version' => ['enum' => ['xpath-10', 'xpath-20', 'xpath-30', 'xpath-31']],
+                ],
+                'required' => ['type', 'version'],
+            ],
+            [
+                'properties' => [
+                    'type' => ['const' => 'jsonpointer'],
+                    'version' => ['const' => 'rfc6901'],
+                ],
+                'required' => ['type', 'version'],
             ],
         ];
 
-        $defs['criterion-object'] = $criterion;
+        $defs[$defKey] = self::closeWithExtensions($def);
 
         return $defs;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $def
+     * @return array<array-key, mixed>
+     */
+    private static function closeWithExtensions(array $def): array
+    {
+        $patterns = is_array($def['patternProperties'] ?? null) ? $def['patternProperties'] : [];
+        $patterns['^x-'] = true;
+        $def['patternProperties'] = $patterns;
+        $def['additionalProperties'] = false;
+
+        return $def;
     }
 
     /**
