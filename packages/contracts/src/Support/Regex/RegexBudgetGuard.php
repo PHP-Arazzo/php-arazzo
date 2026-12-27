@@ -46,6 +46,10 @@ final readonly class RegexBudgetGuard
     /**
      * Execute `preg_match()` under scoped PCRE backtrack and recursion limits.
      *
+     * Prepends `(*NO_JIT)` to force PCRE2 interpreter mode so `pcre.recursion_limit`
+     * is enforced deterministically even when `pcre.jit=1` is enabled (and without
+     * colliding with JIT-compiled entries in PHP's PCRE cache).
+     *
      * Throws {@see RegexBudgetException} on length, backtrack, recursion, or JIT
      * stack budget exhaustion; returns `false` for non-budget PCRE errors such as
      * invalid pattern syntax so callers keep their own syntax-error contracts.
@@ -53,13 +57,14 @@ final readonly class RegexBudgetGuard
     public function match(string $regex, string $subject, ?string $rawPattern = null): int|false
     {
         $this->assertWithinBounds($rawPattern ?? $regex, $subject);
+        $guardedRegex = self::disableJit($regex);
 
         $prevBacktrack = ini_set('pcre.backtrack_limit', (string) $this->budget->backtrackLimit);
         $prevRecursion = ini_set('pcre.recursion_limit', (string) $this->budget->recursionLimit);
         set_error_handler(static fn (): bool => true);
 
         try {
-            $matched = preg_match($regex, $subject);
+            $matched = preg_match($guardedRegex, $subject);
             $error = preg_last_error();
         } finally {
             restore_error_handler();
@@ -93,6 +98,21 @@ final readonly class RegexBudgetGuard
             PREG_JIT_STACKLIMIT_ERROR => throw RegexBudgetException::jitStackLimitExceeded(),
             default => null,
         };
+    }
+
+    private static function disableJit(string $regex): string
+    {
+        $trimmed = ltrim($regex);
+        if (strlen($trimmed) < 2) {
+            return $regex;
+        }
+
+        $body = substr($trimmed, 1);
+        if (str_starts_with($body, '(*NO_JIT)')) {
+            return $trimmed;
+        }
+
+        return $trimmed[0].'(*NO_JIT)'.$body;
     }
 
     private static function restoreIni(string $option, string|false $previous): void

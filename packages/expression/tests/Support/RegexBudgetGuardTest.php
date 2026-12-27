@@ -162,3 +162,46 @@ it('enforces pattern length, subject length, and recursion limits while preservi
         ->and($guard->matchPattern('a/b', 'a/b'))->toBe(1)
         ->and(RegexBudgetException::jitStackLimitExceeded()->codeId)->toBe('regex.jit_stack_limit');
 });
+
+it('enforces pcre.recursion_limit deterministically even when pcre.jit=1 is enabled', function (): void {
+    $origJit = ini_get('pcre.jit');
+    $origBacktrack = ini_get('pcre.backtrack_limit');
+    $origRecursion = ini_get('pcre.recursion_limit');
+
+    $prevJit = ini_set('pcre.jit', '1');
+    try {
+        $subject = str_repeat('a', 50).str_repeat('b', 50);
+
+        // Warm the PCRE JIT cache with the raw regex first to ensure cache entries cannot bypass the guard.
+        @preg_match('/(a(?1)?b)/', $subject);
+
+        $recursionGuard = new RegexBudgetGuard(
+            RegexBudget::defaults()->withRecursionLimit(5)->withMaxSubjectLength(1024),
+        );
+
+        $thrown = null;
+        try {
+            $recursionGuard->match('/(a(?1)?b)/', $subject);
+        } catch (RegexBudgetException $e) {
+            $thrown = $e;
+        }
+
+        expect($thrown)->toBeInstanceOf(RegexBudgetException::class)
+            ->and($thrown?->codeId)->toBe('regex.recursion_limit')
+            ->and(ini_get('pcre.jit'))->toBe('1')
+            ->and(ini_get('pcre.backtrack_limit'))->toBe($origBacktrack)
+            ->and(ini_get('pcre.recursion_limit'))->toBe($origRecursion);
+
+        // Already-tagged (*NO_JIT) patterns, leading whitespace, and degenerate invalid patterns remain safe.
+        expect(fn () => $recursionGuard->match('/(*NO_JIT)(a(?1)?b)/', $subject))
+            ->toThrow(RegexBudgetException::class)
+            ->and($recursionGuard->match('', 'abc'))->toBeFalse()
+            ->and($recursionGuard->match('/', 'abc'))->toBeFalse();
+    } finally {
+        if ($prevJit !== false) {
+            ini_set('pcre.jit', $prevJit);
+        }
+    }
+
+    expect(ini_get('pcre.jit'))->toBe($origJit);
+});
