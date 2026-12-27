@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-26T12:57:10+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-27T13:08:47+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,70 +23,23 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-<details>
-<summary><code>npm.@usearazzo/cli</code> — 1</summary>
-
-- `2026-12-25` [@usearazzo/cli@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/parser</code> — 1</summary>
-
-- `2026-12-25` [@usearazzo/parser@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/resolver</code> — 1</summary>
-
-- `2026-12-25` [@usearazzo/resolver@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/runner</code> — 1</summary>
-
-- `2026-12-25` [@usearazzo/runner@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
-
-<details>
-<summary><code>npm.@usearazzo/validator</code> — 1</summary>
-
-- `2026-12-25` [@usearazzo/validator@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
-
-<details>
-<summary><code>usearazzo/arazzo-toolkit</code> — 1</summary>
-
-- `2026-12-25` [v1.0.1-alpha.51](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.51) — version → `1.0.1-alpha.51`
-
-</details>
+_No peer releases in this window._
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 12 collapsed
+## Watch — 5 collapsed
 
 <details>
-<summary>12 topic-matched items — click to expand</summary>
+<summary>5 topic-matched items — click to expand</summary>
 
-- `2026-12-25` [feat: support Node.js 18](https://github.com/usearazzo/arazzo-toolkit/pull/495) — `usearazzo/arazzo-toolkit` · `pr.state_changed` · state `open` → `merged` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-25` [@usearazzo/validator@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/validator/v/1.0.1-alpha.51) — `npm.@usearazzo/validator` · `package.version` · version → `1.0.1-alpha.51` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-25` [v1.0.1-alpha.51](https://github.com/usearazzo/arazzo-toolkit/releases/tag/v1.0.1-alpha.51) — `usearazzo/arazzo-toolkit` · `release.published` · version → `1.0.1-alpha.51`
-- `2026-12-25` [@usearazzo/runner@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/runner/v/1.0.1-alpha.51) — `npm.@usearazzo/runner` · `package.version` · version → `1.0.1-alpha.51` · topics `runner` → `plan:phase-e-runner-oms`
-- `2026-12-25` [@usearazzo/parser@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/parser/v/1.0.1-alpha.51) — `npm.@usearazzo/parser` · `package.version` · version → `1.0.1-alpha.51` · topics `criterion-regex` → `plan:expression-evaluation-parity-hardening`
-- `2026-12-25` [@usearazzo/cli@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/cli/v/1.0.1-alpha.51) — `npm.@usearazzo/cli` · `package.version` · version → `1.0.1-alpha.51` · topics `cli` → `plan:php-arazzo-spec-suite-plan-index`
-- `2026-12-25` [@usearazzo/resolver@1.0.1-alpha.51](https://www.npmjs.com/package/@usearazzo/resolver/v/1.0.1-alpha.51) — `npm.@usearazzo/resolver` · `package.version` · version → `1.0.1-alpha.51`
-- `2026-12-25` [feat(blog): add the post on running on an older Node.js](https://github.com/usearazzo/website/commit/e4e476de10c6b95d9712be308445a3c3b8dde06f) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-25` [feat(compare): move to the validation results of 25 December](https://github.com/usearazzo/website/commit/18f3ddb1db679cb94024e4823200c71f8a8faf4e) — `usearazzo/website` · `entity.created` · entity.created
-- `2026-12-25` [Can You Run Arazzo Workflows on an Older Node.js?](https://usearazzo.com/blog/can-you-run-arazzo-workflows-on-an-older-node-js/) — `usearazzo/website.feed` · `entity.created` · entity.created
-- `2026-12-25` [Register x-effect extension](https://github.com/OAI/spec.openapis.org/pull/175) — `OAI/spec.openapis.org` · `entity.created` · state → `open`
-- `2026-12-26` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-26` [1.1: say when a `receive` step starts listening (the non-blocking default from #367 is not in the text)](https://github.com/OAI/Arazzo-Specification/issues/705) — `OAI/Arazzo-Specification` · `entity.created` · state → `open`
+- `2026-12-27` [Install on any Node.js version, and name the required one when a feature needs it](https://github.com/usearazzo/arazzo-toolkit/issues/494) — `usearazzo/arazzo-toolkit` · `issue.state_changed` · state `open` → `closed`
+- `2026-12-27` [Why does the JSON schema for 3.0 specify patternProperties for component names but allows additional properties?](https://github.com/OAI/OpenAPI-Specification/issues/3720) — `OAI/OpenAPI-Specification` · `entity.created` · state → `open` · topics `json-schema` → `plan:php-arazzo-spec-suite-plan-index`
+- `2026-12-26` [feat(homepage): say which Node.js versions UseArazzo runs on](https://github.com/usearazzo/website/commit/598ab506d28931ce9a2c904da5332b83db38a891) — `usearazzo/website` · `entity.created` · entity.created
+- `2026-12-27` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 4 bot PRs, 1 dependency/CI noise
+suppressed: 1 bot PR, 1 dependency/CI noise
