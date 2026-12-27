@@ -45,13 +45,15 @@ it('constructs StepExecutedEvent', function () {
         ->and($e->criteriaMet)->toBeTrue();
 });
 
-it('constructs StepRetriedEvent with nullable lastError', function () {
+it('constructs StepRetriedEvent with nullable lastError and optional delaySeconds', function () {
     $e1 = new StepRetriedEvent('exec-1', 'wf', 'stepA', 3, null, new DateTimeImmutable());
-    expect($e1->lastError)->toBeNull();
+    expect($e1->lastError)->toBeNull()
+        ->and($e1->delaySeconds)->toBeNull();
 
     $err = new RuntimeException('nope');
-    $e2 = new StepRetriedEvent('exec-1', 'wf', 'stepA', 3, $err, new DateTimeImmutable());
-    expect($e2->lastError)->toBe($err);
+    $e2 = new StepRetriedEvent('exec-1', 'wf', 'stepA', 3, $err, new DateTimeImmutable(), 5);
+    expect($e2->lastError)->toBe($err)
+        ->and($e2->delaySeconds)->toBe(5);
 });
 
 it('constructs StepFailedEvent', function () {
