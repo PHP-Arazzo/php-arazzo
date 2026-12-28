@@ -66,6 +66,18 @@ final readonly class NetworkPolicy
         return new self();
     }
 
+    /**
+     * Fail-closed preset for untrusted or multi-tenant environments: blocks
+     * link-local, private/loopback networks, and unresolvable hostnames.
+     */
+    public static function strict(): self
+    {
+        return (new self(
+            blockLinkLocal: true,
+            blockPrivateNetworks: true,
+        ))->withBlockUnresolvable(true);
+    }
+
     public function allowsScheme(string $scheme): bool
     {
         return in_array(strtolower($scheme), $this->allowedSchemes, true);

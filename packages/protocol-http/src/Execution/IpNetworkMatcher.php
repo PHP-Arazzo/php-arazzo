@@ -41,9 +41,13 @@ final readonly class IpNetworkMatcher
 
     public static function normalizeHost(string $host): string
     {
-        $trimmed = strtolower(trim($host));
+        $trimmed = rtrim(strtolower(trim($host)), '.');
         if (str_starts_with($trimmed, '[') && str_ends_with($trimmed, ']')) {
-            return substr($trimmed, 1, -1);
+            $trimmed = substr($trimmed, 1, -1);
+        }
+
+        if (str_contains($trimmed, ':')) {
+            $trimmed = explode('%', $trimmed, 2)[0];
         }
 
         return rtrim($trimmed, '.');

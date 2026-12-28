@@ -111,3 +111,56 @@ it('detects localhost and localhost subdomains case-insensitively with trailing 
         ->and(IpNetworkMatcher::isLocalhost('notlocalhost'))->toBeFalse()
         ->and(IpNetworkMatcher::isLocalhost('localhost.example.com'))->toBeFalse();
 });
+
+it('strips percent-encoded, raw, uppercase, and malformed IPv6 zone identifiers without regressing public IPv6 or hostnames', function (): void {
+    $linkLocalZoneLiterals = [
+        '[fe80::1%25eth0]',
+        '[FE80::1%25ETH0]',
+        'fe80::1%eth0',
+        'fe80::1%25eth0',
+        '[fe80::1%eth0]',
+        '[fe80::1%25]',
+        '[fe80::1%]',
+        '[fe80::1%25eth0%25extra]',
+        '[fe80::1%25eth0].',
+        '[::%25eth0]',
+        '[::ffff:169.254.169.254%25eth0]',
+    ];
+
+    foreach ($linkLocalZoneLiterals as $literal) {
+        expect(IpNetworkMatcher::isIpLiteral($literal))
+            ->toBeTrue("Expected '{$literal}' to be classified as an IP literal")
+            ->and(IpNetworkMatcher::isLinkLocal($literal))
+            ->toBeTrue("Expected '{$literal}' to be classified as link-local");
+    }
+
+    $privateZoneLiterals = [
+        '[::1%25lo0]',
+        '::1%lo0',
+        '[fd00::1%25eth0]',
+        'fd00::1%eth0',
+        '[fc00::1%25eth0]',
+        '[FC00::1%25ETH0]',
+        '[::ffff:127.0.0.1%25lo0]',
+    ];
+
+    foreach ($privateZoneLiterals as $literal) {
+        expect(IpNetworkMatcher::isIpLiteral($literal))
+            ->toBeTrue("Expected '{$literal}' to be classified as an IP literal")
+            ->and(IpNetworkMatcher::isPrivateNetwork($literal))
+            ->toBeTrue("Expected '{$literal}' to be classified as private network");
+    }
+
+    // Valid public IPv6 literals and hostnames remain intact
+    expect(IpNetworkMatcher::normalizeHost('[2606:2800:220:1:248:1893:25c8:1946]'))
+        ->toBe('2606:2800:220:1:248:1893:25c8:1946')
+        ->and(IpNetworkMatcher::isIpLiteral('[2606:2800:220:1:248:1893:25c8:1946]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('[2606:2800:220:1:248:1893:25c8:1946]'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('[2606:2800:220:1:248:1893:25c8:1946]'))->toBeFalse()
+        ->and(IpNetworkMatcher::normalizeHost('2606:2800:220:1:248:1893:25c8:1946'))
+        ->toBe('2606:2800:220:1:248:1893:25c8:1946')
+        ->and(IpNetworkMatcher::normalizeHost('API.Example.COM.'))->toBe('api.example.com')
+        ->and(IpNetworkMatcher::isIpLiteral('api.example.com'))->toBeFalse()
+        ->and(IpNetworkMatcher::matchesAnyPattern('[fe80::1%25eth0]', ['fe80::/10']))->toBeTrue()
+        ->and(IpNetworkMatcher::matchesAnyPattern('[2001:db8::1%25eth0]', ['2001:db8::/32']))->toBeTrue();
+});

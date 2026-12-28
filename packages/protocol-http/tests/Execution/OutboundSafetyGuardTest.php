@@ -291,3 +291,104 @@ it('handles missing or empty hosts files and deduplicates IPv4/IPv6 OS host entr
 
     expect($multiResolver->resolveIps('multi.invalid'))->toBe(['127.0.0.1', '::1']);
 });
+
+test('it_blocks_ipv6_literals_with_zone_identifiers', function (): void {
+    $guard = new OutboundSafetyGuard(fakeDnsHostResolver([['ip' => '93.184.216.34']], false));
+    $defaultPolicy = NetworkPolicy::default();
+    $privateBlockedPolicy = NetworkPolicy::default()->withBlockPrivateNetworks(true);
+
+    $linkLocalHosts = [
+        '[fe80::1%25eth0]',
+        '[FE80::1%25ETH0]',
+        'fe80::1%eth0',
+        'fe80::1%25eth0',
+        '[fe80::1%25]',
+        '[fe80::1%]',
+        '[fe80::1%25eth0%25extra]',
+        '[::ffff:169.254.169.254%25eth0]',
+    ];
+
+    foreach ($linkLocalHosts as $host) {
+        expect($defaultPolicy->allowsHost($host))
+            ->toBeFalse("Expected default policy to reject link-local IPv6 zone host '{$host}'")
+            ->and($privateBlockedPolicy->allowsHost($host))
+            ->toBeFalse("Expected private-blocked policy to reject link-local IPv6 zone host '{$host}'");
+    }
+
+    $privateHosts = [
+        '[::1%25lo0]',
+        '::1%lo0',
+        '[fd00::1%25eth0]',
+        '[fc00::1%25eth0]',
+        '[::ffff:127.0.0.1%25lo0]',
+    ];
+
+    foreach ($privateHosts as $host) {
+        expect($privateBlockedPolicy->allowsHost($host))
+            ->toBeFalse("Expected private-blocked policy to reject private IPv6 zone host '{$host}'");
+    }
+
+    $linkLocalUrls = [
+        'http://[fe80::1%25eth0]/latest/meta-data/',
+        'http://[FE80::1%25ETH0]/latest/meta-data/',
+        'http://[fe80::1%eth0]/latest/meta-data/',
+        'http://[fe80::1%25]/latest/meta-data/',
+        'http://[fe80::1%]/latest/meta-data/',
+        'http://[::ffff:169.254.169.254%25eth0]/latest/meta-data/',
+    ];
+
+    foreach ($linkLocalUrls as $url) {
+        try {
+            $guard->assertTargetAllowed(new Uri($url), $defaultPolicy);
+            test()->fail("Expected HttpPolicyViolationException for link-local IPv6 zone URL '{$url}'");
+        } catch (HttpPolicyViolationException $e) {
+            expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
+        }
+    }
+
+    $privateUrls = [
+        'http://[::1%25lo0]/admin',
+        'http://[fd00::1%25eth0]/internal',
+        'http://[fc00::1%25eth0]/internal',
+        'http://[::ffff:127.0.0.1%25lo0]/admin',
+    ];
+
+    foreach ($privateUrls as $url) {
+        try {
+            $guard->assertTargetAllowed(new Uri($url), $privateBlockedPolicy);
+            test()->fail("Expected HttpPolicyViolationException for private IPv6 zone URL '{$url}'");
+        } catch (HttpPolicyViolationException $e) {
+            expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
+        }
+    }
+
+    // Also verify PSR-7 URI implementations that preserve literal %25 in getHost()
+    $rawEncodedUri = new class() extends Uri
+    {
+        public function getScheme(): string
+        {
+            return 'http';
+        }
+
+        public function getHost(): string
+        {
+            return '[fe80::1%25eth0]';
+        }
+
+        public function __toString(): string
+        {
+            return 'http://[fe80::1%25eth0]/latest/meta-data/';
+        }
+    };
+
+    try {
+        $guard->assertTargetAllowed($rawEncodedUri, $defaultPolicy);
+        test()->fail('Expected HttpPolicyViolationException for raw percent-encoded IPv6 zone host');
+    } catch (HttpPolicyViolationException $e) {
+        expect($e->getErrorCode())->toBe(HttpPolicyViolationException::CODE_DENIED_HOST);
+    }
+
+    // Valid public IPv6 literals and public hostnames remain allowed
+    expect($guard->assertTargetAllowed(new Uri('https://[2606:2800:220:1:248:1893:25c8:1946]/items'), $privateBlockedPolicy))->toBe([])
+        ->and($guard->assertTargetAllowed(new Uri('https://api.example.com/items'), $privateBlockedPolicy))->toBe(['93.184.216.34']);
+});
