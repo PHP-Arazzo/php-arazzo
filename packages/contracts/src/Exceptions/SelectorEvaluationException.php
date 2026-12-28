@@ -61,6 +61,24 @@ final class SelectorEvaluationException extends ArazzoException
         );
     }
 
+    public static function xpathBudgetExceeded(string $limitName, string $location = '/'): self
+    {
+        return new self(
+            "XPath evaluation exceeded budget '{$limitName}'. Evaluation stopped to prevent unbounded cost.",
+            $location,
+            'expression.xpath_budget',
+        );
+    }
+
+    public static function xpathDoctypeForbidden(string $location = '/'): self
+    {
+        return new self(
+            'XML payload contains forbidden DOCTYPE or ENTITY declaration.',
+            $location,
+            'selector.xpath_doctype_forbidden',
+        );
+    }
+
     public static function noPluginRegistered(string $type, string $location = ''): self
     {
         return new self(

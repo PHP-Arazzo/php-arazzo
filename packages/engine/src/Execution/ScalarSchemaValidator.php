@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Engine\Execution;
 
+use Alama\Arazzo\Contracts\Support\Regex\RegexBudgetGuard;
 use cebe\openapi\spec\Schema;
 use DateTime;
 use DateTimeInterface;
@@ -34,8 +35,12 @@ final class ScalarSchemaValidator
     /**
      * @return list<array{path: string, message: string}>
      */
-    public static function validateString(Schema $schema, string $value, string $path): array
-    {
+    public static function validateString(
+        Schema $schema,
+        string $value,
+        string $path,
+        ?RegexBudgetGuard $regexGuard = null,
+    ): array {
         $at = $path === '' ? '/' : $path;
         $violations = [];
 
@@ -45,7 +50,7 @@ final class ScalarSchemaValidator
         if (($schema->maxLength ?? null) !== null && mb_strlen($value) > $schema->maxLength) {
             $violations[] = ['path' => $at, 'message' => "expected at most {$schema->maxLength} characters, got ".mb_strlen($value)];
         }
-        if (($schema->pattern ?? null) !== null && @preg_match('/'.str_replace('/', '\/', $schema->pattern).'/u', $value) !== 1) {
+        if (($schema->pattern ?? null) !== null && !self::matchesPattern($schema->pattern, $value, $regexGuard)) {
             $violations[] = ['path' => $at, 'message' => "does not match pattern '{$schema->pattern}'"];
         }
         if (($schema->format ?? null) !== null && !self::matchesFormat($schema->format, $value)) {
@@ -127,6 +132,13 @@ final class ScalarSchemaValidator
         }
 
         return [];
+    }
+
+    private static function matchesPattern(string $pattern, string $value, ?RegexBudgetGuard $regexGuard): bool
+    {
+        $guard = $regexGuard ?? new RegexBudgetGuard();
+
+        return $guard->matchPattern($pattern, $value, 'u') === 1;
     }
 
     private static function matchesFormat(string $format, string $value): bool
