@@ -281,3 +281,67 @@ it('handles URI implementations that leave getScheme/getHost empty and fall back
     expect(fn () => $guard->assertTargetAllowed($rawUri, SoapPolicy::default()))
         ->toThrow(SoapPolicyViolationException::class);
 });
+
+test('it_blocks_non_canonical_ipv4_including_octal_on_all_platforms', function (): void {
+    $nonCanonical = [
+        '0177.0.0.1',
+        '010.0.0.1',
+        '0177.0.0.01',
+        '00.0.0.0',
+        '0177.0000.0000.0001',
+        '0251.0376.0251.0376',
+        '2852039166',
+        '2130706433',
+        '0',
+        '127.1',
+        '127.0.1',
+        '169.254.43518',
+        '0x7f000001',
+        '0X7F000001',
+        '0x7f.0.0.1',
+        '0x7f.1',
+        '0177.0x0.0.1',
+        '127.1.',
+        '127.0.0.256',
+    ];
+
+    $guard = new SoapOutboundSafetyGuard(fakeSoapHostResolver(false, false));
+    $defaultPolicy = SoapPolicy::default();
+    $permissivePolicy = SoapPolicy::default()
+        ->withBlockLinkLocal(false)
+        ->withBlockPrivateNetworks(false);
+
+    foreach ($nonCanonical as $host) {
+        expect(SoapNetworkMatcher::isNonCanonicalIpv4($host))
+            ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4")
+            ->and(SoapNetworkMatcher::isIpLiteral($host))
+            ->toBeFalse("Expected '{$host}' NOT to be treated as a canonical IP literal")
+            ->and($defaultPolicy->allowsIp($host))->toBeFalse();
+
+        expect(fn () => $guard->assertTargetAllowed(new Uri("http://{$host}/soap"), $defaultPolicy))
+            ->toThrow(SoapPolicyViolationException::class);
+        expect(fn () => $guard->assertTargetAllowed(new Uri("http://{$host}/soap"), $permissivePolicy))
+            ->toThrow(SoapPolicyViolationException::class);
+    }
+
+    $canonicalOrHostnames = [
+        '',
+        '0.0.0.0',
+        '127.0.0.1',
+        '169.254.169.254',
+        '93.184.216.34',
+        '::1',
+        '[::1]',
+        '[fe80::1%25eth0]',
+        'localhost',
+        'soap.example',
+        '123.example',
+        '0x123.example',
+        '1.2.3.4.5',
+    ];
+
+    foreach ($canonicalOrHostnames as $host) {
+        expect(SoapNetworkMatcher::isNonCanonicalIpv4($host))
+            ->toBeFalse("Expected '{$host}' NOT to be flagged as non-canonical IPv4");
+    }
+});

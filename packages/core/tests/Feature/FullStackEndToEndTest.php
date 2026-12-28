@@ -207,7 +207,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
         $restSource = new SourceDocument(
             name: 'rest',
             type: SourceType::Openapi,
-            canonicalUri: 'https://rest.test/openapi.json',
+            canonicalUri: 'https://rest.example/openapi.json',
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Rest API', 'version' => '1.0'],
@@ -257,9 +257,9 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
             arazzo: "1.2.0"
             info: { title: Cross-Protocol Sub-Workflow & Recovery, version: "1.0" }
             sourceDescriptions:
-              - { name: rest, url: https://rest.test/openapi.json, type: openapi }
+              - { name: rest, url: https://rest.example/openapi.json, type: openapi }
               - { name: soap, url: {$wsdl}, type: wsdl }
-              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
+              - { name: rpc, url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: parentSaga
                 steps:
@@ -349,7 +349,7 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
         $restSource = new SourceDocument(
             name: 'rest',
             type: SourceType::Openapi,
-            canonicalUri: 'https://rest.test/openapi.json',
+            canonicalUri: 'https://rest.example/openapi.json',
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Rest', 'version' => '1.0'],
@@ -398,7 +398,7 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
             arazzo: "1.2.0"
             info: { title: Full Pipeline, version: "1.0" }
             sourceDescriptions:
-              - { name: rest, url: https://rest.test/openapi.json, type: openapi }
+              - { name: rest, url: https://rest.example/openapi.json, type: openapi }
               - { name: soap, url: {$wsdl}, type: wsdl }
             workflows:
               - workflowId: pipeline
@@ -459,7 +459,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
             info: { title: Cross-Instance Disk Async, version: "1.0" }
             sourceDescriptions:
               - { name: soap, url: {$wsdl}, type: wsdl }
-              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
+              - { name: rpc, url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: restartable
                 steps:
@@ -476,7 +476,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                   - stepId: waitWebhook
                     timeout: 5000
                     action: receive
-                    channelPath: https://broker.test/resume
+                    channelPath: https://broker.example/resume
                     correlationId: "\$inputs.corr"
                     dependsOn: [soapInit]
                     successCriteria: [{ condition: "\$statusCode == 200" }]

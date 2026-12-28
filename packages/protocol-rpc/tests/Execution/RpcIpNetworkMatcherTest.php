@@ -67,6 +67,9 @@ it('identifies non-canonical IPv4 literals without false positives on canonical 
         '127.0.1',
         '169.254.43518',
         '0177.0.0.1',
+        '010.0.0.1',
+        '0177.0.0.01',
+        '00.0.0.0',
         '0177.0000.0000.0001',
         '0251.0376.0251.0376',
         '0x7f000001',
@@ -80,7 +83,9 @@ it('identifies non-canonical IPv4 literals without false positives on canonical 
 
     foreach ($nonCanonical as $host) {
         expect(RpcIpNetworkMatcher::isNonCanonicalIpv4($host))
-            ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4");
+            ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4")
+            ->and(RpcIpNetworkMatcher::isIpLiteral($host))
+            ->toBeFalse("Expected '{$host}' NOT to be treated as a canonical IP literal");
     }
 
     $validOrNonIpv4 = [

@@ -77,7 +77,7 @@ function cliE2eCreateFixtures(): string
     file_put_contents($dir.'/rest.openapi.yaml', <<<'YAML'
         openapi: "3.0.3"
         info: { title: Seed API, version: "1.0" }
-        servers: [{ url: https://seed.test }]
+        servers: [{ url: https://seed.example }]
         paths:
           /seed:
             get:
@@ -90,7 +90,7 @@ function cliE2eCreateFixtures(): string
         asyncapi: "3.0.0"
         info: { title: Audit Broker, version: "1.0" }
         servers:
-          prod: { host: broker.test, protocol: https }
+          prod: { host: broker.example, protocol: https }
         channels:
           audit: { address: audit/events }
         operations:
@@ -258,9 +258,9 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             arazzo: "1.2.0"
             info: { title: CLI 4-Protocol Run, version: "1.0" }
             sourceDescriptions:
-              - { name: rest, url: https://seed.test/openapi.json, type: openapi }
+              - { name: rest, url: https://seed.example/openapi.json, type: openapi }
               - { name: soap, url: {$dir}/calculator.wsdl, type: wsdl }
-              - { name: rpc, url: https://rpc.test/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
+              - { name: rpc, url: https://rpc.example/twirp/demo.calculator.CalculatorService/Add, type: protobuf }
             workflows:
               - workflowId: fullRun
                 steps:
@@ -294,7 +294,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
                   - stepId: asyncNotify
                     timeout: 5000
                     action: send
-                    channelPath: https://broker.test/done
+                    channelPath: https://broker.example/done
                     dependsOn: [rpcFinal]
                     successCriteria: [{ condition: "\$statusCode == 202" }]
                 outputs:
@@ -307,7 +307,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
         $openApiSeed = new SourceDocument(
             name: 'rest',
             type: SourceType::Openapi,
-            canonicalUri: 'https://seed.test/openapi.json',
+            canonicalUri: 'https://seed.example/openapi.json',
             content: [
                 'openapi' => '3.0.3',
                 'info' => ['title' => 'Seed', 'version' => '1.0'],
@@ -400,7 +400,7 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
         file_put_contents($root.'/workflows/openapi.yaml', <<<'YAML'
             openapi: "3.0.3"
             info: { title: Nested API, version: "1.0" }
-            servers: [{ url: https://nested.test }]
+            servers: [{ url: https://nested.example }]
             paths:
               /greet:
                 get:
@@ -498,7 +498,7 @@ it('handles nested relative workflows, @input files, --working-dir, and --resolv
             ->and($display)->toContain('checkout: succeeded')
             ->and($display)->toContain('✔ greet')
             ->and($client->requests)->toHaveCount(1)
-            ->and((string) $client->requests[0]->getUri())->toBe('https://nested.test/greet?username=alice')
+            ->and((string) $client->requests[0]->getUri())->toBe('https://nested.example/greet?username=alice')
             ->and(realpath(getcwd()) ?: getcwd())->toBe(realpath($root));
     } finally {
         chdir($previousCwd);

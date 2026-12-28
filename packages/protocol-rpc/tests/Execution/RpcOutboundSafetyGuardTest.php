@@ -88,10 +88,20 @@ it('rejects non-canonical IPv4 literals even when private networks and link-loca
         ->withBlockPrivateNetworks(false);
     $guard = new RpcOutboundSafetyGuard($permissive);
 
-    foreach (['http://2852039166/rpc', 'http://127.1/rpc', 'http://0177.0.0.1/rpc', 'http://0x7f000001/rpc'] as $url) {
+    foreach ([
+        'http://2852039166/rpc',
+        'http://127.1/rpc',
+        'http://0177.0.0.1/rpc',
+        'http://010.0.0.1/rpc',
+        'http://0177.0.0.01/rpc',
+        'http://0x7f000001/rpc',
+    ] as $url) {
         expect(fn () => $guard->assertTargetAllowed(new Uri($url)))
             ->toThrow(RpcPolicyViolationException::class);
     }
+
+    expect($permissive->allowsIp('0177.0.0.1'))->toBeFalse()
+        ->and($permissive->allowsIp('010.0.0.1'))->toBeFalse();
 });
 
 it('rejects disallowed schemes, empty host, and relative paths', function (): void {
