@@ -8,19 +8,30 @@ use Alama\Arazzo\Contracts\Data\CriterionOutcome;
 use Alama\Arazzo\Contracts\Data\CriterionReason;
 use Alama\Arazzo\Contracts\Data\CriterionResultCollection;
 use Alama\Arazzo\Contracts\Interfaces\CriterionEvaluatorPluginInterface;
+use Alama\Arazzo\Contracts\Interfaces\SelectorPluginInterface;
+use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
+use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\Interfaces\WorkflowContextInterface;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepFactory;
 use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
+use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
+use Alama\Arazzo\Contracts\Validation\ErrorCollector;
+use Alama\Arazzo\Contracts\Validation\SymbolTable;
 use Alama\Arazzo\Expression\Criteria\CriteriaEvaluator;
 use Alama\Arazzo\Expression\Criteria\Events\CriterionEvaluatedEvent;
 use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Expression\Plugins\ValidationRule\SuccessCriteriaVersionSupportedRule;
+use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -402,4 +413,87 @@ it('exposes the detailed API through the evaluation engine', function (): void {
         ->and($results->count())->toBe(1)
         ->and($results->results[0]->outcome)->toBe(CriterionOutcome::Passed)
         ->and($engine->evaluateSuccessCriteria($step, $context))->toBeTrue();
+});
+
+it('keeps jsonpath version validation and evaluation consistent for draft-goessner-dispatch-jsonpath-00 and rfc9535', function (): void {
+    $goessner = new SuccessCriterion('$response.body', '$.ok', CriterionType::JsonPath, 'draft-goessner-dispatch-jsonpath-00');
+    $rfc9535 = new SuccessCriterion('$response.body', '$.ok', CriterionType::JsonPath, 'rfc9535');
+    $context = detailedContext();
+
+    $makeDoc = static function (SuccessCriterion $criterion, SpecVersion $specVersion): array {
+        $step = detailedStep([$criterion]);
+        $workflow = new Workflow('w', null, null, null, [], [$step], [], [], [], []);
+        $doc = new ArazzoDocument(
+            arazzo: $specVersion->value,
+            info: new Info('T', null, null, '1'),
+            sourceDescriptions: [],
+            workflows: [$workflow],
+            components: new Components(),
+            specificationExtensions: [],
+            specVersion: $specVersion,
+        );
+
+        return [$doc, $step];
+    };
+
+    // Default SelectorPluginRegistry (Rfc9535Engine supports only rfc9535):
+    // 1. draft-goessner-dispatch-jsonpath-00 is refused up front by validation and errors at runtime.
+    [$goessnerDoc, $goessnerStep] = $makeDoc($goessner, SpecVersion::V1_0);
+    $defaultErrors = new ErrorCollector();
+    (new SuccessCriteriaVersionSupportedRule())->check($goessnerDoc, SymbolTable::build($goessnerDoc), $defaultErrors);
+    $defaultEval = Expression::make()->evaluateCriteria([$goessner], $goessnerStep, $context)->results[0];
+
+    expect($defaultErrors->errors())->toHaveCount(1)
+        ->and($defaultErrors->errors()[0]->code)->toBe('step.success_criteria_version_supported')
+        ->and($defaultErrors->errors()[0]->path)->toBe('/workflows/0/steps/0/successCriteria/0/type/version')
+        ->and($defaultEval->outcome)->toBe(CriterionOutcome::Error)
+        ->and($defaultEval->reason)->toBe(CriterionReason::SelectorError)
+        ->and($defaultEval->message)->toContain('draft-goessner-dispatch-jsonpath-00');
+
+    // 2. rfc9535 on 1.1 is accepted by validation and passes at runtime.
+    [$rfcDoc, $rfcStep] = $makeDoc($rfc9535, SpecVersion::V1_1);
+    $rfcErrors = new ErrorCollector();
+    (new SuccessCriteriaVersionSupportedRule())->check($rfcDoc, SymbolTable::build($rfcDoc), $rfcErrors);
+    $rfcEval = Expression::make()->evaluateCriteria([$rfc9535], $rfcStep, $context)->results[0];
+
+    expect($rfcErrors->errors())->toHaveCount(0)
+        ->and($rfcEval->outcome)->toBe(CriterionOutcome::Passed)
+        ->and($rfcEval->reason)->toBe(CriterionReason::Evaluated);
+
+    // 3. Custom JSONPath selector plugin declaring draft-goessner-dispatch-jsonpath-00:
+    //    both validation and runtime evaluation accept it.
+    $goessnerPlugin = new class() implements SelectorPluginInterface
+    {
+        public function supports(ExpressionType $type): bool
+        {
+            return $type === ExpressionType::JsonPath;
+        }
+
+        public function evaluate(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): mixed
+        {
+            return is_array($rootValue) ? ($rootValue['ok'] ?? null) : null;
+        }
+
+        public function matches(mixed $rootValue, string $expression, ?string $version, ?array $namespaces = null): bool
+        {
+            return is_array($rootValue) && array_key_exists('ok', $rootValue);
+        }
+
+        public function supportedVersions(): array
+        {
+            return ['rfc9535', 'draft-goessner-dispatch-jsonpath-00'];
+        }
+    };
+
+    $customRegistry = SelectorPluginRegistry::make()->withPlugin(ExpressionType::JsonPath, $goessnerPlugin);
+    $customErrors = new ErrorCollector();
+    (new SuccessCriteriaVersionSupportedRule(selectorRegistry: $customRegistry))
+        ->check($goessnerDoc, SymbolTable::build($goessnerDoc), $customErrors);
+
+    $customEngine = Expression::make()->withSelectorPlugin($goessnerPlugin, ExpressionType::JsonPath);
+    $customEval = $customEngine->evaluateCriteria([$goessner], $goessnerStep, $context)->results[0];
+
+    expect($customErrors->errors())->toHaveCount(0)
+        ->and($customEval->outcome)->toBe(CriterionOutcome::Passed)
+        ->and($customEval->reason)->toBe(CriterionReason::Evaluated);
 });
