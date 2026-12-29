@@ -7,11 +7,15 @@ namespace Alama\Arazzo\Runner\Async;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\StepStatus;
 use Alama\Arazzo\Contracts\Spec\Workflow;
+use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Contracts\Validation\ValidationResult;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
+use Alama\Arazzo\Runner\Events\RunCompletedEvent;
+use Alama\Arazzo\Runner\Events\RunStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
 use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
@@ -19,6 +23,7 @@ use Alama\Arazzo\Runner\Execution\Data\AsyncConfig;
 use Alama\Arazzo\Runner\Execution\Data\RunControlFlow;
 use Alama\Arazzo\Runner\Execution\SourcePolicyResolver;
 use Alama\Arazzo\Runner\Execution\SubWorkflowStepExecutor;
+use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runner\Preflight\Preflight;
 use Alama\Arazzo\Runner\Registries\OperationExecutorRegistry;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
@@ -54,25 +59,48 @@ final class AsyncExecutionGraphAssembler
         $inputs = $this->runStartPreflight($document, $workflow, $inputs);
 
         $executionId ??= bin2hex(random_bytes(8));
-        $resolvedDefinitionId = $this->resolveDefinitionId($document, $definitionId);
+        $resolvedDefId = $this->resolveDefinitionId($document, $definitionId);
+        $store = $this->store();
+        $deadline = $this->deadline($store);
+        $startedAt = $deadline->nowTimestamp();
 
-        $this->config->ports->store->markStarted($executionId, $resolvedDefinitionId, $workflowId);
+        $store->markStarted($executionId, $resolvedDefId, $workflowId);
 
-        $context = (new WorkflowContext($resolvedDefinitionId, $inputs))
-            ->withExecutionId($executionId)
-            ->withWorkflowId($workflowId);
+        $context = (new WorkflowContext(
+            definitionId: $resolvedDefId,
+            inputs: $inputs,
+            workflowId: $workflowId,
+            executionId: $executionId,
+            workflowCallStack: [$workflowId],
+        ))->withWorkflowData($workflowId, ['inputs' => $inputs]);
+
+        $this->persistWithStart($store, $executionId, $context, $startedAt);
+
+        $depRunner = new AsyncDependencyRunner($this, $this->config, $deadline);
+        $context = $depRunner->runPrerequisites($document, $workflow, $context, $startedAt);
+        if ($context === null) {
+            return $executionId;
+        }
+
+        $this->persistWithStart($store, $executionId, $context, $startedAt);
+        $this->emitRunStarted($executionId, $workflowId, $resolvedDefId, $inputs);
 
         $firstStep = $workflow->firstStep();
-        if ($firstStep !== null) {
-            $this->config->ports->queueDriver->dispatch(new ExecuteStepJob($firstStep, $context));
+        if ($firstStep === null) {
+            $this->completeEmptyWorkflow($store, $workflow, $context, $executionId, $startedAt);
+
+            return $executionId;
         }
+
+        $this->config->ports->queueDriver->dispatch(new ExecuteStepJob($firstStep, $context));
 
         return $executionId;
     }
 
     public function resume(ArazzoDocument $document, string $executionId): void
     {
-        $persisted = $this->config->ports->store->loadState($executionId);
+        $store = $this->store();
+        $persisted = $store->loadState($executionId);
         if ($persisted === null) {
             throw ExecutionError::stateMissing($executionId);
         }
@@ -80,8 +108,14 @@ final class AsyncExecutionGraphAssembler
         $workflowId = is_string($persisted['workflowId'] ?? null) ? $persisted['workflowId'] : '';
         $workflow = $document->findWorkflow($workflowId) ?? throw UnknownWorkflowException::forId($workflowId);
 
+        $this->deadline($store)->failIfExceeded(
+            $executionId,
+            $workflowId,
+            $this->config->options->policy->executionTimeout(),
+        );
+
         $definitionId = is_string($persisted['definitionId'] ?? null) ? $persisted['definitionId'] : $workflowId;
-        $this->config->ports->store->markStarted($executionId, $definitionId, $workflowId);
+        $store->markStarted($executionId, $definitionId, $workflowId);
 
         $context = WorkflowContext::fromPersisted($persisted, $executionId);
 
@@ -92,6 +126,18 @@ final class AsyncExecutionGraphAssembler
                 return;
             }
         }
+    }
+
+    public function handleStep(ExecuteStepJob $job): void
+    {
+        $store = $this->store();
+        $this->deadline($store)->failIfExceeded(
+            $job->executionId(),
+            (string) $job->context->getWorkflowId(),
+            $this->config->options->policy->executionTimeout(),
+        );
+
+        $this->buildWorker()->handle($job);
     }
 
     public function buildWorker(): StepExecutionWorker
@@ -109,7 +155,7 @@ final class AsyncExecutionGraphAssembler
         );
 
         return new StepExecutionWorker(
-            $this->config->ports,
+            $this->config->ports->withStore($this->store()),
             $this->expression,
             $registry,
             $controlFlow,
@@ -121,6 +167,7 @@ final class AsyncExecutionGraphAssembler
         $workflowEngine = $this->workflowEngine();
         $preflight = $this->preflight();
         $workflowExecutor = $this->workflowExecutor($workflowEngine, $preflight);
+        $store = $this->store();
 
         $controlFlow = new RunControlFlow(
             workflowEngine: $workflowEngine,
@@ -137,18 +184,31 @@ final class AsyncExecutionGraphAssembler
         );
 
         $outcomeHandler = new StepOutcomeHandler(
-            $this->config->ports->store,
+            $store,
             $controlFlow,
             $invoker,
             $this->expression,
         );
 
         return new CorrelationResumer(
-            $this->config->ports,
+            $this->config->ports->withStore($store),
             $this->expression,
             $outcomeHandler,
             $this->config->options->observability,
         );
+    }
+
+    public function buildDependencyExecutor(ExecutionPolicy $policy): WorkflowExecutor
+    {
+        $workflowEngine = new WorkflowEngine(
+            $this->expression,
+            maxRetryAttempts: $policy->retryPolicy,
+        );
+        $graphRegistry = OperationExecutorRegistry::make()->snapshot($this->config->options->executors);
+        $workflowExecutor = $this->buildWorkflowExecutor($graphRegistry, $workflowEngine, null, $policy);
+        $graphRegistry->setSubWorkflow(new SubWorkflowStepExecutor($workflowExecutor, $this->expression));
+
+        return $workflowExecutor;
     }
 
     /**
@@ -238,12 +298,14 @@ final class AsyncExecutionGraphAssembler
         OperationExecutorRegistry $graphRegistry,
         WorkflowEngine $workflowEngine,
         ?Preflight $preflight,
+        ?ExecutionPolicy $policy = null,
     ): WorkflowExecutor {
+        $resolvedPolicy = $policy ?? $this->config->options->policy;
         $stepExecutor = new StepExecutor(
             expression: $this->expression,
             executors: $graphRegistry,
             outputExtractor: $this->config->ports->outputExtractor,
-            policy: $this->config->options->policy,
+            policy: $resolvedPolicy,
         );
 
         return new WorkflowExecutor(
@@ -251,7 +313,77 @@ final class AsyncExecutionGraphAssembler
             workflowEngine: $workflowEngine,
             events: $this->config->options->observability,
             preflight: $preflight,
-            document: $this->config->options->policy->preflight ? $this->document : null,
+            document: $resolvedPolicy->preflight ? $this->document : null,
         );
+    }
+
+    private function store(): AsyncRunStore
+    {
+        $store = $this->config->ports->store;
+
+        return $store instanceof AsyncRunStore
+            ? $store
+            : new AsyncRunStore($store, $this->config->options->observability->clock);
+    }
+
+    private function deadline(AsyncRunStore $store): AsyncExecutionDeadline
+    {
+        $obs = $this->config->options->observability;
+
+        return new AsyncExecutionDeadline($store, $obs->clock, $obs->events, $obs->logger);
+    }
+
+    private function persistWithStart(
+        AsyncRunStore $store,
+        string $executionId,
+        WorkflowContext $context,
+        float $startedAt,
+    ): void {
+        $payload = [...$context->toArray(), AsyncExecutionDeadline::STARTED_AT_KEY => $startedAt];
+        $store->saveState($executionId, $payload, $this->config->options->policy->stateTtlSeconds);
+    }
+
+    /**
+     * @param  array<string, mixed>  $inputs
+     */
+    private function emitRunStarted(
+        string $executionId,
+        string $workflowId,
+        string $definitionId,
+        array $inputs,
+    ): void {
+        $obs = $this->config->options->observability;
+        $obs->logger->info('Workflow execution started.', [
+            'executionId' => $executionId,
+            'workflowId' => $workflowId,
+        ]);
+        $obs->events->dispatch(new RunStartedEvent(
+            $executionId,
+            $workflowId,
+            $definitionId,
+            $inputs,
+            $obs->clock->now(),
+        ));
+    }
+
+    private function completeEmptyWorkflow(
+        AsyncRunStore $store,
+        Workflow $workflow,
+        WorkflowContext $context,
+        string $executionId,
+        float $startedAt,
+    ): void {
+        $outputs = $this->workflowEngine()->evaluateWorkflowOutputs($workflow, ExecutionState::fromContext($context));
+        $finalContext = $context->withWorkflowData($workflow->workflowId, ['outputs' => $outputs]);
+        $this->persistWithStart($store, $executionId, $finalContext, $startedAt);
+        $store->markCompleted($executionId, ExecutionStatus::Succeeded);
+
+        $obs = $this->config->options->observability;
+        $obs->events->dispatch(new RunCompletedEvent(
+            $executionId,
+            $workflow->workflowId,
+            $outputs,
+            $obs->clock->now(),
+        ));
     }
 }

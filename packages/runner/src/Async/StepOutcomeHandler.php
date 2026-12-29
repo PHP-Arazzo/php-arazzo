@@ -84,6 +84,8 @@ class StepOutcomeHandler
         bool $criteriaMet,
         bool $suspended = false,
     ): void {
+        $this->deadline()->failIfExceeded($executionId, $workflow->workflowId, $this->policy->executionTimeout());
+
         $evaluationContext = new EvaluationContext($context, $step, $document);
 
         foreach ($step->io->outputs as $name => $value) {
@@ -95,11 +97,7 @@ class StepOutcomeHandler
             $context = $context->withStepOutput($step->stepId, $name, $resolved);
         }
 
-        $state = ExecutionState::fromContext(
-            $context,
-            maxSteps: $this->policy->maxSteps(),
-            maxWorkflowDepth: $this->policy->maxWorkflowDepth(),
-        );
+        $state = $this->stateForTransition($context, $step);
         $transition = $this->workflowEngine->transition($document, $workflow, $step, $state, $criteriaMet, $suspended);
 
         /** @var array<string, mixed> $error */
@@ -117,7 +115,7 @@ class StepOutcomeHandler
 
         match ($transition->type) {
             TransitionType::Next => $this->applyNext($transition, $workflow, $step, $context, $executionId),
-            TransitionType::Retry => $this->applyRetry($transition, $document, $workflow, $step, $context, $executionId),
+            TransitionType::Retry => $this->applyRetry($transition, $document, $workflow, $step, $executionId),
             TransitionType::Goto => $this->applyGoto($transition, $document, $step, $context, $executionId, $criteriaMet),
             TransitionType::Invoke => $this->applyInvoke($document, $workflow, $step, $context, $executionId),
             TransitionType::End => $this->applyEnd($transition, $workflow, $step, $context, $executionId),
@@ -174,7 +172,7 @@ class StepOutcomeHandler
         string $executionId,
     ): void {
         $newContext = $context->withStepStatus($step->stepId, StepStatus::Succeeded);
-        $this->store->saveState($executionId, $newContext->toArray(), $this->policy->stateTtlSeconds);
+        $this->persistContext($executionId, $newContext);
 
         assert($transition->stepId !== null);
         $targetStep = $workflow->findStep($transition->stepId);
@@ -188,23 +186,27 @@ class StepOutcomeHandler
         ArazzoDocument $document,
         Workflow $workflow,
         Step $step,
-        WorkflowContext $context,
         string $executionId,
     ): void {
-        $newContext = $context
-            ->withStepAttemptIncremented($step->stepId)
+        $this->deadline()->failIfExceeded(
+            $executionId,
+            $workflow->workflowId,
+            $this->policy->executionTimeout(),
+            (float) $transition->delaySeconds,
+        );
+
+        $nextState = $transition->state;
+        assert($nextState instanceof ExecutionState);
+        $newContext = $nextState->toContext()
             ->withStepStatus($step->stepId, StepStatus::Retrying);
 
-        if ($transition->workflowId !== null && $transition->workflowId !== $context->getWorkflowId()) {
-            $newContext = $newContext->withWorkflowId($transition->workflowId);
-        }
         if ($transition->stepId !== null && $transition->stepId !== $step->stepId) {
             $newContext = $newContext->withStepStatus($transition->stepId, StepStatus::Pending);
         }
 
-        $this->store->saveState($executionId, $newContext->toArray(), $this->policy->stateTtlSeconds);
+        $this->persistContext($executionId, $newContext);
 
-        $attempt = $context->getStepAttempts($step->stepId);
+        $attempt = $nextState->attemptFor($step->stepId);
         $this->events->dispatch(new StepRetriedEvent(
             $executionId,
             $workflow->workflowId,
@@ -246,7 +248,7 @@ class StepOutcomeHandler
             $analyzer = new DependencyAnalyzer(new DependencyGraph($targetWorkflow->steps->all()));
             $runnable = $analyzer->getRunnableSteps($newContext);
 
-            $this->store->saveState($executionId, $newContext->toArray(), $this->policy->stateTtlSeconds);
+            $this->persistContext($executionId, $newContext);
             foreach ($runnable as $runnableStep) {
                 $this->queueDriver->dispatch(new ExecuteStepJob($runnableStep, $newContext));
             }
@@ -258,7 +260,7 @@ class StepOutcomeHandler
         assert($targetStep instanceof Step);
 
         $newContext = $newContext->withStepStatus($targetStep->stepId, StepStatus::Pending);
-        $this->store->saveState($executionId, $newContext->toArray(), $this->policy->stateTtlSeconds);
+        $this->persistContext($executionId, $newContext);
         $this->queueDriver->dispatch(new ExecuteStepJob($targetStep, $newContext));
     }
 
@@ -293,7 +295,7 @@ class StepOutcomeHandler
         $succeeded = $transition->isSucceeded();
 
         if ($succeeded && $this->store->hasPendingCorrelations($executionId)) {
-            $this->store->saveState($executionId, $context->toArray(), $this->policy->stateTtlSeconds);
+            $this->persistContext($executionId, $context);
 
             return;
         }
@@ -302,10 +304,11 @@ class StepOutcomeHandler
         $this->terminate($context, $executionId, $status);
 
         if ($succeeded) {
+            $outputs = $this->workflowEngine->evaluateWorkflowOutputs($workflow, $transition->state);
             $this->events->dispatch(new RunCompletedEvent(
                 $executionId,
                 $workflow->workflowId,
-                $context->getStepOutputs($step->stepId),
+                $outputs,
                 $this->clock->now(),
             ));
         } else {
@@ -337,7 +340,7 @@ class StepOutcomeHandler
 
     private function continueFrom(Workflow $workflow, WorkflowContext $context, string $executionId): void
     {
-        $this->store->saveState($executionId, $context->toArray(), $this->policy->stateTtlSeconds);
+        $this->persistContext($executionId, $context);
 
         $graph = new DependencyGraph($workflow->steps->all());
         $runnable = (new DependencyAnalyzer($graph))->getRunnableSteps($context);
@@ -352,17 +355,55 @@ class StepOutcomeHandler
 
         if (!$this->store->hasPendingCorrelations($executionId)) {
             $this->terminate($context, $executionId, ExecutionStatus::Succeeded);
+            $outputs = $this->workflowEngine->evaluateWorkflowOutputs($workflow, ExecutionState::fromContext($context));
+            $this->events->dispatch(new RunCompletedEvent(
+                $executionId,
+                $workflow->workflowId,
+                $outputs,
+                $this->clock->now(),
+            ));
         }
     }
 
     private function terminate(WorkflowContext $context, string $executionId, ExecutionStatus $status): void
     {
-        $this->store->saveState($executionId, $context->toArray(), $this->policy->stateTtlSeconds);
+        $this->persistContext($executionId, $context);
         $this->store->markCompleted($executionId, $status);
         $this->logger->info('Workflow execution terminated.', [
             'executionId' => $executionId,
             'workflowId' => $context->getWorkflowId(),
             'status' => $status->value,
         ]);
+    }
+
+    private function stateForTransition(WorkflowContext $context, Step $step): ExecutionState
+    {
+        $adjusted = $context;
+        if ($context->getStepStatus($step->stepId) === StepStatus::Suspended) {
+            $attempts = $context->getStepAttempts($step->stepId);
+            if ($attempts > 0) {
+                $record = $context->getStepRecord($step->stepId) ?? [];
+                $record['attempts'] = $attempts - 1;
+                /** @var array<string, mixed> $record */
+                $adjusted = $context->withStepResult($step->stepId, $record);
+            }
+        }
+
+        return ExecutionState::fromContext(
+            $adjusted,
+            maxSteps: $this->policy->maxSteps(),
+            maxWorkflowDepth: $this->policy->maxWorkflowDepth(),
+        );
+    }
+
+    private function deadline(): AsyncExecutionDeadline
+    {
+        return new AsyncExecutionDeadline($this->store, $this->clock, $this->events, $this->logger);
+    }
+
+    private function persistContext(string $executionId, WorkflowContext $context): void
+    {
+        $payload = $this->deadline()->withPreservedStart($executionId, $context->toArray());
+        $this->store->saveState($executionId, $payload, $this->policy->stateTtlSeconds);
     }
 }
