@@ -655,3 +655,171 @@ it('it_keeps_root_and_core_readme_snippets_valid', function () {
         @rmdir($tmpDir);
     }
 });
+
+/**
+ * Verify every relative Markdown link `[text](target)` in `$markdown` resolves to an existing path.
+ */
+function assertRelativeMarkdownLinksResolve(string $markdown, string $baseDir, string $label): void
+{
+    $withoutFences = (string) preg_replace('/```.*?```/s', '', $markdown);
+    if (preg_match_all('/(?<!!)\[[^\]]+\]\(([^)]+)\)/', $withoutFences, $matches) === 0) {
+        return;
+    }
+
+    foreach ($matches[1] as $rawTarget) {
+        $target = trim($rawTarget);
+        if (
+            $target === ''
+            || str_starts_with($target, '#')
+            || preg_match('/^[a-z][a-z0-9+.-]*:/i', $target) === 1
+        ) {
+            continue;
+        }
+
+        $pathOnly = explode('#', $target, 2)[0];
+        $pathOnly = explode('?', $pathOnly, 2)[0];
+        if ($pathOnly === '') {
+            continue;
+        }
+
+        $resolved = $baseDir.DIRECTORY_SEPARATOR.$pathOnly;
+        expect(file_exists($resolved))->toBeTrue(
+            "Broken relative link '{$target}' in {$label} (expected {$resolved})",
+        );
+    }
+}
+
+/**
+ * Verify each `## ` release block in CHANGELOG.md has no duplicate `### ` subsection headings.
+ */
+function assertNoDuplicateReleaseSectionHeadings(string $changelog): void
+{
+    $lines = preg_split('/\R/', $changelog) ?: [];
+    $inFence = false;
+    $currentRelease = null;
+    $seenHeadings = [];
+
+    foreach ($lines as $line) {
+        if (preg_match('/^\s*```/', $line) === 1) {
+            $inFence = !$inFence;
+
+            continue;
+        }
+
+        if ($inFence) {
+            continue;
+        }
+
+        if (preg_match('/^##\s+(.+)$/', $line, $releaseMatch) === 1) {
+            $currentRelease = trim($releaseMatch[1]);
+            $seenHeadings = [];
+
+            continue;
+        }
+
+        if ($currentRelease !== null && preg_match('/^###\s+(.+)$/', $line, $sectionMatch) === 1) {
+            $heading = strtolower(trim($sectionMatch[1]));
+            expect(in_array($heading, $seenHeadings, true))->toBeFalse(
+                "Duplicate '### ".trim($sectionMatch[1])."' heading under release '{$currentRelease}' in CHANGELOG.md",
+            );
+            $seenHeadings[] = $heading;
+        }
+    }
+}
+
+it('it_ships_security_contributing_and_code_of_conduct_files', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $requiredFiles = ['SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md'];
+    $contents = [];
+
+    foreach ($requiredFiles as $file) {
+        $path = $repo.'/'.$file;
+        expect(is_file($path))->toBeTrue("{$file} must exist at repository root");
+
+        $body = (string) file_get_contents($path);
+        expect(trim($body))->not->toBe('', "{$file} must not be empty");
+        assertRelativeMarkdownLinksResolve($body, $repo, $file);
+
+        $contents[$file] = $body;
+    }
+
+    expect($contents['SECURITY.md'])
+        ->toContain('1.0.x')
+        ->toContain('https://github.com/PHP-Arazzo/php-arazzo/security/advisories/new')
+        ->toContain('mohammedalsayed9688@gmail.com')
+        ->toContain('YAML')
+        ->toContain('SSRF')
+        ->toContain('XML')
+        ->toContain('ReDoS');
+
+    expect($contents['CONTRIBUTING.md'])
+        ->toContain('8.4')
+        ->toContain('composer install')
+        ->toContain('composer run test-e2e')
+        ->toContain('composer run test-fast')
+        ->toContain('composer run analyse')
+        ->toContain('composer run phpmd')
+        ->toContain('vendor/bin/pint')
+        ->toContain('composer run check-baselines')
+        ->toContain('docs/CODING-STANDARDS.md')
+        ->toContain('CODE_OF_CONDUCT.md');
+
+    expect($contents['CODE_OF_CONDUCT.md'])
+        ->toContain('Contributor Covenant')
+        ->toContain('2.1')
+        ->toContain('mohammedalsayed9688@gmail.com');
+});
+
+it('it_keeps_changelog_and_upgrading_aligned_with_php_arazzo', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $changelogPath = $repo.'/CHANGELOG.md';
+    $upgradingPath = $repo.'/packages/core/UPGRADING.md';
+
+    expect(is_file($changelogPath))->toBeTrue('CHANGELOG.md must exist at repository root')
+        ->and(is_file($upgradingPath))->toBeTrue('packages/core/UPGRADING.md must exist');
+
+    $changelog = (string) file_get_contents($changelogPath);
+    $upgrading = (string) file_get_contents($upgradingPath);
+
+    expect(trim($changelog))->not->toBe('')
+        ->and(trim($upgrading))->not->toBe('');
+
+    foreach (['CHANGELOG.md' => $changelog, 'packages/core/UPGRADING.md' => $upgrading] as $label => $markdown) {
+        expect($markdown)
+            ->not->toContain('alama/laravel-arazzo')
+            ->not->toContain('alama/arazzo-core')
+            ->not->toContain('Alama\\LaravelArazzo')
+            ->not->toContain('packages/laravel')
+            ->not->toContain('php-arazzo/arazzo-evaluation');
+    }
+
+    assertRelativeMarkdownLinksResolve($changelog, $repo, 'CHANGELOG.md');
+    assertRelativeMarkdownLinksResolve($upgrading, $repo.'/packages/core', 'packages/core/UPGRADING.md');
+    assertNoDuplicateReleaseSectionHeadings($changelog);
+
+    // CHANGELOG.md must cover every live package under packages/* (11 packages).
+    $packageDirs = glob($repo.'/packages/*', GLOB_ONLYDIR) ?: [];
+    expect(count($packageDirs))->toBe(11, 'Expected 11 live packages under packages/*');
+
+    foreach ($packageDirs as $dir) {
+        $composerJson = json_decode((string) file_get_contents($dir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+        $packageName = (string) ($composerJson['name'] ?? '');
+        expect($packageName)->toStartWith('php-arazzo/')
+            ->and(str_contains($changelog, $packageName))->toBeTrue(
+                "CHANGELOG.md must reference live package {$packageName}",
+            );
+    }
+
+    // [Unreleased] section must be populated with milestone entries.
+    expect(preg_match('/^## \[Unreleased\]\R+(.*?)(?=^## \[|\z)/ms', $changelog, $unreleasedMatch) === 1)
+        ->toBeTrue('CHANGELOG.md must contain a ## [Unreleased] section');
+    $unreleasedBody = trim($unreleasedMatch[1] ?? '');
+    expect(preg_match('/^- /m', $unreleasedBody) === 1)
+        ->toBeTrue('CHANGELOG.md [Unreleased] section must list bullet items');
+
+    expect($upgrading)
+        ->toContain('php-arazzo/arazzo-core')
+        ->toContain('^8.4');
+});
