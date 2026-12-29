@@ -608,7 +608,7 @@ it('honors fetch policy and runtime config in constructor', function (): void {
         ),
     );
 
-    $doc = $sources->resolve(new SourceDescription('large-api', 'https://api.example.test/large.json', SourceType::Openapi));
+    $doc = $sources->resolve(new SourceDescription('large-api', 'https://api.example.com/large.json', SourceType::Openapi));
 
     expect($doc->name)->toBe('large-api')
         ->and($doc->content['info']['title'])->toBe('Large')
@@ -654,17 +654,17 @@ it('honors fetch policy and runtime config in constructor', function (): void {
         ),
     );
 
-    expect(fn () => $strictTiny->resolve(new SourceDescription('too-big', 'https://api.example.test/big.json', SourceType::Openapi)))
+    expect(fn () => $strictTiny->resolve(new SourceDescription('too-big', 'https://api.example.com/big.json', SourceType::Openapi)))
         ->toThrow(SourceFetchException::class, 'exceeded maximum size of 128 bytes')
         ->and($smallLogs)->toContain('HTTP source response exceeded FetchPolicy::maxBytes.');
 
-    expect(fn () => $strictTiny->resolve(new SourceDescription('insecure', 'http://api.example.test/spec.json', SourceType::Openapi)))
+    expect(fn () => $strictTiny->resolve(new SourceDescription('insecure', 'http://api.example.com/spec.json', SourceType::Openapi)))
         ->toThrow(SourceFetchException::class, "Scheme 'http' is disallowed by FetchPolicy");
 
     $strictDoc = new ArazzoDocument(
         arazzo: '1.1.0',
         info: new Info('Strict', null, null, '1.0.0'),
-        sourceDescriptions: [new SourceDescription('too-big', 'https://api.example.test/big.json', SourceType::Openapi)],
+        sourceDescriptions: [new SourceDescription('too-big', 'https://api.example.com/big.json', SourceType::Openapi)],
         workflows: [],
         components: new Components([], [], [], []),
         specificationExtensions: [],
@@ -777,7 +777,7 @@ it('produces identical runtime wiring between constructor injection and fluent w
         ->withTracer($fluentRec['tracer'])
         ->withHttpClient($fluentRec['client'], $fluentRec['factory']);
 
-    $source = new SourceDescription('parity', 'https://parity.example.test/openapi.json', SourceType::Openapi);
+    $source = new SourceDescription('parity', 'https://parity.example.com/openapi.json', SourceType::Openapi);
     $ctorDoc = $ctorSources->resolve($source);
     $fluentDoc = $fluentSources->resolve($source);
 
@@ -868,10 +868,10 @@ it('preserves explicit resolver, seeds constructor documents for $self lookup, a
         runtime: new SourcesRuntimeConfig(httpClient: $rebindClient, customHttpFetcher: true),
     );
 
-    $resolved = $staleFlagSources->resolve(new SourceDescription('rebindable', 'https://rebind.example.test/api.json', SourceType::Openapi));
+    $resolved = $staleFlagSources->resolve(new SourceDescription('rebindable', 'https://rebind.example.com/api.json', SourceType::Openapi));
     expect($resolved->content['info']['title'])->toBe('Rebindable');
 
     $tightened = $staleFlagSources->withPolicy(new FetchPolicy(maxBytes: 64));
-    expect(fn () => $tightened->resolve(new SourceDescription('rebindable-2', 'https://rebind.example.test/api2.json', SourceType::Openapi)))
+    expect(fn () => $tightened->resolve(new SourceDescription('rebindable-2', 'https://rebind.example.com/api2.json', SourceType::Openapi)))
         ->toThrow(SourceFetchException::class, 'exceeded maximum size of 64 bytes');
 });

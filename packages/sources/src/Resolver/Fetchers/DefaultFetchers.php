@@ -24,6 +24,7 @@ final readonly class DefaultFetchers
         return new Client([
             'connect_timeout' => $connectTimeout ?? FetchPolicy::DEFAULT_CONNECT_TIMEOUT,
             'timeout' => $timeout ?? FetchPolicy::DEFAULT_TIMEOUT,
+            'allow_redirects' => false,
         ]);
     }
 

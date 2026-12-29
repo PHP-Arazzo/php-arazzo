@@ -114,7 +114,7 @@ it('loads, normalizes, memoizes, and inspects file-backed, HTTP-backed, seeded, 
         ], JSON_THROW_ON_ERROR);
 
         $httpClient = new SourcesIntegrationHttpClient([
-            'https://users.test/openapi.json' => new Response(200, ['Content-Type' => 'application/json'], $httpOpenApi30),
+            'https://users.example.com/openapi.json' => new Response(200, ['Content-Type' => 'application/json'], $httpOpenApi30),
         ]);
 
         $seededAsync = new SourceDocument(
@@ -170,7 +170,7 @@ it('loads, normalizes, memoizes, and inspects file-backed, HTTP-backed, seeded, 
             info: { title: Sources Pipeline, version: "1.0" }
             sourceDescriptions:
               - { name: orders, url: ./orders.openapi.yaml, type: openapi }
-              - { name: users, url: https://users.test/openapi.json, type: openapi }
+              - { name: users, url: https://users.example.com/openapi.json, type: openapi }
               - { name: events, url: https://events.test/asyncapi.json, type: asyncapi }
               - { name: billing, url: ./billing.proto, type: protobuf }
             workflows:
@@ -189,7 +189,7 @@ it('loads, normalizes, memoizes, and inspects file-backed, HTTP-backed, seeded, 
             ->and($inspection->knownOperations->has('orders', 'getOrder'))->toBeTrue()
             ->and($inspection->knownOperations->has('users', 'createUser'))->toBeTrue()
             ->and($inspection->knownOperations->has('billing', 'BillingService/Charge'))->toBeTrue()
-            ->and($httpClient->hits['https://users.test/openapi.json'] ?? 0)->toBe(1)
+            ->and($httpClient->hits['https://users.example.com/openapi.json'] ?? 0)->toBe(1)
             ->and($tracer->spans)->toContain('arazzo.source.resolve');
 
         // Sibling Sources::make() instance stays isolated from the custom Protobuf normalizer.
@@ -227,8 +227,8 @@ it('enforces FetchPolicy limits and reports Unreadable, Unparseable, and TypeMis
         };
 
         $httpClient = new SourcesIntegrationHttpClient([
-            'https://down.test/openapi.json' => new Response(503, [], 'Service Unavailable'),
-            'https://huge.test/openapi.json' => new Response(200, ['Content-Type' => 'application/json'], str_repeat('x', 512)),
+            'https://down.example.com/openapi.json' => new Response(503, [], 'Service Unavailable'),
+            'https://huge.example.com/openapi.json' => new Response(200, ['Content-Type' => 'application/json'], str_repeat('x', 512)),
         ]);
 
         // 1. Scheme policy denies disallowed schemes and logs a warning.
@@ -257,7 +257,7 @@ it('enforces FetchPolicy limits and reports Unreadable, Unparseable, and TypeMis
         $tiny = Sources::make()
             ->withPolicy(FetchPolicy::default()->withMaxBytes(64))
             ->withHttpClient($httpClient, new HttpFactory());
-        expect(fn () => $tiny->fetch('https://huge.test/openapi.json'))
+        expect(fn () => $tiny->fetch('https://huge.example.com/openapi.json'))
             ->toThrow(SourceFetchException::class);
 
         // 4. inspectSources classifies Unreadable, Unparseable, and TypeMismatch cleanly.
@@ -270,7 +270,7 @@ it('enforces FetchPolicy limits and reports Unreadable, Unparseable, and TypeMis
             info: { title: Diagnostics, version: "1.0" }
             sourceDescriptions:
               - { name: missingFile, url: ./does-not-exist.yaml, type: openapi }
-              - { name: httpDown, url: https://down.test/openapi.json, type: openapi }
+              - { name: httpDown, url: https://down.example.com/openapi.json, type: openapi }
               - { name: brokenYaml, url: ./corrupt.yaml, type: openapi }
               - { name: wrongType, url: ./actually-openapi.yaml, type: asyncapi }
             workflows:

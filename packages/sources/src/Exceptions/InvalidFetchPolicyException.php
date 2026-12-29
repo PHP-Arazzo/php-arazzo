@@ -22,4 +22,9 @@ final class InvalidFetchPolicyException extends InvalidArgumentException
     {
         return new self('FetchPolicy maxBytes must be at least 1.');
     }
+
+    public static function negativeMaxRedirects(): self
+    {
+        return new self('FetchPolicy maxRedirects must be at least 0.');
+    }
 }

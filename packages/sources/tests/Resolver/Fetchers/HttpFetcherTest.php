@@ -16,21 +16,15 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamInterface;
 use Psr\Log\AbstractLogger;
 
 it('fetches an http url', function (): void {
     $client = \Mockery::mock(ClientInterface::class);
     $reqFactory = \Mockery::mock(RequestFactoryInterface::class);
     $request = \Mockery::mock(RequestInterface::class);
-    $response = \Mockery::mock(ResponseInterface::class);
 
-    $stream = \Mockery::mock(StreamInterface::class);
-    $stream->shouldReceive('__toString')->andReturn('fetched content');
     $reqFactory->shouldReceive('createRequest')->with('GET', 'http://example.com/spec.yaml')->andReturn($request);
-    $client->shouldReceive('sendRequest')->with($request)->andReturn($response);
-    $response->shouldReceive('getStatusCode')->andReturn(200);
-    $response->shouldReceive('getBody')->andReturn($stream);
+    $client->shouldReceive('sendRequest')->with($request)->andReturn(new Response(200, [], 'fetched content'));
 
     $fetcher = new HttpFetcher($client, $reqFactory);
 
@@ -41,11 +35,9 @@ it('throws SourceFetchException on http error', function (): void {
     $client = \Mockery::mock(ClientInterface::class);
     $reqFactory = \Mockery::mock(RequestFactoryInterface::class);
     $request = \Mockery::mock(RequestInterface::class);
-    $response = \Mockery::mock(ResponseInterface::class);
 
     $reqFactory->shouldReceive('createRequest')->with('GET', 'http://example.com/spec.yaml')->andReturn($request);
-    $client->shouldReceive('sendRequest')->with($request)->andReturn($response);
-    $response->shouldReceive('getStatusCode')->andReturn(404);
+    $client->shouldReceive('sendRequest')->with($request)->andReturn(new Response(404));
 
     $fetcher = new HttpFetcher($client, $reqFactory);
 
@@ -57,14 +49,9 @@ it('resolves relative URL against an HTTP basePath and rejects non-HTTP basePath
     $client = \Mockery::mock(ClientInterface::class);
     $reqFactory = \Mockery::mock(RequestFactoryInterface::class);
     $request = \Mockery::mock(RequestInterface::class);
-    $response = \Mockery::mock(ResponseInterface::class);
-    $stream = \Mockery::mock(StreamInterface::class);
 
-    $stream->shouldReceive('__toString')->andReturn('ok');
     $reqFactory->shouldReceive('createRequest')->with('GET', 'https://api.example.com/specs/petstore.yaml')->andReturn($request);
-    $client->shouldReceive('sendRequest')->with($request)->andReturn($response);
-    $response->shouldReceive('getStatusCode')->andReturn(200);
-    $response->shouldReceive('getBody')->andReturn($stream);
+    $client->shouldReceive('sendRequest')->with($request)->andReturn(new Response(200, [], 'ok'));
 
     $fetcher = new HttpFetcher($client, $reqFactory);
 
