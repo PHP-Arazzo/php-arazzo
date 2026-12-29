@@ -1,6 +1,6 @@
 # Ecosystem Feed — Digest
 
-> **Generated:** 2026-12-28T16:30:14+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
+> **Generated:** 2026-12-29T14:58:28+00:00 by `php scripts/ecosystem/poll.php` · **Internal · Daily · Repo-local** via `gh`
 > **Sources:** `config/ecosystem/sources.json` + `config/ecosystem/sources.oai.json` · **Watchlist:** `config/ecosystem/watchlist.json`
 > **Legend:** **Act** = worth a decision · **Watch** = context, collapsed · **Noise** = counted only
 
@@ -23,19 +23,40 @@ _No Act events since the last digest._
 
 ## Peer releases
 
-_No peer releases in this window._
+<details>
+<summary><code>Specmatic/specmatic</code> — 1</summary>
+
+- `2026-12-29` [2.58.3](https://github.com/specmatic/specmatic/releases/tag/2.58.3) — version → `2.58.3`
+
+</details>
+
+<details>
+<summary><code>speclynx/apidom</code> — 2</summary>
+
+- `2026-12-28` [v7.6.2](https://github.com/speclynx/apidom/releases/tag/v7.6.2) — version → `7.6.2`
+- `2026-12-27` [v7.6.1](https://github.com/speclynx/apidom/releases/tag/v7.6.1) — version → `7.6.1`
+
+</details>
 
 ## Meeting agenda
 
 _No scheduled meeting items._
 
-## Watch — 1 collapsed
+## Watch — 9 collapsed
 
 <details>
-<summary>1 topic-matched items — click to expand</summary>
+<summary>9 topic-matched items — click to expand</summary>
 
-- `2026-12-28` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-28` [v7.6.2](https://github.com/speclynx/apidom/releases/tag/v7.6.2) — `speclynx/apidom` · `release.published` · version → `7.6.2`
+- `2026-12-27` [v7.6.1](https://github.com/speclynx/apidom/releases/tag/v7.6.1) — `speclynx/apidom` · `release.published` · version → `7.6.1`
+- `2026-12-28` [Add RapiFlow](https://github.com/workflows-guru/awesome-arazzo/pull/4) — `workflows-guru/awesome-arazzo` · `pr.state_changed` · state `open` → `merged`
+- `2026-12-29` [2.58.3](https://github.com/specmatic/specmatic/releases/tag/2.58.3) — `Specmatic/specmatic` · `release.published` · version → `2.58.3`
+- `2026-12-29` [feat(cli): write report files with --format <format>=<file>](https://github.com/usearazzo/arazzo-toolkit/pull/501) — `usearazzo/arazzo-toolkit` · `entity.created` · state → `open`
+- `2026-12-29` [openapi.tools checksum 49d10a6336a4](https://openapi.tools/collections/arazzo) — `openapi.tools` · `entity.created` · entity.created
+- `2026-12-29` [OAI org diff: +1 -0](https://github.com/orgs/OAI/repositories) — `OAI/org` · `entity.created` · entity.created
+- `2026-12-28` [Merge pull request #4 from mrin9/add-rapiflow](https://github.com/workflows-guru/awesome-arazzo/commit/0ee650c19711555ed117e7ee67b94cf7d227f364) — `workflows-guru/awesome-arazzo` · `entity.created` · entity.created
+- `2026-12-20` [Add RapiFlow](https://github.com/workflows-guru/awesome-arazzo/commit/f267c1560ddb04e1592e68e8233965410519252e) — `workflows-guru/awesome-arazzo` · `entity.created` · entity.created
 
 </details>
 
-suppressed: 2 bot PRs
+suppressed: 5 bot PRs, 1 dependency/CI noise
