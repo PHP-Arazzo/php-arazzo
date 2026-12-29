@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Protocol\Rpc\Execution;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Observability\NullTracer;
+use Alama\Arazzo\Contracts\Observability\SpanInterface;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
 use Alama\Arazzo\Contracts\Policy\Credential;
 use Alama\Arazzo\Contracts\Policy\CredentialType;
@@ -20,6 +21,7 @@ use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
+use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
@@ -54,18 +56,18 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
 
     private TracerInterface $tracer;
 
-    private RpcOutboundSafetyGuard $safetyGuard;
+    private RpcSafeDispatcher $dispatcher;
 
     public function __construct(
         private ProtobufOperationResolver $operationResolver,
         private RpcRequestBuilder $requestBuilder,
-        private ClientInterface $httpClient,
+        ClientInterface $httpClient,
         private RpcResponseTransferMapper $responseMapper,
         private RpcFailureMapper $failureMapper,
     ) {
         $this->logger = new NullLogger();
         $this->tracer = new NullTracer();
-        $this->safetyGuard = new RpcOutboundSafetyGuard();
+        $this->dispatcher = new RpcSafeDispatcher($httpClient, $requestBuilder->streamFactory());
     }
 
     public function protocol(): string
@@ -100,26 +102,19 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
             'arazzo.step.id' => $step->stepId,
         ]);
 
+        $timeoutSeconds = $step->flow->timeoutSeconds() ?? $sourcePolicy?->timeoutSeconds();
+        $request = null;
+
         try {
             $request = $this->requestBuilder->build($step, $context, $document, $resolved);
             $request = $this->decorateRequest($request, $sourcePolicy);
-            $this->safetyGuard->assertTargetAllowed($request->getUri());
-            $response = $this->httpClient->sendRequest($request);
-        } catch (ClientExceptionInterface $e) {
-            $span->recordException($e);
-            $span->setStatus(false, $e->getMessage());
-            $span->end();
-            $this->logger->warning('RPC transport request failed.', [
-                'step' => $step->stepId,
-                'error' => $e->getMessage(),
-            ]);
+            $response = $this->dispatcher->dispatch($request, $timeoutSeconds);
+        } catch (RpcPolicyViolationException $e) {
+            $this->recordPolicyViolation($step->stepId, $span, $e);
 
-            // Transport-level failures become a synthetic 500 (HTTP precedent)
-            // so failureActions apply identically to the sync adapter.
-            return $this->failureMapper->map(
-                new RpcResponseTransfer(status: 500, headers: [], rawBody: '', views: [], meta: ['error' => $e->getMessage()]),
-                'transport',
-            );
+            throw $e;
+        } catch (ClientExceptionInterface $e) {
+            return $this->recordTransportFailure($step->stepId, $span, $e, $request);
         } catch (Throwable $e) {
             $span->recordException($e);
             $span->setStatus(false, $e->getMessage());
@@ -297,14 +292,52 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
 
     public function withSafetyPolicy(RpcOutboundSafetyPolicy $policy): self
     {
-        return $this->withSafetyGuard(new RpcOutboundSafetyGuard($policy));
+        return $this->withSafetyGuard($this->dispatcher->safetyGuard()->withPolicy($policy));
     }
 
     public function withSafetyGuard(RpcOutboundSafetyGuard $safetyGuard): self
     {
         $clone = clone $this;
-        $clone->safetyGuard = $safetyGuard;
+        $clone->dispatcher = $this->dispatcher->withSafetyGuard($safetyGuard);
 
         return $clone;
+    }
+
+    private function recordPolicyViolation(string $stepId, SpanInterface $span, RpcPolicyViolationException $error): void
+    {
+        $details = [
+            'code' => $error->getErrorCode(),
+            'step' => $stepId,
+            'message' => $error->getMessage(),
+        ];
+        $span->addEvent($error->getErrorCode(), $details);
+        $span->recordException($error);
+        $span->setStatus(false, $error->getMessage());
+        $span->end();
+        $this->logger->warning($error->getErrorCode(), $details);
+    }
+
+    private function recordTransportFailure(
+        string $stepId,
+        SpanInterface $span,
+        ClientExceptionInterface $error,
+        ?RequestInterface $request,
+    ): StepExecutionOutcome {
+        $span->recordException($error);
+        $span->setStatus(false, $error->getMessage());
+        $span->end();
+        $this->logger->warning('RPC transport request failed.', [
+            'step' => $stepId,
+            'error' => $error->getMessage(),
+        ]);
+
+        return StepExecutionOutcome::failed(
+            exception: $error,
+            failureCategory: 'transport',
+            request: $request !== null ? [
+                'method' => $request->getMethod(),
+                'url' => (string) $request->getUri(),
+            ] : null,
+        );
     }
 }

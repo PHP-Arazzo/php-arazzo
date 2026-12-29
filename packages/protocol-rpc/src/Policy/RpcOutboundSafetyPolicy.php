@@ -4,46 +4,72 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Policy;
 
-use Alama\Arazzo\Protocol\Rpc\Exceptions\InvalidRpcPolicyException;
-use Alama\Arazzo\Protocol\Rpc\Execution\RpcIpNetworkMatcher;
-
 /**
- * Immutable outbound SSRF target-filtering policy for RPC execution.
+ * Immutable outbound SSRF target-filtering and wire-transfer safety policy
+ * for RPC execution.
  *
  * Defaults restrict outbound RPC calls to `http`/`https` schemes while blocking
  * `localhost`/`*.localhost`, non-canonical IPv4 literals, link-local ranges,
- * loopback/private/CGNAT ranges, and IPv4-embedded IPv6/NAT64 equivalents.
- * Local test servers can explicitly opt in via `withBlockPrivateNetworks(false)`.
+ * loopback/private/CGNAT ranges, and IPv4-embedded IPv6/NAT64 equivalents,
+ * alongside response byte caps, connect/total timeouts, and fail-closed client
+ * pinning enforcement.
  */
 final readonly class RpcOutboundSafetyPolicy
 {
     /** @var list<string> */
-    public const array DEFAULT_ALLOWED_SCHEMES = ['http', 'https'];
+    public const array DEFAULT_ALLOWED_SCHEMES = RpcNetworkPolicy::DEFAULT_ALLOWED_SCHEMES;
 
-    public const bool DEFAULT_BLOCK_LINK_LOCAL = true;
+    public const bool DEFAULT_BLOCK_LINK_LOCAL = RpcNetworkPolicy::DEFAULT_BLOCK_LINK_LOCAL;
 
-    public const bool DEFAULT_BLOCK_PRIVATE = true;
+    public const bool DEFAULT_BLOCK_PRIVATE = RpcNetworkPolicy::DEFAULT_BLOCK_PRIVATE;
 
-    public const bool DEFAULT_BLOCK_UNRESOLVABLE = false;
+    public const bool DEFAULT_BLOCK_UNRESOLVABLE = RpcNetworkPolicy::DEFAULT_BLOCK_UNRESOLVABLE;
+
+    public const int DEFAULT_MAX_RESPONSE_BYTES = RpcTransferPolicy::DEFAULT_MAX_RESPONSE_BYTES;
+
+    public const float DEFAULT_CONNECT_TIMEOUT = RpcTransferPolicy::DEFAULT_CONNECT_TIMEOUT;
+
+    public const float DEFAULT_TIMEOUT_SECONDS = RpcTransferPolicy::DEFAULT_TIMEOUT_SECONDS;
+
+    public const bool DEFAULT_ALLOW_UNSAFE_CLIENT = RpcTransferPolicy::DEFAULT_ALLOW_UNSAFE_CLIENT;
 
     /** @var list<string> */
     public array $allowedSchemes;
 
-    /**
-     * @param  list<string>  $allowedSchemes
-     */
-    public function __construct(
-        array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES,
-        public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL,
-        public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE,
-        public bool $blockUnresolvable = self::DEFAULT_BLOCK_UNRESOLVABLE,
-    ) {
-        $normalized = self::normalizeSchemes($allowedSchemes);
-        if ($normalized === []) {
-            throw InvalidRpcPolicyException::emptyAllowedSchemes();
-        }
+    /** @var list<string> */
+    public array $allowedHosts;
 
-        $this->allowedSchemes = $normalized;
+    /** @var list<string> */
+    public array $deniedHosts;
+
+    public bool $blockLinkLocal;
+
+    public bool $blockPrivateNetworks;
+
+    public bool $blockUnresolvable;
+
+    public int $maxResponseBytes;
+
+    public float $connectTimeout;
+
+    public float $timeoutSeconds;
+
+    public bool $allowUnsafeClient;
+
+    public function __construct(
+        public RpcNetworkPolicy $network = new RpcNetworkPolicy(),
+        public RpcTransferPolicy $transfer = new RpcTransferPolicy(),
+    ) {
+        $this->allowedSchemes = $network->allowedSchemes;
+        $this->allowedHosts = $network->allowedHosts;
+        $this->deniedHosts = $network->deniedHosts;
+        $this->blockLinkLocal = $network->blockLinkLocal;
+        $this->blockPrivateNetworks = $network->blockPrivateNetworks;
+        $this->blockUnresolvable = $network->blockUnresolvable;
+        $this->maxResponseBytes = $transfer->maxResponseBytes;
+        $this->connectTimeout = $transfer->connectTimeout;
+        $this->timeoutSeconds = $transfer->timeoutSeconds;
+        $this->allowUnsafeClient = $transfer->allowUnsafeClient;
     }
 
     public static function default(): self
@@ -53,43 +79,27 @@ final readonly class RpcOutboundSafetyPolicy
 
     public function allowsScheme(string $scheme): bool
     {
-        return in_array(strtolower($scheme), $this->allowedSchemes, true);
+        return $this->network->allowsScheme($scheme);
     }
 
     public function allowsHost(string $host): bool
     {
-        $normalized = RpcIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || RpcIpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
-            return false;
-        }
-
-        if ($this->blockPrivateNetworks && RpcIpNetworkMatcher::isLocalhost($normalized)) {
-            return false;
-        }
-
-        if (RpcIpNetworkMatcher::isIpLiteral($normalized)) {
-            return $this->allowsIp($normalized);
-        }
-
-        return true;
+        return $this->network->allowsHost($host);
     }
 
     public function allowsIp(string $ip): bool
     {
-        $normalized = RpcIpNetworkMatcher::normalizeHost($ip);
-        if (!RpcIpNetworkMatcher::isIpLiteral($normalized)) {
-            return false;
-        }
+        return $this->network->allowsIp($ip);
+    }
 
-        if ($this->blockLinkLocal && RpcIpNetworkMatcher::isLinkLocal($normalized)) {
-            return false;
-        }
+    public function withNetwork(RpcNetworkPolicy $network): self
+    {
+        return new self($network, $this->transfer);
+    }
 
-        if ($this->blockPrivateNetworks && RpcIpNetworkMatcher::isPrivateNetwork($normalized)) {
-            return false;
-        }
-
-        return true;
+    public function withTransfer(RpcTransferPolicy $transfer): self
+    {
+        return new self($this->network, $transfer);
     }
 
     /**
@@ -97,55 +107,57 @@ final readonly class RpcOutboundSafetyPolicy
      */
     public function withAllowedSchemes(array $allowedSchemes): self
     {
-        return $this->with(allowedSchemes: $allowedSchemes);
+        return new self($this->network->withAllowedSchemes($allowedSchemes), $this->transfer);
+    }
+
+    /**
+     * @param  list<string>  $allowedHosts
+     */
+    public function withAllowedHosts(array $allowedHosts): self
+    {
+        return new self($this->network->withAllowedHosts($allowedHosts), $this->transfer);
+    }
+
+    /**
+     * @param  list<string>  $deniedHosts
+     */
+    public function withDeniedHosts(array $deniedHosts): self
+    {
+        return new self($this->network->withDeniedHosts($deniedHosts), $this->transfer);
     }
 
     public function withBlockLinkLocal(bool $blockLinkLocal = true): self
     {
-        return $this->with(blockLinkLocal: $blockLinkLocal);
+        return new self($this->network->withBlockLinkLocal($blockLinkLocal), $this->transfer);
     }
 
     public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self
     {
-        return $this->with(blockPrivateNetworks: $blockPrivateNetworks);
+        return new self($this->network->withBlockPrivateNetworks($blockPrivateNetworks), $this->transfer);
     }
 
     public function withBlockUnresolvable(bool $blockUnresolvable = true): self
     {
-        return $this->with(blockUnresolvable: $blockUnresolvable);
+        return new self($this->network->withBlockUnresolvable($blockUnresolvable), $this->transfer);
     }
 
-    /**
-     * @param  list<string>|null  $allowedSchemes
-     */
-    private function with(
-        ?array $allowedSchemes = null,
-        ?bool $blockLinkLocal = null,
-        ?bool $blockPrivateNetworks = null,
-        ?bool $blockUnresolvable = null,
-    ): self {
-        return new self(
-            allowedSchemes: $allowedSchemes ?? $this->allowedSchemes,
-            blockLinkLocal: $blockLinkLocal ?? $this->blockLinkLocal,
-            blockPrivateNetworks: $blockPrivateNetworks ?? $this->blockPrivateNetworks,
-            blockUnresolvable: $blockUnresolvable ?? $this->blockUnresolvable,
-        );
-    }
-
-    /**
-     * @param  list<string>  $schemes
-     * @return list<string>
-     */
-    private static function normalizeSchemes(array $schemes): array
+    public function withMaxResponseBytes(int $maxResponseBytes): self
     {
-        $normalized = [];
-        foreach ($schemes as $scheme) {
-            $clean = strtolower(trim($scheme));
-            if ($clean !== '' && !in_array($clean, $normalized, true)) {
-                $normalized[] = $clean;
-            }
-        }
+        return new self($this->network, $this->transfer->withMaxResponseBytes($maxResponseBytes));
+    }
 
-        return $normalized;
+    public function withConnectTimeout(float $seconds): self
+    {
+        return new self($this->network, $this->transfer->withConnectTimeout($seconds));
+    }
+
+    public function withTimeoutSeconds(float $seconds): self
+    {
+        return new self($this->network, $this->transfer->withTimeoutSeconds($seconds));
+    }
+
+    public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self
+    {
+        return new self($this->network, $this->transfer->withAllowUnsafeClient($allowUnsafeClient));
     }
 }

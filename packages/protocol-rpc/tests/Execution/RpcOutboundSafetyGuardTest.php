@@ -21,6 +21,7 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcNetworkPolicy;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -56,7 +57,7 @@ function fakeRpcHostResolver(array|false $dnsRecords, array|false $osHosts): Rpc
 }
 
 it('rejects empty allowedSchemes on RpcOutboundSafetyPolicy', function (): void {
-    expect(fn () => new RpcOutboundSafetyPolicy(allowedSchemes: []))
+    expect(fn () => new RpcNetworkPolicy(allowedSchemes: []))
         ->toThrow(InvalidRpcPolicyException::class);
 
     expect(fn () => RpcOutboundSafetyPolicy::default()->withAllowedSchemes(['  ']))

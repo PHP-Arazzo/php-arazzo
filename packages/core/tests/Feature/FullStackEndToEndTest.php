@@ -17,6 +17,7 @@ use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -250,7 +251,8 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
-            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withFetcher('https', $protoFetcher)->withDocument($restSource));
 
         $doc = $arazzo->document()->loadFromYaml(<<<YAML
@@ -388,7 +390,7 @@ it('runs full validate + inspectSources + preflight + run on one ArazzoFactory w
             ->withProtocolPolicy(HttpPolicy::default()->withSafety(
                 OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
             ))
-            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withHttpClient($client, $factory)->withDocument($restSource));
 
         $strictDocFacade = $standard->document()->withRule($strictOrgRule);
@@ -520,7 +522,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                 TransportContext::fromPsrClient($client1, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store1)),
             )
-            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+            ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
 
         $doc1 = $arazzo1->document()->loadFromYaml($docYaml);
@@ -549,6 +551,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                 TransportContext::fromPsrClient($client2, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store2)),
             )
+            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
 
         $doc2 = $arazzo2->document()->loadFromYaml($docYaml);

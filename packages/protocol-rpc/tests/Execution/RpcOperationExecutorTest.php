@@ -162,7 +162,7 @@ function rpcExecutor(ProtobufOperationResolver $resolver, ClientInterface $clien
 {
     $psr17 = new HttpFactory();
 
-    return new RpcOperationExecutor(
+    return (new RpcOperationExecutor(
         operationResolver: $resolver,
         requestBuilder: new RpcRequestBuilder(
             requestFactory: $psr17,
@@ -173,7 +173,7 @@ function rpcExecutor(ProtobufOperationResolver $resolver, ClientInterface $clien
         httpClient: $client,
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    );
+    ))->withSafetyPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true));
 }
 
 function rpcExecutorStep(array $parameters = []): Step
@@ -275,8 +275,11 @@ it('maps a transport exception into a transport failure with the message in meta
 
     $outcome = $executor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-1');
 
-    expect($outcome->failureCategory)->toBe('transport');
-    expect($outcome->responseBody['transfer']->meta()['error'])->toBe('connection refused');
+    expect($outcome->isFailed())->toBeTrue()
+        ->and($outcome->statusCode)->toBeNull()
+        ->and($outcome->failureCategory)->toBe('transport')
+        ->and($outcome->exception)->toBeInstanceOf(ClientExceptionInterface::class)
+        ->and($outcome->responseBody['error'] ?? null)->toBe('connection refused');
 });
 
 it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C traceparent spans', function (): void {
@@ -371,7 +374,7 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
         ),
         rpcProtocol: null,
     );
-    $nullProtoExecutor = new RpcOperationExecutor(
+    $nullProtoExecutor = (new RpcOperationExecutor(
         operationResolver: new RpcExecutorFakeResolver($nullProtocolOp),
         requestBuilder: new class(new HttpFactory(), new HttpFactory(), new RpcExecutorMockEngine(), new RpcMessageCodec()) extends RpcRequestBuilder
         {
@@ -383,7 +386,7 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
         httpClient: new RpcExecutorFakeClient(new Response(200)),
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    );
+    ))->withSafetyPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true));
 
     expect(fn () => $nullProtoExecutor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'does not declare an rpcProtocol');
@@ -460,7 +463,7 @@ it('blocks hostnames resolving via DNS or OS hosts to private or link-local IPs 
 
 it('allows localhost and private endpoints when explicitly opted in via RpcOutboundSafetyPolicy', function (): void {
     $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc'], rpcExecutorBody(42)));
-    $localPolicy = RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false);
+    $localPolicy = RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true);
 
     $executor = rpcExecutor(
         new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'http://localhost:9090/CalculatorService/Add')),
@@ -524,7 +527,10 @@ test('it_wires_outputs_payload_and_source_policy_credentials', function (): void
         httpClient: $client,
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    ))->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+    ))->withSafetyGuard(new RpcOutboundSafetyGuard(
+        RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+        $publicResolver,
+    ));
 
     $step = new Step(
         'addStep',
@@ -612,7 +618,10 @@ it('applies basic, oauth2, and apiKey SourcePolicy credentials without clobberin
     foreach ($cases as [$policy, $header, $expectedValue]) {
         $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
         $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
-            ->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+            ->withSafetyGuard(new RpcOutboundSafetyGuard(
+                RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+                $publicResolver,
+            ));
 
         $executor->execute(
             rpcExecutorStep(),
@@ -627,7 +636,10 @@ it('applies basic, oauth2, and apiKey SourcePolicy credentials without clobberin
     // Explicit step metadata Authorization header is preserved over SourcePolicy bearer credential.
     $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
     $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
-        ->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+        ->withSafetyGuard(new RpcOutboundSafetyGuard(
+            RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+            $publicResolver,
+        ));
 
     $executor->execute(
         rpcExecutorStep([new Parameter('Authorization', ParameterIn::Metadata, 'Bearer step-override')]),

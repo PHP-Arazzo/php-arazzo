@@ -109,7 +109,7 @@ it('executes WSDL 1.1 SOAP 1.1 operation end-to-end with SOAP headers, body para
     ]);
 
     $ctx = soapIntegrationContext($client, [])->withPolicies(
-        ProtocolPolicies::empty()->with(SoapPolicy::default()->withBlockPrivateNetworks(false)),
+        ProtocolPolicies::empty()->with(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true)),
     );
     $bindings = (new SoapProtocolExtension())->register($ctx, new ProtocolBindings());
     $executor = $bindings->executors[0];
@@ -223,7 +223,9 @@ it('supports SOAP 1.2 binding envelopes and maps SOAP Fault responses to failed 
         new Response(400, ['Content-Type' => 'application/soap+xml; charset=utf-8'], $soap12Fault),
     ]);
 
-    $ctx = soapIntegrationContext($client, ['mem://billing12.wsdl' => $soap12Wsdl]);
+    $ctx = soapIntegrationContext($client, ['mem://billing12.wsdl' => $soap12Wsdl])->withPolicies(
+        ProtocolPolicies::empty()->with(SoapPolicy::default()->withAllowUnsafeClient(true)),
+    );
     $bindings = (new SoapProtocolExtension())->register($ctx, new ProtocolBindings());
     $executor = $bindings->executors[0];
 
@@ -330,7 +332,7 @@ it('blocks localhost WSDL targets by default in SoapProtocolExtension and honour
     expect($client->requests)->toBeEmpty();
 
     $optInBindings = (new SoapProtocolExtension())
-        ->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false))
+        ->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
         ->register(soapIntegrationContext($client, []), new ProtocolBindings());
     $outcome = $optInBindings->executors[0]->execute($step, $wfContext, $doc, 'exec-guard-2');
 

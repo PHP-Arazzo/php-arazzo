@@ -9,6 +9,7 @@ use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapHostResolver;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOutboundSafetyGuard;
+use Alama\Arazzo\Protocol\Soap\Policy\SoapNetworkPolicy;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use GuzzleHttp\Psr7\Uri;
 
@@ -40,7 +41,7 @@ function fakeSoapHostResolver(array|false $dnsRecords, array|false $osHosts): So
 it('rejects empty allowed schemes in SoapPolicy', function (): void {
     expect(fn () => SoapPolicy::default()->withAllowedSchemes([]))
         ->toThrow(InvalidSoapPolicyException::class, 'at least one allowed URI scheme');
-    expect(fn () => new SoapPolicy(allowedSchemes: ['   ']))
+    expect(fn () => new SoapNetworkPolicy(allowedSchemes: ['   ']))
         ->toThrow(InvalidSoapPolicyException::class);
 });
 

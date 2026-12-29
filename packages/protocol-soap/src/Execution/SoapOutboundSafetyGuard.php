@@ -20,7 +20,12 @@ final readonly class SoapOutboundSafetyGuard
         private SoapHostResolver $hostResolver = new SoapHostResolver(),
     ) {}
 
-    public function assertTargetAllowed(UriInterface $uri, SoapPolicy $policy): void
+    /**
+     * Validates scheme, host, and resolved IP addresses against {@see SoapPolicy}.
+     *
+     * @return list<string> Validated resolved IPs for hostname targets, or empty list for IP literals
+     */
+    public function assertTargetAllowed(UriInterface $uri, SoapPolicy $policy): array
     {
         $url = (string) $uri;
         [$scheme, $host] = self::resolveAuthority($uri, $url);
@@ -34,14 +39,30 @@ final readonly class SoapOutboundSafetyGuard
         }
 
         if (SoapNetworkMatcher::isIpLiteral($host)) {
-            return;
+            return [];
         }
 
-        foreach ($this->hostResolver->resolveIps($host) as $resolvedIp) {
+        return $this->assertResolvedIps($url, $host, $policy);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function assertResolvedIps(string $url, string $host, SoapPolicy $policy): array
+    {
+        $resolvedIps = $this->hostResolver->resolveIps($host);
+
+        if ($resolvedIps === [] && $policy->blockUnresolvable) {
+            throw SoapPolicyViolationException::unresolvableHost($host);
+        }
+
+        foreach ($resolvedIps as $resolvedIp) {
             if (!$policy->allowsIp($resolvedIp)) {
                 throw SoapPolicyViolationException::deniedHost($url, $host, "resolved IP '{$resolvedIp}' is blocked");
             }
         }
+
+        return $resolvedIps;
     }
 
     /**

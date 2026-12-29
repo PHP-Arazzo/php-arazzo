@@ -153,7 +153,7 @@ function soapExecutor(SoapExecutorFakeClient $client, WsdlOperationResolver $res
         httpClient: $client,
         responseMapper: new SoapResponseTransferMapper(),
         faultMapper: new SoapFaultMapper(),
-    ))->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false));
+    ))->withPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true));
 }
 
 function soapExecutorStep(array $parameters = [], string $operationName = '$sourceDescriptions.calculator.Add'): Step
@@ -316,9 +316,11 @@ it('fails with the transport category when the client throws a transport excepti
 
     $outcome = $executor->execute(soapExecutorStep(), soapExecutorContext(), soapExecutorDocument(), 'exec-1');
 
-    expect($outcome->failureCategory)->toBe('transport');
-    expect($outcome->responseBody['transfer'])->toBeInstanceOf(SoapResponseTransfer::class);
-    expect($outcome->responseBody['transfer']->meta()['error'])->toBe('connection refused');
+    expect($outcome->isFailed())->toBeTrue()
+        ->and($outcome->statusCode)->toBeNull()
+        ->and($outcome->failureCategory)->toBe('transport')
+        ->and($outcome->exception)->toBeInstanceOf(ClientExceptionInterface::class)
+        ->and($outcome->responseBody['error'] ?? null)->toBe('connection refused');
 });
 
 it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C traceparent spans', function (): void {
@@ -607,7 +609,7 @@ test('it_wires_outputs_payload_source_policy_and_xsd_validation', function (): v
         httpClient: $client,
         responseMapper: new SoapResponseTransferMapper(),
         faultMapper: new SoapFaultMapper(),
-    ))->withHostResolver($publicHostResolver);
+    ))->withHostResolver($publicHostResolver)->withPolicy(SoapPolicy::default()->withAllowUnsafeClient(true));
 
     $outcome = $executor->execute($step, $context, $document, 'exec-orders-1');
 
@@ -637,7 +639,7 @@ test('it_wires_outputs_payload_source_policy_and_xsd_validation', function (): v
         httpClient: $invalidClient,
         responseMapper: new SoapResponseTransferMapper(),
         faultMapper: new SoapFaultMapper(),
-    ))->withHostResolver($publicHostResolver);
+    ))->withHostResolver($publicHostResolver)->withPolicy(SoapPolicy::default()->withAllowUnsafeClient(true));
 
     expect(fn () => $invalidExecutor->execute($step, $context, $document, 'exec-orders-2'))
         ->toThrow(SchemaValidationException::class, "for step 'getOrder'");

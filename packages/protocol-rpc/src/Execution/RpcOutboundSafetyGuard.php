@@ -21,6 +21,16 @@ final readonly class RpcOutboundSafetyGuard
         private RpcHostResolver $hostResolver = new RpcHostResolver(),
     ) {}
 
+    public function policy(): RpcOutboundSafetyPolicy
+    {
+        return $this->policy;
+    }
+
+    public function withPolicy(RpcOutboundSafetyPolicy $policy): self
+    {
+        return new self($policy, $this->hostResolver);
+    }
+
     /**
      * Validates scheme, host, and resolved IP addresses against {@see RpcOutboundSafetyPolicy}.
      *
