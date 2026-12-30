@@ -14,19 +14,13 @@ use DateTimeInterface;
 use Psr\Clock\ClockInterface;
 
 /**
- * CLI execution store combining a file-backed {@see StateStoreInterface}
- * for resumable hot state with in-process run status and correlation tracking.
+ * CLI execution store backed by {@see StateStoreInterface} for durable
+ * hot state, run status, and pending correlation tracking across processes.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final class CliExecutionStore implements ExecutionStoreInterface
 {
-    /** @var array<string, ExecutionStatus> */
-    private array $statuses = [];
-
-    /** @var array<string, PendingCorrelation> */
-    private array $correlations = [];
-
     public function __construct(
         private readonly StateStoreInterface $stateStore,
         private readonly ClockInterface $clock = new SystemClock(),
@@ -44,14 +38,17 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function deleteState(string $executionId): void
     {
+        foreach ($this->loadExecutionCorrelationIds($executionId) as $correlationId) {
+            $this->stateStore->delete(self::correlationKey($correlationId));
+        }
+
+        $this->stateStore->delete(self::executionCorrelationsKey($executionId));
         $this->stateStore->delete($executionId);
         $this->stateStore->delete(self::statusKey($executionId));
-        unset($this->statuses[$executionId]);
     }
 
     public function markStarted(string $executionId, string $definitionId, string $workflowId): void
     {
-        $this->statuses[$executionId] = ExecutionStatus::Running;
         $this->stateStore->save(self::statusKey($executionId), [
             'status' => ExecutionStatus::Running->value,
             'definitionId' => $definitionId,
@@ -61,9 +58,12 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function markCompleted(string $executionId, ExecutionStatus $status): void
     {
-        $this->statuses[$executionId] = $status;
+        $existing = $this->stateStore->load(self::statusKey($executionId));
+
         $this->stateStore->save(self::statusKey($executionId), [
             'status' => $status->value,
+            'definitionId' => is_array($existing) && is_string($existing['definitionId'] ?? null) ? $existing['definitionId'] : null,
+            'workflowId' => is_array($existing) && is_string($existing['workflowId'] ?? null) ? $existing['workflowId'] : null,
         ]);
     }
 
@@ -78,15 +78,6 @@ final class CliExecutionStore implements ExecutionStoreInterface
             ? $this->clock->now()->modify("+{$timeoutSeconds} seconds")
             : null;
 
-        $correlation = new PendingCorrelation(
-            correlationId: $correlationId,
-            executionId: $executionId,
-            stepId: $stepId,
-            channelPath: $channelPath,
-            expiresAt: $expiresAt,
-        );
-
-        $this->correlations[$correlationId] = $correlation;
         $this->stateStore->save(self::correlationKey($correlationId), [
             'correlationId' => $correlationId,
             'executionId' => $executionId,
@@ -99,27 +90,17 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function findCorrelation(string $correlationId): ?PendingCorrelation
     {
-        if (isset($this->correlations[$correlationId])) {
-            return $this->correlations[$correlationId];
-        }
-
         $persisted = $this->stateStore->load(self::correlationKey($correlationId));
         if ($persisted === null) {
             return null;
         }
 
-        $hydrated = self::hydrateCorrelation($persisted);
-        if ($hydrated !== null) {
-            $this->correlations[$correlationId] = $hydrated;
-        }
-
-        return $hydrated;
+        return self::hydrateCorrelation($persisted);
     }
 
     public function consumeCorrelation(string $correlationId): void
     {
         $existing = $this->findCorrelation($correlationId);
-        unset($this->correlations[$correlationId]);
         $this->stateStore->delete(self::correlationKey($correlationId));
 
         if ($existing !== null) {
@@ -129,14 +110,7 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function hasPendingCorrelations(string $executionId): bool
     {
-        foreach ($this->correlations as $correlation) {
-            if ($correlation->executionId === $executionId) {
-                return true;
-            }
-        }
-
-        $ids = $this->loadExecutionCorrelationIds($executionId);
-        foreach ($ids as $correlationId) {
+        foreach ($this->loadExecutionCorrelationIds($executionId) as $correlationId) {
             if ($this->findCorrelation($correlationId) !== null) {
                 return true;
             }
@@ -147,22 +121,13 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function statusOf(string $executionId): ?ExecutionStatus
     {
-        if (isset($this->statuses[$executionId])) {
-            return $this->statuses[$executionId];
-        }
-
         $persisted = $this->stateStore->load(self::statusKey($executionId));
         $rawStatus = is_array($persisted) ? ($persisted['status'] ?? null) : null;
         if (!is_string($rawStatus)) {
             return null;
         }
 
-        $status = ExecutionStatus::tryFrom($rawStatus);
-        if ($status !== null) {
-            $this->statuses[$executionId] = $status;
-        }
-
-        return $status;
+        return ExecutionStatus::tryFrom($rawStatus);
     }
 
     private static function statusKey(string $executionId): string
@@ -194,8 +159,19 @@ final class CliExecutionStore implements ExecutionStoreInterface
             return null;
         }
 
-        $rawExpiresAt = $persisted['expiresAt'] ?? null;
-        $expiresAt = is_string($rawExpiresAt) ? new DateTimeImmutable($rawExpiresAt) : null;
+        $expiresAt = null;
+        if (array_key_exists('expiresAt', $persisted) && $persisted['expiresAt'] !== null) {
+            if (!is_string($persisted['expiresAt'])) {
+                return null;
+            }
+
+            $parsed = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $persisted['expiresAt']);
+            if ($parsed === false) {
+                return null;
+            }
+
+            $expiresAt = $parsed;
+        }
 
         return new PendingCorrelation(
             correlationId: $correlationId,

@@ -17,4 +17,22 @@ final class CliExecutionException extends CliException
             'cli.max_queued_steps_exceeded',
         );
     }
+
+    public static function alreadyTerminal(string $executionId, string $status): self
+    {
+        return new self(
+            "CLI run '{$executionId}' has already reached terminal status '{$status}' and cannot be resumed.",
+            '',
+            'cli.execution_already_terminal',
+        );
+    }
+
+    public static function missingDefinitionId(string $executionId): self
+    {
+        return new self(
+            "CLI run '{$executionId}' cannot be resumed because its persisted state is missing a definitionId.",
+            '',
+            'cli.missing_definition_id',
+        );
+    }
 }

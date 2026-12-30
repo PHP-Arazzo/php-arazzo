@@ -96,8 +96,17 @@ final class CliRunner
     {
         $persisted = $this->store->loadState($executionId);
         if ($persisted !== null) {
+            $existing = CliRunResult::fromStore($executionId, $this->store);
+            if (!$existing->suspended) {
+                throw CliExecutionException::alreadyTerminal($executionId, $existing->status);
+            }
+
             $definitionId = $persisted['definitionId'] ?? null;
-            if (is_string($definitionId) && $definitionId !== '' && $this->definitions->find($definitionId) === null) {
+            if (!is_string($definitionId) || $definitionId === '') {
+                throw CliExecutionException::missingDefinitionId($executionId);
+            }
+
+            if ($this->definitions->find($definitionId) === null) {
                 $this->definitions->save($document, $definitionId);
             }
         }

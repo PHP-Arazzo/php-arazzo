@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Cli\Console\Cli\CliExecutionStore;
 use Alama\Arazzo\Cli\Console\Cli\CliRunner;
+use Alama\Arazzo\Cli\Exceptions\CliExecutionException;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\Action\RetryAction;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -21,9 +22,11 @@ use Alama\Arazzo\Contracts\Spec\SuccessCriterion;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Execution\RetrySleeper;
 use Alama\Arazzo\Runner\Store\InMemoryDefinitionStore;
 use Alama\Arazzo\Runtime\State\FileStateStore;
+use Alama\Arazzo\Runtime\State\InMemoryStateStore;
 
 function removeStateDir(string $dir): void
 {
@@ -113,7 +116,7 @@ function cliRetryDocument(float $retryAfter): ArazzoDocument
     );
 }
 
-it('honors retryAfter delay via sleeper without real sleep and resumes stored executions across fresh stores', function (): void {
+it('honors retryAfter delay via sleeper without real sleep and forwards step1 outputs to step2', function (): void {
     $dir = tempStateDir();
 
     try {
@@ -399,4 +402,235 @@ it('persists execution statuses and pending correlations across CliExecutionStor
     } finally {
         removeStateDir($dir);
     }
+});
+
+it('records multiple consecutive retry delays and marks Failed when retryLimit is exhausted', function (): void {
+    $dir = tempStateDir();
+
+    try {
+        $delays = [];
+        $sleeper = cliRecordingSleeper($delays);
+
+        $executor = new class() implements OperationExecutorPluginInterface
+        {
+            public int $step1Calls = 0;
+
+            public function protocol(): string
+            {
+                return 'cli-multi-retry-fake';
+            }
+
+            public function isFallback(): bool
+            {
+                return false;
+            }
+
+            public function supports(Step $step, ArazzoDocument $document): bool
+            {
+                return true;
+            }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
+
+            public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+            {
+                if ($step->stepId === 'step1') {
+                    $this->step1Calls++;
+                    if ($this->step1Calls <= 2) {
+                        return StepExecutionOutcome::resolved(503, ['error' => 'busy'], [], inputs: []);
+                    }
+
+                    return StepExecutionOutcome::resolved(200, ['token' => 'third-try'], [], inputs: []);
+                }
+
+                return StepExecutionOutcome::resolved(200, ['echo' => 'ok'], [], inputs: []);
+            }
+        };
+
+        $document = cliRetryDocument(retryAfter: 2.0);
+        $definitions = new InMemoryDefinitionStore();
+        $definitionId = $definitions->save($document);
+        $store = new CliExecutionStore(new FileStateStore($dir));
+
+        $runner = (new CliRunner(
+            expression: Expression::make(),
+            store: $store,
+            definitions: $definitions,
+            protocolExecutors: [$executor],
+        ))->withSleeper($sleeper);
+
+        $result = $runner->run($document, 'retry_wf', [], 'exec_multi_retry', $definitionId);
+
+        expect($result->succeeded())->toBeTrue()
+            ->and($executor->step1Calls)->toBe(3)
+            ->and($delays)->toBe([2.0, 2.0]);
+
+        // Now exhaust retryLimit (2 retries -> 3 total attempts failing with 503).
+        $exhaustedDelays = [];
+        $exhaustedSleeper = cliRecordingSleeper($exhaustedDelays);
+        $failingExecutor = new class() implements OperationExecutorPluginInterface
+        {
+            public int $step1Calls = 0;
+
+            public function protocol(): string
+            {
+                return 'cli-exhaust-retry-fake';
+            }
+
+            public function isFallback(): bool
+            {
+                return false;
+            }
+
+            public function supports(Step $step, ArazzoDocument $document): bool
+            {
+                return true;
+            }
+
+            public function preflight(Step $step, ArazzoDocument $document): void {}
+
+            public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+            {
+                $this->step1Calls++;
+
+                return StepExecutionOutcome::resolved(503, ['error' => 'still-busy'], [], inputs: []);
+            }
+        };
+
+        $exhaustedRunner = (new CliRunner(
+            expression: Expression::make(),
+            store: $store,
+            definitions: $definitions,
+            protocolExecutors: [$failingExecutor],
+        ))->withSleeper($exhaustedSleeper);
+
+        $failedResult = $exhaustedRunner->run($document, 'retry_wf', [], 'exec_exhausted', $definitionId);
+
+        expect($failedResult->failed())->toBeTrue()
+            ->and($failedResult->status)->toBe('failed')
+            ->and($failedResult->suspended)->toBeFalse()
+            ->and($failingExecutor->step1Calls)->toBe(3)
+            ->and($exhaustedDelays)->toBe([2.0, 2.0])
+            ->and($store->statusOf('exec_exhausted'))->toBe(ExecutionStatus::Failed);
+    } finally {
+        removeStateDir($dir);
+    }
+});
+
+it('rejects resume on missing state, already-terminal executions, and missing or empty definitionId', function (): void {
+    $dir = tempStateDir();
+
+    try {
+        $document = cliRetryDocument(retryAfter: 0.0);
+        $stateStore = new FileStateStore($dir);
+        $store = new CliExecutionStore($stateStore);
+        $definitions = new InMemoryDefinitionStore();
+
+        $runner = new CliRunner(
+            expression: Expression::make(),
+            store: $store,
+            definitions: $definitions,
+        );
+
+        // Missing persisted state delegates to AsyncRunner which throws ExecutionError.
+        expect(fn () => $runner->resume($document, 'exec_missing'))
+            ->toThrow(ExecutionError::class);
+
+        // Already-terminal Succeeded execution must throw and preserve Succeeded status on disk.
+        $store->saveState('exec_done', ['definitionId' => 'def_1', 'workflowId' => 'retry_wf']);
+        $store->markStarted('exec_done', 'def_1', 'retry_wf');
+        $store->markCompleted('exec_done', ExecutionStatus::Succeeded);
+
+        expect(fn () => $runner->resume($document, 'exec_done'))
+            ->toThrow(CliExecutionException::class, 'already reached terminal status');
+        expect((new CliExecutionStore(new FileStateStore($dir)))->statusOf('exec_done'))
+            ->toBe(ExecutionStatus::Succeeded);
+
+        // Already-terminal Failed execution must throw and preserve Failed status on disk.
+        $store->saveState('exec_failed', ['definitionId' => 'def_1', 'workflowId' => 'retry_wf']);
+        $store->markStarted('exec_failed', 'def_1', 'retry_wf');
+        $store->markCompleted('exec_failed', ExecutionStatus::Failed);
+
+        expect(fn () => $runner->resume($document, 'exec_failed'))
+            ->toThrow(CliExecutionException::class, 'already reached terminal status');
+        expect((new CliExecutionStore(new FileStateStore($dir)))->statusOf('exec_failed'))
+            ->toBe(ExecutionStatus::Failed);
+
+        // Missing or empty definitionId on a non-terminal execution must fail fast.
+        $store->saveState('exec_no_def', ['workflowId' => 'retry_wf']);
+        $store->markStarted('exec_no_def', 'def_1', 'retry_wf');
+        expect(fn () => $runner->resume($document, 'exec_no_def'))
+            ->toThrow(CliExecutionException::class, 'missing a definitionId');
+
+        $store->saveState('exec_empty_def', ['definitionId' => '', 'workflowId' => 'retry_wf']);
+        $store->markStarted('exec_empty_def', '', 'retry_wf');
+        expect(fn () => $runner->resume($document, 'exec_empty_def'))
+            ->toThrow(CliExecutionException::class, 'missing a definitionId');
+    } finally {
+        removeStateDir($dir);
+    }
+});
+
+it('deleteState removes pending correlations across fresh stores and hydrateCorrelation rejects invalid expiresAt cleanly', function (): void {
+    $dir = tempStateDir();
+
+    try {
+        $store1 = new CliExecutionStore(new FileStateStore($dir));
+        $store1->saveState('exec_corr_del', ['definitionId' => 'def_1', 'workflowId' => 'wf_1']);
+        $store1->markStarted('exec_corr_del', 'def_1', 'wf_1');
+        $store1->saveCorrelation('corr_del_1', 'exec_corr_del', 'wait_step', 'events/orders', 60);
+        $store1->saveCorrelation('corr_del_2', 'exec_corr_del', 'wait_step2', 'events/payments');
+
+        $store1->deleteState('exec_corr_del');
+
+        $store2 = new CliExecutionStore(new FileStateStore($dir));
+        expect($store2->loadState('exec_corr_del'))->toBeNull()
+            ->and($store2->statusOf('exec_corr_del'))->toBeNull()
+            ->and($store2->hasPendingCorrelations('exec_corr_del'))->toBeFalse()
+            ->and($store2->findCorrelation('corr_del_1'))->toBeNull()
+            ->and($store2->findCorrelation('corr_del_2'))->toBeNull();
+
+        // Corrupt expiresAt (malformed string and non-string) must return null without throwing.
+        $rawStore = new InMemoryStateStore();
+        $corrStore = new CliExecutionStore($rawStore);
+
+        $rawStore->save('cli_corr:corr_bad_str', [
+            'correlationId' => 'corr_bad_str',
+            'executionId' => 'exec_1',
+            'stepId' => 'step1',
+            'channelPath' => 'events/a',
+            'expiresAt' => 'not-a-valid-atom-date',
+        ]);
+        expect($corrStore->findCorrelation('corr_bad_str'))->toBeNull();
+
+        $rawStore->save('cli_corr:corr_non_str', [
+            'correlationId' => 'corr_non_str',
+            'executionId' => 'exec_1',
+            'stepId' => 'step1',
+            'channelPath' => 'events/a',
+            'expiresAt' => 123456,
+        ]);
+        expect($corrStore->findCorrelation('corr_non_str'))->toBeNull();
+    } finally {
+        removeStateDir($dir);
+    }
+});
+
+it('reflects state changes immediately across CliExecutionStore instances and preserves status metadata', function (): void {
+    $rawStore = new InMemoryStateStore();
+    $storeA = new CliExecutionStore($rawStore);
+    $storeB = new CliExecutionStore($rawStore);
+
+    $storeA->markStarted('exec_shared', 'def_shared', 'wf_shared');
+    expect($storeB->statusOf('exec_shared'))->toBe(ExecutionStatus::Running);
+
+    $storeA->markCompleted('exec_shared', ExecutionStatus::Succeeded);
+    expect($storeB->statusOf('exec_shared'))->toBe(ExecutionStatus::Succeeded);
+
+    $persistedStatus = $rawStore->load('cli_status:exec_shared');
+    expect($persistedStatus)->toBe([
+        'status' => 'succeeded',
+        'definitionId' => 'def_shared',
+        'workflowId' => 'wf_shared',
+    ]);
 });
