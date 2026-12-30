@@ -34,12 +34,16 @@ final class ParameterValueFormatter
      */
     public static function assocParts(array $value, string $prefix, string $kvSep, string $encode = 'urlencode'): array
     {
-        $encoder = $encode === 'none' ? null : $encode;
         $parts = [];
         foreach ($value as $k => $v) {
             $key = self::stringify($k);
             $val = self::stringify($v);
-            $parts[] = $prefix.($encoder === null ? $key.$kvSep.$val : $encoder($key).$kvSep.$encoder($val));
+            $encodedPair = match ($encode) {
+                'none' => $key.$kvSep.$val,
+                'rawurlencode' => rawurlencode($key).$kvSep.rawurlencode($val),
+                'urlencode' => urlencode($key).$kvSep.urlencode($val),
+            };
+            $parts[] = $prefix.$encodedPair;
         }
 
         return $parts;

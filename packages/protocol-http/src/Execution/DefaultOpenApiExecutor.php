@@ -230,7 +230,7 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
         $normalized = strtolower(trim(explode(';', $mediaType, 2)[0]));
 
         if ($normalized === 'application/json'
-            || (str_starts_with($normalized, 'application/') && str_ends_with($normalized, '+json'))) {
+            || preg_match('/^application\/[a-z0-9][a-z0-9!#$&^_.+-]*\+json$/', $normalized) === 1) {
             return ['body' => json_encode($body, JSON_THROW_ON_ERROR), 'contentType' => $mediaType];
         }
 
@@ -269,11 +269,13 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
 
     private static function explicitBoundary(string $mediaType): ?string
     {
-        if (preg_match('/boundary="?([^";]+)"?/i', $mediaType, $matches) !== 1) {
+        if (preg_match('/;\s*boundary=(?:"([^"\r\n]{1,70})"|([^\s;"\r\n]{1,70}))/i', $mediaType, $matches) !== 1) {
             return null;
         }
 
-        return $matches[1];
+        $boundary = $matches[1] !== '' ? $matches[1] : $matches[2];
+
+        return preg_match('/^[0-9A-Za-z\'()+_,\-.\/:=?]+$/', $boundary) === 1 ? $boundary : null;
     }
 
     /**
@@ -281,8 +283,8 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
      */
     private static function multipartField(string $name, mixed $value, string $boundary): string
     {
-        // Strip CR/LF and escape quotes so a crafted field name cannot inject headers.
-        $fieldName = str_replace(["\r", "\n", '"'], ['', '', '\\"'], $name);
+        // Strip CR/LF and escape backslashes before quotes so a crafted field name cannot inject headers.
+        $fieldName = str_replace(['\\', "\r", "\n", '"'], ['\\\\', '', '', '\\"'], $name);
         $items = is_array($value) && array_is_list($value) ? $value : [$value];
 
         $parts = '';

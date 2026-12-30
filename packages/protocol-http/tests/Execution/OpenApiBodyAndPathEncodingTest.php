@@ -116,6 +116,26 @@ it('encodes structured plus-json media types as json', function (string $mediaTy
     'application/merge-patch+json; charset=utf-8',
 ]);
 
+it('does not encode bogus plus-json media types as json', function (string $mediaType) {
+    $normalized = new NormalizedOpenApiOperation(
+        path: '/problems',
+        method: 'post',
+        resolvedServerUrl: 'https://api.example.com',
+    );
+
+    $request = bodyEncodingCaptureRequest(
+        bodyEncodingTestHandle($normalized, 'post'),
+        new OpenApiPayload(body: ['title' => 'Not Found'], bodyMediaType: $mediaType),
+    );
+
+    expect((string) $request->getBody())->toBe('title=Not+Found')
+        ->and($request->getHeaderLine('Content-Type'))->toBe($mediaType);
+})->with([
+    'application/+json',
+    'application/foo/bar+json',
+    'text/plain+json',
+]);
+
 it('encodes array payloads as rfc7578 multipart bodies with crlf-safe field names', function () {
     $normalized = new NormalizedOpenApiOperation(
         path: '/upload',
@@ -128,11 +148,20 @@ it('encodes array payloads as rfc7578 multipart bodies with crlf-safe field name
         new OpenApiPayload(
             body: [
                 'title' => "hello\r\nworld",
-                // CRLF and quotes in field *names* are neutralized; values keep their bytes.
+                // CRLF, backslashes, and quotes in field *names* are neutralized; values keep their bytes.
                 "bad\r\nname" => 'x',
                 'say "hi"' => 'y',
+                'foo\\' => 'bs',
+                'foo\\"' => 'bsq',
+                'foo\\"; filename="evil.php' => 'inj',
                 'tags' => ['a', 'b'],
                 'meta' => ['k' => 'v'],
+                'flag_t' => true,
+                'flag_f' => false,
+                'empty_null' => null,
+                'count' => 42,
+                'ratio' => 3.5,
+                'empty_list' => [],
             ],
             bodyMediaType: 'multipart/form-data',
         ),
@@ -147,21 +176,90 @@ it('encodes array payloads as rfc7578 multipart bodies with crlf-safe field name
 
     expect(str_starts_with($body, "--{$boundary}\r\n"))->toBeTrue()
         ->and(str_ends_with($body, "--{$boundary}--\r\n"))->toBeTrue()
-        // Newlines in field names are stripped and quotes escaped, so a crafted
-        // name cannot inject extra MIME part headers.
+        // Newlines in field names are stripped and backslashes/quotes escaped, so a crafted
+        // name cannot inject extra MIME part headers or break out of quotes.
         ->and($body)->toContain("Content-Disposition: form-data; name=\"badname\"\r\n\r\nx\r\n")
         ->and($body)->not->toContain("name=\"bad\r\n")
         ->and($body)->toContain('name="say \\"hi\\""')
+        ->and($body)->toContain('name="foo\\\\"')
+        ->and($body)->toContain('name="foo\\\\\\""')
+        ->and($body)->toContain('name="foo\\\\\\"; filename=\\"evil.php"')
         // Values are body content and keep their CRLF bytes.
         ->and($body)->toContain("Content-Disposition: form-data; name=\"title\"\r\n\r\nhello\r\nworld\r\n")
         // List values become repeated fields; nested arrays are JSON-encoded.
         ->and(substr_count($body, 'name="tags"'))->toBe(2)
         ->and($body)->toContain("Content-Disposition: form-data; name=\"tags\"\r\n\r\na\r\n")
         ->and($body)->toContain("Content-Disposition: form-data; name=\"tags\"\r\n\r\nb\r\n")
-        ->and($body)->toContain("Content-Disposition: form-data; name=\"meta\"\r\n\r\n{\"k\":\"v\"}\r\n");
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"meta\"\r\n\r\n{\"k\":\"v\"}\r\n")
+        // Scalar, boolean, null, and empty list edge cases.
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"flag_t\"\r\n\r\ntrue\r\n")
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"flag_f\"\r\n\r\nfalse\r\n")
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"empty_null\"\r\n\r\n\r\n")
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"count\"\r\n\r\n42\r\n")
+        ->and($body)->toContain("Content-Disposition: form-data; name=\"ratio\"\r\n\r\n3.5\r\n")
+        ->and($body)->not->toContain('name="empty_list"');
 });
 
-it('honors an explicit multipart boundary and passes pre-serialized bodies through', function () {
+it('throws JsonException for unencodable nested multipart values', function (mixed $badValue) {
+    $normalized = new NormalizedOpenApiOperation(
+        path: '/upload',
+        method: 'post',
+        resolvedServerUrl: 'https://api.example.com',
+    );
+
+    $client = Mockery::mock(ClientInterface::class);
+    $client->shouldNotReceive('sendRequest');
+    $executor = (new DefaultOpenApiExecutor($client, new HttpFactory(), policy: bodyEncodingTestPolicy()))
+        ->withHostResolver(bodyEncodingTestHostResolver());
+
+    expect(fn () => $executor->execute(
+        bodyEncodingTestHandle($normalized, 'post'),
+        new OpenApiPayload(body: ['bad' => $badValue], bodyMediaType: 'multipart/form-data'),
+        timeoutSeconds: 5.0,
+    ))->toThrow(\JsonException::class);
+})->with([
+    'INF' => [['v' => INF]],
+    'NAN' => [['v' => NAN]],
+    'invalid UTF-8' => [['v' => "\xB1\x31"]],
+]);
+
+it('honors valid explicit multipart boundaries and falls back on malformed ones', function (string $mediaType, ?string $expectedBoundary) {
+    $normalized = new NormalizedOpenApiOperation(
+        path: '/upload',
+        method: 'post',
+        resolvedServerUrl: 'https://api.example.com',
+    );
+
+    $request = bodyEncodingCaptureRequest(
+        bodyEncodingTestHandle($normalized, 'post'),
+        new OpenApiPayload(body: ['a' => '1'], bodyMediaType: $mediaType),
+    );
+
+    $contentType = $request->getHeaderLine('Content-Type');
+    $body = (string) $request->getBody();
+
+    expect($contentType)->not->toContain("\r")
+        ->and($contentType)->not->toContain("\n");
+
+    if ($expectedBoundary !== null) {
+        expect($contentType)->toBe('multipart/form-data; boundary='.$expectedBoundary)
+            ->and($body)->toBe("--{$expectedBoundary}\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--{$expectedBoundary}--\r\n");
+    } else {
+        expect($contentType)->toMatch('/^multipart\/form-data; boundary=[0-9a-f]{32}$/');
+        preg_match('/boundary=([0-9a-f]+)/', $contentType, $matches);
+        $generated = $matches[1];
+        expect($body)->toBe("--{$generated}\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--{$generated}--\r\n");
+    }
+})->with([
+    'unquoted token' => ['multipart/form-data; boundary=custom-123', 'custom-123'],
+    'quoted token' => ['multipart/form-data; boundary="custom-123"', 'custom-123'],
+    'unanchored parameter ignored' => ['multipart/form-data; x-boundary=foo', null],
+    'quoted crlf injection rejected' => ["multipart/form-data; boundary=\"abc\r\nX-Injected: evil\"", null],
+    'quoted space rejected' => ['multipart/form-data; boundary="abc def"', null],
+    'unquoted crlf truncated safely' => ["multipart/form-data; boundary=abc\r\nX-Injected: evil", 'abc'],
+]);
+
+it('passes pre-serialized multipart string bodies through untouched', function () {
     $normalized = new NormalizedOpenApiOperation(
         path: '/upload',
         method: 'post',
