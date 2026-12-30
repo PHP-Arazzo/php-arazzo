@@ -2,26 +2,38 @@
 
 declare(strict_types=1);
 
-it('keeps the core runtime package free of Laravel dependencies', function (): void {
-    $src = dirname(__DIR__, 2).'/src';
+test('it_keeps_all_11_packages_free_of_illuminate_imports', function (): void {
+    $root = dirname(__DIR__, 4);
+    $packageSrcDirs = glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [];
+    sort($packageSrcDirs);
+
+    expect($packageSrcDirs)->toHaveCount(11, 'expected all 11 publishable packages to expose a src/ directory');
+
+    $fileCount = 0;
     $violations = [];
 
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS),
-    );
+    foreach ($packageSrcDirs as $srcDir) {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($srcDir, FilesystemIterator::SKIP_DOTS),
+        );
 
-    foreach ($iterator as $file) {
-        if (!$file->isFile() || $file->getExtension() !== 'php') {
-            continue;
-        }
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
 
-        $contents = (string) file_get_contents($file->getPathname());
+            $fileCount++;
 
-        if (preg_match('/^\s*use\s+Illuminate\\\\/m', $contents) === 1
-            || preg_match('/^namespace\s+.*Laravel;/m', $contents) === 1) {
-            $violations[] = str_replace($src.'/', '', (string) $file->getPathname());
+            $contents = (string) file_get_contents($file->getPathname());
+
+            if (preg_match('/^\s*use\s+(Illuminate\\\\|Drupal\\\\)/m', $contents) === 1) {
+                $violations[] = str_replace($srcDir.'/', '', (string) $file->getPathname());
+            }
         }
     }
 
-    expect($violations)->toBe([], 'Laravel references found in core runtime: '.implode(', ', $violations));
+    // Non-empty guard: if the glob or src/ layout changed, the scan must not
+    // silently pass on zero files.
+    expect($fileCount)->toBeGreaterThan(400, 'no PHP files were scanned — the src/ layout changed');
+    expect($violations)->toBe([], 'framework imports found: '.implode(', ', $violations));
 });

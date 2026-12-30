@@ -79,17 +79,20 @@ it('fails the commit on a stale lock, naming the fix', function () use ($repo): 
         ->toContain('composer update');
 });
 
-it('keeps the generating branch name out of the lock', function () use ($repo): void {
+test('it_keeps_generating_branch_name_out_of_lock_for_all_php_arazzo_packages', function () use ($repo): void {
     $lock = json_decode((string) file_get_contents($repo.'/composer.lock'), true);
     $branchDerived = [];
+    $checkedCount = 0;
 
     foreach (array_merge($lock['packages'], $lock['packages-dev']) as $package) {
         $name = (string) $package['name'];
         $version = (string) $package['version'];
 
-        if (!str_starts_with($name, 'alama/')) {
+        if (!str_starts_with($name, 'php-arazzo/')) {
             continue;
         }
+
+        $checkedCount++;
 
         // `dev-main` is a fixed literal, pinned in the root manifest's path
         // repositories. Anything else beginning with `dev-` is the branch the
@@ -100,6 +103,9 @@ it('keeps the generating branch name out of the lock', function () use ($repo): 
         }
     }
 
+    // Non-empty guard: if the lock ever stops listing the php-arazzo packages,
+    // this test must fail instead of silently passing on an empty scan.
+    expect($checkedCount)->toBe(11);
     expect($branchDerived)->toBe([]);
 });
 

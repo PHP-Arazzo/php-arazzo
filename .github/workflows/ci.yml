@@ -19,6 +19,12 @@ on:
       - 'phpmd.xml'
       - 'phpmd.baseline.xml'
       - 'phpdoc.dist.xml'
+      - 'packages/cli/bin/**'
+      - 'packages/*/resources/**'
+      - 'packages/*/tests/fixtures/**'
+      - 'conformance/baseline.json'
+      - 'scripts/**'
+      - 'monorepo-builder.php'
   pull_request:
     paths:
       - '**.php'
@@ -35,6 +41,12 @@ on:
       - 'phpmd.xml'
       - 'phpmd.baseline.xml'
       - 'phpdoc.dist.xml'
+      - 'packages/cli/bin/**'
+      - 'packages/*/resources/**'
+      - 'packages/*/tests/fixtures/**'
+      - 'conformance/baseline.json'
+      - 'scripts/**'
+      - 'monorepo-builder.php'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -79,6 +91,8 @@ jobs:
         if: steps.composer-cache.outputs.cache-hit != 'true'
         run: |
           composer install --no-progress --prefer-dist --no-interaction
+      - name: Validate composer manifest
+        run: composer validate --no-check-publish --strict
       - name: Check PHP code style
         run: vendor/bin/pint --test
 
@@ -230,6 +244,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
+          ini-values: memory_limit=1G
           coverage: none
       - name: Setup problem matchers
         run: |
