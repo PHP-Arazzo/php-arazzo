@@ -7,6 +7,7 @@ use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\Info;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\Parameter;
@@ -23,10 +24,14 @@ use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Soap\Exceptions\InvalidWsdlDocumentException;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapRequestBuilder;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
+use Alama\Arazzo\Protocol\Soap\Execution\WsdlUriCanonicalizer;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlDomReader;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Plugins\ValidationRule\WsdlStepRule;
 use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
+use Alama\Arazzo\Sources\Exceptions\LocalFetchSafetyException;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Alama\Arazzo\Tests\Support\Fx;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Http\Message\RequestInterface;
@@ -93,7 +98,7 @@ function edgeSoapRequest(string $version = '1.1', ?string $action = 'urn:calc:Ad
 /**
  * @return array{ArazzoDocument, Step}
  */
-function edgeResolverStep(string $sourceName, string $url, string $operation): array
+function edgeResolverStep(string $sourceName, string $url, string $operation, ?string $self = null): array
 {
     $document = new ArazzoDocument(
         arazzo: '1.2.0',
@@ -104,6 +109,7 @@ function edgeResolverStep(string $sourceName, string $url, string $operation): a
         workflows: [],
         components: new Components(inputs: [], parameters: [], successActions: [], failureActions: []),
         specificationExtensions: [],
+        self: $self,
     );
     $step = new Step(
         stepId: 'op',
@@ -329,6 +335,196 @@ it('caches parsed WSDL operations by canonical URI without cross-source collisio
         ->and($place->operationName)->toBe('PlaceOrder')
         ->and($place->normalized->resolvedServerUrl)->toBe('https://orders.example.test/soap')
         ->and($get->operationName)->toBe('GetOrder');
+});
+
+it('escapes quotes and backslashes in SOAPAction and SOAP 1.2 action parameters', function (): void {
+    $action = 'urn:calc:"quoted"\\path';
+
+    expect(edgeSoapRequest(override: $action)->getHeaderLine('SOAPAction'))
+        ->toBe('"urn:calc:\"quoted\"\\\\path"')
+        ->and(edgeSoapRequest('1.2', override: $action)->getHeaderLine('Content-Type'))
+        ->toBe('application/soap+xml; charset=utf-8; action="urn:calc:\"quoted\"\\\\path"');
+});
+
+it('sanitizes CRLF from SOAP 1.2 action parameters and lets an empty override clear the WSDL action', function (): void {
+    $request = edgeSoapRequest('1.2', override: "urn:calc:Add\r\nX-Injected: yes");
+
+    expect($request->getHeaderLine('Content-Type'))
+        ->toBe('application/soap+xml; charset=utf-8; action="urn:calc:AddX-Injected: yes"')
+        ->and($request->hasHeader('X-Injected'))->toBeFalse();
+
+    expect(edgeSoapRequest(override: '')->getHeaderLine('SOAPAction'))->toBe('""')
+        ->and(edgeSoapRequest('1.2', override: '')->getHeaderLine('Content-Type'))
+        ->toBe('application/soap+xml; charset=utf-8');
+});
+
+it('canonicalizes HTTP, HTTPS, and file base reference forms without collapsing hosts', function (): void {
+    expect(WsdlUriCanonicalizer::canonicalize('/service.wsdl', 'https://a.example/flows/x.yaml'))
+        ->toBe('https://a.example/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('/service.wsdl', 'https://b.example/flows/y.yaml'))
+        ->toBe('https://b.example/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('service.wsdl', 'https://a.example'))
+        ->toBe('https://a.example/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('service.wsdl', 'https://b.example'))
+        ->toBe('https://b.example/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('../service.wsdl', 'https://a.example/v1/flows/x.yaml'))
+        ->toBe('https://a.example/v1/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('HTTPS://A.EXAMPLE/v1/./flows/../service.wsdl?x=1#f', 'https://other.example/'))
+        ->toBe('https://a.example/v1/service.wsdl?x=1#f')
+        ->and(WsdlUriCanonicalizer::canonicalize('service.wsdl', 'https://a.example/dir/x.yaml?x=1#frag'))
+        ->toBe('https://a.example/dir/service.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('a.wsdl', 'file:///tmp/arazzo-wsdl-test-dir/'))
+        ->toBe('file:///tmp/arazzo-wsdl-test-dir/a.wsdl')
+        ->and(WsdlUriCanonicalizer::canonicalize('file://evil.host/tmp/a.wsdl', '/base'))
+        ->toBe('file://evil.host/tmp/a.wsdl');
+});
+
+it('isolates HTTP WSDL cache keys across hosts and normalizes relative self bases', function (): void {
+    $wsdl = (string) file_get_contents(__DIR__.'/fixtures/calculator.wsdl');
+    $fetcher = new class($wsdl) implements SourceFetcherInterface
+    {
+        /** @var list<string> */
+        public array $calls = [];
+
+        public function __construct(private readonly string $wsdl) {}
+
+        public function fetch(string $urlOrPath, string $basePath): string
+        {
+            $this->calls[] = $urlOrPath;
+
+            return $this->wsdl;
+        }
+    };
+    $resolver = new WsdlOperationResolver($fetcher, new WsdlSourceNormalizer());
+
+    [$docA, $stepA] = edgeResolverStep('calc', '/service.wsdl', 'Add', 'https://a.example/flows/x.yaml');
+    [$docB, $stepB] = edgeResolverStep('calc', '/service.wsdl', 'Add', 'https://b.example/flows/y.yaml');
+    $resolver->resolve($stepA, $docA);
+    $resolver->resolve($stepB, $docB);
+    expect($fetcher->calls)->toHaveCount(2);
+
+    [$hostA, $hstepA] = edgeResolverStep('calc', 'service.wsdl', 'Add', 'https://host-a.example');
+    [$hostB, $hstepB] = edgeResolverStep('calc', 'service.wsdl', 'Add', 'https://host-b.example');
+    $resolver->resolve($hstepA, $hostA);
+    $resolver->resolve($hstepB, $hostB);
+    expect($fetcher->calls)->toHaveCount(4);
+
+    [$dotA, $dstepA] = edgeResolverStep('calc', '../service.wsdl', 'Add', 'https://a.example/v1/flows/x.yaml');
+    [$dotB, $dstepB] = edgeResolverStep('calc', '../service.wsdl', 'Add', 'https://a.example/v1/other/y.yaml');
+    [$dotC, $dstepC] = edgeResolverStep('calc', '../service.wsdl', 'Add', 'https://c.example/v1/flows/x.yaml');
+    $resolver->resolve($dstepA, $dotA);
+    $resolver->resolve($dstepB, $dotB);
+    $resolver->resolve($dstepC, $dotC);
+    expect($fetcher->calls)->toHaveCount(6);
+});
+
+it('enforces LocalFetcher policy for absolute paths and hostile file URIs after cache warming', function (): void {
+    $fixture = (string) realpath(__DIR__.'/fixtures/calculator.wsdl');
+    $dir = dirname($fixture);
+
+    $resolver = new WsdlOperationResolver(new LocalFetcher(FetchPolicy::default()), new WsdlSourceNormalizer());
+    [$relDoc, $relStep] = edgeResolverStep('calc', 'calculator.wsdl', 'Add', $dir);
+    expect($resolver->resolve($relStep, $relDoc)->operationName)->toBe('Add');
+
+    [$absDoc, $absStep] = edgeResolverStep('calc', $fixture, 'Add', $dir);
+    expect(fn () => $resolver->resolve($absStep, $absDoc))
+        ->toThrow(LocalFetchSafetyException::class, 'Absolute local path is not permitted');
+
+    [$evilDoc, $evilStep] = edgeResolverStep('calc', 'file://evil.host'.$fixture, 'Add', $dir);
+    expect(fn () => $resolver->resolve($evilStep, $evilDoc))
+        ->toThrow(LocalFetchSafetyException::class);
+
+    $policy = FetchPolicy::default()->withAllowAbsoluteLocalPaths(true);
+    $optedIn = new WsdlOperationResolver(new LocalFetcher($policy), new WsdlSourceNormalizer());
+    [$coldDoc, $coldStep] = edgeResolverStep('calc', $fixture, 'Add', $dir);
+    expect($optedIn->resolve($coldStep, $coldDoc)->operationName)->toBe('Add');
+    [$hostileDoc, $hostileStep] = edgeResolverStep('calc', 'file://evil.host'.$fixture, 'Add', $dir);
+    expect(fn () => $optedIn->resolve($hostileStep, $hostileDoc))
+        ->toThrow(LocalFetchSafetyException::class, 'Invalid or non-local file URI');
+});
+
+it('validates braced operationId, v1.0 interpolated references, v1.1 rejection, and sourceless plain names', function (): void {
+    $v10 = Fx::doc(
+        workflows: [Fx::wf('w', [
+            Fx::step('braced-op-id', '{$sourceDescriptions.calc.url}#Add'),
+            Fx::step('v10-ref', null, null, null, operationName: '${sourceDescriptions.calc.url}#Add'),
+            Fx::step('plain', null, null, null, operationName: 'Add'),
+        ])],
+        sources: [new SourceDescription('calc', '/calc.wsdl', SourceType::Wsdl)],
+        specVersion: SpecVersion::V1_0,
+    );
+    $errors = new ErrorCollector();
+    (new WsdlStepRule(Expression::make()))->check($v10, SymbolTable::build($v10), $errors);
+
+    expect($errors->errors())->toHaveCount(1)
+        ->and($errors->errors()[0]->path)->toBe('/workflows/0/steps/0')
+        ->and($errors->errors()[0]->message)->toContain('calc')
+        ->and($errors->errors()[0]->message)->toContain('operationId');
+
+    $v11 = Fx::doc(
+        workflows: [Fx::wf('w', [
+            Fx::step('v10-ref', null, null, null, operationName: '${sourceDescriptions.calc.url}#Add'),
+        ])],
+        sources: [new SourceDescription('calc', '/calc.wsdl', SourceType::Wsdl)],
+        specVersion: SpecVersion::V1_1,
+    );
+    $v11Errors = new ErrorCollector();
+    (new WsdlStepRule(Expression::make()))->check($v11, SymbolTable::build($v11), $v11Errors);
+
+    expect($v11Errors->errors())->toHaveCount(1)
+        ->and($v11Errors->errors()[0]->path)->toBe('/workflows/0/steps/0/operationName')
+        ->and($v11Errors->errors()[0]->message)->toContain('malformed');
+
+    $sourceless = Fx::doc(
+        workflows: [Fx::wf('w', [
+            Fx::step('plain', null, null, null, operationName: 'Add'),
+        ])],
+    );
+    $sourcelessErrors = new ErrorCollector();
+    (new WsdlStepRule(Expression::make()))->check($sourceless, SymbolTable::build($sourceless), $sourcelessErrors);
+
+    expect($sourcelessErrors->errors())->toHaveCount(1)
+        ->and($sourcelessErrors->errors()[0]->message)->toContain('no wsdl source');
+});
+
+it('rejects empty and whitespace WSDL content without leaking libxml errors', function (): void {
+    $initial = libxml_use_internal_errors(true);
+    libxml_clear_errors();
+
+    try {
+        $reader = new WsdlDomReader();
+        foreach (['', "  \n\t "] as $raw) {
+            expect(fn () => $reader->parse($raw))->toThrow(InvalidWsdlDocumentException::class);
+            expect(libxml_get_errors())->toBe([])
+                ->and(libxml_use_internal_errors())->toBeTrue();
+        }
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($initial);
+    }
+});
+
+it('parses v1.0 interpolated and rejects empty-fragment resolver references', function (): void {
+    $v10Step = Fx::step('v10-ref', null, null, null, operationName: '${sourceDescriptions.calc.url}#Add');
+    $emptyStep = Fx::step('empty-ref', null, null, null, operationName: '{$sourceDescriptions.calc.url}#');
+    $v10 = Fx::doc(
+        workflows: [Fx::wf('w', [$v10Step, $emptyStep])],
+        sources: [new SourceDescription('calc', '/calc.wsdl', SourceType::Wsdl)],
+        specVersion: SpecVersion::V1_0,
+    );
+    $v11Step = Fx::step('v10-ref', null, null, null, operationName: '${sourceDescriptions.calc.url}#Add');
+    $v11 = Fx::doc(
+        workflows: [Fx::wf('w', [$v11Step])],
+        sources: [new SourceDescription('calc', '/calc.wsdl', SourceType::Wsdl)],
+        specVersion: SpecVersion::V1_1,
+    );
+
+    expect(WsdlOperationResolver::operationReference($v10Step, $v10))
+        ->toBe(['calc', 'Add'])
+        ->and(WsdlOperationResolver::operationReference($emptyStep, $v10))
+        ->toBeNull()
+        ->and(WsdlOperationResolver::operationReference($v11Step, $v11))
+        ->toBeNull();
 });
 
 it('fixes soap action quoting, libxml cleanup, rule validation, and resolver caching', function (): void {

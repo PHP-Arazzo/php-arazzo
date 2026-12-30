@@ -24,6 +24,10 @@ final class WsdlDomReader
 
     public function parse(string $rawContent): DOMDocument
     {
+        if (trim($rawContent) === '') {
+            throw InvalidWsdlDocumentException::invalidXml();
+        }
+
         $dom = new DOMDocument();
 
         $previous = libxml_use_internal_errors(true);

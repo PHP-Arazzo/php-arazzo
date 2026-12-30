@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Protocol\Soap\Execution;
 
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Enum\SpecVersion;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
@@ -35,11 +36,13 @@ class WsdlOperationResolver
 {
     private const SOURCE_PREFIX = '{$sourceDescriptions.';
 
+    private const INTERP_PREFIX = '${sourceDescriptions.';
+
     private const SOURCE_URL_SUFFIX = '.url}';
 
     private const DOTTED_REFERENCE = '/^\$sourceDescriptions\.([^.]+)\.(.+)$/';
 
-    /** @var array<string, array<string, ResolvedOperation>> */
+    /** @var array<string, array{index: array<string, ResolvedOperation>, allowAbsolute: bool}> */
     private array $cache = [];
 
     public function __construct(
@@ -67,11 +70,20 @@ class WsdlOperationResolver
 
         $basePath = $this->basePath($document);
         $key = WsdlUriCanonicalizer::canonicalize($source->url, $basePath);
-        $index = $this->cache[$key] ?? null;
-        if ($index === null) {
+        $entry = $this->cache[$key] ?? null;
+        $isAbsolute = self::isAbsoluteOrFile($source->url);
+
+        if ($entry === null) {
             $raw = $this->fetcher->fetch($source->url, $basePath);
             $index = $this->normalizer->normalize($source, $raw);
-            $this->cache[$key] = $index;
+            $this->cache[$key] = ['index' => $index, 'allowAbsolute' => $isAbsolute];
+        } elseif ($isAbsolute && !$entry['allowAbsolute']) {
+            // Re-enter the fetcher so LocalFetcher/FetchPolicy can reject the absolute escalation.
+            $this->fetcher->fetch($source->url, $basePath);
+            $this->cache[$key] = ['index' => $entry['index'], 'allowAbsolute' => true];
+            $index = $entry['index'];
+        } else {
+            $index = $entry['index'];
         }
 
         $resolved = $index[$operationReference] ?? null;
@@ -118,18 +130,16 @@ class WsdlOperationResolver
         // Spec: a `wsdl` source MUST be referenced with `operationName`;
         // `operationId` is honoured as an internal/back-compat fallback.
         $operationReference = $step->target->operationName ?? $step->target->operationId;
-        if ($operationReference === null) {
+        if ($operationReference === null || trim($operationReference) === '') {
             return null;
         }
 
         if (str_contains($operationReference, '#')) {
-            $parts = explode('#', $operationReference, 2);
-            if (!str_starts_with($parts[0], self::SOURCE_PREFIX) || !str_ends_with($parts[0], self::SOURCE_URL_SUFFIX)) {
+            $parsed = self::hashReference($operationReference, $document->specVersion);
+            if ($parsed === null) {
                 return null;
             }
-
-            $sourceName = substr($parts[0], strlen(self::SOURCE_PREFIX), -strlen(self::SOURCE_URL_SUFFIX));
-            $reference = $parts[1];
+            [$sourceName, $reference] = $parsed;
         } elseif (preg_match(self::DOTTED_REFERENCE, $operationReference, $matches) === 1) {
             $sourceName = $matches[1];
             $reference = $matches[2];
@@ -146,5 +156,43 @@ class WsdlOperationResolver
         $source = $document->findSource($sourceName);
 
         return $source !== null && $source->isWsdl() ? [$sourceName, $reference] : null;
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null
+     */
+    private static function hashReference(string $raw, SpecVersion $version): ?array
+    {
+        $parts = explode('#', $raw, 2);
+        $head = $parts[0];
+        $reference = trim($parts[1]);
+        if ($reference === '') {
+            return null;
+        }
+
+        $prefixes = [self::SOURCE_PREFIX];
+        if ($version === SpecVersion::V1_0) {
+            $prefixes[] = self::INTERP_PREFIX;
+        }
+
+        foreach ($prefixes as $prefix) {
+            if (str_starts_with($head, $prefix) && str_ends_with($head, self::SOURCE_URL_SUFFIX)) {
+                $sourceName = substr($head, strlen($prefix), -strlen(self::SOURCE_URL_SUFFIX));
+
+                return $sourceName !== '' ? [$sourceName, $reference] : null;
+            }
+        }
+
+        return null;
+    }
+
+    private static function isAbsoluteOrFile(string $url): bool
+    {
+        $trimmed = ltrim(trim($url));
+
+        return str_starts_with($trimmed, '/')
+            || str_starts_with($trimmed, '\\')
+            || preg_match('/^[A-Za-z]:[\\\\\/]/', $trimmed) === 1
+            || preg_match('#^file:#i', $trimmed) === 1;
     }
 }

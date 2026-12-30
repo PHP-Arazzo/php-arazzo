@@ -152,18 +152,16 @@ final class WsdlStepRule implements ValidationRuleInterface
 
     private function qualifiedSourceName(StepTarget $target): ?string
     {
-        // Qualified runtime-expression form: $sourceDescriptions.<name>.<ref>
-        // (used by operationName and operationId).
-        foreach ([$target->operationName, $target->operationId] as $ref) {
-            if ($ref !== null && str_starts_with($ref, '$sourceDescriptions.')) {
-                $parts = explode('.', $ref, 3);
-                if (isset($parts[1]) && $parts[1] !== '') {
-                    return $parts[1];
-                }
-            }
+        // Qualified runtime-expression form: $sourceDescriptions.<name>.<ref>.
+        // operationName is handled earlier by checkOperationName().
+        $ref = $target->operationId;
+        if ($ref === null || !str_starts_with($ref, '$sourceDescriptions.')) {
+            return null;
         }
 
-        return null;
+        $parts = explode('.', $ref, 3);
+
+        return isset($parts[1]) && $parts[1] !== '' ? $parts[1] : null;
     }
 
     private function operationPathSourceName(StepTarget $target, ArazzoDocument $doc): ?string

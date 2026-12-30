@@ -14,18 +14,52 @@ final class WsdlUriCanonicalizer
         $raw = trim($url);
         $scheme = parse_url($raw, PHP_URL_SCHEME);
         if (is_string($scheme) && strlen($scheme) > 1) {
-            $lower = strtolower($scheme);
+            return self::canonicalizeUri($raw, strtolower($scheme));
+        }
 
-            return $lower === 'file'
-                ? self::localUri(self::filePath($raw))
-                : $lower.substr($raw, strlen($scheme));
+        $base = trim($basePath);
+        $baseScheme = parse_url($base, PHP_URL_SCHEME);
+        $baseLower = is_string($baseScheme) && strlen($baseScheme) > 1
+            ? strtolower($baseScheme)
+            : null;
+        if ($baseLower === 'http' || $baseLower === 'https') {
+            return WsdlHttpUriCanonicalizer::resolve($raw, $base);
         }
 
         if (self::isAbsolutePath($raw)) {
             return self::localUri($raw);
         }
 
-        return self::resolveRelative($raw, trim($basePath));
+        return self::resolveRelative($raw, $base, $baseLower);
+    }
+
+    private static function canonicalizeUri(string $raw, string $scheme): string
+    {
+        if ($scheme === 'file') {
+            return self::isSafeFileUri($raw) ? self::localUri(self::filePath($raw)) : $raw;
+        }
+
+        if ($scheme === 'http' || $scheme === 'https') {
+            return WsdlHttpUriCanonicalizer::canonicalize($raw, $scheme);
+        }
+
+        return $scheme.substr($raw, strlen($scheme));
+    }
+
+    private static function isSafeFileUri(string $uri): bool
+    {
+        if (str_contains($uri, "\0")) {
+            return false;
+        }
+
+        $parts = parse_url($uri);
+        if ($parts === false || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+            return false;
+        }
+
+        $host = $parts['host'] ?? null;
+
+        return $host === null || $host === '' || strtolower($host) === 'localhost';
     }
 
     private static function filePath(string $uri): string
@@ -35,21 +69,12 @@ final class WsdlUriCanonicalizer
         return rawurldecode(is_string($path) ? $path : $uri);
     }
 
-    private static function resolveRelative(string $raw, string $base): string
+    private static function resolveRelative(string $raw, string $base, ?string $baseScheme): string
     {
-        $baseScheme = parse_url($base, PHP_URL_SCHEME);
-        if (is_string($baseScheme) && strlen($baseScheme) > 1) {
-            $lower = strtolower($baseScheme);
-            if ($lower === 'file') {
-                $base = dirname(self::filePath($base));
-            } else {
-                $dir = (string) preg_replace('#/[^/]*$#', '/', $base);
-
-                return $lower.substr($dir, strlen($baseScheme)).$raw;
-            }
-        }
-
-        if ($base === '') {
+        if ($baseScheme === 'file') {
+            $fileBase = self::filePath($base);
+            $base = str_ends_with($fileBase, '/') ? $fileBase : dirname($fileBase);
+        } elseif ($base === '') {
             $base = getcwd() ?: '.';
         }
 
@@ -75,7 +100,7 @@ final class WsdlUriCanonicalizer
         return 'file://'.$path;
     }
 
-    private static function normalizePath(string $path): string
+    public static function normalizePath(string $path): string
     {
         $prefix = str_starts_with($path, '/') ? '/' : '';
         $out = [];
