@@ -2,7 +2,6 @@
     "name": "php-arazzo/arazzo-expression",
     "description": "Arazzo runtime expressions (JSON Pointer, JSONPath, XPath selectors) and Criteria evaluation: conditions, interpolation, payload replacement.",
     "type": "library",
-    "version": "1.0.0-alpha.1",
     "license": "MIT",
     "require": {
         "php": "^8.4",

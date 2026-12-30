@@ -6,47 +6,102 @@
     "repositories": [
         {
             "type": "path",
-            "url": "packages/cli"
+            "url": "packages/cli",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-cli": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/contracts"
+            "url": "packages/contracts",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-contracts": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/core"
+            "url": "packages/core",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-core": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/document"
+            "url": "packages/document",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-document": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/expression"
+            "url": "packages/expression",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-expression": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/engine"
+            "url": "packages/engine",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-engine": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/runner"
+            "url": "packages/runner",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-runner": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/sources"
+            "url": "packages/sources",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-sources": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/protocol-http"
+            "url": "packages/protocol-http",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-protocol-http": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/protocol-soap"
+            "url": "packages/protocol-soap",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-protocol-soap": "1.0.0-alpha.1"
+                }
+            }
         },
         {
             "type": "path",
-            "url": "packages/protocol-rpc"
+            "url": "packages/protocol-rpc",
+            "options": {
+                "versions": {
+                    "php-arazzo/arazzo-protocol-rpc": "1.0.0-alpha.1"
+                }
+            }
         }
     ],
     "require": {
