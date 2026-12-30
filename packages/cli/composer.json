@@ -5,12 +5,12 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-core": "@dev",
-        "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-protocol-http": "@dev",
-        "php-arazzo/arazzo-runner": "@dev",
-        "php-arazzo/arazzo-sources": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-core": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "php-arazzo/arazzo-protocol-http": "self.version",
+        "php-arazzo/arazzo-runner": "self.version",
+        "php-arazzo/arazzo-sources": "self.version",
         "psr/clock": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
@@ -20,8 +20,8 @@
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-arch": "^5.0",
-        "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
+        "php-arazzo/arazzo-document": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
         "psr/http-message": "^1.0||^2.0",
         "guzzlehttp/psr7": "^2.7"
     },
@@ -41,6 +41,5 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

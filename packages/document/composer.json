@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "php-arazzo/arazzo-contracts": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
         "justinrainbow/json-schema": "^6.0",
         "symfony/yaml": "^7.0"
     },
@@ -35,7 +35,6 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
         "arazzo": {
