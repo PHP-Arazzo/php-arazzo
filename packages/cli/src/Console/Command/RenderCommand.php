@@ -44,17 +44,20 @@ final class RenderCommand extends Command
         }
 
         $format = $this->resolveFormat($input);
+        $workflow = $this->resolveWorkflow($input);
 
-        $content = $this->resolveContent($document, $format, $input);
+        // Validate the workflow before rendering so an unknown workflow never
+        // produces output or writes to --output.
+        $workflowRejection = $this->rejectUnknownWorkflow($document, $workflow, $output);
+        if ($workflowRejection !== null) {
+            return $workflowRejection;
+        }
+
+        $content = $this->resolveContent($document, $format, $workflow);
         if ($content === null) {
             $output->writeln("<error>unknown format</error> '{$format}' (expected markdown|mermaid)");
 
             return Command::FAILURE;
-        }
-
-        $workflowRejection = $this->rejectUnknownWorkflow($document, $this->resolveWorkflow($input), $output);
-        if ($workflowRejection !== null) {
-            return $workflowRejection;
         }
 
         $outputPath = $this->resolveOutputPath($input);
@@ -69,34 +72,35 @@ final class RenderCommand extends Command
 
     private function resolveFormat(InputInterface $input): string
     {
-        return strtolower(is_string($input->getOption('format')) ? $input->getOption('format') : 'markdown');
+        $raw = $input->getOption('format');
+
+        return strtolower(is_string($raw) ? $raw : 'markdown');
     }
 
     private function resolveWorkflow(InputInterface $input): ?string
     {
-        return is_string($input->getOption('workflow')) ? $input->getOption('workflow') : null;
+        $raw = $input->getOption('workflow');
+
+        return is_string($raw) ? $raw : null;
     }
 
     private function resolveOutputPath(InputInterface $input): ?string
     {
-        $outputPathRaw = $input->getOption('output');
+        $raw = $input->getOption('output');
 
-        return is_string($outputPathRaw) ? $outputPathRaw : null;
+        return is_string($raw) ? $raw : null;
     }
 
     /**
      * Select rendered content by format; returns null for an unknown format.
      */
-    private function resolveContent(ArazzoDocument $document, string $format, InputInterface $input): ?string
+    private function resolveContent(ArazzoDocument $document, string $format, ?string $workflow): ?string
     {
         $renderer = new Renderer();
 
         return match ($format) {
             'markdown', 'md' => $renderer->toMarkdown($document),
-            'mermaid', 'mmd' => $renderer->toMermaid(
-                $document,
-                ($w = $input->getOption('workflow')) === null || !is_string($w) ? null : $w,
-            ),
+            'mermaid', 'mmd' => $renderer->toMermaid($document, $workflow),
             default => null,
         };
     }
@@ -108,15 +112,48 @@ final class RenderCommand extends Command
      */
     private function rejectUnknownWorkflow(ArazzoDocument $document, ?string $workflow, OutputInterface $output): ?int
     {
-        if ($workflow === null || $workflow === '' || $document->findWorkflow($workflow) !== null) {
+        if ($workflow === null || $document->findWorkflow($workflow) !== null) {
             return null;
         }
 
+        $ids = $document->workflows->allIds();
+        $available = $ids === [] ? '(none)' : implode(', ', $ids);
+
         $output->writeln(
-            '<error>Workflow "'.$workflow.'" not found. Available workflows: '.implode(', ', $document->workflows->allIds()).'.</error>',
+            '<error>Workflow "'.$workflow.'" not found. Available workflows: '.$available.'</error>',
         );
 
         return Command::FAILURE;
+    }
+
+    /**
+     * Validate the --output path before writing so invalid or unwritable targets fail cleanly
+     * without triggering PHP warnings or ValueErrors.
+     */
+    private function validateOutputPath(string $outputPath): ?string
+    {
+        if ($outputPath === '') {
+            return 'Output path must not be empty.';
+        }
+
+        if (str_contains($outputPath, "\0")) {
+            return 'Output path must not contain null bytes.';
+        }
+
+        if (is_dir($outputPath)) {
+            return 'Output path is a directory: '.$outputPath;
+        }
+
+        $parent = dirname($outputPath);
+        if (!is_dir($parent) || !is_writable($parent)) {
+            return 'Output parent directory is not writable: '.$parent;
+        }
+
+        if (file_exists($outputPath) && !is_writable($outputPath)) {
+            return 'Output path is not writable: '.$outputPath;
+        }
+
+        return null;
     }
 
     /**
@@ -127,19 +164,15 @@ final class RenderCommand extends Command
      */
     private function writeOutput(string $outputPath, string $content, OutputInterface $output): int
     {
-        if ($outputPath === '') {
-            $output->writeln('<error>Output path must not be empty.</error>');
+        $error = $this->validateOutputPath($outputPath);
+        if ($error !== null) {
+            $output->writeln('<error>'.$error.'</error>');
 
             return Command::FAILURE;
         }
 
-        if (is_dir($outputPath)) {
-            $output->writeln('<error>Output path is a directory: '.$outputPath.'</error>');
-
-            return Command::FAILURE;
-        }
-
-        if (@file_put_contents($outputPath, $content) === false) {
+        $written = @file_put_contents($outputPath, $content);
+        if ($written === false || $written !== strlen($content)) {
             $output->writeln('<error>Failed to write output to: '.$outputPath.'</error>');
 
             return Command::FAILURE;

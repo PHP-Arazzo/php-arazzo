@@ -11,7 +11,7 @@ targets. Regenerated before every commit.
 
 | Module | Files | LOC | Fan-in | Fan-out | Instability | Flag |
 |---|---:|---:|---:|---:|---:|---|
-| `cli:Console` | 15 | 1461 | 0 | 21 | 1.00 |  |
+| `cli:Console` | 15 | 1568 | 0 | 21 | 1.00 |  |
 | `cli:Exceptions` | 3 | 48 | 2 | 1 | 0.33 |  |
 | `cli:Generator` | 2 | 139 | 0 | 2 | 1.00 |  |
 | `cli:Renderer` | 3 | 314 | 1 | 1 | 0.50 |  |
@@ -37,9 +37,9 @@ targets. Regenerated before every commit.
 | `(document root)` | 3 | 154 | 2 | 6 | 0.75 |  |
 | `engine:Data` | 2 | 97 | 1 | 3 | 0.75 |  |
 | `engine:Enum` | 1 | 16 | 1 | 0 | 0.00 |  |
-| `engine:Exceptions` | 8 | 250 | 10 | 1 | 0.09 |  |
+| `engine:Exceptions` | 8 | 255 | 10 | 1 | 0.09 |  |
 | `engine:Execution` | 14 | 1761 | 7 | 8 | 0.53 |  |
-| `engine:Runtime` | 21 | 2058 | 4 | 6 | 0.60 |  |
+| `engine:Runtime` | 21 | 2146 | 4 | 6 | 0.60 |  |
 | `(engine root)` | 2 | 192 | 0 | 3 | 1.00 |  |
 | `expression:Ast` | 15 | 347 | 4 | 1 | 0.20 |  |
 | `expression:Criteria` | 36 | 3110 | 1 | 12 | 0.92 |  |
@@ -95,7 +95,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 23 | 2085 | 5 | 6 | 0.55 |  |
 | `(sources root)` | 2 | 361 | 5 | 10 | 0.67 |  |
 
-Total cross-module edges: **2114**
+Total cross-module edges: **2115**
 
 ## Most entangled module pairs
 

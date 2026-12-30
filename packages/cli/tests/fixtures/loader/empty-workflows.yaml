@@ -1,0 +1,9 @@
+arazzo: "1.0.0"
+info:
+  title: Empty
+  version: "1.0"
+sourceDescriptions:
+  - name: api
+    url: http://localhost:8002/docs/api.json
+    type: openapi
+workflows: []

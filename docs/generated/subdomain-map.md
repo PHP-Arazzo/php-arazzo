@@ -18,7 +18,7 @@ flowchart LR
         S_contracts_Spec["contracts:Spec<br/><small>3044 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
-        S_cli_Console["cli:Console<br/><small>1476 LOC</small>"]:::supportingDomain
+        S_cli_Console["cli:Console<br/><small>1583 LOC</small>"]:::supportingDomain
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2912 LOC</small>"]:::supportingDomain
@@ -51,9 +51,9 @@ flowchart LR
         S_document_Registries["document:Registries<br/><small>97 LOC</small>"]:::unknownDomain
         S_engine_Data["engine:Data<br/><small>99 LOC</small>"]:::unknownDomain
         S_engine_Enum["engine:Enum<br/><small>17 LOC</small>"]:::unknownDomain
-        S_engine_Exceptions["engine:Exceptions<br/><small>258 LOC</small>"]:::unknownDomain
+        S_engine_Exceptions["engine:Exceptions<br/><small>263 LOC</small>"]:::unknownDomain
         S_engine_Execution["engine:Execution<br/><small>1775 LOC</small>"]:::unknownDomain
-        S_engine_Runtime["engine:Runtime<br/><small>2079 LOC</small>"]:::unknownDomain
+        S_engine_Runtime["engine:Runtime<br/><small>2167 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>362 LOC</small>"]:::unknownDomain
         S_expression_Criteria["expression:Criteria<br/><small>3146 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>176 LOC</small>"]:::unknownDomain
@@ -107,9 +107,9 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,044 | 0 | 5% |
-| Supporting | 8 | 9,121 | 0 | 16% |
+| Supporting | 8 | 9,228 | 0 | 16% |
 | Generic subdomain | 5 | 2,320 | 0 | 4% |
-| Unclassified | 62 | 44,068 | 0 | 75% |
+| Unclassified | 62 | 44,161 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
 - `cli:Exceptions`

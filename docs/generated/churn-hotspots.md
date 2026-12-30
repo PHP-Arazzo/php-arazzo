@@ -14,14 +14,14 @@ xychart-beta
     title "Edit churn per module (git touches)"
     x-axis ["cli:Console", "document:Validator", "runner:Execution", "runner:Async", "contracts:Spec", "runner:Sync", "expression:Plugins", "protocol-http:Execution", "sources:Normalizer", "document:Parser", "expression:Interfaces", "sources:Resolver"]
     y-axis "Touches" 0 --> 80
-    bar [67, 62, 42, 38, 37, 37, 28, 28, 28, 26, 24, 24]
+    bar [69, 62, 42, 38, 37, 37, 28, 28, 28, 26, 24, 24]
 ```
 
-Analyzed 943 total file-touches across 76 modules.
+Analyzed 947 total file-touches across 76 modules.
 
 | Module | Touches | Share | LOC | Touches/KLOC |
 |---|---:|---:|---:|---:|
-| `cli:Console` | 67 | 7% | 1,476 | 45.4 |
+| `cli:Console` | 69 | 7% | 1,583 | 43.6 |
 | `document:Validator` | 62 | 7% | 1,349 | 46 |
 | `runner:Execution` | 42 | 4% | 858 | 49 |
 | `runner:Async` | 38 | 4% | 2,377 | 16 |
@@ -49,10 +49,10 @@ Analyzed 943 total file-touches across 76 modules.
 | `cli:Renderer` | 10 | 1% | 317 | 31.5 |
 | `contracts:Exceptions` | 10 | 1% | 600 | 16.7 |
 | `contracts:State` | 10 | 1% | 1,247 | 8 |
+| `engine:Runtime` | 10 | 1% | 2,167 | 4.6 |
 | `protocol-http:Exceptions` | 10 | 1% | 374 | 26.7 |
 | `protocol-http:Policy` | 10 | 1% | 760 | 13.2 |
 | `contracts:Attributes` | 9 | 1% | 100 | 90 |
-| `engine:Runtime` | 9 | 1% | 2,079 | 4.3 |
 | `expression:Exceptions` | 9 | 1% | 163 | 55.2 |
 | `expression:JsonPath` | 9 | 1% | 2,213 | 4.1 |
 | `expression:Registries` | 9 | 1% | 128 | 70.3 |
@@ -65,6 +65,7 @@ Analyzed 943 total file-touches across 76 modules.
 | `runner:Policy` | 8 | 1% | 177 | 45.2 |
 | `expression:Ast` | 7 | 1% | 362 | 19.3 |
 | `runner:Events` | 7 | 1% | 188 | 37.2 |
+| `engine:Exceptions` | 6 | 1% | 263 | 22.8 |
 | `expression:Support` | 6 | 1% | 485 | 12.4 |
 | `runner:Exceptions` | 6 | 1% | 377 | 15.9 |
 | `sources:Exceptions` | 6 | 1% | 332 | 18.1 |
@@ -72,7 +73,6 @@ Analyzed 943 total file-touches across 76 modules.
 | `contracts:Composition` | 5 | 1% | 319 | 15.7 |
 | `contracts:Data` | 5 | 1% | 820 | 6.1 |
 | `contracts:Discovery` | 5 | 1% | 1,245 | 4 |
-| `engine:Exceptions` | 5 | 1% | 258 | 19.4 |
 | `expression:Enum` | 5 | 1% | 54 | 92.6 |
 | `protocol-soap:Exceptions` | 5 | 1% | 302 | 16.6 |
 | `runner:Registries` | 5 | 1% | 120 | 41.7 |

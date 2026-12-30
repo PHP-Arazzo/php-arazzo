@@ -21,7 +21,7 @@ cli-Console,contracts-Dependency,1
 cli-Console,contracts-Exceptions,2
 cli-Console,contracts-Interfaces,5
 cli-Console,contracts-Observability,1
-cli-Console,contracts-Spec,7
+cli-Console,contracts-Spec,8
 cli-Console,contracts-Support,3
 cli-Console,contracts-Validation,6
 cli-Console,core-root,13

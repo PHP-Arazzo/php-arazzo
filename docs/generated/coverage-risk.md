@@ -20,7 +20,7 @@ quadrantChart
     quadrant-2 Solid & stable
     quadrant-3 Stable but untested
     quadrant-4 Untested churn
-    cli/Console: [1, 0.8]
+    cli/Console: [1, 0.867]
     cli/Exceptions: [0.333, 0.333]
     cli/Generator: [1, 1]
     cli/Renderer: [0.5, 1]
@@ -100,7 +100,7 @@ quadrantChart
 
 | Module | Instability | Test files | Src files | Density |
 |---|---:|---:|---:|---:|
-| `cli/Console` | 1.00 | 12 | 15 | 80% |
+| `cli/Console` | 1.00 | 13 | 15 | 87% |
 | `cli/Exceptions` | 0.33 | 1 | 3 | 33% |
 | `cli/Generator` | 1.00 | 2 | 2 | 100% |
 | `cli/Renderer` | 0.50 | 6 | 3 | 100% |
@@ -114,7 +114,7 @@ quadrantChart
 | `contracts/Interfaces` | 0.15 | 106 | 23 | 100% |
 | `contracts/Observability` | 0.00 | 16 | 4 | 100% |
 | `contracts/Policy` | 0.00 | 27 | 6 | 100% |
-| `contracts/Spec` | 0.04 | 368 | 61 | 100% |
+| `contracts/Spec` | 0.04 | 369 | 61 | 100% |
 | `contracts/State` | 0.11 | 121 | 4 | 100% |
 | `contracts/Support` | 0.07 | 22 | 7 | 100% |
 | `contracts/Validation` | 0.10 | 112 | 10 | 100% |
@@ -126,7 +126,7 @@ quadrantChart
 | `engine/Enum` | 0.00 | 1 | 1 | 100% |
 | `engine/Exceptions` | 0.09 | 17 | 8 | 100% |
 | `engine/Execution` | 0.53 | 21 | 14 | 100% |
-| `engine/Runtime` | 0.60 | 30 | 21 | 100% |
+| `engine/Runtime` | 0.60 | 31 | 21 | 100% |
 | `expression/Ast` | 0.20 | 12 | 15 | 80% |
 | `expression/Criteria` | 0.92 | 102 | 36 | 100% |
 | `expression/Data` | 0.36 | 11 | 4 | 100% |

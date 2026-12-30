@@ -552,7 +552,7 @@ flowchart TB
 
 | From package | To package | Refs |
 |---|---|---:|
-| `cli` | `contracts` | 41 |
+| `cli` | `contracts` | 42 |
 | `cli` | `core` | 13 |
 | `cli` | `engine` | 3 |
 | `cli` | `protocol-http` | 3 |
