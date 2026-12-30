@@ -14,6 +14,7 @@ use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Sources\Inspection\SourceInspector;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -136,7 +137,7 @@ it('inspects and normalizes wsdl and protobuf sources', function (): void {
             new SourceDescription('protoOmitted', './greeter.proto', null),
         ]);
 
-        $sources = Sources::make()
+        $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
             ->withNormalizer(makeWsdlNormalizerStub())
             ->withNormalizer(makeProtoNormalizerStub());
 
@@ -204,7 +205,7 @@ it('inspects and normalizes extensionless remote WSDL and Protobuf sources with 
         self: 'https://api.example.com/specs/arazzo.yaml',
     );
 
-    $sources = Sources::make()
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
         ->withHttpClient($client, new HttpFactory())
         ->withNormalizer(makeWsdlNormalizerStub())
         ->withNormalizer(makeProtoNormalizerStub());
@@ -270,7 +271,7 @@ it('handles missing normalizers, unparseable raw payloads, and structured normal
         $docNoNorm = makeInspectorDocument([
             new SourceDescription('soap', './calculator.wsdl', null),
         ]);
-        $resNoNorm = (new SourceInspector(Sources::make(), $logger))->inspect($docNoNorm, $tempDir);
+        $resNoNorm = (new SourceInspector(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), $logger))->inspect($docNoNorm, $tempDir);
 
         expect($resNoNorm->resolutions->get('soap')?->isOk())->toBeTrue()
             ->and($resNoNorm->resolutions->get('soap')?->detectedType)->toBe(SourceType::Wsdl)
@@ -282,7 +283,7 @@ it('handles missing normalizers, unparseable raw payloads, and structured normal
             new SourceDescription('api', './api.yaml', SourceType::Openapi),
             new SourceDescription('arazzo', __DIR__.'/../fixtures/document/valid.yaml', SourceType::Arazzo),
         ]);
-        $sources = Sources::make()
+        $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
             ->withNormalizer(makeWsdlNormalizerStub())
             ->withNormalizer($failingOpenApiNormalizer);
 

@@ -19,6 +19,8 @@ use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
@@ -35,7 +37,12 @@ function runnerWithHttpFake(): RunnerInterface
         }
     };
 
-    $http = HttpProtocol::make($client, new HttpFactory())
+    $factory = new HttpFactory();
+    $sources = Sources::make()
+        ->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
+        ->withHttpClient($client, $factory);
+
+    $http = HttpProtocol::make($client, $factory, $sources)
         ->withPolicy(HttpPolicy::default()->withSafety(
             OutboundSafetyPolicy::default()->withTransfer(TransferPolicy::default()->withAllowUnsafeClient(true)),
         ));

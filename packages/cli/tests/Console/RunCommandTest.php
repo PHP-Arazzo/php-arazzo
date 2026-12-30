@@ -1260,28 +1260,28 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
         copy(__DIR__.'/../../../protocol-soap/tests/fixtures/calculator.wsdl', $wsdlPath);
 
         $soapDoc = $dir.'/soap.yaml';
-        file_put_contents($soapDoc, <<<YAML
+        file_put_contents($soapDoc, <<<'YAML'
             arazzo: "1.1.0"
             info:
               title: CLI SOAP
               version: "1"
             sourceDescriptions:
               - name: calc
-                url: {$wsdlPath}
+                url: calculator.wsdl
                 type: wsdl
             workflows:
               - workflowId: addSoap
                 steps:
                   - stepId: add
                     timeout: 5000
-                    operationName: "\$sourceDescriptions.calc.Add"
+                    operationName: "$sourceDescriptions.calc.Add"
                     parameters:
                       - name: a
                         value: 2
                       - name: b
                         value: 3
                     successCriteria:
-                      - condition: "\$statusCode == 200"
+                      - condition: "$statusCode == 200"
             YAML);
 
         $soapTester = new CommandTester(new RunCommand(

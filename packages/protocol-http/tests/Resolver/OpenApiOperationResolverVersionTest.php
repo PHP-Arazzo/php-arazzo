@@ -20,6 +20,7 @@ use Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException;
 use Alama\Arazzo\Sources\Normalizer\OpenApi30Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApi31Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Mockery;
@@ -44,7 +45,7 @@ it('rejects Swagger 2.0 sources with a typed error instead of mis-routing them t
     file_put_contents($swaggerFile, $swaggerJson);
 
     try {
-        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
+        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))]);
         $resolver = new OpenApiOperationResolver(
             new OpenApiDocumentLoader($sourceResolver),
             new OpenApiVersionDetector(),
@@ -93,7 +94,7 @@ it('resolves a supported operation into both the cebe handle and the vendor-free
     file_put_contents($openApiFile, $openApiJson);
 
     try {
-        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
+        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))]);
         $resolver = new OpenApiOperationResolver(
             new OpenApiDocumentLoader($sourceResolver),
             new OpenApiVersionDetector(),
@@ -150,7 +151,7 @@ it('resolves by operationPath, supports OpenAPI 3.1, and exposes versionDetector
     file_put_contents($openApiFile, $openApiJson);
 
     try {
-        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
+        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))]);
         $resolver = OpenApiOperationResolver::make($sourceResolver);
 
         $document = new ArazzoDocument(

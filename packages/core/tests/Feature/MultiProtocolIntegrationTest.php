@@ -162,7 +162,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
                 return $this->protoText;
             }
         };
-        $sources = Sources::make()
+        $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
             ->withHttpClient($client, $factory)
             ->withFetcher('https', $protoFetcher)
             ->withDocument(integrationOpenApiOperandsDoc());
@@ -400,7 +400,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
     ]);
 
     $factory = new HttpFactory();
-    $sources = Sources::make()
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
         ->withPolicy(FetchPolicy::default()->withAllowedSchemes(['mem', 'http', 'https', 'file']))
         ->withFetcher('mem', $countingFetcher)
         ->withFetcher('https', $countingFetcher);
@@ -492,7 +492,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
             ->withTransport(TransportContext::fromPsrClient($client, $factory)->withCorrelations(new ExecutionStoreCorrelationBridge($store)))
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
             ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
-            ->withSources(Sources::make()->withFetcher('https', $protoFetcher));
+            ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withFetcher('https', $protoFetcher));
 
         $asyncRunner = $arazzo->asyncRunner()
             ->withStore($store)
@@ -706,7 +706,14 @@ it('plugs a custom third-party GraphQL protocol extension (normalizer + prefligh
             new Response(200, ['Content-Type' => 'application/json'], '{"data":{"user":{"name":"Ada"}}}'),
         ]);
 
-        $base = Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, new HttpFactory()));
+        $httpFactory = new HttpFactory();
+        $base = Arazzo::make()
+            ->withTransport(TransportContext::fromPsrClient($client, $httpFactory))
+            ->withSources(
+                Sources::make()
+                    ->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
+                    ->withHttpClient($client, $httpFactory),
+            );
         $withGraphql = $base->withExtension($graphqlExtension);
 
         $validDoc = $withGraphql->document()->loadFromYaml(<<<YAML
@@ -791,7 +798,7 @@ it('evaluates falsy JSONPath and XPath criteria consistently across HTTP and SOA
         ]);
 
         $factory = new HttpFactory();
-        $sources = Sources::make()
+        $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))
             ->withHttpClient($client, $factory)
             ->withDocument(integrationOpenApiOperandsDoc());
 

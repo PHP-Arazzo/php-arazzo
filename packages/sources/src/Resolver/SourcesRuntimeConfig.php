@@ -27,7 +27,8 @@ final readonly class SourcesRuntimeConfig
         ?TracerInterface $tracer = null,
         public ?ClientInterface $httpClient = null,
         public ?RequestFactoryInterface $requestFactory = null,
-        public bool $customHttpFetcher = false,
+        /** @var list<string> */
+        public array $customFetcherSchemes = [],
     ) {
         $this->logger = $logger ?? new NullLogger();
         $this->tracer = $tracer ?? new NullTracer();
@@ -40,7 +41,7 @@ final readonly class SourcesRuntimeConfig
             tracer: $this->tracer,
             httpClient: $this->httpClient,
             requestFactory: $this->requestFactory,
-            customHttpFetcher: $this->customHttpFetcher,
+            customFetcherSchemes: $this->customFetcherSchemes,
         );
     }
 
@@ -51,7 +52,7 @@ final readonly class SourcesRuntimeConfig
             tracer: $tracer,
             httpClient: $this->httpClient,
             requestFactory: $this->requestFactory,
-            customHttpFetcher: $this->customHttpFetcher,
+            customFetcherSchemes: $this->customFetcherSchemes,
         );
     }
 
@@ -62,24 +63,35 @@ final readonly class SourcesRuntimeConfig
             tracer: $this->tracer,
             httpClient: $client,
             requestFactory: $requestFactory,
-            customHttpFetcher: false,
+            customFetcherSchemes: array_values(array_diff($this->customFetcherSchemes, ['http', 'https'])),
         );
     }
 
-    public function withCustomHttpFetcher(): self
+    public function withCustomFetcherScheme(string $scheme): self
     {
+        $schemes = $this->customFetcherSchemes;
+        $normalized = strtolower($scheme);
+        if (!in_array($normalized, $schemes, true)) {
+            $schemes[] = $normalized;
+        }
+
         return new self(
             logger: $this->logger,
             tracer: $this->tracer,
             httpClient: $this->httpClient,
             requestFactory: $this->requestFactory,
-            customHttpFetcher: true,
+            customFetcherSchemes: $schemes,
         );
     }
 
-    public function withoutCustomHttpFetcher(): self
+    public function hasCustomFetcherScheme(string $scheme): bool
     {
-        if (!$this->customHttpFetcher) {
+        return in_array(strtolower($scheme), $this->customFetcherSchemes, true);
+    }
+
+    public function withoutCustomFetchers(): self
+    {
+        if ($this->customFetcherSchemes === []) {
             return $this;
         }
 
@@ -88,7 +100,7 @@ final readonly class SourcesRuntimeConfig
             tracer: $this->tracer,
             httpClient: $this->httpClient,
             requestFactory: $this->requestFactory,
-            customHttpFetcher: false,
+            customFetcherSchemes: [],
         );
     }
 }

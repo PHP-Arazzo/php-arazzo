@@ -22,7 +22,6 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
-use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
@@ -51,7 +50,7 @@ it('resolves a local source description into a SourceDocument', function (): voi
     $file = __DIR__.'/fixtures/document/openapi30.yaml';
     $source = new SourceDescription('petstore', $file, SourceType::Openapi);
 
-    $sources = Sources::make();
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $doc = $sources->resolve($source, __DIR__);
 
     expect($doc)->toBeInstanceOf(SourceDocument::class)
@@ -74,7 +73,7 @@ it('normalizes sources declared by an ArazzoDocument into a ResolvedOperationCol
         specificationExtensions: [],
     );
 
-    $sources = Sources::make();
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $operations = $sources->normalizeSources($arazzoDoc, __DIR__);
 
     expect($operations)->toBeInstanceOf(ResolvedOperationCollection::class)
@@ -96,7 +95,7 @@ it('derives KnownOperations suitable for Rule 03 validation', function (): void 
         specificationExtensions: [],
     );
 
-    $sources = Sources::make();
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $known = $sources->knownOperations($arazzoDoc, __DIR__);
 
     expect($known)->toBeInstanceOf(KnownOperations::class)
@@ -116,7 +115,7 @@ it('infers OpenAPI source type from content when type is null and derives KnownO
         specificationExtensions: [],
     );
 
-    $sources = Sources::make();
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $known = $sources->knownOperations($arazzoDoc, __DIR__);
 
     expect($known)->toBeInstanceOf(KnownOperations::class)
@@ -182,7 +181,7 @@ it('skips unresolvable sources gracefully in normalizeSources per R5', function 
         specificationExtensions: [],
     );
 
-    $sources = Sources::make();
+    $sources = Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $operations = $sources->normalizeSources($arazzoDoc, __DIR__);
 
     expect($operations)->toBeInstanceOf(ResolvedOperationCollection::class)
@@ -406,12 +405,48 @@ it('enforces FetchPolicy allowedSchemes, maxBytes, and strictReachability while 
     expect(fn () => $sources->resolve(new SourceDescription('insecure', 'http://api.example.com/spec.json', SourceType::Openapi)))
         ->toThrow(SourceFetchException::class, "Scheme 'http' is disallowed by FetchPolicy");
 
-    // Local file maxBytes enforcement via DecodePolicy synced from FetchPolicy
+    // Local file maxBytes enforcement via LocalFetcher (pre-read), synced from FetchPolicy through rebindResolver
     $tinyPolicySources = Sources::make()
         ->withLogger($logger)
-        ->withPolicy(FetchPolicy::default()->withMaxBytes(10));
+        ->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)->withMaxBytes(10));
     expect(fn () => $tinyPolicySources->resolve(new SourceDescription('petstore', __DIR__.'/fixtures/document/openapi30.yaml', SourceType::Openapi)))
-        ->toThrow(SourceParseException::class);
+        ->toThrow(SourceFetchException::class);
+
+    // End-to-end: Sources::withPolicy() rebinds LocalFetcher, enforcing both allowedBaseDirs confinement and maxBytes
+    $confinementDir = sys_get_temp_dir().'/arazzo-sources-confinement-'.uniqid('', true);
+    mkdir($confinementDir);
+    $outsideDir = sys_get_temp_dir().'/arazzo-sources-outside-'.uniqid('', true);
+    mkdir($outsideDir);
+    try {
+        file_put_contents($confinementDir.'/allowed.json', '{"ok": true}');
+        file_put_contents($outsideDir.'/secret.json', '{"s": 1}');
+        file_put_contents($confinementDir.'/big.txt', str_repeat('x', 100));
+
+        $confinedSources = Sources::make()
+            ->withPolicy(FetchPolicy::default()
+                ->withAllowedBaseDirs([$confinementDir])
+                ->withMaxBytes(10));
+
+        // Confinement: path outside allowed base dirs throws SourceFetchException
+        expect(fn () => $confinedSources->fetch('../'.basename($outsideDir).'/secret.json', $confinementDir))
+            ->toThrow(SourceFetchException::class);
+
+        // maxBytes: oversized file throws SourceFetchException before reading contents
+        expect(fn () => $confinedSources->fetch('big.txt', $confinementDir))
+            ->toThrow(SourceFetchException::class);
+
+        // In-root file under maxBytes is returned
+        $small = $confinementDir.'/small.txt';
+        file_put_contents($small, 'hi');
+        expect($confinedSources->fetch('small.txt', $confinementDir))->toBe('hi');
+    } finally {
+        foreach ([$confinementDir, $outsideDir] as $dir) {
+            foreach (glob($dir.'/*') ?: [] as $entry) {
+                @unlink($entry);
+            }
+            @rmdir($dir);
+        }
+    }
 
     // strictReachability=true fails normalizeSources instead of skipping
     $arazzoDoc = new ArazzoDocument(
@@ -455,6 +490,34 @@ it('preserves custom http fetcher across subsequent withPolicy/withLogger/withTr
     $doc = $sources->resolve(new SourceDescription('api', 'https://custom.test/spec.json', SourceType::Openapi));
     expect($customCalls)->toBe(1)
         ->and($doc->content['info']['title'])->toBe('Custom');
+
+    // Custom 'file' fetcher survives subsequent withHttpClient() and withPolicy() rebinds
+    $customFileCalls = 0;
+    $customFileFetcher = new class($customFileCalls) implements SourceFetcherInterface
+    {
+        public function __construct(public int &$calls) {}
+
+        public function fetch(string $url, string $basePath): string
+        {
+            $this->calls++;
+
+            return '{"openapi":"3.0.0","info":{"title":"CustomFile","version":"1"},"paths":{}}';
+        }
+    };
+
+    $customFileSources = Sources::make()
+        ->withFetcher('file', $customFileFetcher)
+        ->withHttpClient(new class() implements ClientInterface
+        {
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                return new Response(200, [], '{}');
+            }
+        })
+        ->withPolicy(FetchPolicy::default()->withMaxBytes(128));
+
+    expect($customFileSources->fetch('virtual.json'))->toContain('CustomFile')
+        ->and($customFileCalls)->toBe(1);
 
     // Non-DefaultSourceResolver custom resolver stays intact on withPolicy() and wraps RuntimeException under strictReachability
     $failingResolver = new class() implements SourceResolverInterface
@@ -865,7 +928,7 @@ it('preserves explicit resolver, seeds constructor documents for $self lookup, a
 
     $staleFlagSources = new Sources(
         policy: new FetchPolicy(maxBytes: 20_000_000),
-        runtime: new SourcesRuntimeConfig(httpClient: $rebindClient, customHttpFetcher: true),
+        runtime: new SourcesRuntimeConfig(httpClient: $rebindClient, customFetcherSchemes: ['http', 'https']),
     );
 
     $resolved = $staleFlagSources->resolve(new SourceDescription('rebindable', 'https://rebind.example.com/api.json', SourceType::Openapi));

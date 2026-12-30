@@ -14,6 +14,7 @@ use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Sources;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
@@ -345,7 +346,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
             ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
-            ->withSources(Sources::make()->withHttpClient($client1, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
+            ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withHttpClient($client1, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app1 = new Application($arazzo1);
         $app1->setAutoExit(false);
@@ -372,7 +373,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
             ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
-            ->withSources(Sources::make()->withHttpClient($client2, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
+            ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withHttpClient($client2, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app2 = new Application($arazzo2);
         $app2->setAutoExit(false);

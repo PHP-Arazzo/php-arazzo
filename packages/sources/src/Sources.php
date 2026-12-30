@@ -23,6 +23,7 @@ use Alama\Arazzo\Sources\Normalizer\SourceOperationsNormalizer;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
+use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Alama\Arazzo\Sources\Resolver\SourceSeedMap;
 use Alama\Arazzo\Sources\Resolver\SourcesRuntimeConfig;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
@@ -58,7 +59,7 @@ final readonly class Sources implements SourcesInterface
     ) {
         $this->policy = $policy ?? FetchPolicy::default();
         $baseRuntime = $runtime ?? new SourcesRuntimeConfig();
-        $this->runtime = $resolver === null ? $baseRuntime->withoutCustomHttpFetcher() : $baseRuntime;
+        $this->runtime = $resolver === null ? $baseRuntime->withoutCustomFetchers() : $baseRuntime;
         $this->resolver = $resolver ?? new DefaultSourceResolver(
             fetchers: DefaultFetchers::make($this->policy, $this->runtime),
             decodePolicy: DecodePolicy::default()->withMaxBytes($this->policy->maxBytes),
@@ -169,9 +170,7 @@ final readonly class Sources implements SourcesInterface
     public function withFetcher(string $scheme, SourceFetcherInterface $fetcher): static
     {
         $normalizedScheme = strtolower($scheme);
-        $runtime = in_array($normalizedScheme, ['http', 'https'], true)
-            ? $this->runtime->withCustomHttpFetcher()
-            : $this->runtime;
+        $runtime = $this->runtime->withCustomFetcherScheme($normalizedScheme);
 
         $resolver = $this->resolver instanceof DefaultSourceResolver
             ? $this->resolver->withFetcher($normalizedScheme, $fetcher)
@@ -251,11 +250,15 @@ final readonly class Sources implements SourcesInterface
 
         $resolver = $resolver->withDecodePolicy(DecodePolicy::default()->withMaxBytes($policy->maxBytes));
 
-        if (!$runtime->customHttpFetcher) {
+        if (!$runtime->hasCustomFetcherScheme('http') && !$runtime->hasCustomFetcherScheme('https')) {
             $httpFetcher = DefaultFetchers::httpFetcher($policy, $runtime);
             $resolver = $resolver
                 ->withFetcher('http', $httpFetcher)
                 ->withFetcher('https', $httpFetcher);
+        }
+
+        if (!$runtime->hasCustomFetcherScheme('file')) {
+            $resolver = $resolver->withFetcher('file', new LocalFetcher($policy));
         }
 
         return $resolver;

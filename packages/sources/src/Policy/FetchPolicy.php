@@ -43,6 +43,11 @@ final readonly class FetchPolicy
     /** @var list<string> */
     public array $deniedHosts;
 
+    /** @var list<string> */
+    public array $allowedBaseDirs;
+
+    public bool $allowAbsolute;
+
     /**
      * @param  list<string>  $allowedSchemes
      */
@@ -53,8 +58,8 @@ final readonly class FetchPolicy
         array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES,
         public bool $strictReachability = self::DEFAULT_STRICT_REACHABILITY,
     ) {
-        self::assertConnectTimeout($connectTimeout);
-        self::assertTimeout($timeout);
+        self::assertPositiveTimeout($connectTimeout, connect: true);
+        self::assertPositiveTimeout($timeout, connect: false);
         self::assertMaxBytes($maxBytes);
 
         $this->allowedSchemes = self::normalizeSchemes($allowedSchemes);
@@ -62,6 +67,8 @@ final readonly class FetchPolicy
         $this->blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS;
         $this->allowedHosts = [];
         $this->deniedHosts = [];
+        $this->allowedBaseDirs = [];
+        $this->allowAbsolute = false;
     }
 
     public static function default(): self
@@ -69,16 +76,21 @@ final readonly class FetchPolicy
         return new self();
     }
 
+    public static function remoteOnly(): self
+    {
+        return new self(allowedSchemes: ['http', 'https']);
+    }
+
     public function withConnectTimeout(float $seconds): self
     {
-        self::assertConnectTimeout($seconds);
+        self::assertPositiveTimeout($seconds, connect: true);
 
         return $this->copyWith('connectTimeout', $seconds);
     }
 
     public function withTimeout(float $seconds): self
     {
-        self::assertTimeout($seconds);
+        self::assertPositiveTimeout($seconds, connect: false);
 
         return $this->copyWith('timeout', $seconds);
     }
@@ -133,6 +145,19 @@ final readonly class FetchPolicy
         return $this->copyWith('deniedHosts', self::normalizeHosts($hosts));
     }
 
+    /**
+     * @param  list<string>  $dirs
+     */
+    public function withAllowedBaseDirs(array $dirs): self
+    {
+        return $this->copyWith('allowedBaseDirs', array_values(array_unique($dirs)));
+    }
+
+    public function withAllowAbsoluteLocalPaths(bool $allow = true): self
+    {
+        return $this->copyWith('allowAbsolute', $allow);
+    }
+
     public function allowsScheme(string $scheme): bool
     {
         return in_array(strtolower($scheme), $this->allowedSchemes, true);
@@ -149,17 +174,12 @@ final readonly class FetchPolicy
         return $copy;
     }
 
-    private static function assertConnectTimeout(float $seconds): void
+    private static function assertPositiveTimeout(float $seconds, bool $connect): void
     {
         if ($seconds <= 0.0) {
-            throw InvalidFetchPolicyException::nonPositiveConnectTimeout();
-        }
-    }
-
-    private static function assertTimeout(float $seconds): void
-    {
-        if ($seconds <= 0.0) {
-            throw InvalidFetchPolicyException::nonPositiveTimeout();
+            throw $connect
+                ? InvalidFetchPolicyException::nonPositiveConnectTimeout()
+                : InvalidFetchPolicyException::nonPositiveTimeout();
         }
     }
 

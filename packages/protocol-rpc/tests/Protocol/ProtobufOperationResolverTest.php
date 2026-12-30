@@ -17,6 +17,7 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use RuntimeException;
 
@@ -24,7 +25,7 @@ const RPC_FIXTURE = __DIR__.'/../Fixtures/calculator.proto';
 
 function makeRpcOperationResolver(): ProtobufOperationResolver
 {
-    return new ProtobufOperationResolver(fetcher: new LocalFetcher(), normalizer: new ProtoSourceNormalizer());
+    return new ProtobufOperationResolver(fetcher: new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), normalizer: new ProtoSourceNormalizer());
 }
 
 function rpcSource(string $name, string $url, SourceType $type = SourceType::Protobuf): SourceDescription

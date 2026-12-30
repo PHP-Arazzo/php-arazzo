@@ -28,6 +28,7 @@ use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
 use Alama\Arazzo\Sources\Normalizer\OpenApi30Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApi31Normalizer;
 use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\DefaultSourceResolver;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use cebe\openapi\ReferenceContext;
@@ -73,7 +74,7 @@ beforeEach(function () {
     file_put_contents($this->openApiFile, $openApiJson);
 
     $this->makeExtractor = function (): StepOutputExtractor {
-        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
+        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))]);
         $resolver = new OpenApiOperationResolver(
             new OpenApiDocumentLoader($sourceResolver),
             new OpenApiVersionDetector(),
@@ -235,7 +236,7 @@ it('handles literal outputs, missing documents, non-body expressions, schema tra
             $warnings[] = $msg;
         });
 
-        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher()]);
+        $sourceResolver = new DefaultSourceResolver(fetchers: ['file' => new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))]);
         $resolver = new OpenApiOperationResolver(new OpenApiDocumentLoader($sourceResolver));
         $extractor = new StepOutputExtractor($resolver, Expression::make(), $logger);
 

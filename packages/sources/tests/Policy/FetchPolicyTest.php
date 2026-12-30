@@ -73,3 +73,26 @@ it('rejects negative maxRedirects while permitting 0', function (): void {
 
     FetchPolicy::default()->withMaxRedirects(-1);
 })->throws(InvalidArgumentException::class, 'maxRedirects');
+
+it('sets allowed base directories via an immutable builder', function (): void {
+    $policy = FetchPolicy::default()->withAllowedBaseDirs(['/app/data', '/app/data']);
+
+    expect($policy->allowedBaseDirs)->toBe(['/app/data'])
+        ->and(FetchPolicy::default()->allowedBaseDirs)->toBe([]);
+});
+
+it('toggles whether absolute local paths are allowed via an immutable builder', function (): void {
+    $policy = FetchPolicy::default()->withAllowAbsoluteLocalPaths(true);
+
+    expect($policy->allowAbsolute)->toBeTrue()
+        ->and(FetchPolicy::default()->allowAbsolute)->toBeFalse();
+});
+
+it('remoteOnly disables the file scheme while keeping remote schemes', function (): void {
+    $policy = FetchPolicy::remoteOnly();
+
+    expect($policy->allowedSchemes)->toBe(['http', 'https'])
+        ->and($policy->allowsScheme('file'))->toBeFalse()
+        ->and($policy->allowsScheme('https'))->toBeTrue()
+        ->and($policy->allowsScheme('http'))->toBeTrue();
+});
