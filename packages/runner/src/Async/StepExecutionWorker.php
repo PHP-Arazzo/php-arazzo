@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Async;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
-use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\LockManagerInterface;
 use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
@@ -16,6 +15,7 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\Enum\StepStatus;
 use Alama\Arazzo\Contracts\Spec\Step;
+use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\State\ExecutionState;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
@@ -28,6 +28,7 @@ use Alama\Arazzo\Runner\Events\RunCompletedEvent;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
 use Alama\Arazzo\Runner\Events\StepExecutedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
+use Alama\Arazzo\Runner\Events\StepRetriedEvent;
 use Alama\Arazzo\Runner\Events\StepStartedEvent;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
@@ -162,8 +163,7 @@ class StepExecutionWorker
             return;
         }
 
-        $contextWithResult = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt, $document);
-        $criteriaMet = $this->expression->evaluateSuccessCriteria($step, $contextWithResult, $document);
+        [$contextWithResult, $criteriaMet] = $this->evaluateStepOutcome($context, $step, $outcome, $attempt, $document);
         $this->store->markStarted($executionId, $contextWithResult->getDefinitionId(), $workflow->workflowId);
 
         $state = $this->synchronizer->hydrateState($contextWithResult, $workflow, $step, $this->policy);
@@ -173,7 +173,64 @@ class StepExecutionWorker
         $this->store->saveState($executionId, $nextState->toContext()->toArray(), $this->policy->stateTtlSeconds);
 
         $span->setAttribute('criteria.met', $criteriaMet);
-        if (!$this->dispatchTransition($document, $workflow, $step, $transition, $span)) {
+        $this->dispatchStepOutcome($workflow, $step, $contextWithResult, $transition, $criteriaMet);
+        $this->dispatchTransition($document, $workflow, $step, $transition, $span);
+    }
+
+    /**
+     * @return array{0: WorkflowContext, 1: bool}
+     */
+    private function evaluateStepOutcome(
+        WorkflowContext $context,
+        Step $step,
+        StepExecutionOutcome $outcome,
+        int $attempt,
+        ArazzoDocument $document,
+    ): array {
+        if ($outcome->isFailed()) {
+            return [(new StepFailureClassifier())->recordFailedOutcome($context, $step, $outcome, $attempt), false];
+        }
+
+        $recorded = $this->synchronizer->recordStepOutcome($context, $step, $outcome, $attempt, $document);
+
+        return [$recorded, $this->expression->evaluateSuccessCriteria($step, $recorded, $document)];
+    }
+
+    private function dispatchStepOutcome(
+        Workflow $workflow,
+        Step $step,
+        WorkflowContext $context,
+        Transition $transition,
+        bool $criteriaMet,
+    ): void {
+        $executionId = $context->getExecutionId();
+        $record = $context->getStepRecord($step->stepId) ?? [];
+        $classifier = new StepFailureClassifier();
+
+        if (!$criteriaMet) {
+            $error = $classifier->causeFromRecord($record) ?? ExecutionError::stepFailed($step->stepId);
+            if ($transition->isRetry()) {
+                $nextState = $transition->state;
+                assert($nextState instanceof ExecutionState);
+                $this->events->dispatch(new StepRetriedEvent(
+                    $executionId,
+                    $workflow->workflowId,
+                    $step->stepId,
+                    $nextState->attemptFor($step->stepId),
+                    $error,
+                    $this->clock->now(),
+                    $transition->delaySeconds,
+                ));
+            }
+            $this->events->dispatch(new StepFailedEvent(
+                $executionId,
+                $workflow->workflowId,
+                $step->stepId,
+                $error,
+                $this->clock->now(),
+                $classifier->categoryFromRecord($record),
+            ));
+
             return;
         }
 
@@ -181,9 +238,9 @@ class StepExecutionWorker
             $executionId,
             $workflow->workflowId,
             $step->stepId,
-            $outcome->statusCode ?? 0,
-            $contextWithResult->getStepOutputs($step->stepId),
-            $criteriaMet,
+            $context->getStepStatusCode($step->stepId) ?? 0,
+            $context->getStepOutputs($step->stepId),
+            true,
             $this->clock->now(),
         ));
     }
@@ -247,14 +304,14 @@ class StepExecutionWorker
         Step $step,
         Transition $transition,
         SpanInterface $span,
-    ): bool {
+    ): void {
         if ($transition->isTerminal()) {
             $this->handleTerminalTransition($workflow, $step, $transition, $span);
 
-            return true;
+            return;
         }
 
-        return $this->dispatchFollowUpStep($document, $workflow, $transition);
+        $this->dispatchFollowUpStep($document, $workflow, $transition);
     }
 
     private function handleTerminalTransition(
@@ -279,15 +336,23 @@ class StepExecutionWorker
             return;
         }
 
+        $state = $transition->state;
+        assert($state instanceof ExecutionState);
+        $record = $state->stepResult($step->stepId) ?? [];
+        $classifier = new StepFailureClassifier();
+        $cause = $classifier->causeFromRecord($record)
+            ?? ExecutionError::workflowFailedAtStep($state->workflowId, $step->stepId);
+
         $this->events->dispatch(new RunFailedEvent(
             $executionId,
-            $transition->state->workflowId,
-            ExecutionError::workflowFailedAtStep($transition->state->workflowId, $step->stepId),
+            $state->workflowId,
+            $cause,
             $this->clock->now(),
+            $classifier->categoryFromRecord($record),
         ));
     }
 
-    private function dispatchFollowUpStep(ArazzoDocument $document, Workflow $workflow, Transition $transition): bool
+    private function dispatchFollowUpStep(ArazzoDocument $document, Workflow $workflow, Transition $transition): void
     {
         $executionId = $transition->state->executionId;
         $targetWorkflowId = $transition->targetWorkflowId($workflow);
@@ -298,6 +363,7 @@ class StepExecutionWorker
                 'executionId' => $executionId,
                 'workflowId' => $targetWorkflowId,
             ]);
+            $this->store->markCompleted($executionId, ExecutionStatus::Failed);
             $this->events->dispatch(new RunFailedEvent(
                 $executionId,
                 $targetWorkflowId,
@@ -305,7 +371,7 @@ class StepExecutionWorker
                 $this->clock->now(),
             ));
 
-            return false;
+            return;
         }
 
         $targetStep = $transition->stepId !== null
@@ -317,8 +383,6 @@ class StepExecutionWorker
             assert($dispatchState instanceof ExecutionState);
             $this->queueDriver->dispatch(new ExecuteStepJob($targetStep, $dispatchState->toContext()), $transition->delaySeconds);
         }
-
-        return true;
     }
 
     private function recordStepException(Step $step, WorkflowContext $context, SpanInterface $span, Throwable $exception): never
@@ -326,11 +390,7 @@ class StepExecutionWorker
         $executionId = $context->getExecutionId();
         $span->recordException($exception);
         $span->setStatus(false, $exception->getMessage());
-        $category = match (true) {
-            $exception instanceof PreflightFailureException => 'authoring',
-            $exception instanceof SchemaValidationException => 'schema',
-            default => 'execution',
-        };
+        $category = (new StepFailureClassifier())->classifyException($exception);
         $this->logger->error('Step execution failed with exception.', [
             'executionId' => $executionId,
             'stepId' => $step->stepId,
@@ -338,6 +398,7 @@ class StepExecutionWorker
             'exception' => $exception::class,
             'message' => $exception->getMessage(),
         ]);
+        $this->store->markCompleted($executionId, ExecutionStatus::Failed);
         $this->events->dispatch(new StepFailedEvent(
             $executionId,
             $context->getWorkflowId() ?? '',
