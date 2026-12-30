@@ -154,14 +154,14 @@ final class SoapRequestBuilder
     {
         $value = $inputs[$name] ?? null;
 
-        return is_string($value) && $value !== '' ? $value : null;
+        return is_string($value) ? $value : null;
     }
 
     private function declaredSoapAction(ResolvedOperation $resolved): ?string
     {
         $soapAction = $resolved->normalized->headerParameters['SOAPAction']['value'] ?? null;
 
-        return is_string($soapAction) && $soapAction !== '' ? $soapAction : null;
+        return is_string($soapAction) ? $soapAction : null;
     }
 
     /**
@@ -193,20 +193,38 @@ final class SoapRequestBuilder
 
     private function applyMediaHeaders(RequestInterface $request, string $soapVersion, ?string $soapAction): RequestInterface
     {
+        $action = $this->normalizeAction($soapAction);
+
         if ($soapVersion === '1.2') {
             $contentType = 'application/soap+xml; charset=utf-8';
-            if ($soapAction !== null) {
-                $contentType .= '; action="'.str_replace('"', '\\"', $soapAction).'"';
+            if ($action !== '') {
+                $contentType .= '; action="'.self::escapeAction($action).'"';
             }
 
             return $request->withHeader('Content-Type', $contentType);
         }
 
-        $request = $request->withHeader('Content-Type', 'text/xml; charset=utf-8');
-        if ($soapAction !== null) {
-            $request = $request->withHeader('SOAPAction', $soapAction);
+        return $request
+            ->withHeader('Content-Type', 'text/xml; charset=utf-8')
+            ->withHeader('SOAPAction', '"'.self::escapeAction($action).'"');
+    }
+
+    private function normalizeAction(?string $action): string
+    {
+        if ($action === null) {
+            return '';
         }
 
-        return $request;
+        $clean = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $action));
+        while (strlen($clean) >= 2 && $clean[0] === '"' && $clean[strlen($clean) - 1] === '"') {
+            $clean = trim(substr($clean, 1, -1));
+        }
+
+        return $clean;
+    }
+
+    private static function escapeAction(string $action): string
+    {
+        return str_replace(['\\', '"'], ['\\\\', '\\"'], $action);
     }
 }

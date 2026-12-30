@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Protocol\Soap\Execution;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
+use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Protocol\Soap\Exceptions\WsdlResolutionException;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
@@ -38,6 +39,9 @@ class WsdlOperationResolver
 
     private const DOTTED_REFERENCE = '/^\$sourceDescriptions\.([^.]+)\.(.+)$/';
 
+    /** @var array<string, array<string, ResolvedOperation>> */
+    private array $cache = [];
+
     public function __construct(
         private SourceFetcherInterface $fetcher,
         private WsdlSourceNormalizer $normalizer,
@@ -61,15 +65,41 @@ class WsdlOperationResolver
             throw WsdlResolutionException::sourceNotFound($sourceName);
         }
 
-        $raw = $this->fetcher->fetch($source->url, getcwd() ?: '');
-        $index = $this->normalizer->normalize($source, $raw);
+        $basePath = $this->basePath($document);
+        $key = WsdlUriCanonicalizer::canonicalize($source->url, $basePath);
+        $index = $this->cache[$key] ?? null;
+        if ($index === null) {
+            $raw = $this->fetcher->fetch($source->url, $basePath);
+            $index = $this->normalizer->normalize($source, $raw);
+            $this->cache[$key] = $index;
+        }
 
         $resolved = $index[$operationReference] ?? null;
         if ($resolved === null) {
             throw WsdlResolutionException::operationNotFound($operationReference, $sourceName);
         }
 
-        return $resolved;
+        return $resolved->source === $source ? $resolved : self::rebind($resolved, $source);
+    }
+
+    private function basePath(ArazzoDocument $document): string
+    {
+        $self = $document->self;
+
+        return $self !== null && trim($self) !== '' ? trim($self) : (getcwd() ?: '');
+    }
+
+    private static function rebind(ResolvedOperation $resolved, SourceDescription $source): ResolvedOperation
+    {
+        return new ResolvedOperation(
+            source: $source,
+            normalized: $resolved->normalized,
+            rpcProtocol: $resolved->rpcProtocol,
+            operationName: $resolved->operationName,
+            rpcMethod: $resolved->rpcMethod,
+            graphqlOperation: $resolved->graphqlOperation,
+            interaction: $resolved->interaction,
+        );
     }
 
     /**
