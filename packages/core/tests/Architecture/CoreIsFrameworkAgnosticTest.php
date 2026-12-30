@@ -26,14 +26,15 @@ test('it_keeps_all_11_packages_free_of_illuminate_imports', function (): void {
 
             $contents = (string) file_get_contents($file->getPathname());
 
-            if (preg_match('/^\s*use\s+(Illuminate\\\\|Drupal\\\\)/m', $contents) === 1) {
-                $violations[] = str_replace($srcDir.'/', '', (string) $file->getPathname());
+            if (preg_match('/^\s*use\s+(?:(?:function|const)\s+)?\\\\?(Illuminate\\\\|Drupal\\\\)/m', $contents) === 1
+                || preg_match('/^namespace\s+.*Laravel;/m', $contents) === 1) {
+                $violations[] = str_replace($root.'/', '', (string) $file->getPathname());
             }
         }
     }
 
     // Non-empty guard: if the glob or src/ layout changed, the scan must not
     // silently pass on zero files.
-    expect($fileCount)->toBeGreaterThan(400, 'no PHP files were scanned — the src/ layout changed');
+    expect($fileCount)->toBeGreaterThan(400, "expected >400 PHP files across 11 packages, scanned {$fileCount}");
     expect($violations)->toBe([], 'framework imports found: '.implode(', ', $violations));
 });

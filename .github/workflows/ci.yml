@@ -21,7 +21,7 @@ on:
       - 'phpdoc.dist.xml'
       - 'packages/cli/bin/**'
       - 'packages/*/resources/**'
-      - 'packages/*/tests/fixtures/**'
+      - 'packages/*/tests/**/fixtures/**'
       - 'conformance/baseline.json'
       - 'scripts/**'
       - 'monorepo-builder.php'
@@ -43,7 +43,7 @@ on:
       - 'phpdoc.dist.xml'
       - 'packages/cli/bin/**'
       - 'packages/*/resources/**'
-      - 'packages/*/tests/fixtures/**'
+      - 'packages/*/tests/**/fixtures/**'
       - 'conformance/baseline.json'
       - 'scripts/**'
       - 'monorepo-builder.php'
@@ -91,8 +91,12 @@ jobs:
         if: steps.composer-cache.outputs.cache-hit != 'true'
         run: |
           composer install --no-progress --prefer-dist --no-interaction
-      - name: Validate composer manifest
-        run: composer validate --no-check-publish --strict
+      - name: Validate composer manifests
+        run: |
+          composer validate --no-check-publish --check-lock
+          for manifest in packages/*/composer.json; do
+            composer validate --no-check-publish --no-check-lock "$manifest"
+          done
       - name: Check PHP code style
         run: vendor/bin/pint --test
 
@@ -301,3 +305,25 @@ jobs:
         run: php scripts/conformance-score.php --output conformance/score.json --binary vendor/bin/arazzo --sha 6e93591
       - name: Check conformance regression gate
         run: php scripts/conformance-gate.php --score conformance/score.json --baseline conformance/baseline.json
+
+  smoke-install:
+    name: Smoke Install
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: dom, curl, libxml, mbstring, zip, intl, iconv, simplexml, xml
+          coverage: none
+      - name: Cache composer downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-
+      - name: Run clean-install smoke test
+        run: bash scripts/smoke-install.sh
