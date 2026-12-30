@@ -36,6 +36,7 @@ test('engine domain exception factories construct typed exceptions', function ()
         ->and(LockException::lockAcquisitionFailed('key-1')->getMessage())->toContain('key-1')
         ->and(LockException::reentrantLock('key-1')->getMessage())->toContain('key-1')
         ->and(TelemetrySetupException::traceFileOpenFailed('/tmp/trace.jsonl'))->toBeInstanceOf(ArazzoException::class)
+        ->and(TelemetrySetupException::stdoutOpenFailed())->toBeInstanceOf(ArazzoException::class)
         ->and(ParameterResolutionException::unresolvableReference('$components.parameters.missing'))->toBeInstanceOf(ArazzoException::class);
 });
 

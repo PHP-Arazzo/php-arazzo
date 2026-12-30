@@ -50,3 +50,27 @@ it('enforces pattern and subject length budgets in ScalarSchemaValidator while p
         ->and(ScalarSchemaValidator::validateString($validSchema, '123', '/a', $tightGuard))
         ->toHaveCount(1);
 });
+
+it('does not double-escape pre-escaped \\/ delimiters in ScalarSchemaValidator patterns', function (): void {
+    // A schema pattern already carrying escaped slashes (\/) must not be
+    // re-escaped into \\/; otherwise a value containing real slashes would
+    // fail to match a pattern that should accept it.
+    $schema = new Schema(['type' => 'string', 'pattern' => '^https:\/\/example\.com$']);
+
+    expect(ScalarSchemaValidator::validateString($schema, 'https://example.com', '/field'))->toBe([])
+        ->and(ScalarSchemaValidator::validateString($schema, 'https://other.com', '/field'))
+        ->toHaveCount(1);
+
+    // A plain unescaped / delimiter still gets escaped so the pattern compiles.
+    $unescaped = new Schema(['type' => 'string', 'pattern' => '^a/b/c$']);
+    expect(ScalarSchemaValidator::validateString($unescaped, 'a/b/c', '/field'))->toBe([])
+        ->and(ScalarSchemaValidator::validateString($unescaped, 'axb/c', '/field'))
+        ->toHaveCount(1);
+
+    // An escaped backslash followed by an unescaped / delimiter: only the
+    // unescaped / is escaped, so the pattern matches a literal backslash+slash.
+    $escapedBackslash = new Schema(['type' => 'string', 'pattern' => '^a\\\\/b$']);
+    expect(ScalarSchemaValidator::validateString($escapedBackslash, 'a\/b', '/field'))->toBe([])
+        ->and(ScalarSchemaValidator::validateString($escapedBackslash, 'a/b', '/field'))
+        ->toHaveCount(1);
+});

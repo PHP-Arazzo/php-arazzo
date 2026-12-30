@@ -13,4 +13,9 @@ final class TelemetrySetupException extends EngineException
     {
         return new self("Could not open OTel trace file: {$path}", '', 'runtime.otel_trace_file_failed');
     }
+
+    public static function stdoutOpenFailed(): self
+    {
+        return new self('Could not open php://stdout for the OTel console exporter', '', 'runtime.otel_stdout_failed');
+    }
 }
