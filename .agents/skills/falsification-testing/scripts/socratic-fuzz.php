@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // Socratic fuzz — Hegelian agon: mutate a valid Arazzo YAML into grue variants
 // and run FixtureHarness / Validator to see if tests kill them.
-// Usage: php socratic-fuzz.php [--iterations 50] [--source LoginAndRetrievePets.arazzo.yaml] [--json] [--package core]
+// Usage: php socratic-fuzz.php [--iterations 50] [--source examples/petstore/LoginAndRetrievePets.arazzo.yaml] [--json] [--package core]
 // Exit: 0 if fuzz killed >= threshold, 1 if not hostile enough, 2 usage
 
 $root = dirname(__DIR__, 4);
@@ -20,12 +20,12 @@ $get = static function (string $f) use ($args): ?string {
     return str_starts_with($v, '--') ? null : $v;
 };
 if ($has('--help') || $has('-h')) {
-    fwrite(STDERR, "usage: php socratic-fuzz.php [--iterations 50] [--source LoginAndRetrievePets.arazzo.yaml] [--json] [--package core]\n");
+    fwrite(STDERR, "usage: php socratic-fuzz.php [--iterations 50] [--source examples/petstore/LoginAndRetrievePets.arazzo.yaml] [--json] [--package core]\n");
     exit(0);
 }
 $json = $has('--json');
 $iterations = (int) ($get('--iterations') ?? '50');
-$source = $get('--source') ?? 'LoginAndRetrievePets.arazzo.yaml';
+$source = $get('--source') ?? 'examples/petstore/LoginAndRetrievePets.arazzo.yaml';
 $package = $get('--package') ?? 'core';
 
 $srcPath = "{$root}/{$source}";
@@ -33,7 +33,7 @@ if (!file_exists($srcPath)) {
     $srcPath = "{$root}/packages/{$package}/tests/Conformance/corpus/oai/1.0.0/LoginAndRetrievePets.arazzo.yaml";
 }
 if (!file_exists($srcPath)) {
-    $srcPath = "{$root}/LoginAndRetrievePets.arazzo.yaml";
+    $srcPath = "{$root}/examples/petstore/LoginAndRetrievePets.arazzo.yaml";
 }
 if (!file_exists($srcPath)) {
     fwrite(STDERR, "error: source not found: {$source}\n");

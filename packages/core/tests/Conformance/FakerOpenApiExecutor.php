@@ -43,7 +43,7 @@ final class FakerOpenApiExecutor implements OpenApiExecutorInterface
             }
         }
 
-        return array_keys($names);
+        return array_map('strval', array_keys($names));
     }
 
     public function execute(
@@ -65,7 +65,7 @@ final class FakerOpenApiExecutor implements OpenApiExecutorInterface
         // fabricated body violate its own declared schema.
         if ($rootType !== 'array') {
             foreach ($this->referencedBodyFields as $field) {
-                if (ctype_digit($field)) {
+                if (ctype_digit((string) $field)) {
                     continue;
                 }
 

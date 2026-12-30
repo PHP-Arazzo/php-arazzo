@@ -13,8 +13,8 @@
     }
   },
   "exclude": [
-    "petstore-mock.php",
-    "petstore-workflow.arazzo.yaml",
-    "petstore-openapi.yaml"
+    "examples/petstore/petstore-mock.php",
+    "examples/petstore/petstore-workflow.arazzo.yaml",
+    "examples/petstore/petstore-openapi.yaml"
   ]
 }

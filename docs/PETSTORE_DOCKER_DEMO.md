@@ -35,7 +35,7 @@ docker compose -f docker-compose.arazzo.yaml down
 ```bash
 # Execute the workflow against the local Petstore
 php packages/cli/bin/arazzo run \
-  petstore-workflow.arazzo.yaml \
+  examples/petstore/petstore-workflow.arazzo.yaml \
   --inputs '{"username":"user","password":"pass123"}'
 ```
 
@@ -83,7 +83,7 @@ Each step validates its response with `successCriteria` (HTTP status must be 200
 | File | Purpose |
 |------|---------|
 | `docker-compose.arazzo.yaml` | Docker Compose to spin up the Petstore API |
-| `petstore-workflow.arazzo.yaml` | The Arazzo workflow document executed by `arazzo run` |
+| `examples/petstore/petstore-workflow.arazzo.yaml` | The Arazzo workflow document executed by `arazzo run` |
 | `packages/cli/bin/arazzo` | The CLI entry point for running workflows |
 | `packages/cli/src/Console/Command/RunCommand.php` | The `run` command implementation |
 
