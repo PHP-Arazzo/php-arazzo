@@ -4,7 +4,7 @@
  * Simple PHP mock server for the Petstore API.
  * Used for demonstrating alama/arazzo-runner with a real API.
  *
- * Run with: php -S localhost:8080 petstore-mock.php
+ * Run with: php -S localhost:8080 examples/petstore/petstore-mock.php
  */
 
 declare(strict_types=1);

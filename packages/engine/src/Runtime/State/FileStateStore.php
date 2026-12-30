@@ -30,18 +30,15 @@ final class FileStateStore implements StateStoreInterface
 
     private function ensureDirectoryExists(): void
     {
-        if (is_dir($this->dir)) {
-            @chmod($this->dir, 0700);
-
-            return;
-        }
-
-        // Validate the path before touching the filesystem: an empty or
-        // NUL-containing path would make mkdir() emit a PHP warning
-        // instead of returning false, and we surface failures as a
-        // StateStoreException without ever warning.
+        // Validate the path before touching the filesystem: an empty path
+        // makes mkdir() emit a PHP warning and a NUL byte throws ValueError;
+        // we surface all failures as a StateStoreException without warning.
         if ($this->dir === '' || str_contains($this->dir, "\0")) {
             throw StateStoreException::directoryCreationFailed($this->dir);
+        }
+
+        if (is_dir($this->dir)) {
+            return;
         }
 
         if (!@mkdir($this->dir, 0700, true) && !is_dir($this->dir)) {

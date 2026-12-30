@@ -90,7 +90,7 @@ tools):
 | Question | Tool |
 | --- | --- |
 | Does this behaviour actually happen? | targeted Pest: `composer run test-core`, `--filter`, `scripts/manual_test.php`, `scripts/test_checkout.php` |
-| What does the CLI do with a real document? | run it against `LoginAndRetrievePets.arazzo.yaml` and the fixtures under `packages/core/tests/fixtures` |
+| What does the CLI do with a real document? | run it against `examples/petstore/LoginAndRetrievePets.arazzo.yaml` and the fixtures under `packages/core/tests/fixtures` |
 | Convention / correctness | `composer run analyse` (phpstan), `phpmd`, `vendor/bin/pint`, `php scripts/quality-gates.php` |
 | What is covered? | the `coverage-insights` skill |
 | Version facts | `composer.json` + `composer.lock` (e.g. `cebe/php-openapi`, `guzzlehttp/guzzle`, `softcreatr/jsonpath`) |

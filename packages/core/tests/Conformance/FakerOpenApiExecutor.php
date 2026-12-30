@@ -43,7 +43,7 @@ final class FakerOpenApiExecutor implements OpenApiExecutorInterface
             }
         }
 
-        return array_keys($names);
+        return array_map('strval', array_keys($names));
     }
 
     public function execute(

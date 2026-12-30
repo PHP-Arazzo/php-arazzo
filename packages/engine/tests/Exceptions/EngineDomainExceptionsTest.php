@@ -58,7 +58,9 @@ test('FileStateStore and FileLockStrategy throw typed domain exceptions when fil
 });
 
 test('it_throws_state_store_exception_without_php_warning', function (): void {
-    $invalidDir = '';
+    // Empty path triggers mkdir() warning; NUL byte triggers ValueError.
+    // Both must surface as StateStoreException with zero PHP warnings.
+    $invalidDirs = ['', '/tmp/arazzo'.chr(0).'bad'];
     $warnings = [];
     set_error_handler(static function ($errno, $errstr) use (&$warnings): bool {
         $warnings[] = compact('errno', 'errstr');
@@ -67,7 +69,9 @@ test('it_throws_state_store_exception_without_php_warning', function (): void {
     });
 
     try {
-        expect(fn () => new FileStateStore($invalidDir))->toThrow(StateStoreException::class);
+        foreach ($invalidDirs as $invalidDir) {
+            expect(fn () => new FileStateStore($invalidDir))->toThrow(StateStoreException::class);
+        }
         expect($warnings)->toBeEmpty();
     } finally {
         restore_error_handler();

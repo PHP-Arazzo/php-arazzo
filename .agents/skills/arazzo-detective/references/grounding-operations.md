@@ -19,7 +19,7 @@ section of the report.
 | "What does this file do?" | Read it. Whole file. Cheapest rank-1 evidence there is. |
 | "Where is class / rule / symbol X?" | `grep -rn "class X" packages/*/src` (and `packages/*/tests` for the test). |
 | "How does feature X work?" | `grep -rni "<keyword>" packages/*/src`, then read the hits. |
-| "Is this a valid Arazzo document?" | Run the CLI / validator against `LoginAndRetrievePets.arazzo.yaml` or a corpus fixture. |
+| "Is this a valid Arazzo document?" | Run the CLI / validator against `examples/petstore/LoginAndRetrievePets.arazzo.yaml` or a corpus fixture. |
 
 ### Entity checklist (write these down, with `file:line`)
 

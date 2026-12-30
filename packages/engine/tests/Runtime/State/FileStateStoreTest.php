@@ -143,6 +143,27 @@ it('creates state directories and files with restricted permissions and leaves n
     }
 });
 
+it('preserves permissions on a pre-existing state directory', function (): void {
+    $dir = tempStateDir().'/existing-perms';
+    mkdir($dir, 0755, true);
+
+    if (PHP_OS_FAMILY !== 'Windows') {
+        chmod($dir, 0755);
+    }
+
+    try {
+        new FileStateStore($dir);
+
+        if (PHP_OS_FAMILY !== 'Windows') {
+            clearstatcache(true, $dir);
+            expect(fileperms($dir) & 0777)->toBe(0755);
+        }
+    } finally {
+        array_map('unlink', glob($dir.'/*') ?: []);
+        @rmdir($dir);
+    }
+});
+
 it('throws StateStoreException on persist failure when directory vanishes or payload is unencodable', function (): void {
     $dir = tempStateDir();
     $store = new FileStateStore($dir);
