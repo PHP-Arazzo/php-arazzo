@@ -20,10 +20,6 @@ $root = dirname(__DIR__);
 $outFile = $root.'/storage/quality-gates.json';
 $withMutations = in_array('--with-mutations', $argv, true);
 
-// Single source of truth for which packages hold real source, so newly split
-// packages (runtime, engine, events) are analysed without editing this file.
-require __DIR__.'/generate-docs/Scanner.php';
-
 // PHPMD scans every package that has a src/ directory, derived from the
 // filesystem so a package split out of core joins the gate without an edit
 // here. The Makefile's PHPMD_PATHS carries the same set as explicit paths;
@@ -172,25 +168,6 @@ function parseMutations(int $code, string $text): array
     ];
 }
 
-$coreDir = $root.'/packages/core';
-
-// Canonical composer scripts for static analysis of every source package.
-// protocol-* aliases are deliberately not used; analyse-http/rpc/soap are the
-// real scripts (root composer.json), and no laravel target exists anymore.
-$phpstanScripts = [
-    'analyse-contracts',
-    'analyse-expression',
-    'analyse-document',
-    'analyse-sources',
-    'analyse-engine',
-    'analyse-runner',
-    'analyse-cli',
-    'analyse-http',
-    'analyse-rpc',
-    'analyse-soap',
-    'analyse-core',
-];
-
 $gateDefs = [
     ['pint', 'Code Style (Pint)', 'vendor/bin/pint --test', $root, 'parsePint'],
     ['phpmd', 'Mess Detector (PHPMD)', implode(' ', [
@@ -206,17 +183,14 @@ $gateDefs = [
         '--threads',
         '1',
     ]), $root, 'parsePhpMd'],
-    ['phpstan', 'Static Analysis · all packages', implode(' && ', array_map(
-        static fn (string $script): string => 'composer run '.$script,
-        $phpstanScripts,
-    )), $root, 'parsePhpStan'],
+    ['phpstan', 'Static Analysis · all packages', 'composer run analyse', $root, 'parsePhpStan'],
     ['baseline-policy', 'Baseline Policy · correctness', 'php scripts/check-baselines.php --json', $root, 'parseBaselines'],
-    ['pest-core', 'Tests · core', 'vendor/bin/pest packages/core/tests --no-coverage', $root, 'parsePest'],
+    ['pest', 'Tests · all packages', 'vendor/bin/pest --parallel --no-tia --no-coverage', $root, 'parsePest'],
 ];
 
 if ($withMutations) {
     $mutateCmd = 'php -d memory_limit=-1 vendor/bin/pest --mutate --everything --covered-only --no-coverage';
-    $gateDefs[] = ['mutations-core', 'Mutation Testing · core', $mutateCmd, $coreDir, 'parseMutations'];
+    $gateDefs[] = ['mutations-core', 'Mutation Testing · core', $mutateCmd, $root, 'parseMutations'];
 }
 
 $gates = [];

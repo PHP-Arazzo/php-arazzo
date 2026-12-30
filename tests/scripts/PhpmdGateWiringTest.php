@@ -244,16 +244,47 @@ it('runs quality gates without stale laravel targets', function () {
     expect($script)->not->toContain('packages/laravel')
         ->and($script)->not->toContain('analyse-laravel')
         ->and($script)->not->toContain('analyse-protocol-')
-        ->and($script)->not->toContain('alama/laravel-arazzo');
+        ->and($script)->not->toContain('alama/laravel-arazzo')
+        ->and($script)->toContain("'composer run analyse'")
+        ->and($script)->toContain('vendor/bin/pest --parallel');
 
     // Every command the gate invokes must be a real composer.json script or a
     // vendor binary that actually exists.
     preg_match_all("/'composer run ([a-z0-9-]+)'/", $script, $composerCalls);
+    expect($composerCalls[1])->not->toBeEmpty()
+        ->and($composerCalls[1])->toContain('analyse');
     foreach ($composerCalls[1] as $called) {
         expect(in_array($called, $realScripts, true))->toBeTrue(
             "quality-gates.php calls composer run $called, which is not a composer.json script",
         );
     }
+
+    // The gate must run the full Pest suite, not just packages/core/tests.
+    expect($script)->not->toContain('packages/core/tests')
+        ->and($script)->toContain('--parallel');
+});
+
+it('dry-runs the release script cleanly against root composer version pins', function () {
+    $repo = dirname(__DIR__, 2);
+    $bashCheck = new Process([PHP_OS_FAMILY === 'Windows' ? 'where' : 'which', 'bash']);
+    $bashCheck->run();
+    if ($bashCheck->getExitCode() !== 0) {
+        $this->markTestSkipped('bash is not available in PATH on this host');
+    }
+
+    $process = new Process(
+        ['bash', $repo.'/.agents/skills/release/scripts/release.sh', 'core', '1.0.0-alpha.2', '--dry-run', '--no-gates'],
+        $repo,
+        ['PATH' => dirname(PHP_BINARY).PATH_SEPARATOR.(getenv('PATH') ?: '')],
+    );
+    $process->run();
+
+    $output = $process->getOutput().$process->getErrorOutput();
+
+    expect($process->getExitCode())->toBe(0, "release.sh dry-run failed:\n{$output}")
+        ->and($output)->toContain('package:  php-arazzo/arazzo-core')
+        ->and($output)->toContain('-> 1.0.0-alpha.2')
+        ->and($output)->toContain('dry run — no files written');
 });
 
 it('scans from composer phpmd script the same packages it scans from CI', function () {

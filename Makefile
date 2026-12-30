@@ -1,4 +1,4 @@
-.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs insights quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-core coverage-laravel coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
+.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-core coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
 
 # Every package with a src/ directory, in one place. The four phpmd targets and
 # the CI job all scan this set; tests/scripts/PhpmdGateWiringTest.php holds them
@@ -50,7 +50,7 @@ analyse-baseline: ## Regenerate every PHPStan baseline (one per package that has
 	@# baseline (empty src, and its config's cwd-relative `includes:` cannot resolve).
 	@# Analysis runs from the repo root on the root binary, exactly like the
 	@# `composer analyse-*` scripts — larastan needs the root as cwd to bootstrap.
-	@# `--allow-empty-baseline` lets an errors-free package (laravel today) write an
+	@# `--allow-empty-baseline` lets an errors-free package write an
 	@# empty baseline; PHPStan spells that `ignoreErrors: []`, so rewrite it to the
 	@# `parameters: {}` the repo commits, or every run would churn the file.
 	@# And `--generate-baseline` freezes whatever it finds, so it is guarded (#203,

@@ -178,29 +178,52 @@ test('it_lists_all_11_packages_in_smoke_install', function (): void {
     $smoke = (string) file_get_contents($repoRoot.'/scripts/smoke-install.sh');
 
     $expectedPackages = [
-        'php-arazzo/arazzo-core',
-        'php-arazzo/arazzo-cli',
-        'php-arazzo/arazzo-contracts',
-        'php-arazzo/arazzo-document',
-        'php-arazzo/arazzo-engine',
-        'php-arazzo/arazzo-expression',
-        'php-arazzo/arazzo-protocol-http',
-        'php-arazzo/arazzo-protocol-rpc',
-        'php-arazzo/arazzo-protocol-soap',
-        'php-arazzo/arazzo-runner',
-        'php-arazzo/arazzo-sources',
+        'cli',
+        'contracts',
+        'core',
+        'document',
+        'engine',
+        'expression',
+        'protocol-http',
+        'protocol-rpc',
+        'protocol-soap',
+        'runner',
+        'sources',
     ];
 
-    foreach ($expectedPackages as $packageName) {
-        expect(str_contains($smoke, '"'.$packageName.'"'))->toBeTrue(
-            "scripts/smoke-install.sh must require $packageName",
+    // All 11 packages must be declared in the standalone package:class map.
+    foreach ($expectedPackages as $pkg) {
+        expect(preg_match('/^'.preg_quote($pkg, '/').':Alama\\\\Arazzo\\\\/m', $smoke))->toBe(
+            1,
+            "scripts/smoke-install.sh must declare standalone smoke entry for $pkg",
         );
     }
 
-    // Every path repository must use "symlink": false so Composer mirrors
-    // packages into the temp smoke project and works on clean CI checkouts
-    // without $REPO_ROOT/vendor.
-    preg_match_all('/"symlink"\s*:\s*(false|true)/', $smoke, $symlinks);
-    expect(count($symlinks[0]))->toBe(count($expectedPackages));
-    expect(array_unique($symlinks[1]))->toBe(['false']);
+    // Each package is installed standalone in its own temp directory ($TMP/$pkg)
+    // requiring ONLY "php-arazzo/arazzo-$pkg": "@dev" (never bundling all 11).
+    expect($smoke)->toContain('pkgdir="$TMP/$pkg"')
+        ->and($smoke)->toContain('"php-arazzo/arazzo-$pkg": "@dev"')
+        ->and($smoke)->toContain('"minimum-stability": "dev"')
+        ->and($smoke)->toContain('"prefer-stable": true')
+        ->and(preg_match('/^\s*declare\s+-A\b/m', $smoke))->toBe(0);
+
+    foreach ($expectedPackages as $pkg) {
+        expect($smoke)->not->toContain('"php-arazzo/arazzo-'.$pkg.'": "@dev"');
+    }
+
+    // Path repositories must cover all 11 packages and use "symlink": false
+    // so Composer mirrors packages into the temp smoke project and works on
+    // clean CI checkouts without $REPO_ROOT/vendor.
+    expect($smoke)->toContain('for p in '.implode(' ', $expectedPackages).'; do')
+        ->and($smoke)->toContain('\"symlink\": false')
+        ->and($smoke)->not->toContain('\"symlink\": true')
+        ->and($smoke)->not->toContain('"symlink": true');
+
+    // The cli package also verifies the vendor/bin/arazzo binary executes.
+    expect($smoke)->toContain('php vendor/bin/arazzo --version')
+        ->and($smoke)->toContain('php vendor/bin/arazzo validate --help');
+
+    // "==> smoke OK" is printed only once, at the very end after all installs pass.
+    expect(preg_match_all('/echo "==> smoke OK"/', $smoke))->toBe(1)
+        ->and(trim($smoke))->toEndWith('echo "==> smoke OK"');
 });

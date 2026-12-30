@@ -5,9 +5,9 @@ description: Prepare a release of any php-arazzo/* package — gates, version bu
 
 # Release
 
-Wraps the discipline in `docs/release-checklist.md` into one deterministic step: the script runs the behavior gates, refuses a dirty tree, bumps a `php-arazzo/*` package's `composer.json` version, and promotes `CHANGELOG.md`'s `[Unreleased]` section to a dated release heading. It never tags or pushes.
+Wraps the discipline in `docs/release-checklist.md` into one deterministic step: the script runs the behavior gates, refuses a dirty tree (outside `--dry-run`), bumps a `php-arazzo/*` package's version pin in the root `composer.json` (`repositories[*].options.versions`), and promotes `CHANGELOG.md`'s `[Unreleased]` section to a dated release heading. It never tags or pushes.
 
-Drop that package's `options.versions` pin in the root `composer.json` in the same commit. Composer prefers the pin over a declared version, and `tests/scripts/ComposerLockWiringTest.php` fails when a package has both.
+Package `composer.json` files carry no static `"version"` key (per #518); the version lives as the `options.versions` pin in root `composer.json`. After bumping the pin, refresh `composer.lock` with `composer update --lock` and verify manifest alignment with `composer run check-lock`. Composer prefers the pin over a declared version, and `tests/scripts/ComposerLockWiringTest.php` fails when a package has both.
 
 ## Step 1 — Fill the changelog first
 

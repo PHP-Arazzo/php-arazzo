@@ -18,8 +18,8 @@ bash scripts/smoke-install.sh
 ```
 
 - [ ] All suites green; zero phpstan/pint/baseline findings.
-- [ ] Conformance fixtures pass (`cd packages/core && vendor/bin/pest tests/Conformance`).
-- [ ] Property tests green (`vendor/bin/pest tests/Property`).
+- [ ] Conformance fixtures pass (`vendor/bin/pest packages/core/tests/Conformance`).
+- [ ] Property tests green (`vendor/bin/pest packages/core/tests/Property`).
 
 ## 2. Compatibility review
 
@@ -55,6 +55,6 @@ bash scripts/smoke-install.sh
 
 ## 6. Tagging
 
-- [ ] Version bumped in the relevant package `composer.json`.
+- [ ] Version bumped in root `composer.json` (`repositories[*].options.versions` pin for the package) and `composer.lock` refreshed via `composer update --lock` + `composer run check-lock`.
 - [ ] Tag message references the CHANGELOG section.
 - [ ] After push: the package is published and Packagist picks it up.
