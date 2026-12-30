@@ -25,6 +25,7 @@ it('resolves a Selector output through SelectorEvaluator', function () {
     $exprEngine->shouldReceive('evaluateSelector')->once()->andReturn('bar');
 
     $store = Mockery::mock(ExecutionStoreInterface::class);
+    $store->shouldReceive('loadState')->andReturn(null);
     $store->shouldReceive('saveState');
     $store->shouldReceive('hasPendingCorrelations')->once()->andReturn(false);
     $store->shouldReceive('markCompleted')->once();

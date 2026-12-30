@@ -28,6 +28,7 @@ it('routes SubWorkflowSuccessAction to SubWorkflowInvoker', function () {
     $invoker->shouldReceive('invoke')->with($action, Mockery::type(WorkflowContext::class))->once()->andReturn(new SubWorkflowResult(['subOut' => 'abc'], ExecutionStatus::Succeeded->value, 'child_1'));
 
     $store = Mockery::mock(ExecutionStoreInterface::class);
+    $store->shouldReceive('loadState')->andReturn(null);
     $store->shouldReceive('saveState');
     $store->shouldReceive('hasPendingCorrelations')->once()->andReturn(false);
     $store->shouldReceive('markCompleted')->once();

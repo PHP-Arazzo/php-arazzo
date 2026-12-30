@@ -72,8 +72,7 @@ final readonly class AsyncRunner implements AsyncRunnerInterface
     public function handleStep(ExecuteStepJob $job): void
     {
         (new AsyncExecutionGraphAssembler($this->document, $this->expression, $this->config))
-            ->buildWorker()
-            ->handle($job);
+            ->handleStep($job);
     }
 
     public function resumeCorrelation(string $correlationId, array $response): void
