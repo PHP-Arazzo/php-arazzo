@@ -20,6 +20,12 @@ use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
  */
 final class SourcePolicyResolver
 {
+    private const string SOURCE_PREFIX_PATTERN = '/^(?:\$\{|\{\$|\$)sourceDescriptions\./';
+
+    private const string BRACED_SOURCE_PATTERN = '/^(?:\$\{|\{\$)sourceDescriptions\.([^.#\/{}]+)(?:[.\/][^{}#]*)?\}(?:[#\/?]|$)/';
+
+    private const string BARE_SOURCE_PATTERN = '/^\$sourceDescriptions\.([^.#\/{}]+)(?:[.\/](?:[^{}#]|\{[^{}#]+\})*)?(?:#|$)/';
+
     public function validate(ArazzoDocument $document, ExecutionPolicy $policy): void
     {
         if ($policy->sourcePolicies === []) {
@@ -69,8 +75,10 @@ final class SourcePolicyResolver
         );
 
         foreach ($this->stepIdentifiers($step) as $identifier) {
-            if (preg_match('/^(?:\$\{|\{\$|\$)sourceDescriptions\.([^.#\/]+)/', $identifier, $matches) === 1) {
-                return in_array($matches[1], $apiSources, true) ? $matches[1] : null;
+            if (preg_match(self::SOURCE_PREFIX_PATTERN, $identifier) === 1) {
+                $matched = $this->extractSourceName($identifier);
+
+                return $matched !== null && in_array($matched, $apiSources, true) ? $matched : null;
             }
 
             if (str_contains($identifier, '.')) {
@@ -82,6 +90,15 @@ final class SourcePolicyResolver
         }
 
         return count($apiSources) === 1 ? $apiSources[0] : null;
+    }
+
+    private function extractSourceName(string $identifier): ?string
+    {
+        $pattern = str_starts_with($identifier, '$sourceDescriptions.')
+            ? self::BARE_SOURCE_PATTERN
+            : self::BRACED_SOURCE_PATTERN;
+
+        return preg_match($pattern, $identifier, $matches) === 1 ? $matches[1] : null;
     }
 
     /**
