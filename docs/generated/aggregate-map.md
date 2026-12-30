@@ -16,15 +16,15 @@ Where mutable state lives, and which of it crosses process boundaries:
 
 | Package | Readonly | Mutable | Readonly share |
 |---|---:|---:|---:|
-| contracts | 84 | 25 | 77% |
-| expression | 38 | 71 | 35% |
-| sources | 11 | 30 | 27% |
+| contracts | 86 | 32 | 73% |
+| expression | 39 | 72 | 35% |
+| sources | 15 | 32 | 32% |
 | document | 12 | 94 | 11% |
-| engine | 10 | 30 | 25% |
-| protocol-http | 18 | 23 | 44% |
-| protocol-rpc | 6 | 17 | 26% |
-| protocol-soap | 2 | 17 | 11% |
-| runner | 28 | 34 | 45% |
+| engine | 12 | 30 | 29% |
+| protocol-http | 19 | 23 | 45% |
+| protocol-rpc | 12 | 20 | 38% |
+| protocol-soap | 8 | 20 | 29% |
+| runner | 32 | 37 | 46% |
 | core | 0 | 2 | 0% |
 | cli | 3 | 20 | 13% |
 
@@ -40,6 +40,7 @@ Where mutable state lives, and which of it crosses process boundaries:
 | `DecodeException` | document | `Parser/Exceptions` | `hydrate` |
 | `ParameterSerializer` | engine | `Execution` | `serialize` |
 | `ExecutionContext` | engine | `Runtime/State/Data` | `toArray`, `hydrate` |
+| `SoapEnvelope` | protocol-soap | `Execution` | `hydrate` |
 | `PreflightFailureException` | runner | `Exceptions` | `hydrate` |
 | `CliRunResult` | cli | `Console/Cli` | `hydrate` |
 
@@ -55,5 +56,6 @@ Mutable types that serialize themselves or are carried by queue jobs — each ne
 - `DecoderRegistry` <small>document · `hydrate`</small>
 - `DecodeException` <small>document · `hydrate`</small>
 - `ParameterSerializer` <small>engine · `serialize`</small>
+- `SoapEnvelope` <small>protocol-soap · `hydrate`</small>
 - `PreflightFailureException` <small>runner · `hydrate`</small>
 - `ExecutionContext` <small>engine · `toArray`, `hydrate`</small>

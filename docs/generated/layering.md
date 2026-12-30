@@ -77,6 +77,7 @@ flowchart TB
         M_protocol_rpc_Execution["protocol-rpc:Execution"]:::node
         M_protocol_rpc_Normalizer["protocol-rpc:Normalizer"]:::node
         M_protocol_rpc_Plugins["protocol-rpc:Plugins"]:::node
+        M_protocol_rpc_Policy["protocol-rpc:Policy"]:::node
         M_protocol_rpc_Protocol["protocol-rpc:Protocol"]:::node
         M_protocol_rpc_Transfer["protocol-rpc:Transfer"]:::node
     end
@@ -85,6 +86,7 @@ flowchart TB
         M_protocol_soap_Execution["protocol-soap:Execution"]:::node
         M_protocol_soap_Normalizer["protocol-soap:Normalizer"]:::node
         M_protocol_soap_Plugins["protocol-soap:Plugins"]:::node
+        M_protocol_soap_Policy["protocol-soap:Policy"]:::node
         M_protocol_soap_Resolver["protocol-soap:Resolver"]:::node
         M_protocol_soap_Transfer["protocol-soap:Transfer"]:::node
         M_protocol_soap_Validation["protocol-soap:Validation"]:::node
@@ -166,6 +168,7 @@ flowchart TB
     M_contracts_Spec --> M_contracts_Interfaces
     M_contracts_State --> M_contracts_Policy
     M_contracts_State --> M_contracts_Spec
+    M_contracts_Support --> M_contracts_Exceptions
     M_contracts_Validation --> M_contracts_Data
     M_contracts_Validation --> M_contracts_Spec
     M_core__ --> M_contracts_Attributes
@@ -211,6 +214,7 @@ flowchart TB
     M_engine_Execution --> M_contracts_Interfaces
     M_engine_Execution --> M_contracts_Spec
     M_engine_Execution --> M_contracts_State
+    M_engine_Execution --> M_contracts_Support
     M_engine_Execution --> M_document_Parser
     M_engine_Execution --> M_engine_Exceptions
     M_engine_Runtime --> M_contracts_Clock
@@ -254,6 +258,7 @@ flowchart TB
     M_expression_Internal --> M_expression_Registries
     M_expression_Internal --> M_expression__
     M_expression_JsonPath --> M_contracts_Exceptions
+    M_expression_JsonPath --> M_contracts_Support
     M_expression_JsonPath --> M_expression_Data
     M_expression_JsonPath --> M_expression_Exceptions
     M_expression_Plugins --> M_contracts_Attributes
@@ -282,6 +287,7 @@ flowchart TB
     M_expression_Support --> M_expression_Enum
     M_expression_Xpath --> M_contracts_Exceptions
     M_expression_Xpath --> M_contracts_Spec
+    M_expression_Xpath --> M_expression_Data
     M_expression_Xpath --> M_expression_Internal
     M_expression__ --> M_contracts_Data
     M_expression__ --> M_contracts_Exceptions
@@ -342,6 +348,7 @@ flowchart TB
     M_protocol_http__ --> M_protocol_http_Resolver
     M_protocol_http__ --> M_sources__
     M_protocol_rpc_Exceptions --> M_engine_Exceptions
+    M_protocol_rpc_Exceptions --> M_protocol_rpc_Policy
     M_protocol_rpc_Execution --> M_contracts_Data
     M_protocol_rpc_Execution --> M_contracts_Interfaces
     M_protocol_rpc_Execution --> M_contracts_Observability
@@ -350,6 +357,7 @@ flowchart TB
     M_protocol_rpc_Execution --> M_contracts_State
     M_protocol_rpc_Execution --> M_engine_Execution
     M_protocol_rpc_Execution --> M_protocol_rpc_Exceptions
+    M_protocol_rpc_Execution --> M_protocol_rpc_Policy
     M_protocol_rpc_Execution --> M_protocol_rpc_Protocol
     M_protocol_rpc_Execution --> M_protocol_rpc_Transfer
     M_protocol_rpc_Normalizer --> M_contracts_Interfaces
@@ -362,8 +370,11 @@ flowchart TB
     M_protocol_rpc_Plugins --> M_contracts_Validation
     M_protocol_rpc_Plugins --> M_protocol_rpc_Execution
     M_protocol_rpc_Plugins --> M_protocol_rpc_Normalizer
+    M_protocol_rpc_Plugins --> M_protocol_rpc_Policy
     M_protocol_rpc_Plugins --> M_protocol_rpc_Protocol
     M_protocol_rpc_Plugins --> M_protocol_rpc_Transfer
+    M_protocol_rpc_Policy --> M_protocol_rpc_Exceptions
+    M_protocol_rpc_Policy --> M_protocol_rpc_Execution
     M_protocol_rpc_Protocol --> M_contracts_Interfaces
     M_protocol_rpc_Protocol --> M_contracts_Spec
     M_protocol_rpc_Protocol --> M_protocol_rpc_Exceptions
@@ -373,6 +384,7 @@ flowchart TB
     M_protocol_rpc_Transfer --> M_protocol_rpc_Exceptions
     M_protocol_rpc_Transfer --> M_protocol_rpc_Protocol
     M_protocol_soap_Exceptions --> M_engine_Exceptions
+    M_protocol_soap_Exceptions --> M_protocol_soap_Policy
     M_protocol_soap_Execution --> M_contracts_Data
     M_protocol_soap_Execution --> M_contracts_Interfaces
     M_protocol_soap_Execution --> M_contracts_Observability
@@ -382,7 +394,9 @@ flowchart TB
     M_protocol_soap_Execution --> M_engine_Execution
     M_protocol_soap_Execution --> M_protocol_soap_Exceptions
     M_protocol_soap_Execution --> M_protocol_soap_Normalizer
+    M_protocol_soap_Execution --> M_protocol_soap_Policy
     M_protocol_soap_Execution --> M_protocol_soap_Transfer
+    M_protocol_soap_Execution --> M_protocol_soap_Validation
     M_protocol_soap_Normalizer --> M_contracts_Interfaces
     M_protocol_soap_Normalizer --> M_contracts_Spec
     M_protocol_soap_Normalizer --> M_protocol_soap_Exceptions
@@ -394,16 +408,20 @@ flowchart TB
     M_protocol_soap_Plugins --> M_contracts_Validation
     M_protocol_soap_Plugins --> M_protocol_soap_Execution
     M_protocol_soap_Plugins --> M_protocol_soap_Normalizer
+    M_protocol_soap_Plugins --> M_protocol_soap_Policy
+    M_protocol_soap_Plugins --> M_protocol_soap_Resolver
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
+    M_protocol_soap_Policy --> M_protocol_soap_Exceptions
+    M_protocol_soap_Policy --> M_protocol_soap_Execution
     M_protocol_soap_Resolver --> M_contracts_Interfaces
     M_protocol_soap_Transfer --> M_contracts_Interfaces
     M_protocol_soap_Validation --> M_contracts_Exceptions
     M_protocol_soap_Validation --> M_contracts_Interfaces
     M_protocol_soap_Validation --> M_contracts_Spec
     M_protocol_soap_Validation --> M_protocol_soap_Execution
+    M_runner_Async --> M_contracts_Clock
     M_runner_Async --> M_contracts_Data
     M_runner_Async --> M_contracts_Dependency
-    M_runner_Async --> M_contracts_Exceptions
     M_runner_Async --> M_contracts_Interfaces
     M_runner_Async --> M_contracts_Observability
     M_runner_Async --> M_contracts_Spec
@@ -490,6 +508,7 @@ flowchart TB
     M_runner__ --> M_runner_Policy
     M_runner__ --> M_runner_Preflight
     M_runner__ --> M_runner_Sync
+    M_sources_Exceptions --> M_sources_Policy
     M_sources_Inspection --> M_contracts_Data
     M_sources_Inspection --> M_contracts_Spec
     M_sources_Inspection --> M_sources_Exceptions
@@ -503,6 +522,7 @@ flowchart TB
     M_sources_Normalizer --> M_sources_Resolver
     M_sources_Normalizer --> M_sources__
     M_sources_Policy --> M_sources_Exceptions
+    M_sources_Policy --> M_sources_Resolver
     M_sources_Resolver --> M_contracts_Interfaces
     M_sources_Resolver --> M_contracts_Observability
     M_sources_Resolver --> M_contracts_Spec
@@ -543,21 +563,21 @@ flowchart TB
 | `core` | `expression` | 1 |
 | `core` | `runner` | 4 |
 | `core` | `sources` | 3 |
-| `document` | `contracts` | 450 |
-| `engine` | `contracts` | 58 |
+| `document` | `contracts` | 461 |
+| `engine` | `contracts` | 60 |
 | `engine` | `document` | 1 |
-| `expression` | `contracts` | 272 |
+| `expression` | `contracts` | 282 |
 | `protocol-http` | `contracts` | 106 |
 | `protocol-http` | `engine` | 19 |
 | `protocol-http` | `expression` | 2 |
 | `protocol-http` | `sources` | 10 |
-| `protocol-rpc` | `contracts` | 42 |
-| `protocol-rpc` | `engine` | 5 |
-| `protocol-soap` | `contracts` | 51 |
-| `protocol-soap` | `engine` | 4 |
-| `runner` | `contracts` | 205 |
+| `protocol-rpc` | `contracts` | 49 |
+| `protocol-rpc` | `engine` | 8 |
+| `protocol-soap` | `contracts` | 58 |
+| `protocol-soap` | `engine` | 7 |
+| `runner` | `contracts` | 222 |
 | `runner` | `document` | 2 |
-| `runner` | `engine` | 12 |
+| `runner` | `engine` | 13 |
 | `runner` | `expression` | 2 |
 | `sources` | `contracts` | 72 |
 | `sources` | `document` | 4 |

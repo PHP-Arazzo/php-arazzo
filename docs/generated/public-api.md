@@ -176,6 +176,13 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function contentTypeMismatch(string $targetUrl, string $expected, string $actual, ?Throwable $previous = null): self`
 - `public static function malformedResponse(string $targetUrl, string $details, ?Throwable $previous = null): self`
 
+#### `RegexBudgetException` class
+- `public static function backtrackLimitExceeded(int $limit): self`
+- `public static function jitStackLimitExceeded(): self`
+- `public static function patternTooLong(int $length, int $limit): self`
+- `public static function recursionLimitExceeded(int $limit): self`
+- `public static function subjectTooLong(int $length, int $limit): self`
+
 #### `SelectorEvaluationException` class
 - `public static function atLocation(self $previous, string $location): self`
 - `public static function invalidXpath(string $selector, string $reason = '', string $location = '/'): self`
@@ -183,6 +190,8 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function noPluginRegistered(string $type, string $location = ''): self`
 - `public static function unsupportedJsonPathVersion(string $requested, array $supported, string $location = '/'): self`
 - `public static function unsupportedXpathVersion(string $requested, array $supported, string $location = '/'): self`
+- `public static function xpathBudgetExceeded(string $limitName, string $location = '/'): self`
+- `public static function xpathDoctypeForbidden(string $location = '/'): self`
 - `public static function xpathRequiresXml(string $pointer): self`
 
 #### `TransportException` class
@@ -1061,6 +1070,13 @@ this file on a commit is a public API change — review it deliberately.
 
 ### `Alama\Arazzo\Sources\Exceptions`
 
+#### `HttpFetchSafetyException` class
+- `public static function hostDisallowed(string $url, string $host): self`
+- `public static function missingRedirectLocation(string $url, int $statusCode): self`
+- `public static function redirectLimitExceeded(string $url, int $maxRedirects): self`
+- `public static function redirectLoopDetected(string $url): self`
+- `public static function resolvedIpDisallowed(string $url, string $host, string $ip): self`
+
 #### `InvalidAsyncApiSourceException` class
 - `public static function channelNotFound(string $channel): self`
 - `public static function invalidFormat(string $message): self`
@@ -1068,6 +1084,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function missingChannels(): self`
 
 #### `InvalidFetchPolicyException` class
+- `public static function negativeMaxRedirects(): self`
 - `public static function nonPositiveConnectTimeout(): self`
 - `public static function nonPositiveMaxBytes(): self`
 - `public static function nonPositiveTimeout(): self`
@@ -1124,9 +1141,13 @@ this file on a commit is a public API change — review it deliberately.
 #### `FetchPolicy` class
 - `public function __construct(public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $timeout = self::DEFAULT_TIMEOUT, public int $maxBytes = self::DEFAULT_MAX_BYTES, array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, public bool $strictReachability = self::DEFAULT_STRICT_REACHABILITY)`
 - `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $hosts): self`
 - `public function withAllowedSchemes(array $schemes): self`
+- `public function withBlockPrivateNetworks(bool $block = true): self`
 - `public function withConnectTimeout(float $seconds): self`
+- `public function withDeniedHosts(array $hosts): self`
 - `public function withMaxBytes(int $maxBytes): self`
+- `public function withMaxRedirects(int $maxRedirects): self`
 - `public function withStrictReachability(bool $strict = true): self`
 - `public function withTimeout(float $seconds): self`
 - `public static function default(): self`
@@ -1328,6 +1349,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
 - `public function withDeniedHosts(array $deniedHosts): self`
 - `public static function default(): self`
+- `public static function strict(): self`
 
 #### `OutboundSafetyPolicy` class
 - `public function __construct(public RedirectPolicy $redirects = new RedirectPolicy(), public NetworkPolicy $network = new NetworkPolicy(), public TransferPolicy $transfer = new TransferPolicy())`
@@ -1365,14 +1387,90 @@ this file on a commit is a public API change — review it deliberately.
 
 ## protocol-rpc
 
+### `Alama\Arazzo\Protocol\Rpc\Exceptions`
+
+#### `InvalidRpcPolicyException` class
+- `public static function emptyAllowedSchemes(): self`
+- `public static function nonPositiveLimit(string $field, int|float $value): self`
+- `public static function timeoutBelowConnect(float $timeout, float $connectTimeout): self`
+
+#### `RpcPolicyViolationException` class
+- `public function getErrorCode(): string`
+- `public static function deniedHost(string $url, string $host, string $reason): self`
+- `public static function nonGuzzleClientRefused(string $url): self`
+- `public static function redirectRefused(string $url, int $statusCode, string $location = ''): self`
+- `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
+- `public static function schemeRefused(string $url, string $scheme): self`
+- `public static function unpinnedDispatchRefused(string $url): self`
+- `public static function unresolvableHost(string $host): self`
+
 ### `Alama\Arazzo\Protocol\Rpc\Plugins\Protocol`
 
 #### `RpcProtocolExtension` class
+- `public function __construct(private ?RpcOutboundSafetyPolicy $safetyPolicy = null)`
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
+
+### `Alama\Arazzo\Protocol\Rpc\Policy`
+
+#### `RpcNetworkPolicy` class
+- `public function __construct(array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, array $allowedHosts = [], array $deniedHosts = [], public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL, public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE)`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public static function default(): self`
+
+#### `RpcOutboundSafetyPolicy` class
+- `public function __construct(public RpcNetworkPolicy $network = new RpcNetworkPolicy(), public RpcTransferPolicy $transfer = new RpcTransferPolicy())`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
+- `public function withConnectTimeout(float $seconds): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public function withMaxResponseBytes(int $maxResponseBytes): self`
+- `public function withNetwork(RpcNetworkPolicy $network): self`
+- `public function withTimeoutSeconds(float $seconds): self`
+- `public function withTransfer(RpcTransferPolicy $transfer): self`
+- `public static function default(): self`
+
+#### `RpcTransferPolicy` class
+- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $timeoutSeconds = self::DEFAULT_TIMEOUT_SECONDS, public bool $allowUnsafeClient = self::DEFAULT_ALLOW_UNSAFE_CLIENT)`
+- `public function exceedsResponseCap(int $byteCount): bool`
+- `public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self`
+- `public function withConnectTimeout(float $seconds): self`
+- `public function withMaxResponseBytes(int $maxResponseBytes): self`
+- `public function withTimeoutSeconds(float $seconds): self`
+- `public static function default(): self`
 
 ## protocol-soap
 
 ### `Alama\Arazzo\Protocol\Soap\Exceptions`
+
+#### `InvalidSoapPolicyException` class
+- `public static function emptyAllowedSchemes(): self`
+- `public static function nonPositiveLimit(string $field, int|float $value): self`
+- `public static function timeoutBelowConnect(float $timeout, float $connectTimeout): self`
+
+#### `SoapPolicyViolationException` class
+- `public function getErrorCode(): string`
+- `public static function deniedHost(string $url, string $host, string $reason): self`
+- `public static function nonGuzzleClientRefused(string $url): self`
+- `public static function redirectRefused(string $url, int $statusCode, string $location = ''): self`
+- `public static function responseTooLarge(string $url, int $maxResponseBytes): self`
+- `public static function schemeRefused(string $url, string $scheme): self`
+- `public static function unpinnedDispatchRefused(string $url): self`
+- `public static function unresolvableHost(string $host): self`
 
 #### `UnsupportedSourceVersionException` class
 - `public static function forVersion(string $version, string $sourceName): self`
@@ -1380,7 +1478,51 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Protocol\Soap\Plugins\Protocol`
 
 #### `SoapProtocolExtension` class
+- `public function __construct(private ?SoapPolicy $policy = null)`
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
+
+### `Alama\Arazzo\Protocol\Soap\Policy`
+
+#### `SoapNetworkPolicy` class
+- `public function __construct(array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, array $allowedHosts = [], array $deniedHosts = [], public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL, public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS)`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public static function default(): self`
+
+#### `SoapPolicy` class
+- `public function __construct(public SoapNetworkPolicy $network = new SoapNetworkPolicy(), public SoapTransferPolicy $transfer = new SoapTransferPolicy())`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
+- `public function withConnectTimeout(float $seconds): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public function withMaxResponseBytes(int $maxResponseBytes): self`
+- `public function withNetwork(SoapNetworkPolicy $network): self`
+- `public function withTimeoutSeconds(float $seconds): self`
+- `public function withTransfer(SoapTransferPolicy $transfer): self`
+- `public static function default(): self`
+
+#### `SoapTransferPolicy` class
+- `public function __construct(public int $maxResponseBytes = self::DEFAULT_MAX_RESPONSE_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $timeoutSeconds = self::DEFAULT_TIMEOUT_SECONDS, public bool $allowUnsafeClient = self::DEFAULT_ALLOW_UNSAFE_CLIENT)`
+- `public function exceedsResponseCap(int $byteCount): bool`
+- `public function withAllowUnsafeClient(bool $allowUnsafeClient = true): self`
+- `public function withConnectTimeout(float $seconds): self`
+- `public function withMaxResponseBytes(int $maxResponseBytes): self`
+- `public function withTimeoutSeconds(float $seconds): self`
+- `public static function default(): self`
 
 ## runner
 
@@ -1447,6 +1589,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withExecutor(OperationExecutorPluginInterface $executor): static`
 - `public function withLogger(LoggerInterface $logger): static`
 - `public function withPolicy(ExecutionPolicy $policy): static`
+- `public function withSleeper(RetrySleeper $sleeper): static`
 - `public function withTracer(TracerInterface $tracer): static`
 - `public static function make(): self`
 
@@ -1553,6 +1696,11 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `WorkflowDepthExceededException` class
 - `public static function exceeded(int $maxDepth): self`
+
+### `Alama\Arazzo\Runner\Execution`
+
+#### `RetrySleeper` class
+- `public function sleep(float $seconds): void`
 
 ### `Alama\Arazzo\Runner\Policy`
 

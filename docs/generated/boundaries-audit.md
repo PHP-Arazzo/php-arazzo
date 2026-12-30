@@ -17,10 +17,10 @@ when a boundary consciously moves.
 | Vendor | core refs | laravel refs | Policy in core |
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
-| `GuzzleHttp` | 22 | 0 | **forbidden** ⚠ |
+| `GuzzleHttp` | 33 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 128 | 0 | allowed |
+| `Psr` | 151 | 0 | allowed |
 | `Symfony` | 45 | 0 | **forbidden** ⚠ |
 | `cebe` | 31 | 0 | **forbidden** ⚠ |
 
@@ -39,33 +39,33 @@ when a boundary consciously moves.
 | document | `document:Parser` | `Symfony` | 2 |
 | document | `document:Plugins` | `JsonSchema` | 3 |
 | document | `document:Validator` | `JsonSchema` | 9 |
-| engine | `engine:Execution` | `Psr` | 4 |
+| engine | `engine:Execution` | `Psr` | 6 |
 | engine | `engine:Execution` | `cebe` | 4 |
 | engine | `engine:Runtime` | `OpenTelemetry` | 26 |
 | engine | `engine:Runtime` | `Psr` | 1 |
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
 | protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 12 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 31 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 33 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 8 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
 | protocol-http | `protocol-http:_` | `Psr` | 5 |
-| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 8 |
+| protocol-rpc | `protocol-rpc:Execution` | `Psr` | 13 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
-| protocol-soap | `protocol-soap:Execution` | `Psr` | 8 |
+| protocol-soap | `protocol-soap:Execution` | `Psr` | 13 |
 | protocol-soap | `protocol-soap:Transfer` | `Psr` | 1 |
-| runner | `runner:Async` | `Psr` | 9 |
+| runner | `runner:Async` | `Psr` | 15 |
 | runner | `runner:Execution` | `Psr` | 7 |
 | runner | `runner:Store` | `Psr` | 1 |
-| runner | `runner:Sync` | `Psr` | 3 |
+| runner | `runner:Sync` | `Psr` | 4 |
 | runner | `runner:_` | `Psr` | 12 |
 | sources | `sources:Inspection` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Psr` | 1 |
 | sources | `sources:Normalizer` | `Symfony` | 1 |
-| sources | `sources:Resolver` | `GuzzleHttp` | 6 |
-| sources | `sources:Resolver` | `Psr` | 10 |
+| sources | `sources:Resolver` | `GuzzleHttp` | 17 |
+| sources | `sources:Resolver` | `Psr` | 12 |
 | sources | `sources:_` | `Psr` | 6 |
 
 **14 library boundary violation(s):**
@@ -82,7 +82,7 @@ when a boundary consciously moves.
 - `protocol-http:Resolver` imports `cebe\*` (8 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
 - `sources:Normalizer` imports `Symfony\*` (1 refs)
-- `sources:Resolver` imports `GuzzleHttp\*` (6 refs)
+- `sources:Resolver` imports `GuzzleHttp\*` (17 refs)
 
 ## Core aggregator emptiness
 
@@ -159,24 +159,30 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `DefaultOpenApiExecutor` |
 | `protocol-rpc` | `AsProtocolPlugin` | `contracts` | 1 | `RpcProtocolExtension` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
+| `protocol-rpc` | `Credential` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
-| `protocol-rpc` | `EvaluationContext` | `contracts` | 1 | `RpcRequestBuilder` |
+| `protocol-rpc` | `EvaluationContext` | `contracts` | 2 | `RpcOperationExecutor` |
+| `protocol-rpc` | `GuzzleCurlPinningInspector` | `engine` | 1 | `RpcSafeDispatcher` |
 | `protocol-rpc` | `NullTracer` | `contracts` | 1 | `RpcOperationExecutor` |
+| `protocol-rpc` | `PinnedHttpTransport` | `engine` | 1 | `RpcSafeDispatcher` |
 | `protocol-rpc` | `RequestCompiler` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `ReusableParameterResolver` | `engine` | 1 | `RpcRequestBuilder` |
 | `protocol-rpc` | `SourcePolicy` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `SymbolTable` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-soap` | `AsProtocolPlugin` | `contracts` | 1 | `SoapProtocolExtension` |
 | `protocol-soap` | `AsValidationRulePlugin` | `contracts` | 1 | `WsdlStepRule` |
+| `protocol-soap` | `Credential` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
-| `protocol-soap` | `EvaluationContext` | `contracts` | 1 | `SoapRequestBuilder` |
+| `protocol-soap` | `EvaluationContext` | `contracts` | 2 | `SoapOperationExecutor` |
+| `protocol-soap` | `GuzzleCurlPinningInspector` | `engine` | 1 | `SoapSafeDispatcher` |
 | `protocol-soap` | `NullTracer` | `contracts` | 1 | `SoapOperationExecutor` |
+| `protocol-soap` | `PinnedHttpTransport` | `engine` | 1 | `SoapSafeDispatcher` |
 | `protocol-soap` | `RequestCompiler` | `engine` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `SourcePolicy` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `SymbolTable` | `contracts` | 1 | `WsdlStepRule` |
 | `runner` | `DependencyAnalyzer` | `contracts` | 1 | `StepOutcomeHandler` |
 | `runner` | `DependencyGraph` | `contracts` | 3 | `StepOutcomeHandler` |
-| `runner` | `ErrorClassifier` | `engine` | 1 | `StepExecutor` |
+| `runner` | `ErrorClassifier` | `engine` | 2 | `StepFailureClassifier` |
 | `runner` | `EvaluationContext` | `contracts` | 6 | `StepExecutionWorker` |
 | `runner` | `ExecutionContext` | `engine` | 2 | `Transition` |
 | `runner` | `ImplicitDependencies` | `contracts` | 2 | `StepPreflightValidator` |
@@ -185,7 +191,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `runner` | `ReusableParameterResolver` | `engine` | 1 | `SubWorkflowStepExecutor` |
 | `runner` | `SourcePolicy` | `contracts` | 2 | `SourcePolicyResolver` |
 | `runner` | `StepParameterMerger` | `engine` | 2 | `StepExecutionWorker` |
-| `runner` | `SystemClock` | `contracts` | 2 | `ObservabilityContext` |
+| `runner` | `SystemClock` | `contracts` | 3 | `AsyncStateHydrator` |
 | `runner` | `ValidationResult` | `contracts` | 6 | `AsyncExecutionGraphAssembler` |
 | `runner` | `Warning` | `contracts` | 1 | `Runner` |
 | `sources` | `DecodePolicy` | `document` | 3 | `DefaultSourceResolver` |

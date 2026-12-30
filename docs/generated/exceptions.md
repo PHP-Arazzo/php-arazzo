@@ -36,13 +36,16 @@ classDiagram
     class E_ExternalSchemaRefException["ExternalSchemaRefException<br/><small>document:Validator</small>"]:::domain
     class E_GeneratorApiException["GeneratorApiException<br/><small>cli:Exceptions</small>"]:::domain
     class E_GotoTargetNotFoundException["GotoTargetNotFoundException<br/><small>runner:Exceptions</small>"]:::domain
+    class E_HttpFetchSafetyException["HttpFetchSafetyException<br/><small>sources:Exceptions</small>"]:::domain
     class E_HttpPolicyViolationException["HttpPolicyViolationException<br/><small>protocol-http:Exceptions</small>"]:::domain
     class E_InvalidAsyncApiSourceException["InvalidAsyncApiSourceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidFetchPolicyException["InvalidFetchPolicyException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidHttpPolicyException["InvalidHttpPolicyException<br/><small>protocol-http:Exceptions</small>"]:::domain
     class E_InvalidOpenApiSourceException["InvalidOpenApiSourceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidRetryPolicyException["InvalidRetryPolicyException<br/><small>engine:Exceptions</small>"]:::domain
+    class E_InvalidRpcPolicyException["InvalidRpcPolicyException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_InvalidSelectorPluginException["InvalidSelectorPluginException<br/><small>expression:Exceptions</small>"]:::domain
+    class E_InvalidSoapPolicyException["InvalidSoapPolicyException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_InvalidSourcePolicyException["InvalidSourcePolicyException<br/><small>runner:Exceptions</small>"]:::domain
     class E_InvalidSourceReferenceException["InvalidSourceReferenceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidSpecVersionException["InvalidSpecVersionException<br/><small>contracts:Exceptions</small>"]:::domain
@@ -69,14 +72,17 @@ classDiagram
     class E_ProtobufResolutionException["ProtobufResolutionException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_ProtocolException["ProtocolException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_RateLimitExceededException["RateLimitExceededException<br/><small>protocol-http:Exceptions</small>"]:::domain
+    class E_RegexBudgetException["RegexBudgetException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_RegistryInitializationException["RegistryInitializationException<br/><small>expression:Criteria</small>"]:::domain
     class E_RpcCodecException["RpcCodecException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_RpcExecutionException["RpcExecutionException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
+    class E_RpcPolicyViolationException["RpcPolicyViolationException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
     class E_RunnerException["RunnerException<br/><small>runner:Exceptions</small>"]:::domain
     class E_SchemaValidationException["SchemaValidationException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_SelectorEvaluationException["SelectorEvaluationException<br/><small>contracts:Exceptions</small>"]:::domain
     class E_SoapEnvelopeException["SoapEnvelopeException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SoapExecutionException["SoapExecutionException<br/><small>protocol-soap:Exceptions</small>"]:::domain
+    class E_SoapPolicyViolationException["SoapPolicyViolationException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     class E_SourceFetchException["SourceFetchException<br/><small>sources:Resolver</small>"]:::domain
     class E_SourceParseException["SourceParseException<br/><small>sources:Resolver</small>"]:::domain
     class E_SourceResolutionException["SourceResolutionException<br/><small>sources:Resolver</small>"]:::domain
@@ -117,13 +123,16 @@ classDiagram
     E_ResourceNotFoundException <|-- E_ExternalSchemaRefException
     E_CliException <|-- E_GeneratorApiException
     E_RunnerException <|-- E_GotoTargetNotFoundException
+    E_SourceFetchException <|-- E_HttpFetchSafetyException
     E_EngineException <|-- E_HttpPolicyViolationException
     E_SourceResolutionException <|-- E_InvalidAsyncApiSourceException
     E_InvalidArgumentException <|-- E_InvalidFetchPolicyException
     E_InvalidArgumentException <|-- E_InvalidHttpPolicyException
     E_InvalidArgumentException <|-- E_InvalidOpenApiSourceException
     E_InvalidArgumentException <|-- E_InvalidRetryPolicyException
+    E_InvalidArgumentException <|-- E_InvalidRpcPolicyException
     E_InvalidArgumentException <|-- E_InvalidSelectorPluginException
+    E_InvalidArgumentException <|-- E_InvalidSoapPolicyException
     E_RunnerException <|-- E_InvalidSourcePolicyException
     E_SourceResolutionException <|-- E_InvalidSourceReferenceException
     E_InvalidArgumentException <|-- E_InvalidSpecVersionException
@@ -150,14 +159,17 @@ classDiagram
     E_EngineException <|-- E_ProtobufResolutionException
     E_RuntimeException <|-- E_ProtocolException
     E_EngineException <|-- E_RateLimitExceededException
+    E_ArazzoException <|-- E_RegexBudgetException
     E_InvalidArgumentException <|-- E_RegistryInitializationException
     E_EngineException <|-- E_RpcCodecException
     E_ExecutionException <|-- E_RpcExecutionException
+    E_ExecutionException <|-- E_RpcPolicyViolationException
     E_RuntimeException <|-- E_RunnerException
     E_RuntimeException <|-- E_SchemaValidationException
     E_ArazzoException <|-- E_SelectorEvaluationException
     E_EngineException <|-- E_SoapEnvelopeException
     E_ExecutionException <|-- E_SoapExecutionException
+    E_ExecutionException <|-- E_SoapPolicyViolationException
     E_BaseException <|-- E_SourceFetchException
     E_BaseException <|-- E_SourceParseException
     E_RuntimeException <|-- E_SourceResolutionException
@@ -204,13 +216,16 @@ classDiagram
 | `ExternalSchemaRefException` | `ResourceNotFoundException` | document:Validator |
 | `GeneratorApiException` | `CliException` | cli:Exceptions |
 | `GotoTargetNotFoundException` | `RunnerException` | runner:Exceptions |
+| `HttpFetchSafetyException` | `SourceFetchException` | sources:Exceptions |
 | `HttpPolicyViolationException` | `EngineException` | protocol-http:Exceptions |
 | `InvalidAsyncApiSourceException` | `SourceResolutionException` | sources:Exceptions |
 | `InvalidFetchPolicyException` | `InvalidArgumentException` | sources:Exceptions |
 | `InvalidHttpPolicyException` | `InvalidArgumentException` | protocol-http:Exceptions |
 | `InvalidOpenApiSourceException` | `InvalidArgumentException` | sources:Exceptions |
 | `InvalidRetryPolicyException` | `InvalidArgumentException` | engine:Exceptions |
+| `InvalidRpcPolicyException` | `InvalidArgumentException` | protocol-rpc:Exceptions |
 | `InvalidSelectorPluginException` | `InvalidArgumentException` | expression:Exceptions |
+| `InvalidSoapPolicyException` | `InvalidArgumentException` | protocol-soap:Exceptions |
 | `InvalidSourcePolicyException` | `RunnerException` | runner:Exceptions |
 | `InvalidSourceReferenceException` | `SourceResolutionException` | sources:Exceptions |
 | `InvalidSpecVersionException` | `InvalidArgumentException` | contracts:Exceptions |
@@ -237,14 +252,17 @@ classDiagram
 | `ProtobufResolutionException` | `EngineException` | protocol-rpc:Exceptions |
 | `ProtocolException` | `RuntimeException` | contracts:Exceptions |
 | `RateLimitExceededException` | `EngineException` | protocol-http:Exceptions |
+| `RegexBudgetException` | `ArazzoException` | contracts:Exceptions |
 | `RegistryInitializationException` | `InvalidArgumentException` | expression:Criteria |
 | `RpcCodecException` | `EngineException` | protocol-rpc:Exceptions |
 | `RpcExecutionException` | `ExecutionException` | protocol-rpc:Exceptions |
+| `RpcPolicyViolationException` | `ExecutionException` | protocol-rpc:Exceptions |
 | `RunnerException` | `RuntimeException` | runner:Exceptions |
 | `SchemaValidationException` | `RuntimeException` | contracts:Exceptions |
 | `SelectorEvaluationException` | `ArazzoException` | contracts:Exceptions |
 | `SoapEnvelopeException` | `EngineException` | protocol-soap:Exceptions |
 | `SoapExecutionException` | `ExecutionException` | protocol-soap:Exceptions |
+| `SoapPolicyViolationException` | `ExecutionException` | protocol-soap:Exceptions |
 | `SourceFetchException` | `BaseException` | sources:Resolver |
 | `SourceParseException` | `BaseException` | sources:Resolver |
 | `SourceResolutionException` | `RuntimeException` | sources:Resolver |

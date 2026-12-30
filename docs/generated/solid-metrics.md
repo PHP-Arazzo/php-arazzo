@@ -33,13 +33,13 @@ quadrantChart
     contracts/Data: [0.045, 0]
     contracts/Dependency: [0.286, 0]
     contracts/Discovery: [0.2, 0]
-    contracts/Exceptions: [0.05, 0.083]
+    contracts/Exceptions: [0.05, 0.077]
     contracts/Interfaces: [0.152, 1]
     contracts/Observability: [0, 0.5]
     contracts/Policy: [0, 0]
     contracts/Spec: [0.04, 0.016]
     contracts/State: [0.111, 0]
-    contracts/Support: [0, 0.2]
+    contracts/Support: [0.067, 0.143]
     contracts/Validation: [0.105, 0]
     core/_: [0.889, 0]
     document/Parser: [0.333, 0.059]
@@ -50,42 +50,44 @@ quadrantChart
     engine/Data: [0.75, 0]
     engine/Enum: [0, 0]
     engine/Exceptions: [0.091, 0.125]
-    engine/Execution: [0.5, 0]
+    engine/Execution: [0.533, 0]
     engine/Runtime: [0.6, 0.19]
     engine/_: [1, 0.5]
     expression/Ast: [0.2, 0]
     expression/Criteria: [0.923, 0.111]
-    expression/Data: [0.4, 0]
+    expression/Data: [0.364, 0]
     expression/Enum: [0, 0]
     expression/Exceptions: [0.333, 0]
     expression/Interfaces: [0.5, 1]
     expression/Internal: [0.714, 0]
-    expression/JsonPath: [0.5, 0.063]
+    expression/JsonPath: [0.571, 0.063]
     expression/Plugins: [1, 0]
     expression/Registries: [0.625, 0]
     expression/Support: [0.714, 0]
-    expression/Xpath: [0.6, 0.5]
+    expression/Xpath: [0.667, 0.5]
     expression/_: [0.708, 0]
     protocol-http/Enum: [0, 0]
     protocol-http/Exceptions: [0.333, 0]
-    protocol-http/Execution: [0.875, 0.05]
+    protocol-http/Execution: [0.875, 0.048]
     protocol-http/Plugins: [1, 0]
     protocol-http/Policy: [0.375, 0]
     protocol-http/Resolver: [0.833, 0]
     protocol-http/_: [0.875, 0]
-    protocol-rpc/Exceptions: [0.2, 0]
-    protocol-rpc/Execution: [0.909, 0]
+    protocol-rpc/Exceptions: [0.286, 0]
+    protocol-rpc/Execution: [0.846, 0]
     protocol-rpc/Normalizer: [0.6, 0]
     protocol-rpc/Plugins: [1, 0]
+    protocol-rpc/Policy: [0.4, 0]
     protocol-rpc/Protocol: [0.571, 0]
     protocol-rpc/Transfer: [0.667, 0]
-    protocol-soap/Exceptions: [0.333, 0]
-    protocol-soap/Execution: [0.833, 0]
+    protocol-soap/Exceptions: [0.4, 0]
+    protocol-soap/Execution: [0.8, 0]
     protocol-soap/Normalizer: [0.6, 0]
     protocol-soap/Plugins: [1, 0]
-    protocol-soap/Resolver: [1, 0]
+    protocol-soap/Policy: [0.4, 0]
+    protocol-soap/Resolver: [0.5, 0]
     protocol-soap/Transfer: [0.333, 0]
-    protocol-soap/Validation: [1, 0]
+    protocol-soap/Validation: [0.8, 0]
     runner/Async: [0.95, 0]
     runner/Data: [0.429, 0]
     runner/Events: [0, 0]
@@ -98,11 +100,11 @@ quadrantChart
     runner/Store: [0.6, 0]
     runner/Sync: [0.857, 0]
     runner/_: [0.7, 0.667]
-    sources/Exceptions: [0, 0]
+    sources/Exceptions: [0.167, 0]
     sources/Inspection: [0.833, 0]
     sources/Normalizer: [0.778, 0.133]
-    sources/Policy: [0.2, 0]
-    sources/Resolver: [0.6, 0.167]
+    sources/Policy: [0.286, 0]
+    sources/Resolver: [0.545, 0.13]
     sources/_: [0.667, 0.5]
 ```
 
@@ -112,14 +114,19 @@ Concrete types over 300 LOC:
 
 | Class | Module | LOC |
 |---|---|---:|
-| `WorkflowExecutor` | `runner:Sync` | 575 |
 | `ExecutionContext` | `engine:Runtime` | 564 |
 | `WorkflowContext` | `contracts:State` | 548 |
+| `WorkflowExecutor` | `runner:Sync` | 548 |
 | `ExecutionState` | `contracts:State` | 512 |
-| `StepExecutionWorker` | `runner:Async` | 387 |
-| `StepOutcomeHandler` | `runner:Async` | 368 |
-| `DefaultOpenApiExecutor` | `protocol-http:Execution` | 340 |
+| `StepExecutionWorker` | `runner:Async` | 448 |
+| `StepOutcomeHandler` | `runner:Async` | 410 |
+| `AsyncExecutionGraphAssembler` | `runner:Async` | 390 |
+| `SoapOperationExecutor` | `protocol-soap:Execution` | 371 |
+| `DefectRepairs` | `document:Validator` | 367 |
+| `DefaultOpenApiExecutor` | `protocol-http:Execution` | 347 |
+| `RpcOperationExecutor` | `protocol-rpc:Execution` | 344 |
 | `AsyncApiStepExecutor` | `protocol-http:Execution` | 336 |
+| `RpcMessageCodec` | `protocol-rpc:Protocol` | 333 |
 | `WorkflowEngine` | `runner:Sync` | 318 |
 
 ## Fat interfaces (ISP)

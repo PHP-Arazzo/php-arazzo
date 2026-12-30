@@ -357,6 +357,12 @@ flowchart LR
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver -.->|implements| I_ReplacementTargetResolverInterface
     C_runner_runner___AsyncRunner["AsyncRunner<br/><small>(runner root)</small>"]:::implCore
     C_runner_runner___AsyncRunner -.->|implements| I_AsyncRunnerInterface
+    C_runner_runner_Async_AsyncRunStore["AsyncRunStore<br/><small>runner:Async</small>"]:::implCore
+    C_runner_runner_Async_AsyncRunStore -.->|implements| I_ExecutionStoreInterface
+    C_runner_runner_Store_InMemoryExecutionStore["InMemoryExecutionStore<br/><small>runner:Store</small>"]:::implCore
+    C_runner_runner_Store_InMemoryExecutionStore -.->|implements| I_ExecutionStoreInterface
+    C_cli_cli_Console_CliExecutionStore["CliExecutionStore<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_CliExecutionStore -.->|implements| I_ExecutionStoreInterface
     C_runner_runner_Execution_ExecutionStoreCorrelationBridge["ExecutionStoreCorrelationBridge<br/><small>runner:Execution</small>"]:::implCore
     C_runner_runner_Execution_ExecutionStoreCorrelationBridge -.->|implements| I_PendingCorrelationRegistryInterface
     C_runner_runner_Execution_InMemoryLockManager["InMemoryLockManager<br/><small>runner:Execution</small>"]:::implCore
@@ -367,10 +373,6 @@ flowchart LR
     C_runner_runner___Runner -.->|implements| I_RunnerInterface
     C_runner_runner_Store_InMemoryDefinitionStore["InMemoryDefinitionStore<br/><small>runner:Store</small>"]:::implCore
     C_runner_runner_Store_InMemoryDefinitionStore -.->|implements| I_DefinitionStoreInterface
-    C_runner_runner_Store_InMemoryExecutionStore["InMemoryExecutionStore<br/><small>runner:Store</small>"]:::implCore
-    C_runner_runner_Store_InMemoryExecutionStore -.->|implements| I_ExecutionStoreInterface
-    C_cli_cli_Console_CliExecutionStore["CliExecutionStore<br/><small>cli:Console</small>"]:::implCore
-    C_cli_cli_Console_CliExecutionStore -.->|implements| I_ExecutionStoreInterface
     C_cli_cli_Generator_OpenAiClient["OpenAiClient<br/><small>cli:Generator</small>"]:::implCore
     C_cli_cli_Generator_OpenAiClient -.->|implements| I_AiClientInterface
     N_DefinitionRegistryInterface["no implementation found"]:::orphan --> I_DefinitionRegistryInterface

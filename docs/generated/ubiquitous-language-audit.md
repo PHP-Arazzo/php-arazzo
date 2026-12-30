@@ -18,14 +18,14 @@ Evans' first question: does the code speak one language?
 - **Execute**: `ExecuteStepJob`, `StepExecutedEvent` (2 types)
 - **Executor**: `AsyncApiStepExecutor`, `DefaultOpenApiExecutor`, `HttpStepExecutor`, `OpenApiExecutorInterface` + 8 more (12 types)
 - **Invoke**: `SubWorkflowInvokeTargetResolvesRule`, `SubWorkflowInvoker` (2 types)
-- **Run**: `AsyncRunner`, `AsyncRunnerInterface`, `CliRunResult`, `CliRunner` + 17 more (21 types)
-- **Runner**: `AsyncRunner`, `AsyncRunnerInterface`, `CliRunner`, `Runner` + 4 more (8 types)
+- **Run**: `AsyncDependencyRunner`, `AsyncRunStore`, `AsyncRunner`, `AsyncRunnerInterface` + 19 more (23 types)
+- **Runner**: `AsyncDependencyRunner`, `AsyncRunner`, `AsyncRunnerInterface`, `CliRunner` + 5 more (9 types)
 
 ### parse vs load vs decode
 
 - **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `NativeJsonDecoder` + 2 more (6 types)
 - **Loader**: `DocumentLoader`, `Loader`, `LoaderException`, `OpenApiDocumentLoader` + 1 more (5 types)
-- **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 15 more (19 types)
+- **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 17 more (21 types)
 
 ### document vs definition vs spec
 
@@ -36,19 +36,19 @@ Evans' first question: does the code speak one language?
 ### fetch vs resolve vs retrieve
 
 - **Fetcher**: `CachedFetcher`, `DefaultFetchers`, `HttpFetcher`, `LocalFetcher` + 2 more (6 types)
-- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 15 more (19 types)
+- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 18 more (22 types)
 - **Retriever**: `DenyingUriRetriever` (1 types)
 
 ### state vs status
 
-- **State**: `ExecutionState`, `FileStateStore`, `InMemoryStateStore`, `StateStoreException` + 6 more (10 types)
+- **State**: `AsyncStateHydrator`, `ExecutionState`, `FileStateStore`, `InMemoryStateStore` + 7 more (11 types)
 - **Status**: `ExecutionStatus`, `SourceResolutionStatus`, `StepStatus` (3 types)
 
 ### registry vs store vs repository
 
 - **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 7 more (11 types)
 - **Repository**: `StoredWorkflowStateRepository`, `WorkflowStateRepositoryInterface` (2 types)
-- **Store**: `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge`, `ExecutionStoreInterface` + 7 more (11 types)
+- **Store**: `AsyncRunStore`, `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge` + 8 more (12 types)
 
 ### validate vs verify vs check
 

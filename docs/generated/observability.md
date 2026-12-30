@@ -70,7 +70,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `StepRequestBodyReplacementsTargetRule` <small>core</small> | `error` | 1 |
 | `StepRequestBodyWorkflowRule` <small>core</small> | `error` | 1 |
 | `StepSourceTypeCompatibilityRule` <small>core</small> | `error` | 3 |
-| `StepSuccessCriteriaConditionRule` <small>core</small> | `error` | 3 |
+| `StepSuccessCriteriaConditionRule` <small>core</small> | `error` | 2 |
 | `StepTimeoutRequires11Rule` <small>core</small> | `error` | 2 |
 | `StepUniqueIdRule` <small>core</small> | `error` | 1 |
 | `SubWorkflowInvokeTargetResolvesRule` <small>core</small> | `error` | 1 |
@@ -100,20 +100,22 @@ _No catalog found (LedgerAppendingListener not found)._
 | `OutboundRateLimiter` <small>core</small> | `warning` | 1 |
 | `ParameterRouter` <small>core</small> | `warning` | 1 |
 | `StepOutputExtractor` <small>core</small> | `warning` | 1 |
-| `RpcOperationExecutor` <small>core</small> | `debug` · `warning` | 3 |
+| `RpcOperationExecutor` <small>core</small> | `debug` · `warning` | 4 |
 | `RpcStepRule` <small>core</small> | `error` | 5 |
-| `SoapOperationExecutor` <small>core</small> | `debug` · `warning` | 3 |
+| `SoapOperationExecutor` <small>core</small> | `debug` · `warning` | 4 |
 | `WsdlStepRule` <small>core</small> | `error` | 4 |
+| `AsyncExecutionDeadline` <small>core</small> | `error` | 2 |
+| `AsyncExecutionGraphAssembler` <small>core</small> | `info` | 1 |
 | `CorrelationResumer` <small>core</small> | `info` · `warning` | 6 |
 | `StepExecutionWorker` <small>core</small> | `info` · `error` | 5 |
 | `StepOutcomeHandler` <small>core</small> | `warning` · `info` | 2 |
 | `WorkflowExecutor` <small>core</small> | `warning` · `info` · `error` | 6 |
 | `SourceInspector` <small>core</small> | `warning` | 1 |
 | `SourceOperationsNormalizer` <small>core</small> | `warning` | 1 |
-| `HttpFetcher` <small>core</small> | `debug` · `warning` | 4 |
+| `HttpFetcher` <small>core</small> | `debug` · `warning` | 3 |
 | `Sources` <small>core</small> | `warning` | 1 |
 
-164 logging calls total. PSR-14 events are dispatched independently (see events.md).
+167 logging calls total. PSR-14 events are dispatched independently (see events.md).
 
 ## Persistence adapters
 
@@ -141,6 +143,7 @@ Where async suspend/resume bookkeeping happens:
 | `AsyncRunner` <small>core</small> | resumes from webhook |
 | `AsyncRunnerInterface` <small>core</small> | resumes from webhook |
 | `AsyncExecutionGraphAssembler` <small>core</small> | resumes from webhook |
+| `AsyncRunStore` <small>core</small> | consumes correlation |
 | `CorrelationResumer` <small>core</small> | consumes correlation, resumes from webhook |
 | `CorrelationResumedEvent` <small>core</small> | resumes from webhook |
 | `ExecutionStoreInterface` <small>core</small> | consumes correlation, resumes from webhook |

@@ -126,7 +126,7 @@ function makeParityWorker(
     ];
 }
 
-function drainQueue(StepExecutionWorker $worker, SyncQueueDriver $queue): void
+function drainWorkerQueue(StepExecutionWorker $worker, SyncQueueDriver $queue): void
 {
     while ($slot = array_shift($queue->dispatched)) {
         /** @var ExecuteStepJob $job */
@@ -160,7 +160,7 @@ it('handles failed outcomes, exceptions, and events', function (): void {
 
     $harness['store']->markStarted('exec-s1', $harness['definitionId'], 'wf1');
     $harness['queue']->dispatch(new ExecuteStepJob($step, new WorkflowContext($harness['definitionId'], [], [], [], 'wf1', 'exec-s1')));
-    drainQueue($harness['worker'], $harness['queue']);
+    drainWorkerQueue($harness['worker'], $harness['queue']);
 
     $retried = array_values(array_filter($harness['events']->events, static fn (object $e): bool => $e instanceof StepRetriedEvent));
     $stepFailed = array_values(array_filter($harness['events']->events, static fn (object $e): bool => $e instanceof StepFailedEvent));
@@ -316,7 +316,7 @@ it('retries transport failure and recovers cleanly when a subsequent attempt suc
     }));
 
     $harness['queue']->dispatch(new ExecuteStepJob($step, new WorkflowContext($harness['definitionId'], [], [], [], 'wf1', 'exec-recover')));
-    drainQueue($harness['worker'], $harness['queue']);
+    drainWorkerQueue($harness['worker'], $harness['queue']);
 
     $eventNames = array_map(static fn (object $e): string => $e::class, $harness['events']->events);
     $retried = array_values(array_filter($harness['events']->events, static fn (object $e): bool => $e instanceof StepRetriedEvent));
@@ -351,7 +351,7 @@ it('emits StepFailedEvent with criteria category and StepRetriedEvent on criteri
 
     $retryHarness = makeParityWorker($retryDoc, makeParityExecutor(static fn (): StepExecutionOutcome => StepExecutionOutcome::resolved(503, [], ['error' => 'busy'])));
     $retryHarness['queue']->dispatch(new ExecuteStepJob($retryStep, new WorkflowContext($retryHarness['definitionId'], [], [], [], 'wf-retry', 'exec-criteria-retry')));
-    drainQueue($retryHarness['worker'], $retryHarness['queue']);
+    drainWorkerQueue($retryHarness['worker'], $retryHarness['queue']);
 
     $retried = array_values(array_filter($retryHarness['events']->events, static fn (object $e): bool => $e instanceof StepRetriedEvent));
     $stepFailed = array_values(array_filter($retryHarness['events']->events, static fn (object $e): bool => $e instanceof StepFailedEvent));
@@ -386,7 +386,7 @@ it('emits StepFailedEvent with criteria category and StepRetriedEvent on criteri
         : StepExecutionOutcome::resolved(200, ['recovered' => true], ['recovered' => true])));
 
     $gotoHarness['queue']->dispatch(new ExecuteStepJob($primary, new WorkflowContext($gotoHarness['definitionId'], [], [], [], 'wf-goto', 'exec-goto-recover')));
-    drainQueue($gotoHarness['worker'], $gotoHarness['queue']);
+    drainWorkerQueue($gotoHarness['worker'], $gotoHarness['queue']);
 
     $gotoStepFailed = array_values(array_filter($gotoHarness['events']->events, static fn (object $e): bool => $e instanceof StepFailedEvent));
     $gotoRunFailed = array_values(array_filter($gotoHarness['events']->events, static fn (object $e): bool => $e instanceof RunFailedEvent));

@@ -18,6 +18,7 @@ Regenerated before every commit.
 |---|---|
 | **BadMethodCallException** | `Arazzo` <small>(core root)</small> |
 | **InvalidArgumentException** | `ValidateConfigLoader` <small>cli:Console</small>, `TransportContext` <small>contracts:Composition</small> |
+| **PluginInstantiationException** | `PluginInstantiator` <small>contracts:Discovery</small> |
 | **UnexpectedValueException** | `ValidateConfigLoader` <small>cli:Console</small> |
 | **AmbiguousStepException** | _(never raised in src)_ |
 | **ArazzoException** | _(never raised in src)_ |
@@ -42,13 +43,16 @@ Regenerated before every commit.
 | **ExternalSchemaRefException** | _(never raised in src)_ |
 | **GeneratorApiException** | _(never raised in src)_ |
 | **GotoTargetNotFoundException** | _(never raised in src)_ |
+| **HttpFetchSafetyException** | _(never raised in src)_ |
 | **HttpPolicyViolationException** | _(never raised in src)_ |
 | **InvalidAsyncApiSourceException** | _(never raised in src)_ |
 | **InvalidFetchPolicyException** | _(never raised in src)_ |
 | **InvalidHttpPolicyException** | _(never raised in src)_ |
 | **InvalidOpenApiSourceException** | _(never raised in src)_ |
 | **InvalidRetryPolicyException** | _(never raised in src)_ |
+| **InvalidRpcPolicyException** | _(never raised in src)_ |
 | **InvalidSelectorPluginException** | _(never raised in src)_ |
+| **InvalidSoapPolicyException** | _(never raised in src)_ |
 | **InvalidSourcePolicyException** | _(never raised in src)_ |
 | **InvalidSourceReferenceException** | _(never raised in src)_ |
 | **InvalidSpecVersionException** | _(never raised in src)_ |
@@ -69,20 +73,22 @@ Regenerated before every commit.
 | **OperationResolutionException** | _(never raised in src)_ |
 | **ParameterResolutionException** | _(never raised in src)_ |
 | **ParserException** | _(never raised in src)_ |
-| **PluginInstantiationException** | _(never raised in src)_ |
 | **PreflightFailureException** | _(never raised in src)_ |
 | **ProtoSyntaxException** | _(never raised in src)_ |
 | **ProtobufResolutionException** | _(never raised in src)_ |
 | **ProtocolException** | _(never raised in src)_ |
 | **RateLimitExceededException** | _(never raised in src)_ |
+| **RegexBudgetException** | _(never raised in src)_ |
 | **RegistryInitializationException** | _(never raised in src)_ |
 | **RpcCodecException** | _(never raised in src)_ |
 | **RpcExecutionException** | _(never raised in src)_ |
+| **RpcPolicyViolationException** | _(never raised in src)_ |
 | **RunnerException** | _(never raised in src)_ |
 | **SchemaValidationException** | _(never raised in src)_ |
 | **SelectorEvaluationException** | _(never raised in src)_ |
 | **SoapEnvelopeException** | _(never raised in src)_ |
 | **SoapExecutionException** | _(never raised in src)_ |
+| **SoapPolicyViolationException** | _(never raised in src)_ |
 | **SourceFetchException** | _(never raised in src)_ |
 | **SourceParseException** | _(never raised in src)_ |
 | **SourceResolutionException** | _(never raised in src)_ |
@@ -112,13 +118,16 @@ Regenerated before every commit.
 | `AsyncApiResolutionException` | `AsyncApiStepExecutor` |  |
 | `ClientExceptionInterface` | `RpcOperationExecutor` |  |
 | `ClientExceptionInterface` | `SoapOperationExecutor` |  |
-| `ClientExceptionInterface` | `HttpFetcher` |  |
+| `ClientExceptionInterface` | `HttpSafeTransport` |  |
 | `ConditionSyntaxException` | `CriteriaEvaluator` |  |
+| `DOMException` | `SoapEnvelope` |  |
 | `DecodeException` | `Loader` |  |
 | `Exception` | `DefaultOpenApiExecutor` |  |
 | `Exception` | `ParameterRouter` |  |
+| `ExecutionTimeoutException` | `AsyncExecutionDeadline` |  |
 | `ExpressionSyntaxException` | `EmbeddedExpressionSplitter` |  |
 | `ExpressionSyntaxException` | `Parser` |  |
+| `GuzzleException` | `HttpSafeTransport` |  |
 | `InvalidArgumentException` | `StepOutputExtractor` |  |
 | `InvalidHttpPolicyException` | `RunExecutor` |  |
 | `JsonException` | `NativeJsonDecoder` |  |
@@ -128,17 +137,23 @@ Regenerated before every commit.
 | `OpenApiResolutionException` | `OpenApiDocumentLoader` |  |
 | `ParseException` | `SymfonyYamlDecoder` |  |
 | `RpcCodecException` | `RpcResponseTransferMapper` |  |
+| `RpcPolicyViolationException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `SoapOperationExecutor` |  |
 | `SchemaValidationException` | `RunExecutor` |  |
 | `SelectorEvaluationException` | `CriteriaEvaluator` |  |
 | `SelectorEvaluationException` | `SelectorEvaluator` |  |
+| `SoapPolicyViolationException` | `SoapOperationExecutor` |  |
+| `SourceFetchException` | `HttpFetcher` |  |
 | `SourceParseException` | `SourceInspector` |  |
 | `Throwable` | `ValidateCommand` |  |
 | `Throwable` | `CriteriaEvaluator` |  |
 | `Throwable` | `DefaultOpenApiExecutor` |  |
 | `Throwable` | `HttpStepPipeline` |  |
 | `Throwable` | `AsyncApiOperationResolver` |  |
+| `Throwable` | `RpcOperationExecutor` |  |
+| `Throwable` | `SoapOperationExecutor` |  |
+| `Throwable` | `AsyncDependencyRunner` |  |
 | `Throwable` | `CorrelationResumer` |  |
 | `Throwable` | `StepExecutionWorker` |  |
 | `Throwable` | `Preflight` |  |
@@ -152,6 +167,8 @@ Regenerated before every commit.
 
 | Guard | Class | Limit expression |
 |---|---|---|
+| prop braceDepth | `PluginFileTokenizer` | `0` |
+| prop nsDepth | `PluginFileTokenizer` | `0` |
 | const MAX_DEPTH | `InputSchemaResolver` | `16` |
 | const TERMINAL_STATES | `StepStateMachineEngine` | `[StepState::Completed, StepState::Failed, StepState::Cancelled]` |
 | prop max | `ConditionCache` | `256` |
