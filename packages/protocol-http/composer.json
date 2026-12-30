@@ -10,28 +10,6 @@
         "protocol"
     ],
     "license": "MIT",
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../contracts"
-        },
-        {
-            "type": "path",
-            "url": "../document"
-        },
-        {
-            "type": "path",
-            "url": "../expression"
-        },
-        {
-            "type": "path",
-            "url": "../engine"
-        },
-        {
-            "type": "path",
-            "url": "../sources"
-        }
-    ],
     "require": {
         "php": "^8.4",
         "ext-ctype": "*",

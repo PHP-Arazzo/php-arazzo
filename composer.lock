@@ -1556,7 +1556,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "d8fb2e2c69f19d5dabd190896d4187e4642c308e"
+                "reference": "1a1c0d8c009815c42457f871b633c50c61052af7"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1621,7 +1621,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "595781d2b17040bcc08c9b80eb7609c7f3cf103e"
+                "reference": "3e504be5902bfd72a11407d16af4d67d11bb7a97"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1684,7 +1684,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "3ec0bb90b4d205bd168aa401715b9df553466d8e"
+                "reference": "4bcf738fe9a7e68ed8f60eb492787d6166f4e842"
             },
             "require": {
                 "ext-dom": "*",

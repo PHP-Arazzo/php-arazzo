@@ -169,6 +169,60 @@ test('it_keeps_static_version_keys_out_of_publishable_manifests', function () us
     expect($withVersion)->toBe([]);
 });
 
+it('forbids path repositories in subpackage manifests', function () use ($repo): void {
+    // Publishable packages must not declare their own path repositories: the
+    // root manifest already hosts all 11 path repositories, and a subpackage
+    // manifest copied out of the monorepo has to resolve against whatever the
+    // consumer provides. A hard-coded `../contracts` repository breaks that and
+    // drifts the lock from the manifest (#517).
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect($manifests)->not->toBeEmpty();
+    expect(count($manifests))->toBe(11);
+
+    $withRepositories = [];
+    foreach ($manifests as $manifestFile) {
+        $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+        if (isset($manifest['repositories'])) {
+            $withRepositories[] = $manifestFile;
+        }
+    }
+    sort($withRepositories);
+    expect($withRepositories)->toBe([]);
+
+    // Each protocol package must still validate standalone once the relative
+    // path repositories are gone — exit 0 and no "missing path repository"
+    // errors.
+    foreach (['protocol-http', 'protocol-rpc', 'protocol-soap'] as $protocol) {
+        $manifestFile = $repo.'/packages/'.$protocol.'/composer.json';
+        $sandbox = sys_get_temp_dir().'/arazzo-manifest-'.bin2hex(random_bytes(4));
+
+        try {
+            mkdir($sandbox);
+            copy($manifestFile, $sandbox.'/composer.json');
+
+            $process = new Process(
+                ['composer', 'validate', '--no-check-publish', '--no-check-lock'],
+                $sandbox,
+            );
+            $process->run();
+
+            expect($process->getExitCode())->toBe(
+                0,
+                'composer validate failed for '.$protocol.': '.lockCheckOutput($process),
+            );
+            expect(lockCheckOutput($process))->not->toContain('missing path repository');
+        } finally {
+            if (is_file($sandbox.'/composer.json')) {
+                unlink($sandbox.'/composer.json');
+            }
+            if (is_dir($sandbox)) {
+                rmdir($sandbox);
+            }
+        }
+    }
+});
+
 it('accepts the committed lock and rejects one the manifest no longer matches', function () use ($repo): void {
     $command = ['composer', 'validate', '--no-check-publish', '--check-lock'];
 
