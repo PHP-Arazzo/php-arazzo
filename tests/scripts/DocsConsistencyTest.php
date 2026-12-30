@@ -656,6 +656,75 @@ it('it_keeps_root_and_core_readme_snippets_valid', function () {
     }
 });
 
+it('it_requires_a_readme_in_every_publishable_package', function () {
+    $repo = dirname(__DIR__, 2);
+
+    $packageDirs = glob($repo.'/packages/*', GLOB_ONLYDIR) ?: [];
+    expect(count($packageDirs))->toBe(11, 'Expected 11 live packages under packages/*');
+
+    foreach ($packageDirs as $dir) {
+        $pkg = basename($dir);
+        $composerJson = json_decode((string) file_get_contents($dir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+        $packageName = (string) ($composerJson['name'] ?? '');
+
+        expect($packageName)->toStartWith('php-arazzo/', "packages/{$pkg}/composer.json name must start with php-arazzo/");
+
+        $readmePath = $dir.'/README.md';
+        expect(is_file($readmePath))->toBeTrue("packages/{$pkg}/README.md must exist");
+
+        $readme = (string) file_get_contents($readmePath);
+        expect(trim($readme))->not->toBe('', "packages/{$pkg}/README.md must not be empty");
+
+        expect(str_contains($readme, $packageName))->toBeTrue(
+            "packages/{$pkg}/README.md must name its package {$packageName}",
+        );
+        expect(str_contains($readme, './LICENSE.md'))->toBeTrue(
+            "packages/{$pkg}/README.md must link ./LICENSE.md",
+        );
+        expect(str_contains($readme, '../../LICENSE.md'))->toBeFalse(
+            "packages/{$pkg}/README.md must not link ../../LICENSE.md",
+        );
+
+        preg_match_all('/```php\r?\n(.*?)\r?\n```/s', $readme, $matches);
+        expect($matches[1])->not->toBeEmpty("Expected PHP code snippets in packages/{$pkg}/README.md");
+
+        $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzi-pkg-readme-'.bin2hex(random_bytes(8));
+        mkdir($tmpDir, 0777, true);
+
+        try {
+            foreach ($matches[1] as $index => $snippet) {
+                $lintBody = preg_match('/^\s*<\?php\b/', $snippet) === 1
+                    ? $snippet."\n"
+                    : "<?php\n\ndeclare(strict_types=1);\n\n".$snippet."\n";
+                $file = $tmpDir.DIRECTORY_SEPARATOR."{$pkg}_{$index}.php";
+                file_put_contents($file, $lintBody);
+
+                $process = proc_open(
+                    [PHP_BINARY, '-l', $file],
+                    [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                    $pipes,
+                );
+                expect($process)->not->toBeFalse();
+                fclose($pipes[0]);
+                $stdout = (string) stream_get_contents($pipes[1]);
+                $stderr = (string) stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+
+                expect(proc_close($process))->toBe(
+                    0,
+                    "PHP lint failed for packages/{$pkg}/README.md snippet #{$index}:\n{$stdout}\n{$stderr}",
+                );
+            }
+        } finally {
+            foreach (glob($tmpDir.DIRECTORY_SEPARATOR.'*.php') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($tmpDir);
+        }
+    }
+});
+
 /**
  * Verify every relative Markdown link `[text](target)` in `$markdown` resolves to an existing path.
  */
