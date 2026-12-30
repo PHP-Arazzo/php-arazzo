@@ -58,21 +58,21 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
 
     private SoapPolicy $policy;
 
-    private SoapOutboundSafetyGuard $safetyGuard;
+    private SoapSafeDispatcher $dispatcher;
 
     private ?ResponseValidatorInterface $responseValidator = null;
 
     public function __construct(
         private WsdlOperationResolver $operationResolver,
         private SoapRequestBuilder $requestBuilder,
-        private ClientInterface $httpClient,
+        ClientInterface $httpClient,
         private SoapResponseTransferMapper $responseMapper,
         private SoapFaultMapper $faultMapper,
     ) {
         $this->logger = new NullLogger();
         $this->tracer = new NullTracer();
         $this->policy = SoapPolicy::default();
-        $this->safetyGuard = new SoapOutboundSafetyGuard();
+        $this->dispatcher = new SoapSafeDispatcher($httpClient, $requestBuilder->streamFactory());
     }
 
     public function protocol(): string
@@ -104,30 +104,25 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
             'arazzo.step.id' => $step->stepId,
         ]);
 
+        $timeoutSeconds = $step->flow->timeoutSeconds() ?? $sourcePolicy?->timeoutSeconds();
+        $request = null;
+
         try {
             $request = $this->requestBuilder->build($step, $context, $document, $resolved, $executionId);
             $request = $this->decorateRequest($request, $sourcePolicy);
-            $this->safetyGuard->assertTargetAllowed($request->getUri(), $this->policy);
-            $response = $this->httpClient->sendRequest($request);
+            $response = $this->dispatcher->dispatch($request, $this->policy, $timeoutSeconds);
         } catch (SoapPolicyViolationException $e) {
             $this->recordPolicyViolation($step->stepId, $span, $e);
 
             throw $e;
         } catch (ClientExceptionInterface $e) {
+            return $this->recordTransportFailure($step->stepId, $span, $e, $request);
+        } catch (Throwable $e) {
             $span->recordException($e);
             $span->setStatus(false, $e->getMessage());
             $span->end();
-            $this->logger->warning('SOAP transport request failed.', [
-                'step' => $step->stepId,
-                'error' => $e->getMessage(),
-            ]);
 
-            // Transport-level failures become a synthetic 500 (HTTP precedent)
-            // so failureActions apply identically to the sync adapter.
-            return $this->faultMapper->map(
-                new SoapResponseTransfer(status: 500, headers: [], rawBody: '', meta: ['error' => $e->getMessage()]),
-                'transport',
-            );
+            throw $e;
         }
 
         $transfer = $this->responseMapper->map($response);
@@ -322,7 +317,7 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
     public function withHostResolver(SoapHostResolver $hostResolver): self
     {
         $clone = clone $this;
-        $clone->safetyGuard = new SoapOutboundSafetyGuard($hostResolver);
+        $clone->dispatcher = $this->dispatcher->withSafetyGuard(new SoapOutboundSafetyGuard($hostResolver));
 
         return $clone;
     }
@@ -333,6 +328,30 @@ final class SoapOperationExecutor implements OperationExecutorPluginInterface
         $clone->responseValidator = $validator;
 
         return $clone;
+    }
+
+    private function recordTransportFailure(
+        string $stepId,
+        SpanInterface $span,
+        ClientExceptionInterface $error,
+        ?RequestInterface $request,
+    ): StepExecutionOutcome {
+        $span->recordException($error);
+        $span->setStatus(false, $error->getMessage());
+        $span->end();
+        $this->logger->warning('SOAP transport request failed.', [
+            'step' => $stepId,
+            'error' => $error->getMessage(),
+        ]);
+
+        return StepExecutionOutcome::failed(
+            exception: $error,
+            failureCategory: 'transport',
+            request: $request !== null ? [
+                'method' => $request->getMethod(),
+                'url' => (string) $request->getUri(),
+            ] : null,
+        );
     }
 
     private function recordPolicyViolation(string $stepId, SpanInterface $span, SoapPolicyViolationException $error): void

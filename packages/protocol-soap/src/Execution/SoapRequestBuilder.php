@@ -49,6 +49,11 @@ final class SoapRequestBuilder
         return $this->expression;
     }
 
+    public function streamFactory(): StreamFactoryInterface
+    {
+        return $this->streamFactory;
+    }
+
     public function build(
         Step $step,
         WorkflowContext $context,

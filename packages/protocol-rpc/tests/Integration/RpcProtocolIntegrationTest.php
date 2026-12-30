@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
 use Alama\Arazzo\Contracts\Composition\ProtocolBindings;
 use Alama\Arazzo\Contracts\Composition\ProtocolContext;
+use Alama\Arazzo\Contracts\Composition\ProtocolPolicies;
 use Alama\Arazzo\Contracts\Composition\SourceContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
@@ -21,6 +22,7 @@ use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -83,6 +85,7 @@ function rpcIntegrationContext(ClientInterface $client, array $protoFiles): Prot
         sources: new SourceContext(resolver: $fetcher, fetcher: $fetcher),
         transport: TransportContext::fromPsrClient($client, $factory),
         observability: ObservabilityContext::make(),
+        policies: ProtocolPolicies::empty()->with(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true)),
     );
 }
 

@@ -25,6 +25,7 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransferMapper;
@@ -184,7 +185,10 @@ function interopExecutor(ResolvedOperation $resolved, ResponseInterface $respons
         httpClient: $client,
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    ))->withSafetyGuard(new RpcOutboundSafetyGuard(hostResolver: $publicResolver));
+    ))->withSafetyGuard(new RpcOutboundSafetyGuard(
+        RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+        $publicResolver,
+    ));
 }
 
 test('it_speaks_spec_compliant_connect_unary_protocol', function (): void {

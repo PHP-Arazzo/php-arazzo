@@ -88,6 +88,44 @@ final readonly class RpcIpNetworkMatcher
     }
 
     /**
+     * @param  list<string>  $patterns
+     */
+    public static function matchesAnyPattern(string $hostOrIp, array $patterns): bool
+    {
+        $normalized = self::normalizeHost($hostOrIp);
+        $isIp = self::isIpLiteral($normalized);
+        $unwrapped = $isIp ? self::unwrapMappedIpv4($normalized) : $normalized;
+
+        foreach ($patterns as $pattern) {
+            if (self::matchesSinglePattern($normalized, $unwrapped, $isIp, $pattern)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function matchesSinglePattern(string $normalized, string $unwrapped, bool $isIp, string $pattern): bool
+    {
+        $clean = self::normalizeHost($pattern);
+        if ($clean === '') {
+            return false;
+        }
+
+        if (str_contains($clean, '/')) {
+            return $isIp && self::matchesCidr($unwrapped, $clean);
+        }
+
+        if (str_starts_with($clean, '*.')) {
+            $suffix = substr($clean, 1);
+
+            return str_ends_with($normalized, $suffix) && strlen($normalized) > strlen($suffix);
+        }
+
+        return $normalized === $clean || ($isIp && $unwrapped === self::unwrapMappedIpv4($clean));
+    }
+
+    /**
      * @param  list<string>  $cidrs
      */
     private static function matchesAnyCidr(string $ip, array $cidrs): bool
