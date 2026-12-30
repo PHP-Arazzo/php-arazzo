@@ -12,6 +12,10 @@ it('constructs with spec-aligned defaults', function (): void {
         ->and($policy->maxBytes)->toBe(FetchPolicy::DEFAULT_MAX_BYTES)
         ->and($policy->allowedSchemes)->toBe(['http', 'https', 'file'])
         ->and($policy->strictReachability)->toBeFalse()
+        ->and($policy->maxRedirects)->toBe(FetchPolicy::DEFAULT_MAX_REDIRECTS)
+        ->and($policy->blockPrivateNetworks)->toBe(FetchPolicy::DEFAULT_BLOCK_PRIVATE_NETWORKS)
+        ->and($policy->allowedHosts)->toBe([])
+        ->and($policy->deniedHosts)->toBe([])
         ->and($policy->allowsScheme('HTTP'))->toBeTrue()
         ->and($policy->allowsScheme('https'))->toBeTrue()
         ->and($policy->allowsScheme('file'))->toBeTrue()
@@ -21,6 +25,10 @@ it('constructs with spec-aligned defaults', function (): void {
 it('produces immutable modified copies via fluent with* methods', function (): void {
     $base = FetchPolicy::default();
     $custom = $base
+        ->withMaxRedirects(3)
+        ->withBlockPrivateNetworks(false)
+        ->withAllowedHosts(['API.Example.com.', '*.trusted.example'])
+        ->withDeniedHosts(['evil.example.com', '10.0.0.0/8'])
         ->withConnectTimeout(1.5)
         ->withTimeout(12.0)
         ->withMaxBytes(1024)
@@ -31,11 +39,19 @@ it('produces immutable modified copies via fluent with* methods', function (): v
         ->and($base->timeout)->toBe(5.0)
         ->and($base->maxBytes)->toBe(FetchPolicy::DEFAULT_MAX_BYTES)
         ->and($base->strictReachability)->toBeFalse()
+        ->and($base->maxRedirects)->toBe(5)
+        ->and($base->blockPrivateNetworks)->toBeTrue()
+        ->and($base->allowedHosts)->toBe([])
+        ->and($base->deniedHosts)->toBe([])
         ->and($custom->connectTimeout)->toBe(1.5)
         ->and($custom->timeout)->toBe(12.0)
         ->and($custom->maxBytes)->toBe(1024)
         ->and($custom->allowedSchemes)->toBe(['https', 'file'])
         ->and($custom->strictReachability)->toBeTrue()
+        ->and($custom->maxRedirects)->toBe(3)
+        ->and($custom->blockPrivateNetworks)->toBeFalse()
+        ->and($custom->allowedHosts)->toBe(['api.example.com', '*.trusted.example'])
+        ->and($custom->deniedHosts)->toBe(['evil.example.com', '10.0.0.0/8'])
         ->and($custom->allowsScheme('http'))->toBeFalse()
         ->and($custom->allowsScheme('https'))->toBeTrue();
 });
@@ -51,3 +67,9 @@ it('rejects non-positive timeout', function (): void {
 it('rejects maxBytes below 1', function (): void {
     FetchPolicy::default()->withMaxBytes(0);
 })->throws(InvalidArgumentException::class, 'maxBytes');
+
+it('rejects negative maxRedirects while permitting 0', function (): void {
+    expect(FetchPolicy::default()->withMaxRedirects(0)->maxRedirects)->toBe(0);
+
+    FetchPolicy::default()->withMaxRedirects(-1);
+})->throws(InvalidArgumentException::class, 'maxRedirects');

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Sources\Policy;
 
 use Alama\Arazzo\Sources\Exceptions\InvalidFetchPolicyException;
+use Alama\Arazzo\Sources\Resolver\Fetchers\SourceIpNetworkMatcher;
+use ReflectionClass;
 
 /**
  * Immutable policy controlling source fetching limits, timeouts, allowed URI
- * schemes, and reachability behavior during normalization.
+ * schemes, SSRF host/network filtering, redirect bounds, and reachability
+ * behavior during normalization.
  */
 final readonly class FetchPolicy
 {
@@ -23,8 +26,22 @@ final readonly class FetchPolicy
 
     public const bool DEFAULT_STRICT_REACHABILITY = false;
 
+    public const int DEFAULT_MAX_REDIRECTS = 5;
+
+    public const bool DEFAULT_BLOCK_PRIVATE_NETWORKS = true;
+
     /** @var list<string> */
     public array $allowedSchemes;
+
+    public int $maxRedirects;
+
+    public bool $blockPrivateNetworks;
+
+    /** @var list<string> */
+    public array $allowedHosts;
+
+    /** @var list<string> */
+    public array $deniedHosts;
 
     /**
      * @param  list<string>  $allowedSchemes
@@ -36,22 +53,15 @@ final readonly class FetchPolicy
         array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES,
         public bool $strictReachability = self::DEFAULT_STRICT_REACHABILITY,
     ) {
-        if ($connectTimeout <= 0.0) {
-            throw InvalidFetchPolicyException::nonPositiveConnectTimeout();
-        }
+        self::assertConnectTimeout($connectTimeout);
+        self::assertTimeout($timeout);
+        self::assertMaxBytes($maxBytes);
 
-        if ($timeout <= 0.0) {
-            throw InvalidFetchPolicyException::nonPositiveTimeout();
-        }
-
-        if ($maxBytes < 1) {
-            throw InvalidFetchPolicyException::nonPositiveMaxBytes();
-        }
-
-        $this->allowedSchemes = array_values(array_unique(array_map(
-            static fn (string $scheme): string => strtolower($scheme),
-            $allowedSchemes,
-        )));
+        $this->allowedSchemes = self::normalizeSchemes($allowedSchemes);
+        $this->maxRedirects = self::DEFAULT_MAX_REDIRECTS;
+        $this->blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS;
+        $this->allowedHosts = [];
+        $this->deniedHosts = [];
     }
 
     public static function default(): self
@@ -61,35 +71,23 @@ final readonly class FetchPolicy
 
     public function withConnectTimeout(float $seconds): self
     {
-        return new self(
-            connectTimeout: $seconds,
-            timeout: $this->timeout,
-            maxBytes: $this->maxBytes,
-            allowedSchemes: $this->allowedSchemes,
-            strictReachability: $this->strictReachability,
-        );
+        self::assertConnectTimeout($seconds);
+
+        return $this->copyWith('connectTimeout', $seconds);
     }
 
     public function withTimeout(float $seconds): self
     {
-        return new self(
-            connectTimeout: $this->connectTimeout,
-            timeout: $seconds,
-            maxBytes: $this->maxBytes,
-            allowedSchemes: $this->allowedSchemes,
-            strictReachability: $this->strictReachability,
-        );
+        self::assertTimeout($seconds);
+
+        return $this->copyWith('timeout', $seconds);
     }
 
     public function withMaxBytes(int $maxBytes): self
     {
-        return new self(
-            connectTimeout: $this->connectTimeout,
-            timeout: $this->timeout,
-            maxBytes: $maxBytes,
-            allowedSchemes: $this->allowedSchemes,
-            strictReachability: $this->strictReachability,
-        );
+        self::assertMaxBytes($maxBytes);
+
+        return $this->copyWith('maxBytes', $maxBytes);
     }
 
     /**
@@ -97,28 +95,107 @@ final readonly class FetchPolicy
      */
     public function withAllowedSchemes(array $schemes): self
     {
-        return new self(
-            connectTimeout: $this->connectTimeout,
-            timeout: $this->timeout,
-            maxBytes: $this->maxBytes,
-            allowedSchemes: $schemes,
-            strictReachability: $this->strictReachability,
-        );
+        return $this->copyWith('allowedSchemes', self::normalizeSchemes($schemes));
     }
 
     public function withStrictReachability(bool $strict = true): self
     {
-        return new self(
-            connectTimeout: $this->connectTimeout,
-            timeout: $this->timeout,
-            maxBytes: $this->maxBytes,
-            allowedSchemes: $this->allowedSchemes,
-            strictReachability: $strict,
-        );
+        return $this->copyWith('strictReachability', $strict);
+    }
+
+    public function withMaxRedirects(int $maxRedirects): self
+    {
+        if ($maxRedirects < 0) {
+            throw InvalidFetchPolicyException::negativeMaxRedirects();
+        }
+
+        return $this->copyWith('maxRedirects', $maxRedirects);
+    }
+
+    public function withBlockPrivateNetworks(bool $block = true): self
+    {
+        return $this->copyWith('blockPrivateNetworks', $block);
+    }
+
+    /**
+     * @param  list<string>  $hosts
+     */
+    public function withAllowedHosts(array $hosts): self
+    {
+        return $this->copyWith('allowedHosts', self::normalizeHosts($hosts));
+    }
+
+    /**
+     * @param  list<string>  $hosts
+     */
+    public function withDeniedHosts(array $hosts): self
+    {
+        return $this->copyWith('deniedHosts', self::normalizeHosts($hosts));
     }
 
     public function allowsScheme(string $scheme): bool
     {
         return in_array(strtolower($scheme), $this->allowedSchemes, true);
+    }
+
+    private function copyWith(string $property, mixed $value): self
+    {
+        $reflection = new ReflectionClass(self::class);
+        $copy = $reflection->newInstanceWithoutConstructor();
+        foreach ($reflection->getProperties() as $prop) {
+            $prop->setValue($copy, $prop->getName() === $property ? $value : $prop->getValue($this));
+        }
+
+        return $copy;
+    }
+
+    private static function assertConnectTimeout(float $seconds): void
+    {
+        if ($seconds <= 0.0) {
+            throw InvalidFetchPolicyException::nonPositiveConnectTimeout();
+        }
+    }
+
+    private static function assertTimeout(float $seconds): void
+    {
+        if ($seconds <= 0.0) {
+            throw InvalidFetchPolicyException::nonPositiveTimeout();
+        }
+    }
+
+    private static function assertMaxBytes(int $maxBytes): void
+    {
+        if ($maxBytes < 1) {
+            throw InvalidFetchPolicyException::nonPositiveMaxBytes();
+        }
+    }
+
+    /**
+     * @param  list<string>  $schemes
+     * @return list<string>
+     */
+    private static function normalizeSchemes(array $schemes): array
+    {
+        return array_values(array_unique(array_map(
+            static fn (string $scheme): string => strtolower($scheme),
+            $schemes,
+        )));
+    }
+
+    /**
+     * @param  list<string>  $hosts
+     * @return list<string>
+     */
+    private static function normalizeHosts(array $hosts): array
+    {
+        $normalized = [];
+        foreach ($hosts as $host) {
+            $clean = SourceIpNetworkMatcher::normalizeHost($host);
+            if ($clean !== '' && !in_array($clean, $normalized, true)) {
+                $normalized[] = $clean;
+            }
+        }
+
+        return $normalized;
     }
 }

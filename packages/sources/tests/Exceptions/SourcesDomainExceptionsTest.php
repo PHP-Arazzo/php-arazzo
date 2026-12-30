@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Sources\Exceptions\HttpFetchSafetyException;
 use Alama\Arazzo\Sources\Exceptions\InvalidAsyncApiSourceException;
 use Alama\Arazzo\Sources\Exceptions\InvalidFetchPolicyException;
 use Alama\Arazzo\Sources\Exceptions\InvalidOpenApiSourceException;
@@ -40,6 +41,12 @@ test('sources domain exception factories construct typed exceptions', function (
         ->and(InvalidFetchPolicyException::nonPositiveConnectTimeout())->toBeInstanceOf(InvalidArgumentException::class)
         ->and(InvalidFetchPolicyException::nonPositiveTimeout()->getMessage())->toContain('timeout')
         ->and(InvalidFetchPolicyException::nonPositiveMaxBytes()->getMessage())->toContain('maxBytes')
+        ->and(InvalidFetchPolicyException::negativeMaxRedirects()->getMessage())->toContain('maxRedirects')
+        ->and(HttpFetchSafetyException::hostDisallowed('http://127.0.0.1/', '127.0.0.1'))->toBeInstanceOf(SourceFetchException::class)
+        ->and(HttpFetchSafetyException::resolvedIpDisallowed('https://a.test/', 'a.test', '127.0.0.1')->getMessage())->toContain('127.0.0.1')
+        ->and(HttpFetchSafetyException::redirectLimitExceeded('https://a.test/', 5)->getMessage())->toContain('5')
+        ->and(HttpFetchSafetyException::redirectLoopDetected('https://a.test/')->getMessage())->toContain('Redirect loop')
+        ->and(HttpFetchSafetyException::missingRedirectLocation('https://a.test/', 302)->getMessage())->toContain('302')
         ->and(
             $duplicate = SourceResolutionException::duplicateSelfUri(
                 'https://example.com/doc.arazzo',

@@ -6,12 +6,11 @@ namespace Alama\Arazzo\Sources\Resolver\Fetchers;
 
 use Alama\Arazzo\Contracts\Observability\NullTracer;
 use Alama\Arazzo\Contracts\Observability\TracerInterface;
+use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use Alama\Arazzo\Sources\Resolver\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Resolver\Interfaces\SourceFetcher;
 use Alama\Arazzo\Sources\Resolver\UriReferenceResolver;
 use GuzzleHttp\Psr7\HttpFactory;
-use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Log\LoggerInterface;
@@ -30,6 +29,8 @@ final class HttpFetcher implements SourceFetcher
 
     private readonly TracerInterface $tracer;
 
+    private SourceHostResolver $hostResolver;
+
     public function __construct(
         private readonly ClientInterface $client,
         ?RequestFactoryInterface $requestFactory = null,
@@ -41,6 +42,15 @@ final class HttpFetcher implements SourceFetcher
         $this->policy = $policy ?? FetchPolicy::default();
         $this->logger = $logger ?? new NullLogger();
         $this->tracer = $tracer ?? new NullTracer();
+        $this->hostResolver = new SourceHostResolver();
+    }
+
+    public function withHostResolver(SourceHostResolver $hostResolver): self
+    {
+        $clone = clone $this;
+        $clone->hostResolver = $hostResolver;
+
+        return $clone;
     }
 
     public function fetch(string $urlOrPath, string $basePath): string
@@ -49,67 +59,56 @@ final class HttpFetcher implements SourceFetcher
         $span = $this->tracer->startSpan('arazzo.source.fetch', ['url.full' => $url]);
 
         try {
-            $request = $this->requestFactory->createRequest('GET', $url);
             $carrier = [];
             $this->tracer->injectContext($carrier);
-            foreach ($carrier as $header => $value) {
-                $request = $request->withHeader($header, $value);
-            }
+
+            $transport = new HttpSafeTransport(
+                $this->client,
+                $this->requestFactory,
+                $this->policy,
+                new HttpTargetGuard($this->hostResolver),
+            );
 
             try {
-                $response = $this->client->sendRequest($request);
-            } catch (ClientExceptionInterface $e) {
+                $result = $transport->execute($url, $carrier);
+            } catch (SourceFetchException $e) {
                 $span->recordException($e);
                 $span->setStatus(false, $e->getMessage());
-                $this->logger->warning('HTTP connection failed while fetching source.', [
-                    'url' => $url,
-                    'error' => $e->getMessage(),
-                ]);
+                $this->logFailure($url, $e);
 
-                throw SourceFetchException::httpConnectionFailed($url, $e);
+                throw $e;
             }
 
-            $statusCode = $response->getStatusCode();
-            $span->setAttribute('http.response.status_code', $statusCode);
-
-            if ($statusCode < 200 || $statusCode >= 300) {
-                $exception = SourceFetchException::httpErrorStatus($url, $statusCode);
-                $span->setStatus(false, $exception->getMessage());
-                $this->logger->warning('HTTP request failed while fetching source.', [
-                    'url' => $url,
-                    'status' => $statusCode,
-                ]);
-
-                throw $exception;
-            }
-
-            $body = (string) $response->getBody();
-            $byteLength = strlen($body);
-            $span->setAttribute('http.response.body.size', $byteLength);
-
-            if ($byteLength > $this->policy->maxBytes) {
-                $exception = SourceFetchException::responseTooLarge($url, $this->policy->maxBytes);
-                $span->setStatus(false, $exception->getMessage());
-                $this->logger->warning('HTTP source response exceeded FetchPolicy::maxBytes.', [
-                    'url' => $url,
-                    'bytes' => $byteLength,
-                    'max_bytes' => $this->policy->maxBytes,
-                ]);
-
-                throw $exception;
-            }
-
+            $span->setAttribute('http.response.status_code', $result['statusCode']);
+            $span->setAttribute('http.response.body.size', $result['bytes']);
             $span->setStatus(true);
             $this->logger->debug('Fetched remote source.', [
                 'url' => $url,
-                'status' => $statusCode,
-                'bytes' => $byteLength,
+                'status' => $result['statusCode'],
+                'bytes' => $result['bytes'],
             ]);
 
-            return $body;
+            return $result['body'];
         } finally {
             $span->end();
         }
+    }
+
+    private function logFailure(string $url, SourceFetchException $e): void
+    {
+        if (str_contains($e->getMessage(), 'exceeded maximum size of')) {
+            $this->logger->warning('HTTP source response exceeded FetchPolicy::maxBytes.', [
+                'url' => $url,
+                'max_bytes' => $this->policy->maxBytes,
+            ]);
+
+            return;
+        }
+
+        $this->logger->warning('HTTP request failed while fetching source.', [
+            'url' => $url,
+            'error' => $e->getMessage(),
+        ]);
     }
 
     private static function resolveUrl(string $urlOrPath, string $basePath): string
