@@ -73,17 +73,17 @@ pie showData
 
 ```mermaid
 pie showData
-    title Engine — 22 test files
+    title Engine — 21 test files
     "Module-scoped": 18
     "Root": 2
-    "Unit": 2
+    "Unit": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 18 | 82% |
-| Root | 2 | 9% |
-| Unit | 2 | 9% |
+| Module-scoped | 18 | 86% |
+| Root | 2 | 10% |
+| Unit | 1 | 5% |
 
 ## Runner package
 
@@ -103,15 +103,15 @@ pie showData
 
 ```mermaid
 pie showData
-    title Cli — 16 test files
-    "Module-scoped": 15
+    title Cli — 15 test files
+    "Module-scoped": 14
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 15 | 94% |
-| Root | 1 | 6% |
+| Module-scoped | 14 | 93% |
+| Root | 1 | 7% |
 
 ## Protocol-http package
 

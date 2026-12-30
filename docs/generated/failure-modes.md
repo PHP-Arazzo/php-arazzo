@@ -158,7 +158,6 @@ Regenerated before every commit.
 | `Throwable` | `StepExecutionWorker` |  |
 | `Throwable` | `Preflight` |  |
 | `Throwable` | `WorkflowExecutor` |  |
-| `Throwable` | `OtelSetup` |  |
 | `Throwable` | `SourceInspector` |  |
 | `Throwable` | `SourceOperationsNormalizer` |  |
 | `Throwable` | `SourceContentDecoder` |  |
