@@ -15,10 +15,10 @@
         "ext-ctype": "*",
         "ext-curl": "*",
         "ext-filter": "*",
-        "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
-        "php-arazzo/arazzo-sources": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-sources": "self.version",
         "cebe/php-openapi": "^1.7",
         "guzzlehttp/guzzle": "^7.9",
         "guzzlehttp/psr7": "^2.7",
@@ -31,7 +31,7 @@
     "require-dev": {
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-arch": "^5.0",
-        "php-arazzo/arazzo-document": "@dev"
+        "php-arazzo/arazzo-document": "self.version"
     },
     "autoload": {
         "psr-4": {
@@ -50,7 +50,6 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
         "arazzo": {

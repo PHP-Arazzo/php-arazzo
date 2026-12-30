@@ -223,6 +223,116 @@ it('forbids path repositories in subpackage manifests', function () use ($repo):
     }
 });
 
+test('it_forbids_dev_constraints_in_publishable_manifests', function () use ($repo): void {
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect(count($manifests))->toBe(11);
+
+    $devConstraints = [];
+    $devMinimumStability = [];
+
+    foreach ($manifests as $manifestFile) {
+        /** @var array{name?: string, require?: array<string, string>, 'require-dev'?: array<string, string>, 'minimum-stability'?: string} $manifest */
+        $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+
+        foreach (['require', 'require-dev'] as $section) {
+            foreach ($manifest[$section] ?? [] as $package => $constraint) {
+                if (str_starts_with(strtolower($package), 'php-arazzo/') && str_contains($constraint, '@dev')) {
+                    $devConstraints[] = sprintf(
+                        '%s (%s): %s => %s',
+                        $manifest['name'] ?? $manifestFile,
+                        $section,
+                        $package,
+                        $constraint,
+                    );
+                }
+            }
+        }
+
+        if (($manifest['minimum-stability'] ?? null) === 'dev') {
+            $devMinimumStability[] = $manifestFile;
+        }
+
+        $process = new Process(
+            ['composer', 'validate', '--no-check-publish', '--no-check-lock', '--strict', $manifestFile],
+            $repo,
+        );
+        $process->run();
+
+        expect($process->getExitCode())->toBe(
+            0,
+            'composer validate --strict failed for '.$manifestFile.': '.lockCheckOutput($process),
+        );
+    }
+
+    expect($devConstraints)->toBe([])
+        ->and($devMinimumStability)->toBe([]);
+});
+
+test('it_resolves_packages_under_stable_minimum_stability', function () use ($repo): void {
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect(count($manifests))->toBe(11);
+
+    $sandbox = sys_get_temp_dir().'/arazzo-stable-min-'.bin2hex(random_bytes(4));
+    mkdir($sandbox);
+
+    try {
+        $repositories = [];
+        foreach ($manifests as $manifestFile) {
+            /** @var array{name: string} $manifest */
+            $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+            $repositories[] = [
+                'type' => 'path',
+                'url' => dirname($manifestFile),
+                'options' => [
+                    'versions' => [$manifest['name'] => '1.0.0'],
+                    'symlink' => false,
+                ],
+            ];
+        }
+
+        file_put_contents(
+            $sandbox.'/composer.json',
+            json_encode([
+                'name' => 'test/stable-consumer',
+                'require' => ['php-arazzo/arazzo-core' => '^1.0'],
+                'repositories' => $repositories,
+                'minimum-stability' => 'stable',
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+        );
+
+        $process = new Process(
+            ['composer', 'update', '--dry-run', '--no-interaction', '--no-progress'],
+            $sandbox,
+            null,
+            null,
+            300,
+        );
+        $process->run();
+
+        expect($process->getExitCode())->toBe(
+            0,
+            'composer could not resolve php-arazzo/arazzo-core under minimum-stability stable: '.lockCheckOutput($process),
+        );
+    } finally {
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($sandbox, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
+        );
+
+        foreach ($files as $file) {
+            if ($file instanceof SplFileInfo) {
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+        }
+
+        if (is_dir($sandbox)) {
+            rmdir($sandbox);
+        }
+    }
+});
+
 it('accepts the committed lock and rejects one the manifest no longer matches', function () use ($repo): void {
     $command = ['composer', 'validate', '--no-check-publish', '--check-lock'];
 

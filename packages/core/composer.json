@@ -6,13 +6,13 @@
     "type": "library",
     "require": {
         "php": "^8.4",
-        "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
-        "php-arazzo/arazzo-protocol-http": "@dev",
-        "php-arazzo/arazzo-runner": "@dev",
-        "php-arazzo/arazzo-sources": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-document": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-protocol-http": "self.version",
+        "php-arazzo/arazzo-runner": "self.version",
+        "php-arazzo/arazzo-sources": "self.version",
         "guzzlehttp/guzzle": "^7.9",
         "guzzlehttp/psr7": "^2.7"
     },
@@ -55,6 +55,5 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

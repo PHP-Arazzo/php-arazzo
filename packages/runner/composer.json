@@ -5,10 +5,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-document": "@dev",
-        "php-arazzo/arazzo-engine": "@dev",
-        "php-arazzo/arazzo-expression": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-document": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0"
@@ -36,6 +36,5 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

@@ -9,7 +9,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "php-arazzo/arazzo-contracts": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
         "psr/event-dispatcher": "^1.0"
     },
     "require-dev": {
@@ -39,7 +39,6 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
         "arazzo": {

@@ -5,8 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "php-arazzo/arazzo-contracts": "@dev",
-        "php-arazzo/arazzo-document": "@dev",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-document": "self.version",
         "guzzlehttp/guzzle": "^7.9",
         "guzzlehttp/psr7": "^2.7",
         "psr/http-client": "^1.0",
@@ -43,6 +43,5 @@
             "phpstan/extension-installer": true
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true
 }

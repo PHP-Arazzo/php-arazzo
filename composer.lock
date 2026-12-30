@@ -1235,16 +1235,16 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cli",
-                "reference": "5d279f1ffc337daf95b2e8ca649bb7313b15576d"
+                "reference": "7efb698b364e4e58e3e5eff7b1d04d77aaaf4089"
             },
             "require": {
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-core": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-protocol-http": "@dev",
-                "php-arazzo/arazzo-runner": "@dev",
-                "php-arazzo/arazzo-sources": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-core": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "php-arazzo/arazzo-protocol-http": "self.version",
+                "php-arazzo/arazzo-runner": "self.version",
+                "php-arazzo/arazzo-sources": "self.version",
                 "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -1255,8 +1255,8 @@
                 "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
-                "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
                 "psr/http-message": "^1.0||^2.0"
             },
             "bin": [
@@ -1287,7 +1287,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "c8bd0ae0e1bbde3b55c217409605fc532fc77745"
+                "reference": "a9cb48fdb8ae5b2d4dd63547adf6af2b2da8d3b8"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -1334,19 +1334,19 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "975f7a93bf41bd702e4aa35a2acca5f3b07bce0e"
+                "reference": "7687da594ddd5e70305d1d1ff1aaaaf847dc425f"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-protocol-http": "@dev",
-                "php-arazzo/arazzo-runner": "@dev",
-                "php-arazzo/arazzo-sources": "@dev"
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-protocol-http": "self.version",
+                "php-arazzo/arazzo-runner": "self.version",
+                "php-arazzo/arazzo-sources": "self.version"
             },
             "require-dev": {
                 "larastan/larastan": "^3.0",
@@ -1403,12 +1403,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/document",
-                "reference": "f33bdb0bfdeabb8d21e8765e927862b837d0cd1a"
+                "reference": "f65a6d7aca9247eac6e67f6ac25fd50fc5f133c6"
             },
             "require": {
                 "justinrainbow/json-schema": "^6.0",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
                 "symfony/yaml": "^7.0"
             },
             "require-dev": {
@@ -1452,7 +1452,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/engine",
-                "reference": "8fed6e6fca741976196cdc9966413a6638f33507"
+                "reference": "a9549b09e9fd54197c39fd3a320e9a65c26d6d47"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1463,14 +1463,14 @@
                 "open-telemetry/exporter-otlp": "^1.0",
                 "open-telemetry/sdk": "^1.0",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-document": "self.version",
                 "psr/clock": "^1.0",
                 "psr/http-message": "^1.0||^2.0"
             },
             "require-dev": {
                 "pestphp/pest": "^5.0",
-                "php-arazzo/arazzo-expression": "@dev",
+                "php-arazzo/arazzo-expression": "self.version",
                 "phpstan/phpstan": "^2.0"
             },
             "type": "library",
@@ -1500,7 +1500,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expression",
-                "reference": "7bd5fc4bb995282ee8cfc05239d63dbaf18d7b79"
+                "reference": "48dd7e63c2b619169db7723be68a4f7cf7699b53"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1508,7 +1508,7 @@
                 "ext-libxml": "*",
                 "ext-mbstring": "*",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
                 "psr/event-dispatcher": "^1.0"
             },
             "require-dev": {
@@ -1556,7 +1556,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "1a1c0d8c009815c42457f871b633c50c61052af7"
+                "reference": "e70e5b3c5e88036a053e56281671362ec07a2e28"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1566,10 +1566,10 @@
                 "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-sources": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-sources": "self.version",
                 "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -1579,7 +1579,7 @@
             "require-dev": {
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
-                "php-arazzo/arazzo-document": "@dev"
+                "php-arazzo/arazzo-document": "self.version"
             },
             "type": "library",
             "extra": {
@@ -1621,13 +1621,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "3e504be5902bfd72a11407d16af4d67d11bb7a97"
+                "reference": "0f67acd0a77f675920cb387ea3b7eedbcfef7178"
             },
             "require": {
                 "ext-ctype": "*",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.0||^2.0",
@@ -1636,9 +1636,9 @@
             "require-dev": {
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
-                "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-sources": "@dev"
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-sources": "self.version"
             },
             "type": "library",
             "extra": {
@@ -1684,14 +1684,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "4bcf738fe9a7e68ed8f60eb492787d6166f4e842"
+                "reference": "5ad1576b6e6c88c8d4abe48c88695211fdad2602"
             },
             "require": {
                 "ext-dom": "*",
                 "ext-libxml": "*",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.0||^2.0",
@@ -1700,9 +1700,9 @@
             "require-dev": {
                 "pestphp/pest": "^5.0",
                 "pestphp/pest-plugin-arch": "^5.0",
-                "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
-                "php-arazzo/arazzo-sources": "@dev"
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-sources": "self.version"
             },
             "type": "library",
             "extra": {
@@ -1745,14 +1745,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/runner",
-                "reference": "e1cc347da7b1c03ff6fa298b6a92fd764aab93ae"
+                "reference": "9a5c84bb943781a77708031a803698c43cb2a8e6"
             },
             "require": {
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
-                "php-arazzo/arazzo-engine": "@dev",
-                "php-arazzo/arazzo-expression": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
                 "psr/clock": "^1.0",
                 "psr/event-dispatcher": "^1.0",
                 "psr/log": "^3.0"
@@ -1788,14 +1788,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sources",
-                "reference": "fdde6966f37dc9b3d9abf23b42daeb74a2205c80"
+                "reference": "5ee8be384ca13572a346058de9ad999a7cb89eeb"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
                 "guzzlehttp/psr7": "^2.7",
                 "php": "^8.4",
-                "php-arazzo/arazzo-contracts": "@dev",
-                "php-arazzo/arazzo-document": "@dev",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-document": "self.version",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "psr/log": "^3.0",
