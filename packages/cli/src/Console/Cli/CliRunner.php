@@ -13,6 +13,7 @@ use Alama\Arazzo\Runner\AsyncRunner;
 use Alama\Arazzo\Runner\AsyncRunnerInterface;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
 use Alama\Arazzo\Runner\DefinitionStoreInterface;
+use Alama\Arazzo\Runner\Execution\RetrySleeper;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runner\Queue\SyncQueueDriver;
 use Alama\Arazzo\Runtime\Telemetry\OtelTracer;
@@ -36,22 +37,25 @@ final class CliRunner
 
     private readonly TracerInterface $tracer;
 
+    private RetrySleeper $sleeper;
+
     /**
      * @param  list<OperationExecutorPluginInterface>  $protocolExecutors
      */
     public function __construct(
         ExpressionInterface $expression,
         private readonly ExecutionStoreInterface $store,
-        DefinitionStoreInterface $definitions,
+        private readonly DefinitionStoreInterface $definitions,
         array $protocolExecutors = [],
         ?TracerInterface $tracer = null,
     ) {
         $this->queue = new SyncQueueDriver();
         $this->tracer = $tracer ?? new OtelTracer();
+        $this->sleeper = new RetrySleeper();
 
         $configured = (new AsyncRunner(expression: $expression))
             ->withStore($this->store)
-            ->withDefinitions($definitions)
+            ->withDefinitions($this->definitions)
             ->withQueueDriver($this->queue)
             ->withTracer($this->tracer);
 
@@ -60,6 +64,14 @@ final class CliRunner
         }
 
         $this->runner = $configured;
+    }
+
+    public function withSleeper(RetrySleeper $sleeper): self
+    {
+        $clone = clone $this;
+        $clone->sleeper = $sleeper;
+
+        return $clone;
     }
 
     /**
@@ -82,6 +94,14 @@ final class CliRunner
      */
     public function resume(ArazzoDocument $document, string $executionId): CliRunResult
     {
+        $persisted = $this->store->loadState($executionId);
+        if ($persisted !== null) {
+            $definitionId = $persisted['definitionId'] ?? null;
+            if (is_string($definitionId) && $definitionId !== '' && $this->definitions->find($definitionId) === null) {
+                $this->definitions->save($document, $definitionId);
+            }
+        }
+
         $this->runner->resume($document, $executionId);
 
         return $this->drain($executionId);
@@ -114,6 +134,11 @@ final class CliRunner
 
             $slot = array_shift($this->queue->dispatched);
             $job = $slot['job'];
+            $delaySeconds = $slot['delaySeconds'];
+
+            if ($delaySeconds > 0) {
+                $this->sleeper->sleep((float) $delaySeconds);
+            }
 
             if ($job instanceof ExecuteStepJob) {
                 $this->runner->handleStep($job);
