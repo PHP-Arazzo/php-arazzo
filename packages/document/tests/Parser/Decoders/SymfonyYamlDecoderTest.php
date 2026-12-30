@@ -159,8 +159,8 @@ it('refuses php object deserialization', function (): void {
 it('decodes legitimate fixtures unchanged', function (): void {
     $decoder = new SymfonyYamlDecoder(DecodePolicy::default());
 
-    $arazzoFixture = (string) file_get_contents(__DIR__.'/../../../../../LoginAndRetrievePets.arazzo.yaml');
-    $openapiFixture = (string) file_get_contents(__DIR__.'/../../../../../petstore-openapi.yaml');
+    $arazzoFixture = (string) file_get_contents(__DIR__.'/../../../../../examples/petstore/LoginAndRetrievePets.arazzo.yaml');
+    $openapiFixture = (string) file_get_contents(__DIR__.'/../../../../../examples/petstore/petstore-openapi.yaml');
 
     $decodedArazzo = $decoder->decode($arazzoFixture);
     $decodedOpenApi = $decoder->decode($openapiFixture);
@@ -174,7 +174,7 @@ it('decodes legitimate fixtures unchanged', function (): void {
 it('is deterministic and idempotent on repeated decodes', function (): void {
     $decoder = new SymfonyYamlDecoder(DecodePolicy::default());
 
-    $arazzoFixture = (string) file_get_contents(__DIR__.'/../../../../../LoginAndRetrievePets.arazzo.yaml');
+    $arazzoFixture = (string) file_get_contents(__DIR__.'/../../../../../examples/petstore/LoginAndRetrievePets.arazzo.yaml');
 
     $first = $decoder->decode($arazzoFixture);
     $second = $decoder->decode($arazzoFixture);

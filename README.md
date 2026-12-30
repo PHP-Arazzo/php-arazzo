@@ -168,7 +168,7 @@ $documentFacade = Document::make();
 $sourcesFacade = Sources::make()->withHttpClient(new Client(), new HttpFactory());
 
 // 1. Load the Arazzo document
-$document = $documentFacade->load('LoginAndRetrievePets.arazzo.yaml');
+$document = $documentFacade->load('examples/petstore/LoginAndRetrievePets.arazzo.yaml');
 
 // 2. Fetch & index known operations from OpenAPI source descriptions
 $knownOperations = $sourcesFacade->knownOperations($document);

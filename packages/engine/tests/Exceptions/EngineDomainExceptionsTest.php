@@ -56,3 +56,20 @@ test('FileStateStore and FileLockStrategy throw typed domain exceptions when fil
         ->toThrow(LockException::class)
         ->and($lock->tryAcquire('k', 5))->toBeFalse();
 });
+
+test('it_throws_state_store_exception_without_php_warning', function (): void {
+    $invalidDir = '';
+    $warnings = [];
+    set_error_handler(static function ($errno, $errstr) use (&$warnings): bool {
+        $warnings[] = compact('errno', 'errstr');
+
+        return true;
+    });
+
+    try {
+        expect(fn () => new FileStateStore($invalidDir))->toThrow(StateStoreException::class);
+        expect($warnings)->toBeEmpty();
+    } finally {
+        restore_error_handler();
+    }
+});
