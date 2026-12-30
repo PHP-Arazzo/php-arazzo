@@ -667,6 +667,11 @@ it('it_requires_a_readme_in_every_publishable_package', function () {
         $composerJson = json_decode((string) file_get_contents($dir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
         $packageName = (string) ($composerJson['name'] ?? '');
 
+        // The `new`/`Class::member()` reflection checks below apply to the 6
+        // new package READMEs; the 5 pre-existing READMEs are covered by the
+        // `use`-import check above plus the existing root/core snippet test.
+        $isNewPackage = in_array($pkg, ['contracts', 'engine', 'expression', 'protocol-http', 'protocol-rpc', 'protocol-soap'], true);
+
         expect($packageName)->toStartWith('php-arazzo/', "packages/{$pkg}/composer.json name must start with php-arazzo/");
 
         $readmePath = $dir.'/README.md';
@@ -685,14 +690,30 @@ it('it_requires_a_readme_in_every_publishable_package', function () {
             "packages/{$pkg}/README.md must not link ../../LICENSE.md",
         );
 
+        // Banned stale references must not appear in any package README.
+        expect($readme)
+            ->not->toContain('alama/arazzo-core')
+            ->not->toContain('alama/laravel-arazzo')
+            ->not->toContain('packages/evaluation');
+
+        // Every README must contain a composer require command for its own package.
+        expect(preg_match('/composer\s+(?:global\s+)?require\s+(?:--dev\s+)?'.preg_quote($packageName, '/').'\b/', $readme) === 1)
+            ->toBeTrue("packages/{$pkg}/README.md must contain a composer require command for {$packageName}");
+
+        // Every relative Markdown link must resolve inside the package.
+        assertRelativeMarkdownLinksResolve($readme, $dir, "packages/{$pkg}/README.md");
+
         preg_match_all('/```php\r?\n(.*?)\r?\n```/s', $readme, $matches);
         expect($matches[1])->not->toBeEmpty("Expected PHP code snippets in packages/{$pkg}/README.md");
 
-        $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzi-pkg-readme-'.bin2hex(random_bytes(8));
+        $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'arazzo-pkg-readme-'.bin2hex(random_bytes(8));
         mkdir($tmpDir, 0777, true);
 
         try {
             foreach ($matches[1] as $index => $snippet) {
+                $context = "packages/{$pkg}/README.md snippet #{$index}";
+
+                // 1. Lint PHP syntax via `php -l`
                 $lintBody = preg_match('/^\s*<\?php\b/', $snippet) === 1
                     ? $snippet."\n"
                     : "<?php\n\ndeclare(strict_types=1);\n\n".$snippet."\n";
@@ -713,8 +734,44 @@ it('it_requires_a_readme_in_every_publishable_package', function () {
 
                 expect(proc_close($process))->toBe(
                     0,
-                    "PHP lint failed for packages/{$pkg}/README.md snippet #{$index}:\n{$stdout}\n{$stderr}",
+                    "PHP lint failed for {$context}:\n{$stdout}\n{$stderr}",
                 );
+
+                // 2. Verify every `use` import references an existing, public, non-@internal class.
+                $imports = [];
+                if (preg_match_all('/^\s*use\s+([^;\s]+)(?:\s+as\s+([A-Za-z_]\w*))?;/m', $snippet, $useMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($useMatches as $useMatch) {
+                        $fqcn = ltrim($useMatch[1], '\\');
+                        $alias = $useMatch[2] ?? basename(str_replace('\\', '/', $fqcn));
+                        $imports[$alias] = $fqcn;
+                        assertPublicApiClass($fqcn, $context);
+                    }
+                }
+
+                // 3. Verify every `new Class(...)` instantiation references an existing, instantiable, public class.
+                if ($isNewPackage && preg_match_all('/\bnew\s+([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)\s*\(/', $snippet, $newMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($newMatches as $newMatch) {
+                        $fqcn = resolveSnippetSymbol($newMatch[1], $imports);
+                        $ref = assertPublicApiClass($fqcn, $context);
+                        expect($ref->isInstantiable())->toBeTrue("{$fqcn} must be instantiable ({$context})");
+                    }
+                }
+
+                // 4. Verify every `Class::member(...)` static call references an existing public class
+                // and either an enum case / class constant or a public static method (incl. `__callStatic`
+                // facade proxies declared via `@method static`).
+                if ($isNewPackage && preg_match_all('/([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)::([A-Za-z_][A-Za-z0-9_]*)\s*\(/', $snippet, $staticMatches, PREG_SET_ORDER) > 0) {
+                    foreach ($staticMatches as $staticMatch) {
+                        $fqcn = resolveSnippetSymbol($staticMatch[1], $imports);
+                        $ref = assertPublicApiClass($fqcn, $context);
+                        $method = $staticMatch[2];
+                        if ($ref->hasConstant($method)) {
+                            // Enum case or class constant (e.g. SpecVersion::V1_0) — public by nature.
+                            continue;
+                        }
+                        verifyStaticMethodCall($ref, $method, $context);
+                    }
+                }
             }
         } finally {
             foreach (glob($tmpDir.DIRECTORY_SEPARATOR.'*.php') ?: [] as $file) {

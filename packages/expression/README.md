@@ -25,8 +25,8 @@ use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
 
 $expression = Expression::make();
 
-// 1. Parse a runtime expression (null = no syntax error)
-$syntaxError = $expression->parseExpression('$.items[*].id');
+// 1. Parse an Arazzo runtime expression (null = no syntax error)
+$syntaxError = $expression->parseExpression('$inputs.name');
 
 // 2. Extract `{$...}` placeholder names from a template
 $placeholders = $expression->extract('Hello, {$inputs.name}!');
@@ -48,7 +48,7 @@ $ok = $expression->evaluateSuccessCriteria($step, $context, $document);
 
 ### 1. Runtime expressions & interpolation
 
-`Expression::make()` parses `{$inputs.*}`, `{$outputs.*}`, `{$steps.*}`, `{$workflows.*}`, `{$sourceDescriptions.*}`, `{$components.*}`, `{$request.*}`, `{$response.*}`, `{$message.*}`, `{$url}`, `{$method}`, `{$statusCode}`, and `{$self}`. Use `extract()` to list placeholders, `interpolateTemplate()` / `interpolate()` to resolve them, and `test()` to detect whether a string contains an expression.
+`Expression::make()` parses `{$inputs.*}`, `{$outputs.*}`, `{$steps.*}`, `{$workflows.*}`, `{$sourceDescriptions.*}`, `{$components.*}`, `{$request.*}`, `{$response.*}`, `{$message.*}`, `{$url}`, `{$method}`, `{$statusCode}`, and `{$self}`. Use `extract()` to list placeholders, `interpolateTemplate()` / `interpolate()` to resolve them, and `test()` to check whether a string is a syntactically valid runtime expression.
 
 ### 2. Selectors (JSONPath, XPath, JSON Pointer)
 
@@ -60,7 +60,7 @@ $ok = $expression->evaluateSuccessCriteria($step, $context, $document);
 
 ### 4. Payload replacement
 
-`replacePayload($step, $body, $resolveValue, $context)` swaps `{$...}` placeholders in a request body with evaluated step/output values.
+`replacePayload($step, $body, $resolveValue, $context)` applies the step's declared `io->requestBody->replacements` (JSON Pointer / JSONPath / XPath selector targets) to `$body`, using `$resolveValue` to compute each replacement value.
 
 ### 5. Plugins
 

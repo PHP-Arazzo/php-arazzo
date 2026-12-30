@@ -1,6 +1,6 @@
 # php-arazzo/arazzo-protocol-http
 
-HTTP/OpenAPI + AsyncAPI vertical slice for alama/arazzo-core: normalizers, operation executors, transport, response validation. The reference protocol package.
+HTTP/OpenAPI + AsyncAPI vertical slice for php-arazzo/arazzo-core: normalizers, operation executors, transport, response validation. The reference protocol package.
 
 [![PHP](https://img.shields.io/badge/PHP-^8.4-blue.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE.md)
@@ -21,6 +21,7 @@ composer require php-arazzo/arazzo-protocol-http
 
 ```php
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Runner\Runner;
 
 $http = HttpProtocol::make();
 $executor = $http->executor();
@@ -33,6 +34,7 @@ $runner = Runner::make()->withExecutor($executor);
 
 ```php
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
@@ -51,11 +53,11 @@ $http = HttpProtocol::make(
 
 ### 1. Operation resolution
 
-`OpenApiOperationResolver` maps a `Step` to a `ResolvedOperation` (path, method, parameters, request/response schemas). `AsyncApiOperationResolver` does the same for AsyncAPI channels.
+Resolves each `Step` to an operation (path, method, parameters, request/response schemas) against OpenAPI 3.0.x/3.1.x sources; AsyncAPI channels are resolved the same way.
 
-### 2. Step execution (`HttpStepExecutor`)
+### 2. Step execution
 
-Built on `HttpStepPipeline`: request compilation, parameter routing, credential injection, outbound safety guards, schema validation, rate limiting, and response extraction — each swappable.
+Step execution runs request compilation, parameter routing, credential injection, outbound safety guards, schema validation, rate limiting, and response extraction — each swappable.
 
 ### 3. Async / long-running steps
 

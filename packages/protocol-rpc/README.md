@@ -1,11 +1,11 @@
 # php-arazzo/arazzo-protocol-rpc
 
-Protocol-Buffer RPC vertical slice for alama/arazzo-core: gRPC, gRPC-Web, Twirp and Connect executors + `RpcResponseTransfer`. The `.proto` parser ships inside this package; transport is contracts' `HttpClientInterface`. Zero framework.
+Protocol-Buffer RPC vertical slice for php-arazzo/arazzo-core: gRPC, gRPC-Web, Twirp and Connect executors + `RpcResponseTransfer`. The `.proto` parser ships inside this package; transport is PSR-18 `ClientInterface`. Zero framework.
 
 [![PHP](https://img.shields.io/badge/PHP-^8.4-blue.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE.md)
 
-`arazzo-protocol-rpc` executes Arazzo steps bound to protobuf-described RPC operations. It dispatches as a **specific** protocol executor (`isFallback() === false`) ahead of the generic HTTP fallback, claiming only steps whose source resolves to a Protobuf service. RPC errors (grpc-status / X-Twirp-Error / Connect-Error-Code) and transport failures become failed `StepExecutionOutcome`s; success exposes the `RpcResponseTransfer` as `responseBody['transfer']`.
+`arazzo-protocol-rpc` executes Arazzo steps bound to protobuf-described RPC operations. It dispatches as a **specific** protocol executor (`isFallback() === false`) ahead of the generic HTTP fallback, claiming only steps whose source resolves to a Protobuf service. RPC errors (grpc-status / X-Twirp-Error / Connect-Error-Code) and transport failures become failed `StepExecutionOutcome`s; success exposes the response transfer as `responseBody['transfer']`.
 
 ---
 
@@ -31,33 +31,35 @@ The protocol claims steps bound to a Protobuf source:
 
 ```php
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
-use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
-use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
+use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
 
 $protocol = OperationProtocol::Rpc->value; // 'rpc'
 
-// RpcOperationExecutor and RpcResponseTransfer are wired through protocol
-// plugin auto-discovery; their public surface is `supports()`/`preflight()`/
-// `execute()`, `status()`/`headers()`/`view()`/`meta()` respectively.
+// Apply an outbound safety policy directly on the protocol extension; the
+// extension registers the RPC executor and Protobuf source normalizer
+// through protocol plugin auto-discovery.
+$extension = (new RpcProtocolExtension())
+    ->withSafetyPolicy(RpcOutboundSafetyPolicy::default());
 ```
 
-The public executor is `Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor` (`supports()`, `preflight()`, `execute()`, `withLogger()`, `withTracer()`), constructed through the protocol plugin rather than instantiated directly.
+The public executor and response transfer (`supports()`, `preflight()`, `execute()`, `status()`, `headers()`, `view()`, `meta()`) are internal components constructed through the protocol plugin rather than instantiated directly.
 
 ---
 
 ## Features & Usage
 
-### 1. RPC executors
+### 1. RPC execution
 
-`RpcOperationExecutor` supports gRPC, gRPC-Web, Twirp, and Connect over a single PSR-18 HTTP client. It builds protobuf requests, dispatches through `RpcSafeDispatcher` with outbound safety guards, and maps responses via `RpcResponseTransferMapper`.
+The RPC executor supports gRPC, gRPC-Web, Twirp, and Connect over a single PSR-18 HTTP client. It builds protobuf requests, dispatches with outbound safety guards, and maps responses via the response transfer mapper.
 
 ### 2. Protobuf parsing
 
-The vendored `.proto` parser (`ProtoParser`, `ProtoTokenizer`, `ProtoService`, `ProtoMethod`, `ProtoField`, `ProtoDocument`) turns `.proto` files into `ProtoDocument` models consumed by `ProtobufOperationResolver` and `ProtoSourceNormalizer`.
+The `.proto` parser turns `.proto` files into `ProtoDocument` models consumed by the Protobuf operation resolver and source normalizer (both internal components registered by `RpcProtocolExtension`).
 
 ### 3. Response transfer
 
-`RpcResponseTransfer` exposes `status()`, `headers()`, `rawBody()`, `hasView()`, `view('proto')`, `view('json')`, and `meta['rpc.error']` / `meta['rpc.message']` for failed calls.
+The response transfer exposes `status()`, `headers()`, `rawBody()`, `hasView()`, `view('proto')`, `view('json')`, and `meta()['rpc.error']` / `meta()['rpc.message']` for failed calls.
 
 ### 4. Safety policies
 
