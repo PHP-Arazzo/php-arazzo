@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "242128f386a3c001ba73522bf680c76e",
+    "content-hash": "0873c3417bfecd12672f16ce59dd46cc",
     "packages": [
         {
             "name": "brick/math",
@@ -1235,7 +1235,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cli",
-                "reference": "a35dc85b7ec6e28d7e9012f6e3dfebe2e3a01de8"
+                "reference": "5d279f1ffc337daf95b2e8ca649bb7313b15576d"
             },
             "require": {
                 "php": "^8.4",
@@ -1287,7 +1287,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "e23db3955f064178cbc06b1cae2d35e7981771ab"
+                "reference": "c8bd0ae0e1bbde3b55c217409605fc532fc77745"
             },
             "require": {
                 "composer-runtime-api": "^2.0",
@@ -1334,7 +1334,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "77c016fa6b3eb75f95b6d2175b4213e707d3ca95"
+                "reference": "975f7a93bf41bd702e4aa35a2acca5f3b07bce0e"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1403,7 +1403,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/document",
-                "reference": "c09d022aa86fb7d18e6117d01a59f9cb5fdea3bd"
+                "reference": "f33bdb0bfdeabb8d21e8765e927862b837d0cd1a"
             },
             "require": {
                 "justinrainbow/json-schema": "^6.0",
@@ -1452,7 +1452,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/engine",
-                "reference": "1cda598d47573a219bf1182897fb5c979624860c"
+                "reference": "8fed6e6fca741976196cdc9966413a6638f33507"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1500,7 +1500,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expression",
-                "reference": "5213be69563c8176d48170b92d5f8e701afc2b85"
+                "reference": "7bd5fc4bb995282ee8cfc05239d63dbaf18d7b79"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1556,7 +1556,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "fcec261e4414f2291b95d7bd0ae0391b69410b1d"
+                "reference": "d8fb2e2c69f19d5dabd190896d4187e4642c308e"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1621,7 +1621,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-rpc",
-                "reference": "2c5cda25c94ceb9fd9f362af9c1a9ab59748c10a"
+                "reference": "595781d2b17040bcc08c9b80eb7609c7f3cf103e"
             },
             "require": {
                 "ext-ctype": "*",
@@ -1684,7 +1684,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-soap",
-                "reference": "2154c721729568783578dd9ab5d341e5d67da858"
+                "reference": "3ec0bb90b4d205bd168aa401715b9df553466d8e"
             },
             "require": {
                 "ext-dom": "*",
@@ -1745,7 +1745,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/runner",
-                "reference": "a938e6da2c2babd8f5e0442294df58092df77a98"
+                "reference": "e1cc347da7b1c03ff6fa298b6a92fd764aab93ae"
             },
             "require": {
                 "php": "^8.4",
@@ -1788,7 +1788,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sources",
-                "reference": "4ba744cc81b460ecfbc0df6a7e0f9508076d0ff8"
+                "reference": "fdde6966f37dc9b3d9abf23b42daeb74a2205c80"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",

@@ -142,6 +142,27 @@ it('pins a version for every path repository whose package does not declare one'
         ->toBe(['unpinned' => [], 'pinned twice' => []]);
 });
 
+test('it_keeps_static_version_keys_out_of_publishable_manifests', function () use ($repo): void {
+    // Publishable packages must not pin a static "version" in composer.json.
+    // The release flow pins versions through the root manifest's
+    // `options.versions` instead (#518), so `composer validate
+    // --no-check-publish` must emit no version warnings for any package.
+    $manifests = glob($repo.'/packages/*/composer.json') ?: [];
+    sort($manifests);
+    expect($manifests)->not->toBeEmpty();
+
+    $withVersion = [];
+    foreach ($manifests as $manifestFile) {
+        $manifest = json_decode((string) file_get_contents($manifestFile), true, 512, JSON_THROW_ON_ERROR);
+        if (isset($manifest['version'])) {
+            $withVersion[] = $manifestFile;
+        }
+    }
+
+    sort($withVersion);
+    expect($withVersion)->toBe([]);
+});
+
 it('accepts the committed lock and rejects one the manifest no longer matches', function () use ($repo): void {
     $command = ['composer', 'validate', '--no-check-publish', '--check-lock'];
 
