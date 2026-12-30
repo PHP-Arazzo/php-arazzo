@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Tests\Resolution\Fetchers;
 
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 
 $tempDir = null;
@@ -35,7 +36,7 @@ it('fetches a local file by absolute path', function (): void {
     $absPath = $this->tempDir.'/abs.json';
     file_put_contents($absPath, '{"abs": 1}');
 
-    $fetcher = new LocalFetcher();
+    $fetcher = new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true));
     $content = $fetcher->fetch($absPath, '');
 
     expect($content)->toBe('{"abs": 1}');
@@ -44,4 +45,14 @@ it('fetches a local file by absolute path', function (): void {
 it('throws SourceFetchException on missing local file', function (): void {
     $fetcher = new LocalFetcher();
     $fetcher->fetch('missing.json', $this->tempDir);
+})->throws(SourceFetchException::class);
+
+it('rejects an absolute path by default unless absolute local paths are opted in', function (): void {
+    $fetcher = new LocalFetcher();
+    $fetcher->fetch('/etc/passwd', '');
+})->throws(SourceFetchException::class);
+
+it('rejects a file:// URI by default unless absolute local paths are opted in', function (): void {
+    $fetcher = new LocalFetcher();
+    $fetcher->fetch('file:///etc/passwd', '');
 })->throws(SourceFetchException::class);

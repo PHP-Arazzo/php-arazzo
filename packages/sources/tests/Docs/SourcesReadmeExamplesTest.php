@@ -167,16 +167,14 @@ it('executes every PHP code block in packages/sources/README.md verbatim against
         ],
     ], JSON_THROW_ON_ERROR);
 
-    $openApiPath = str_replace('\\', '/', $tmpDir.DIRECTORY_SEPARATOR.'openapi.json');
-
-    $workflowYaml = <<<YAML
+    $workflowYaml = <<<'YAML'
 arazzo: '1.0.1'
 info:
   title: Sources Readme Demo
   version: '1.0.0'
 sourceDescriptions:
   - name: api
-    url: '{$openApiPath}'
+    url: 'openapi.json'
     type: openapi
 workflows:
   - workflowId: fetchUser

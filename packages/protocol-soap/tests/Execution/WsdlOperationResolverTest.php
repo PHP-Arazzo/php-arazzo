@@ -16,12 +16,13 @@ use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use RuntimeException;
 
 function makeWsdlOperationResolver(): WsdlOperationResolver
 {
-    return new WsdlOperationResolver(fetcher: new LocalFetcher(), normalizer: new WsdlSourceNormalizer());
+    return new WsdlOperationResolver(fetcher: new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), normalizer: new WsdlSourceNormalizer());
 }
 
 function wsdlStepDocument(array $sources, ?string $operationId = null, ?string $operationName = null): array

@@ -7,6 +7,7 @@ use Alama\Arazzo\Sources\Exceptions\InvalidAsyncApiSourceException;
 use Alama\Arazzo\Sources\Exceptions\InvalidFetchPolicyException;
 use Alama\Arazzo\Sources\Exceptions\InvalidOpenApiSourceException;
 use Alama\Arazzo\Sources\Exceptions\InvalidSourceReferenceException;
+use Alama\Arazzo\Sources\Exceptions\LocalFetchSafetyException;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Exceptions\SourceParseException;
 use Alama\Arazzo\Sources\Exceptions\SourceResolutionException;
@@ -47,6 +48,12 @@ test('sources domain exception factories construct typed exceptions', function (
         ->and(HttpFetchSafetyException::redirectLimitExceeded('https://a.test/', 5)->getMessage())->toContain('5')
         ->and(HttpFetchSafetyException::redirectLoopDetected('https://a.test/')->getMessage())->toContain('Redirect loop')
         ->and(HttpFetchSafetyException::missingRedirectLocation('https://a.test/', 302)->getMessage())->toContain('302')
+        ->and(LocalFetchSafetyException::absolutePathDisallowed('/etc/passwd'))->toBeInstanceOf(SourceFetchException::class)
+        ->and(LocalFetchSafetyException::absolutePathDisallowed('/etc/passwd')->getMessage())->toContain('/etc/passwd')
+        ->and(LocalFetchSafetyException::pathOutsideAllowedBaseDirs('../secret.json')->getMessage())->toContain('../secret.json')
+        ->and(LocalFetchSafetyException::fileTooLarge(1024)->getMessage())->toContain('1024')
+        ->and(LocalFetchSafetyException::nullByteInPath()->getMessage())->toContain('Null byte')
+        ->and(LocalFetchSafetyException::invalidFileUri('file://evil.example/etc/passwd')->getMessage())->toContain('evil.example')
         ->and(
             $duplicate = SourceResolutionException::duplicateSelfUri(
                 'https://example.com/doc.arazzo',

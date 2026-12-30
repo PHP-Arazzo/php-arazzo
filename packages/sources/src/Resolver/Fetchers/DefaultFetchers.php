@@ -55,7 +55,7 @@ final readonly class DefaultFetchers
         return [
             'http' => $httpFetcher,
             'https' => $httpFetcher,
-            'file' => new LocalFetcher(),
+            'file' => new LocalFetcher($policy),
         ];
     }
 }

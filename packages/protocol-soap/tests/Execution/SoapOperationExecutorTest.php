@@ -44,6 +44,7 @@ use Alama\Arazzo\Protocol\Soap\Resolver\XPathReplacementTargetResolver;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
 use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransferMapper;
 use Alama\Arazzo\Protocol\Soap\Validation\XsdResponseValidator;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use Alama\Arazzo\Tests\Expression\Support\TestExpression;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -168,7 +169,7 @@ function soapExecutorContext(): WorkflowContext
 
 it('supports WSDL steps and rejects non-SOAP steps', function (): void {
     $executor = new SoapOperationExecutor(
-        operationResolver: new WsdlOperationResolver(fetcher: new LocalFetcher(), normalizer: new WsdlSourceNormalizer()),
+        operationResolver: new WsdlOperationResolver(fetcher: new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), normalizer: new WsdlSourceNormalizer()),
         requestBuilder: new SoapRequestBuilder(
             requestFactory: new HttpFactory(),
             streamFactory: new HttpFactory(),
@@ -597,7 +598,7 @@ test('it_wires_outputs_payload_source_policy_and_xsd_validation', function (): v
         .'</soapenv:Envelope>';
 
     $psr17 = new HttpFactory();
-    $resolver = new WsdlOperationResolver(fetcher: new LocalFetcher(), normalizer: new WsdlSourceNormalizer());
+    $resolver = new WsdlOperationResolver(fetcher: new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), normalizer: new WsdlSourceNormalizer());
     $client = new SoapExecutorFakeClient(new Response(200, [
         'Content-Type' => 'text/xml; charset=utf-8',
         'X-Order-Trace' => 'tr-99',

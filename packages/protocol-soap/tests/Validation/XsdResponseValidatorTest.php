@@ -17,6 +17,7 @@ use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Protocol\Soap\Execution\WsdlOperationResolver;
 use Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer;
 use Alama\Arazzo\Protocol\Soap\Validation\XsdResponseValidator;
+use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Resolver\Fetchers\LocalFetcher;
 use DOMDocument;
 
@@ -25,7 +26,7 @@ const XSD_ORDERS_WSDL = __DIR__.'/../../../sources/tests/fixtures/order-service.
 function xsdValidator(): XsdResponseValidator
 {
     return new XsdResponseValidator(
-        new WsdlOperationResolver(fetcher: new LocalFetcher(), normalizer: new WsdlSourceNormalizer()),
+        new WsdlOperationResolver(fetcher: new LocalFetcher(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true)), normalizer: new WsdlSourceNormalizer()),
     );
 }
 
