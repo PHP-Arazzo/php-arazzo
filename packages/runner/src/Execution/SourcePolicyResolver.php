@@ -69,7 +69,7 @@ final class SourcePolicyResolver
         );
 
         foreach ($this->stepIdentifiers($step) as $identifier) {
-            if (preg_match('/^\$sourceDescriptions\.([^.#\/]+)(?:[.#\/]|$)/', $identifier, $matches) === 1) {
+            if (preg_match('/^(?:\$\{|\{\$|\$)sourceDescriptions\.([^.#\/]+)/', $identifier, $matches) === 1) {
                 return in_array($matches[1], $apiSources, true) ? $matches[1] : null;
             }
 
