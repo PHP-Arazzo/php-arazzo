@@ -381,7 +381,11 @@ class StepExecutionWorker
         if ($targetStep !== null) {
             $dispatchState = $transition->state;
             assert($dispatchState instanceof ExecutionState);
-            $this->queueDriver->dispatch(new ExecuteStepJob($targetStep, $dispatchState->toContext()), $transition->delaySeconds);
+            $dispatchContext = $dispatchState->toContext();
+            if ($transition->isGoto()) {
+                $dispatchContext = $dispatchContext->withStepStatus($targetStep->stepId, StepStatus::Pending);
+            }
+            $this->queueDriver->dispatch(new ExecuteStepJob($targetStep, $dispatchContext), $transition->delaySeconds);
         }
     }
 

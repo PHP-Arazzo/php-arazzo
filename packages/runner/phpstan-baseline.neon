@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method applyGoto has too many parameters \(6\)\. Maximum allowed is 5\.$#'
-			identifier: arazzo.custom.maxParameterCount
-			count: 1
-			path: src/Async/StepOutcomeHandler.php
-
-		-
 			message: '#^Method handle has too many parameters \(7\)\. Maximum allowed is 5\.$#'
 			identifier: arazzo.custom.maxParameterCount
 			count: 1

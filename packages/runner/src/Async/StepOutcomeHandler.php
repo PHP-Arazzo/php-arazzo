@@ -116,7 +116,7 @@ class StepOutcomeHandler
         match ($transition->type) {
             TransitionType::Next => $this->applyNext($transition, $workflow, $step, $context, $executionId),
             TransitionType::Retry => $this->applyRetry($transition, $document, $workflow, $step, $executionId),
-            TransitionType::Goto => $this->applyGoto($transition, $document, $step, $context, $executionId, $criteriaMet),
+            TransitionType::Goto => $this->applyGoto($transition, $document, $executionId),
             TransitionType::Invoke => $this->applyInvoke($document, $workflow, $step, $context, $executionId),
             TransitionType::End => $this->applyEnd($transition, $workflow, $step, $context, $executionId),
             TransitionType::Suspend => $this->applySuspend($step, $context, $executionId),
@@ -227,21 +227,13 @@ class StepOutcomeHandler
     private function applyGoto(
         Transition $transition,
         ArazzoDocument $document,
-        Step $step,
-        WorkflowContext $context,
         string $executionId,
-        bool $criteriaMet,
     ): void {
-        $status = $criteriaMet ? StepStatus::Succeeded : StepStatus::Failed;
+        $nextState = $transition->state;
+        assert($nextState instanceof ExecutionState);
+        $newContext = $nextState->toContext();
 
-        $newContext = $context
-            ->withWorkflowId($transition->state->workflowId)
-            ->withBudget($transition->state->stepsSpent, $transition->state->workflowCallStack)
-            ->withStepStatus($step->stepId, $status)
-            ->withInputs($transition->state->inputs)
-            ->withSkippedSteps($transition->state->getSkippedSteps());
-
-        $targetWorkflow = $document->findWorkflow($transition->workflowId ?? (string) $context->getWorkflowId());
+        $targetWorkflow = $document->findWorkflow($transition->workflowId ?? (string) $newContext->getWorkflowId());
         assert($targetWorkflow instanceof Workflow);
 
         if ($transition->stepId === null) {
