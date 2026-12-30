@@ -24,17 +24,17 @@ cat > composer.json <<JSON
         "php-arazzo/arazzo-cli": "@dev"
     },
     "repositories": [
-        {"type": "path", "url": "$REPO_ROOT/packages/cli", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/contracts", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/core", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/document", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/engine", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/expression", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-http", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-rpc", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-soap", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/runner", "options": {"symlink": true}},
-        {"type": "path", "url": "$REPO_ROOT/packages/sources", "options": {"symlink": true}}
+        {"type": "path", "url": "$REPO_ROOT/packages/cli", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/contracts", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/core", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/document", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/engine", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/expression", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/protocol-http", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/protocol-rpc", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/protocol-soap", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/runner", "options": {"symlink": false}},
+        {"type": "path", "url": "$REPO_ROOT/packages/sources", "options": {"symlink": false}}
     ],
     "minimum-stability": "dev"
 }
