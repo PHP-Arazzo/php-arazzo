@@ -241,6 +241,10 @@ final class WorkflowEngine
 
         $gotoState = $this->bindGotoParameters($action, $step, $gotoState, $document);
 
+        if ($action->stepId !== null && $targetWorkflowId === $workflow->workflowId) {
+            $gotoState = $this->navigator->resetBackwardTarget($workflow, $gotoState, $step->stepId, $action->stepId);
+        }
+
         return Transition::goto($gotoState, $action->stepId, $targetWorkflowId);
     }
 

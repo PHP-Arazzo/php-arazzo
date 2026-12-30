@@ -397,7 +397,7 @@ it('goto loop-back resets an already-succeeded target step to Pending so it re-r
     $job = $queue->dispatched[0]['job'];
     expect($job->step->stepId)->toBe('A');
     expect($job->context->getStepStatus('A'))->toBe(StepStatus::Pending);
-    expect($job->context->getStepStatus('B'))->toBe(StepStatus::Failed);
+    expect($job->context->hasStep('B'))->toBeFalse();
 });
 
 it('goto to a workflowId-only target hands off to Engine::evaluate for the target workflow entry steps', function (): void {
