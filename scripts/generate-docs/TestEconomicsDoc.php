@@ -27,10 +27,10 @@ function render(array $scans, string $root): string
 {
     $lines = [BANNER, '| Package | Src LOC | Test LOC | Test/Src | Test files | Test methods | Methods/file |', '|---|---:|---:|---:|---:|---:|---:|'];
 
-    // library rollup (all non-laravel packages) + laravel rows
-    $buckets = ['core' => [], 'laravel' => []];
+    // library rollup across all live packages
+    $buckets = ['core' => []];
     foreach ($scans as $package => $modules) {
-        $bucket = $package === 'laravel' ? 'laravel' : 'core';
+        $bucket = 'core';
         foreach ($modules as $files) {
             foreach ($files as $file) {
                 $buckets[$bucket][] = $file;
@@ -38,18 +38,16 @@ function render(array $scans, string $root): string
         }
     }
 
-    foreach ([['core', $buckets['core']], ['laravel', $buckets['laravel']]] as [$label, $files]) {
+    foreach ([['core', $buckets['core']]] as [$label, $files]) {
         $srcLoc = 0;
         foreach ($files as $file) {
             $srcLoc += substr_count($file->content, "\n") + 1;
         }
 
-        $testsDirs = $label === 'core'
-            ? [
-                ...array_map(fn (string $package): string => $root.'/packages/'.$package.'/tests', CORE_SRC_PACKAGES),
-                $root.'/packages/core/tests', // cross-cutting integration/architecture/conformance suites
-            ]
-            : [$root.'/packages/laravel/tests'];
+        $testsDirs = [
+            ...array_map(fn (string $package): string => $root.'/packages/'.$package.'/tests', CORE_SRC_PACKAGES),
+            $root.'/packages/core/tests', // cross-cutting integration/architecture/conformance suites
+        ];
 
         [$testLoc, $testFiles, $testMethods] = array_reduce(
             $testsDirs,

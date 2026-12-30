@@ -13,8 +13,7 @@ const BANNER = <<<'MD'
 # Generated: Namespace Dependency Graph
 
 Cross-module `use` relationships between top-level namespaces, scanned live from
-the split core packages (`packages/{contracts,expression,document,runner,cli}/src`)
-and `packages/laravel/src`. Regenerated before every commit.
+the split core packages (`packages/{contracts,expression,document,runner,cli}/src`). Regenerated before every commit.
 
 MD;
 

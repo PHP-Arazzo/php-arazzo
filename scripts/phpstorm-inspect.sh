@@ -26,7 +26,7 @@
 # USAGE
 #   ./phpstorm-inspect.sh src/Runner/WorkflowRunner.php
 #   ./phpstorm-inspect.sh src/Runner                 # whole directory
-#   ./phpstorm-inspect.sh -p ~/Code/Me/php-arazzo src/Runner/WorkflowRunner.php
+#   ./phpstorm-inspect.sh -p ~/php-arazzo src/Runner/WorkflowRunner.php
 #
 # CONFIG (env vars, all optional — edit the defaults below to taste)
 #   PHPSTORM_INSPECT   path to inspect.sh inside the PhpStorm app bundle
@@ -37,7 +37,7 @@ set -euo pipefail
 
 # ---- defaults, override via env or -p / -x flags -------------------------
 INSPECT_BIN="${PHPSTORM_INSPECT:-/Applications/PhpStorm.app/Contents/bin/inspect.sh}"
-PROJECT_DIR="${PHPSTORM_PROJECT:-$HOME/Code/Me/php-arazzo}"
+PROJECT_DIR="${PHPSTORM_PROJECT:-$HOME/php-arazzo}"
 PROFILE="${PHPSTORM_PROFILE:-$PROJECT_DIR/.idea/inspectionProfiles/Project_Default.xml}"
 
 usage() {

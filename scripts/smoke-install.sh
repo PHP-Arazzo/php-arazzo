@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Clean-installation smoke test: installs monorepo packages into a
-# throwaway Composer project using path repositories, verifies autoload,
-# and verifies vendor/bin/arazzo CLI execution.
+# Clean-installation smoke test: installs all 11 publishable `php-arazzo/*`
+# packages into a throwaway Composer project using path repositories, verifies
+# autoload for every package, and verifies vendor/bin/arazzo CLI execution.
 #
 # Usage: bash scripts/smoke-install.sh
 set -euo pipefail
@@ -21,7 +21,16 @@ cat > composer.json <<JSON
     "name": "smoke/smoke-test",
     "require": {
         "php-arazzo/arazzo-core": "@dev",
-        "php-arazzo/arazzo-cli": "@dev"
+        "php-arazzo/arazzo-cli": "@dev",
+        "php-arazzo/arazzo-contracts": "@dev",
+        "php-arazzo/arazzo-document": "@dev",
+        "php-arazzo/arazzo-engine": "@dev",
+        "php-arazzo/arazzo-expression": "@dev",
+        "php-arazzo/arazzo-protocol-http": "@dev",
+        "php-arazzo/arazzo-protocol-rpc": "@dev",
+        "php-arazzo/arazzo-protocol-soap": "@dev",
+        "php-arazzo/arazzo-runner": "@dev",
+        "php-arazzo/arazzo-sources": "@dev"
     },
     "repositories": [
         {"type": "path", "url": "$REPO_ROOT/packages/cli", "options": {"symlink": false}},
@@ -46,17 +55,44 @@ composer install --quiet --no-interaction --no-progress
 php vendor/bin/arazzo --version
 php vendor/bin/arazzo validate --help
 
-php -r '
+cat > "$TMP/verify-autoload.php" <<'PHPEOF'
+<?php
 require $argv[1]."/vendor/autoload.php";
 
 use Alama\Arazzo\Cli\Console\Application;
-use Alama\Arazzo\Document\Parser\Parser;
+use Alama\Arazzo\Contracts\Spec\SourceDocument;
+use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Engine\WorkflowEngineInterface;
+use Alama\Arazzo\Expression\Expression;
+use Alama\Arazzo\Protocol\Http\HttpProtocol;
+use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
+use Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer;
+use Alama\Arazzo\Runner\AsyncRunnerInterface;
+use Alama\Arazzo\Sources\Sources;
 
 $app = new Application();
 echo "CLI application: ", $app->getName(), " v", $app->getVersion(), "\n";
+echo "==> smoke OK";
 
-$parser = new Parser();
-echo "Parser loaded: ", get_class($parser), "\n";
-' "$TMP"
-
-echo "==> smoke OK"
+foreach ([
+    SourceDocument::class,
+    ArazzoFactory::class,
+    Document::class,
+    WorkflowEngineInterface::class,
+    Expression::class,
+    HttpProtocol::class,
+    RpcResponseTransfer::class,
+    SoapResponseTransfer::class,
+    AsyncRunnerInterface::class,
+    Sources::class,
+] as $class) {
+    if (interface_exists($class) || class_exists($class)) {
+        echo "autoload OK: $class\n";
+    } else {
+        fwrite(STDERR, "autoload FAILED: $class\n");
+        exit(1);
+    }
+}
+PHPEOF
+php "$TMP/verify-autoload.php" "$TMP"

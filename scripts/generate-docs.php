@@ -59,7 +59,6 @@ use ArazzoDocs\CliReferenceDoc;
 use ArazzoDocs\ContractsDoc;
 use ArazzoDocs\CouplingMetricsDoc;
 use ArazzoDocs\CoverageRiskDoc;
-use ArazzoDocs\DatabaseSchemaDoc;
 use ArazzoDocs\DependencyFlowDoc;
 use ArazzoDocs\DocumentModelDoc;
 use ArazzoDocs\EventsDoc;
@@ -111,7 +110,6 @@ $generated = [
     'validator-rules.md' => ValidatorRulesDoc\render($scans),
     'exceptions.md' => ExceptionTreeDoc\render($scans),
     'expression-ast.md' => ExpressionAstDoc\render($scans),
-    'database-schema.md' => DatabaseSchemaDoc\render($root.'/packages/laravel/database/migrations'),
     'pipeline-flow.md' => PipelineFlowDoc\render($scans),
     'public-api.md' => PublicApiDoc\render($scans),
     'package-contracts.md' => PackageContractsDoc\render($scans),

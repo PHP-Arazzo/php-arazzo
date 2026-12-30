@@ -42,7 +42,6 @@ function render(array $_core = [], array $_laravel = [], ?string $root = null): 
         $suites[] = [ucfirst($package), $root.'/packages/'.$package.'/tests'];
     }
     $suites[] = ['Core (integration)', $root.'/packages/core/tests'];
-    $suites[] = ['Laravel', $root.'/packages/laravel/tests'];
 
     foreach ($suites as [$label, $testsDir]) {
         $counts = countSuite($testsDir);

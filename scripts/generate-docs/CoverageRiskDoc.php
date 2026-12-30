@@ -131,7 +131,6 @@ function scanTestMentions(string $root): array
     foreach (CORE_SRC_PACKAGES as $package) {
         $srcDirs[] = [$root.'/packages/'.$package.'/src', $package];
     }
-    $srcDirs[] = [$root.'/packages/laravel/src', 'laravel'];
     foreach ($srcDirs as [$srcDir, $package]) {
         if (!is_dir($srcDir)) {
             continue;
@@ -160,7 +159,6 @@ function scanTestMentions(string $root): array
     foreach (CORE_SRC_PACKAGES as $package) {
         $testsDirs[] = $root.'/packages/'.$package.'/tests';
     }
-    $testsDirs[] = $root.'/packages/laravel/tests';
     foreach ($testsDirs as $testsDir) {
         if (!is_dir($testsDir)) {
             continue;

@@ -173,7 +173,23 @@ function parseMutations(int $code, string $text): array
 }
 
 $coreDir = $root.'/packages/core';
-$laravelDir = $root.'/packages/laravel';
+
+// Canonical composer scripts for static analysis of every source package.
+// protocol-* aliases are deliberately not used; analyse-http/rpc/soap are the
+// real scripts (root composer.json), and no laravel target exists anymore.
+$phpstanScripts = [
+    'analyse-contracts',
+    'analyse-expression',
+    'analyse-document',
+    'analyse-sources',
+    'analyse-engine',
+    'analyse-runner',
+    'analyse-cli',
+    'analyse-http',
+    'analyse-rpc',
+    'analyse-soap',
+    'analyse-core',
+];
 
 $gateDefs = [
     ['pint', 'Code Style (Pint)', 'vendor/bin/pint --test', $root, 'parsePint'],
@@ -190,20 +206,17 @@ $gateDefs = [
         '--threads',
         '1',
     ]), $root, 'parsePhpMd'],
-    ['phpstan-core', 'Static Analysis · core', implode(' && ', array_map(
-        static fn (string $package): string => 'composer run analyse-'.$package,
-        \ArazzoDocs\CORE_SRC_PACKAGES,
+    ['phpstan', 'Static Analysis · all packages', implode(' && ', array_map(
+        static fn (string $script): string => 'composer run '.$script,
+        $phpstanScripts,
     )), $root, 'parsePhpStan'],
-    ['phpstan-laravel', 'Static Analysis · laravel', 'composer run analyse-laravel', $root, 'parsePhpStan'],
     ['baseline-policy', 'Baseline Policy · correctness', 'php scripts/check-baselines.php --json', $root, 'parseBaselines'],
     ['pest-core', 'Tests · core', 'vendor/bin/pest packages/core/tests --no-coverage', $root, 'parsePest'],
-    ['pest-laravel', 'Tests · laravel', 'vendor/bin/pest packages/laravel/tests --no-coverage', $root, 'parsePest'],
 ];
 
 if ($withMutations) {
     $mutateCmd = 'php -d memory_limit=-1 vendor/bin/pest --mutate --everything --covered-only --no-coverage';
     $gateDefs[] = ['mutations-core', 'Mutation Testing · core', $mutateCmd, $coreDir, 'parseMutations'];
-    $gateDefs[] = ['mutations-laravel', 'Mutation Testing · laravel', $mutateCmd, $laravelDir, 'parseMutations'];
 }
 
 $gates = [];

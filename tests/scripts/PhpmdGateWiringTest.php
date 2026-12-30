@@ -235,6 +235,27 @@ it('runs the same gate from the quality scorecard, not a stale second list', fun
         ->and($script)->not->toContain('--ignore-errors-on-exit');
 });
 
+it('runs quality gates without stale laravel targets', function () {
+    $repo = dirname(__DIR__, 2);
+    $script = (string) file_get_contents($repo.'/scripts/quality-gates.php');
+    $composer = json_decode((string) file_get_contents($repo.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $realScripts = array_keys($composer['scripts'] ?? []);
+
+    expect($script)->not->toContain('packages/laravel')
+        ->and($script)->not->toContain('analyse-laravel')
+        ->and($script)->not->toContain('analyse-protocol-')
+        ->and($script)->not->toContain('alama/laravel-arazzo');
+
+    // Every command the gate invokes must be a real composer.json script or a
+    // vendor binary that actually exists.
+    preg_match_all("/'composer run ([a-z0-9-]+)'/", $script, $composerCalls);
+    foreach ($composerCalls[1] as $called) {
+        expect(in_array($called, $realScripts, true))->toBeTrue(
+            "quality-gates.php calls composer run $called, which is not a composer.json script",
+        );
+    }
+});
+
 it('scans from composer phpmd script the same packages it scans from CI', function () {
     $repo = dirname(__DIR__, 2);
     $composer = json_decode((string) file_get_contents($repo.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);

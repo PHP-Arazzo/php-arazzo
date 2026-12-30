@@ -3,11 +3,11 @@
 # CHANGELOG [Unreleased] promotion. Never tags or pushes.
 #
 # Usage:
-#   bash release.sh <core|laravel> <version> [--dry-run] [--no-gates]
+#   bash release.sh <package> <version> [--dry-run] [--no-gates]
 #
 # Examples:
 #   bash release.sh core 1.0.0-alpha.2
-#   bash release.sh laravel 2.0.0-beta.1 --dry-run
+#   bash release.sh cli 2.0.0-beta.1 --dry-run
 
 set -euo pipefail
 
@@ -31,7 +31,11 @@ for arg in "$@"; do
   esac
 done
 
-[ "$PKG" = "core" ] || [ "$PKG" = "laravel" ] || fail "package must be 'core' or 'laravel'"
+VALID_PACKAGES="cli contracts core document engine expression protocol-http protocol-rpc protocol-soap runner sources"
+case " $VALID_PACKAGES " in
+  *" $PKG "*) ;;
+  *) fail "package must be one of: $VALID_PACKAGES" ;;
+esac
 echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$' \
   || fail "version '$VERSION' is not semver (x.y.z[-suffix])"
 
