@@ -237,7 +237,7 @@ final class AsyncExecutionGraphAssembler
 
         $preflight = $this->preflight();
         if ($preflight !== null) {
-            $preflightResult = $preflight->validate($document);
+            $preflightResult = $preflight->validateWorkflow($document, $workflow);
             $errors = [...$errors, ...$preflightResult->errors];
             $warnings = [...$warnings, ...$preflightResult->warnings];
         }

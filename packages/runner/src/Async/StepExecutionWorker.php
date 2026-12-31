@@ -441,7 +441,11 @@ class StepExecutionWorker
         if ($this->preflight !== null && !$context->hasExecutedSteps()) {
             $preflightDoc = $this->definitions->find($context->getDefinitionId());
             if ($preflightDoc !== null) {
-                $preflightResult = $this->preflight->validate($preflightDoc);
+                $workflowId = $context->getWorkflowId();
+                $workflow = $workflowId !== null ? $preflightDoc->findWorkflow($workflowId) : null;
+                $preflightResult = $workflow !== null
+                    ? $this->preflight->validateWorkflow($preflightDoc, $workflow)
+                    : $this->preflight->validate($preflightDoc);
                 if (!$preflightResult->isValid()) {
                     throw PreflightFailureException::fromResult($preflightResult);
                 }
