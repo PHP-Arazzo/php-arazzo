@@ -7,6 +7,7 @@ namespace Alama\Arazzo\Cli\Console\Run;
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\RateLimitPolicy;
+use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
@@ -21,6 +22,11 @@ final readonly class RunHttpPolicyBuilder
         $policy = $this->build($input);
 
         return $policy !== null ? $arazzo->withProtocolPolicy($policy) : $arazzo;
+    }
+
+    public function executionPolicy(bool $noDeps): ExecutionPolicy
+    {
+        return ExecutionPolicy::default()->withNoDeps($noDeps);
     }
 
     public function build(InputInterface $input): ?HttpPolicy
