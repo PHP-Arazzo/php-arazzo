@@ -11,6 +11,7 @@ use Alama\Arazzo\Engine\Exceptions\InvalidRetryPolicyException;
 use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
+use InvalidArgumentException;
 
 /**
  * Applies `execution.*`, `retry.*`, `asyncapi.*`, and `sources.*` settings onto
@@ -93,7 +94,7 @@ final readonly class RuntimePolicyBinder
 
         try {
             $updated = $policy->{$method}($parsed);
-        } catch (ArazzoException $e) {
+        } catch (ArazzoException|InvalidArgumentException $e) {
             throw CliConfigException::invalidValue($path, $e->getMessage());
         }
 

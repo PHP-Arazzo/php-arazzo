@@ -50,22 +50,24 @@ final readonly class ConfigFileReader
 
     private function loadPhp(string $path, ?CliProfile $profile, bool $phpDisabled): CliConfig
     {
+        if ($phpDisabled) {
+            throw CliConfigException::phpConfigDisabled($path);
+        }
+
         $result = require $path;
 
         if ($result instanceof CliConfig) {
-            $config = $profile !== null && $result->profile === null ? $result->withProfile($profile) : $result;
-
-            return $phpDisabled ? $config->withNoPhpConfig(true) : $config;
+            return $profile !== null && $result->profile === null ? $result->withProfile($profile) : $result;
         }
 
         if ($result instanceof ValidatorPolicy) {
-            $base = CliConfig::forProfile($profile)->withNoPhpConfig($phpDisabled);
+            $base = CliConfig::forProfile($profile);
 
             return $base->withDocument($base->document->withValidation($result));
         }
 
         if (is_array($result)) {
-            return $this->arrayMapper->map($result, $profile, $phpDisabled);
+            return $this->arrayMapper->map($result, $profile, false);
         }
 
         throw CliConfigException::invalidFormat(

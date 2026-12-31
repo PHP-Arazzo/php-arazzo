@@ -286,7 +286,8 @@ it('builds accurate presets for omitted, strict, local, and ci profiles', functi
     expect($local->profile)->toBe(CliProfile::Local)
         ->and($local->runtime->http->safety->network->blockPrivateNetworks)->toBeFalse()
         ->and($local->runtime->http->strictValidation)->toBeTrue()
-        ->and($local->document->fetch)->toEqual(FetchPolicy::default())
+        ->and($local->document->fetch->blockPrivateNetworks)->toBeFalse()
+        ->and($local->document->fetch->allowedSchemes)->toBe(['http', 'https', 'file'])
         ->and($local->protocol->forProtocol('soap')['network.blockPrivateNetworks'])->toBeFalse()
         ->and($local->protocol->forProtocol('rpc')['network.blockPrivateNetworks'])->toBeFalse()
         ->and($local->protocol->forProtocol('mqtt')['network.blockPrivateNetworks'])->toBeFalse();
@@ -681,6 +682,88 @@ it('exercises all validation, decode, yaml, fetch, http, retry, asyncapi, and so
         expect(fn () => $loader->resolveFromInput($plainInput))->toThrow(CliConfigException::class, 'ARAZZO_POLICY_UNKNOWN_KEY');
     } finally {
         clearConfigEnv(['ARAZZO_CONFIG', 'ARAZZO_POLICY_UNKNOWN_KEY']);
+        removeTempDir($dir);
+    }
+});
+
+it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles coupled timeouts and non-finite floats', function (): void {
+    $dir = makeTempConfigDir('arazzo_b2_nb_');
+    $loader = new CliConfigLoader();
+    $command = new RunCommand();
+
+    try {
+        // 1. MQTT transfer knobs via --policy and ARAZZO_POLICY_*
+        putenv('ARAZZO_POLICY_MQTT_TRANSFER_KEEP_ALIVE_SECONDS=30');
+        $mqttInput = new ArrayInput([
+            'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
+            '--policy' => [
+                'mqtt.transfer.defaultQos=1',
+                'mqtt.transfer.verifyPeer=false',
+            ],
+        ], $command->getDefinition());
+        $mqttConfig = $loader->resolveFromInput($mqttInput);
+
+        expect($mqttConfig->protocol->forProtocol('mqtt'))->toMatchArray([
+            'transfer.defaultQos' => 1,
+            'transfer.keepAliveSeconds' => 30,
+            'transfer.verifyPeer' => false,
+        ]);
+
+        clearConfigEnv(['ARAZZO_POLICY_MQTT_TRANSFER_KEEP_ALIVE_SECONDS']);
+
+        // 2. Per-protocol field scoping and bounds
+        $binder = new PolicyPathBinder();
+        $base = CliConfig::default();
+        expect(fn () => $binder->apply($base, 'mqtt.transfer.timeoutSeconds', 5))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.timeout', 5))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.allowUnsafeClient', true))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'mqtt.network.timeoutSeconds', 5))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'soap.transfer.defaultQos', 1))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'soap.transfer.keepAliveSeconds', 30))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'soap.transfer.verifyPeer', false))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'rpc.transfer.defaultQos', 1))->toThrow(CliConfigException::class, 'Unknown policy path')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.defaultQos', 2))->toThrow(CliConfigException::class, '<= 1')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.keepAliveSeconds', 70000))->toThrow(CliConfigException::class, '<= 65535');
+
+        // 3. Coupled connectTimeout + timeout pairs work in either order for both HTTP and SOAP
+        $highConnectInput = new ArrayInput([
+            'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
+            '--policy' => [
+                'http.transfer.connectTimeout=35',
+                'http.transfer.timeout=60',
+                'soap.transfer.connectTimeout=35',
+                'soap.transfer.timeoutSeconds=60',
+            ],
+        ], $command->getDefinition());
+        $highConnectConfig = $loader->resolveFromInput($highConnectInput);
+
+        expect($highConnectConfig->runtime->http->safety->transfer->connectTimeout)->toBe(35.0)
+            ->and($highConnectConfig->runtime->http->safety->transfer->totalTimeout)->toBe(60.0);
+
+        $lowTimeoutInput = new ArrayInput([
+            'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
+            '--policy' => [
+                'http.transfer.timeout=5',
+                'http.transfer.connectTimeout=2',
+                'soap.transfer.timeoutSeconds=5',
+                'soap.transfer.connectTimeout=2',
+            ],
+        ], $command->getDefinition());
+        $lowTimeoutConfig = $loader->resolveFromInput($lowTimeoutInput);
+
+        expect($lowTimeoutConfig->runtime->http->safety->transfer->connectTimeout)->toBe(2.0)
+            ->and($lowTimeoutConfig->runtime->http->safety->transfer->totalTimeout)->toBe(5.0);
+
+        // 4. Reject NAN / INF in PHP array configs (NB4)
+        $nanPhp = $dir.'/nan.php';
+        file_put_contents($nanPhp, "<?php return ['execution' => ['executionTimeout' => NAN]];");
+        $infPhp = $dir.'/inf.php';
+        file_put_contents($infPhp, "<?php return ['execution' => ['executionTimeout' => INF]];");
+
+        expect(fn () => $loader->load($nanPhp))->toThrow(CliConfigException::class, 'finite number')
+            ->and(fn () => $loader->load($infPhp))->toThrow(CliConfigException::class, 'finite number');
+    } finally {
+        clearConfigEnv(['ARAZZO_POLICY_MQTT_TRANSFER_KEEP_ALIVE_SECONDS']);
         removeTempDir($dir);
     }
 });

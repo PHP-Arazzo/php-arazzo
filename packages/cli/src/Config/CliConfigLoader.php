@@ -33,6 +33,7 @@ final readonly class CliConfigLoader
         private ConfigFileReader $reader = new ConfigFileReader(),
         private PolicyPathBinder $pathBinder = new PolicyPathBinder(),
         private bool $discoverLegacy = true,
+        private ProtocolPolicyApplier $protocolApplier = new ProtocolPolicyApplier(),
     ) {}
 
     public function withDiscoverLegacy(bool $discover = true): self
@@ -41,6 +42,7 @@ final readonly class CliConfigLoader
             reader: $this->reader,
             pathBinder: $this->pathBinder,
             discoverLegacy: $discover,
+            protocolApplier: $this->protocolApplier,
         );
     }
 
@@ -63,7 +65,10 @@ final readonly class CliConfigLoader
             $config = $this->pathBinder->applyOverrides($config, $policyArgs);
         }
 
-        return $noPhpConfig ? $config->withNoPhpConfig(true) : $config;
+        $config = $noPhpConfig ? $config->withNoPhpConfig(true) : $config;
+        $this->protocolApplier->validateOptionalPolicies($config);
+
+        return $config;
     }
 
     /**

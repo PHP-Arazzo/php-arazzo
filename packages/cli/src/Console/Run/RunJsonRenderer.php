@@ -174,6 +174,9 @@ final readonly class RunJsonRenderer
      */
     private function emit(OutputInterface $output, array $payload): void
     {
-        $output->writeln((string) json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $output->writeln(
+            (string) json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            OutputInterface::OUTPUT_RAW,
+        );
     }
 }

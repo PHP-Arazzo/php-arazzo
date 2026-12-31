@@ -97,6 +97,14 @@ final class RunOutputRenderer
      */
     public function renderExecutionFailure(RunExecutionContext $ctx, Throwable $exception, string $workflowId): int
     {
+        if ($exception instanceof CliConfigException) {
+            $ctx->isJson
+                ? $this->jsonRenderer->renderThrowable($ctx->output, $exception, 'cli.config_error', $workflowId)
+                : $ctx->output->writeln('<error>CONFIG ERROR</error> '.$exception->getMessage());
+
+            return Command::INVALID;
+        }
+
         if ($exception instanceof PreflightFailureException) {
             $ctx->isJson
                 ? $this->jsonRenderer->renderPreflightFailure($ctx->output, $exception, $workflowId)

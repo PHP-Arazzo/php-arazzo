@@ -116,14 +116,13 @@ final readonly class PolicyPathBinder
         'mqtt.network.maxBytes',
         'mqtt.network.connectTimeoutSeconds',
         'mqtt.network.connectTimeout',
-        'mqtt.network.timeoutSeconds',
         'mqtt.transfer.maxResponseBytes',
         'mqtt.transfer.maxBytes',
         'mqtt.transfer.connectTimeout',
         'mqtt.transfer.connectTimeoutSeconds',
-        'mqtt.transfer.timeout',
-        'mqtt.transfer.timeoutSeconds',
-        'mqtt.transfer.allowUnsafeClient',
+        'mqtt.transfer.defaultQos',
+        'mqtt.transfer.keepAliveSeconds',
+        'mqtt.transfer.verifyPeer',
     ];
 
     public function __construct(
@@ -138,18 +137,19 @@ final readonly class PolicyPathBinder
      */
     public function applyOverrides(CliConfig $config, array $specs): CliConfig
     {
+        $pairs = [];
         foreach ($specs as $spec) {
-            [$path, $value] = $this->parseSpec($spec);
-            $config = $this->apply($config, $path, $value);
+            $pairs[] = $this->parseSpec($spec);
         }
 
-        return $config;
+        return $this->applyBatch($config, $pairs);
     }
 
     public function applyEnvOverrides(CliConfig $config): CliConfig
     {
         $envMap = array_merge(getenv(), $_ENV);
         $pathLookup = $this->buildEnvPathLookup();
+        $pairs = [];
 
         foreach ($envMap as $key => $value) {
             if (!is_string($key) || !str_starts_with($key, 'ARAZZO_POLICY_')) {
@@ -164,7 +164,24 @@ final readonly class PolicyPathBinder
                 throw CliConfigException::unknownPolicyPath($key);
             }
 
-            $config = $this->apply($config, $canonicalPath, $value);
+            $pairs[] = [$canonicalPath, $value];
+        }
+
+        return $this->applyBatch($config, $pairs);
+    }
+
+    /**
+     * Applies a batch of `[path, value]` pairs, ordering coupled HTTP transfer
+     * timeout keys so valid `(connectTimeout, timeout)` pairs never trigger an
+     * intermediate invariant failure regardless of input order.
+     *
+     * @param  list<array{0: string, 1: mixed}>  $pairs
+     */
+    public function applyBatch(CliConfig $config, array $pairs): CliConfig
+    {
+        $ordered = $this->orderHttpTransferPairs($config, $pairs);
+        foreach ($ordered as [$path, $value]) {
+            $config = $this->apply($config, $path, $value);
         }
 
         return $config;
@@ -189,6 +206,54 @@ final readonly class PolicyPathBinder
             ),
             default => throw CliConfigException::unknownPolicyPath($path),
         };
+    }
+
+    /**
+     * @param  list<array{0: string, 1: mixed}>  $pairs
+     * @return list<array{0: string, 1: mixed}>
+     */
+    private function orderHttpTransferPairs(CliConfig $config, array $pairs): array
+    {
+        $timeoutPair = $this->lastMatchingPair($pairs, ['http.transfer.timeout', 'http.transfer.totalTimeout']);
+        $connectPair = $this->lastMatchingPair($pairs, ['http.transfer.connectTimeout']);
+
+        if ($timeoutPair === null || $connectPair === null) {
+            return $pairs;
+        }
+
+        $newTimeout = is_numeric($timeoutPair[1]) ? (float) $timeoutPair[1] : null;
+        if ($newTimeout === null) {
+            return $pairs;
+        }
+
+        $currentConnect = $config->runtime->http->safety->transfer->connectTimeout;
+        $timeoutFirst = $newTimeout >= $currentConnect;
+
+        $others = array_values(array_filter(
+            $pairs,
+            static fn (array $pair): bool => !in_array($pair[0], ['http.transfer.timeout', 'http.transfer.totalTimeout', 'http.transfer.connectTimeout'], true),
+        ));
+
+        $coupled = $timeoutFirst ? [$timeoutPair, $connectPair] : [$connectPair, $timeoutPair];
+
+        return [...$others, ...$coupled];
+    }
+
+    /**
+     * @param  list<array{0: string, 1: mixed}>  $pairs
+     * @param  list<string>  $targets
+     * @return array{0: string, 1: mixed}|null
+     */
+    private function lastMatchingPair(array $pairs, array $targets): ?array
+    {
+        $found = null;
+        foreach ($pairs as $pair) {
+            if (in_array($pair[0], $targets, true)) {
+                $found = $pair;
+            }
+        }
+
+        return $found;
     }
 
     /**

@@ -119,14 +119,18 @@ final readonly class PolicyValueParser
     private function extractFloat(mixed $value, string $path): float
     {
         if (is_int($value) || is_float($value)) {
-            return (float) $value;
+            $parsed = (float) $value;
+        } elseif (is_string($value) && is_numeric(trim($value))) {
+            $parsed = (float) trim($value);
+        } else {
+            throw CliConfigException::invalidValue($path, 'expected a number');
         }
 
-        if (is_string($value) && is_numeric(trim($value))) {
-            return (float) trim($value);
+        if (!is_finite($parsed)) {
+            throw CliConfigException::invalidValue($path, 'expected a finite number');
         }
 
-        throw CliConfigException::invalidValue($path, 'expected a number');
+        return $parsed;
     }
 
     /**

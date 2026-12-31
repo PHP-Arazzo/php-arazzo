@@ -100,6 +100,15 @@ final readonly class ConfigArrayMapper
      */
     private function applySectionMap(CliConfig $config, string $prefix, array $sectionData): CliConfig
     {
+        if ($prefix === 'http.transfer') {
+            $pairs = [];
+            foreach ($sectionData as $key => $value) {
+                $pairs[] = [$prefix.'.'.(string) $key, $value];
+            }
+
+            return $this->pathBinder->applyBatch($config, $pairs);
+        }
+
         foreach ($sectionData as $key => $value) {
             $path = $prefix.'.'.(string) $key;
             $config = $this->applySectionEntries($config, $path, $value);

@@ -406,3 +406,41 @@ it('emits valid --json output for parse, unknown workflow, invalid input, and ex
         ->and($jsonRate['status'])->toBe('failed')
         ->and($jsonRate['errors'][0]['code'])->toBe('cli.execution_error');
 });
+
+it('exits 2 with valid JSON on invalid optional protocol policy values (B3)', function (string $policySpec): void {
+    $tester = new CommandTester(new RunCommand());
+    $exit = $tester->execute([
+        'file' => __DIR__.'/../../fixtures/loader/minimal.yaml',
+        '--policy' => [$policySpec],
+        '--json' => true,
+    ]);
+
+    $decoded = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($exit)->toBe(Command::INVALID)
+        ->and($decoded['status'])->toBe('failed')
+        ->and($decoded['errors'][0]['code'])->toBe('cli.policy_invalid_value');
+})->with([
+    'soap timeout below default connectTimeout' => 'soap.transfer.timeoutSeconds=5',
+    'soap empty allowedSchemes' => 'soap.network.allowedSchemes=',
+]);
+
+it('preserves literal console formatting tags in --json output when decorated is true (B4)', function (): void {
+    $dir = makeJsonTestDir();
+
+    try {
+        $doc = jsonArazzoDoc($dir, withOutputs: true);
+        $tester = new CommandTester(makeJsonRunCommand(
+            new Response(200, ['Content-Type' => 'application/json'], '{"id":7,"name":"<error>tag</error> <info>ok</info>"}'),
+        ));
+
+        $exit = $tester->execute(['file' => $doc, '--json' => true], ['decorated' => true]);
+        $decoded = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
+
+        expect($exit)->toBe(Command::SUCCESS)
+            ->and($decoded['outputs']['petName'])->toBe('<error>tag</error> <info>ok</info>')
+            ->and($decoded['steps'][0]['outputs']['name'])->toBe('<error>tag</error> <info>ok</info>');
+    } finally {
+        cleanupJsonTestDir($dir);
+    }
+});

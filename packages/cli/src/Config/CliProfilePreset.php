@@ -57,7 +57,7 @@ final readonly class CliProfilePreset
     {
         $document = DocumentConfig::default()
             ->withValidation(ValidatorPolicy::default()->withStrict(true))
-            ->withFetch(FetchPolicy::default());
+            ->withFetch(FetchPolicy::default()->withBlockPrivateNetworks(false));
 
         $network = NetworkPolicy::default()->withBlockPrivateNetworks(false);
         $safety = OutboundSafetyPolicy::default()->withNetwork($network);
