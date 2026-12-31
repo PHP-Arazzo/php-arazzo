@@ -41,7 +41,12 @@ final class RunCommand extends Command
             ->addOption('rate-burst', null, InputOption::VALUE_REQUIRED, 'Outbound rate limit burst capacity (default: 1)')
             ->addOption('max-concurrency', null, InputOption::VALUE_REQUIRED, 'Max concurrent in-flight requests (default: 4)')
             ->addOption('rate-limit-scope', null, InputOption::VALUE_REQUIRED, 'Rate limit scope: host or run (default: host)')
-            ->addOption('rate-limit-fail-fast', null, InputOption::VALUE_NONE, 'Fail fast with transport.rate_limited instead of waiting when rate limited');
+            ->addOption('rate-limit-fail-fast', null, InputOption::VALUE_NONE, 'Fail fast with transport.rate_limited instead of waiting when rate limited')
+            ->addOption('config', 'c', InputOption::VALUE_REQUIRED, 'Path to unified configuration file (.php, .yaml, .yml, .json)')
+            ->addOption('profile', null, InputOption::VALUE_REQUIRED, 'Built-in policy preset (strict, local, ci)')
+            ->addOption('policy', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Override policy setting (<section>.<field>=<value>)')
+            ->addOption('no-php-config', null, InputOption::VALUE_NONE, 'Disable execution of PHP configuration files')
+            ->addOption('json', null, InputOption::VALUE_NONE, 'Emit structured machine-readable JSON output');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

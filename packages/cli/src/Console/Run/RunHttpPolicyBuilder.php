@@ -32,7 +32,7 @@ final readonly class RunHttpPolicyBuilder
 
     public function build(InputInterface $input): ?HttpPolicy
     {
-        $rateLimitPolicy = $this->parseRateLimitPolicy($input);
+        $rateLimitPolicy = $this->mergeRateLimit($input, RateLimitPolicy::default());
 
         if ($this->isDefaultPolicy($rateLimitPolicy)) {
             return null;
@@ -41,7 +41,18 @@ final readonly class RunHttpPolicyBuilder
         return HttpPolicy::default()->withRateLimit($rateLimitPolicy);
     }
 
-    private function parseRateLimitPolicy(InputInterface $input): RateLimitPolicy
+    public function mergeInto(InputInterface $input, HttpPolicy $base): HttpPolicy
+    {
+        $rateLimit = $this->mergeRateLimit($input, $base->rateLimit);
+
+        if ($rateLimit == $base->rateLimit) {
+            return $base;
+        }
+
+        return $base->withRateLimit($rateLimit);
+    }
+
+    private function mergeRateLimit(InputInterface $input, RateLimitPolicy $policy): RateLimitPolicy
     {
         /** @var string|null $rateLimit */
         $rateLimit = $input->getOption('rate-limit');
@@ -52,8 +63,6 @@ final readonly class RunHttpPolicyBuilder
         /** @var string|null $scope */
         $scope = $input->getOption('rate-limit-scope');
         $failFast = (bool) $input->getOption('rate-limit-fail-fast');
-
-        $policy = RateLimitPolicy::default();
 
         if ($maxConcurrency !== null) {
             $policy = $policy->withMaxConcurrent((int) $maxConcurrency);
@@ -68,8 +77,10 @@ final readonly class RunHttpPolicyBuilder
         }
 
         if ($rateLimit !== null) {
-            $burst = $rateBurst !== null ? (int) $rateBurst : RateLimitPolicy::DEFAULT_BURST;
+            $burst = $rateBurst !== null ? (int) $rateBurst : $policy->burst;
             $policy = $policy->withRateLimit((float) $rateLimit, $burst);
+        } elseif ($rateBurst !== null && $policy->requestsPerSecond !== null) {
+            $policy = $policy->withRateLimit($policy->requestsPerSecond, (int) $rateBurst);
         }
 
         return $policy;

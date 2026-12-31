@@ -6,27 +6,28 @@ namespace Alama\Arazzo\Cli\Console\Command;
 
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Cli\Config\CliConfigLoader;
 use Alama\Arazzo\Cli\Console\Config\ValidateConfigLoader;
-use Alama\Arazzo\Contracts\Validation\Error;
-use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
-use Alama\Arazzo\Contracts\Validation\Warning;
-use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use Alama\Arazzo\Cli\Console\Config\ValidateExecutor;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Throwable;
 
 #[AsCommand(name: 'validate', description: 'Parse and validate an Arazzo document')]
 final class ValidateCommand extends Command
 {
+    private readonly ValidateExecutor $executor;
+
     public function __construct(
-        private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(),
+        ValidateConfigLoader $configLoader = new ValidateConfigLoader(),
         private readonly ?ArazzoFactory $arazzo = null,
+        CliConfigLoader $unifiedLoader = new CliConfigLoader(),
     ) {
         parent::__construct();
+        $this->executor = new ValidateExecutor($configLoader, $unifiedLoader);
     }
 
     protected function configure(): void
@@ -73,7 +74,25 @@ final class ValidateCommand extends Command
                 'config',
                 'c',
                 InputOption::VALUE_REQUIRED,
-                'Path to validator configuration file (arazzo.validate.php or arazzo.json)',
+                'Path to configuration file (.php, .yaml, .yml, .json)',
+            )
+            ->addOption(
+                'profile',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Built-in policy preset (strict, local, ci)',
+            )
+            ->addOption(
+                'policy',
+                null,
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'Override policy setting (<section>.<field>=<value>)',
+            )
+            ->addOption(
+                'no-php-config',
+                null,
+                InputOption::VALUE_NONE,
+                'Disable execution of PHP configuration files',
             )
             ->addOption(
                 'resolve-sources',
@@ -85,151 +104,6 @@ final class ValidateCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** @var string $file */
-        $file = $input->getArgument('file');
-
-        $app = $this->arazzo ?? Arazzo::make();
-
-        try {
-            $document = $app->document()->load($file);
-        } catch (Throwable $e) {
-            $output->writeln('<error>PARSE ERROR</error> '.$e->getMessage());
-
-            return Command::FAILURE;
-        }
-
-        $policyOrExit = $this->resolvePolicy($input, $output);
-        if (is_int($policyOrExit)) {
-            return $policyOrExit;
-        }
-
-        $resolveSources = (bool) $input->getOption('resolve-sources');
-        $knownOperations = null;
-        $sourceResolutions = null;
-
-        if ($resolveSources) {
-            try {
-                $inspection = $app->sources()->inspectSources($document, dirname($file));
-                $knownOperations = $inspection->knownOperations;
-                $sourceResolutions = $inspection->resolutions;
-            } catch (Throwable $e) {
-                $output->writeln('<error>SOURCE RESOLUTION ERROR</error> '.$e->getMessage());
-
-                return Command::FAILURE;
-            }
-        } else {
-            try {
-                $offlinePolicy = FetchPolicy::default()->withAllowedSchemes(['file']);
-                $knownOperations = $app->sources()->withPolicy($offlinePolicy)->knownOperations($document, dirname($file));
-            } catch (Throwable) {
-                // Degrade gracefully
-            }
-        }
-
-        $result = $app->document()
-            ->withValidatorPolicy($policyOrExit)
-            ->validate($document, $knownOperations, $sourceResolutions);
-
-        if ($result->isValid()) {
-            $output->writeln('<info>✔ valid</info> '.$file);
-            $this->printDiagnostics($result->warnings, '<comment>Warnings:</comment>', 'yellow', $output);
-
-            return Command::SUCCESS;
-        }
-
-        $output->writeln('<error>✘ invalid</error> '.$file);
-        $this->printDiagnostics($result->errors, '<fg=red>Errors:</>', 'red', $output);
-        $this->printDiagnostics($result->warnings, '<comment>Warnings:</comment>', 'yellow', $output);
-
-        return Command::FAILURE;
-    }
-
-    /**
-     * @return ValidatorPolicy|int Returns ValidatorPolicy on success or command exit code on error.
-     */
-    private function resolvePolicy(InputInterface $input, OutputInterface $output): ValidatorPolicy|int
-    {
-        /** @var string|null $configPath */
-        $configPath = $input->getOption('config');
-        try {
-            $policy = $this->configLoader->load(
-                explicitPath: is_string($configPath) ? $configPath : null,
-            );
-        } catch (Throwable $e) {
-            $output->writeln('<error>CONFIG ERROR</error> '.$e->getMessage());
-
-            return Command::FAILURE;
-        }
-
-        /** @var list<string> $disableRules */
-        $disableRules = (array) $input->getOption('disable-rule');
-        if ($disableRules !== []) {
-            $policy = $policy->withDisabled(...$disableRules);
-        }
-
-        /** @var list<string> $enableRules */
-        $enableRules = (array) $input->getOption('enable-rule');
-        if ($enableRules !== []) {
-            $policy = $policy->withEnabled(...$enableRules);
-        }
-
-        if ((bool) $input->getOption('no-strict')) {
-            $policy = $policy->withStrict(false);
-        } elseif ((bool) $input->getOption('strict')) {
-            $policy = $policy->withStrict(true);
-        }
-
-        if ((bool) $input->getOption('conformance')) {
-            $policy = $policy->withConformance(true);
-        }
-
-        return $this->applySeverityFlags($input, $policy, $output);
-    }
-
-    private function applySeverityFlags(InputInterface $input, ValidatorPolicy $policy, OutputInterface $output): ValidatorPolicy|int
-    {
-        /** @var list<string> $severities */
-        $severities = (array) $input->getOption('severity');
-        foreach ($severities as $spec) {
-            $parts = explode(':', $spec, 2);
-            if (count($parts) !== 2 || trim($parts[0]) === '' || trim($parts[1]) === '') {
-                $output->writeln(sprintf("<error>Invalid severity option '%s'. Expected format <code>:<warn|warning|error|err></error>", $spec));
-
-                return Command::INVALID;
-            }
-
-            $severity = $this->configLoader->parseSeverityLevel($parts[1]);
-            if ($severity === null) {
-                $output->writeln(sprintf("<error>Invalid severity option '%s'. Level must be 'warn', 'warning', 'err', or 'error'.</error>", $spec));
-
-                return Command::INVALID;
-            }
-
-            $policy = $policy->withSeverity(trim($parts[0]), $severity);
-        }
-
-        return $policy;
-    }
-
-    /**
-     * @param  list<Error|Warning>  $diagnostics
-     */
-    private function printDiagnostics(array $diagnostics, string $heading, string $color, OutputInterface $output): void
-    {
-        if ($diagnostics === []) {
-            return;
-        }
-
-        $output->writeln('');
-        $output->writeln($heading);
-        foreach ($diagnostics as $diagnostic) {
-            $output->writeln(sprintf(
-                '  <fg=%s>[%s]</> %s <comment>%s</comment>',
-                $color,
-                $diagnostic->code,
-                $diagnostic->message,
-                $diagnostic->path,
-            ));
-        }
+        return $this->executor->execute($input, $output, $this->arazzo ?? Arazzo::make());
     }
 }

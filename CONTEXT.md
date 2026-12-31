@@ -13,6 +13,8 @@ same pull request.
 | **Monorepo** | Single git repository containing multiple Composer packages under `packages/`, plus `scripts/` and tooling at the root. |
 | **`arazzo run`** | CLI command that resolves and executes an Arazzo workflow document: sends HTTP requests, extracts step outputs, evaluates criteria, applies retry/goto/failure semantics, supports single-step targeted execution (`--step` / `-s`) with optional isolated dependency skipping (`--no-deps`), concurrency (`--parallel`), and reports a true result. |
 | **`arazzo validate`** | CLI command that lint-checks an Arazzo document: structure, references, expression grammar, parameter/action rules, dependsOn validity, source qualification. |
+| **Unified CLI config** | Single typed configuration DTO (`CliConfig`, loaded by `CliConfigLoader`) uniting `ValidatorPolicy`, `DecodePolicy`, `YamlPolicy`, `FetchPolicy`, `ExecutionPolicy`, `HttpPolicy`, `AsyncApiPolicy`, per-source `SourcePolicy` overrides, and optional protocol overrides (`soap`, `rpc`, `mqtt`) across `arazzo.config.php`, `.arazzo.{yaml,yml,json}`, and `arazzo.{yaml,yml,json}` ([ADR-023](docs/adr/ADR-023-unified-cli-policy-configuration.md)). |
+| **CLI profile** | Built-in named policy preset (`CliProfile`: `strict`, `local`, `ci`) selected via `--profile` or `ARAZZO_PROFILE`, sitting between `Policy::default()` and config/env/flag overrides in the CLI precedence ladder ([ADR-023](docs/adr/ADR-023-unified-cli-policy-configuration.md)). |
 
 ## 2. Conformance
 
@@ -24,6 +26,8 @@ same pull request.
 | **Beyond-spec extension** | Proprietary features implemented by php-arazzo outside official Arazzo specifications (e.g. `invoke` action type, `ParameterIn` extensions `body`, `querystring`, `metadata`, `variable`), accepted in permissive mode with dual syntax (`x-*` or bare). |
 | **Drift guard** | `scripts/check-conformance-manifest.php`: re-runs the corpus, rebuilds the manifest model, compares to the committed manifest, exits non-zero on mismatch. Runs in CI on every PR. |
 | **OAI corpus** | Vendored official OAI Arazzo examples under `packages/core/tests/Conformance/corpus/oai/`. Source of truth for what the manifest claims. |
+| **Static conformance** | Document-level parsing and static rule validation against official Arazzo specifications (`arazzo validate --conformance`, OAI corpus, and `arazzo-conformance` validation cases) without executing live network workflows. |
+| **Live scenario conformance** | End-to-end execution of multi-step, multi-protocol Arazzo workflows against live or containerized target services (such as `arazzo run --profile local --json`) verifying outbound wire requests, extracted outputs, criteria, and workflow completion. |
 
 ## 3. Execution
 
@@ -153,6 +157,7 @@ same pull request.
 | ADR-020 | Strict RFC 9535 JSONPath conformance and removal of non-RFC-9535 filter dialects | #544 |
 | ADR-021 | Source document cache identity by Resolved target URI and seeded-document target agreement | #550 |
 | ADR-022 | Multi-transport AsyncAPI domain (`packages/protocol-asyncapi`), `AsyncTransportPluginInterface`, dual-mode `receive`, and `HttpAsyncTransport` | #737 |
+| ADR-023 | Unified CLI policy configuration (`CliConfigLoader`), `--profile` presets, `--policy` dot-path overrides, precedence, and `--json` output | #738 |
 
 ## 8. How to update this file
 
