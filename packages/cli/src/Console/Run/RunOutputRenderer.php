@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console\Run;
 
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
+use Alama\Arazzo\Contracts\Validation\Error;
+use Alama\Arazzo\Contracts\Validation\Warning;
 use Alama\Arazzo\Runner\Data\Enum\StepRole;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
+use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Renders workflow execution verdicts, step roles, sequential fallback notices,
- * and schema violations for `arazzo run`.
+ * schema violations, and preflight failure diagnostics for `arazzo run`.
  *
  * @internal
  */
@@ -51,6 +55,39 @@ final class RunOutputRenderer
 
         foreach ($exception->violations as $violation) {
             $output->writeln(sprintf('  <error>%s</error>: %s', $violation['path'], $violation['message']));
+        }
+    }
+
+    public function renderPreflightFailure(OutputInterface $output, PreflightFailureException $exception): void
+    {
+        $output->writeln('<error>'.OutputFormatter::escape($exception->getMessage()).'</error>');
+
+        $this->renderDiagnostics($output, $exception->result->errors, '<fg=red>Errors:</>', 'red');
+        $this->renderDiagnostics($output, $exception->result->warnings, '<comment>Warnings:</comment>', 'yellow');
+    }
+
+    /**
+     * @param  list<Error|Warning>  $diagnostics
+     */
+    private function renderDiagnostics(OutputInterface $output, array $diagnostics, string $heading, string $color): void
+    {
+        if ($diagnostics === []) {
+            return;
+        }
+
+        $output->writeln($heading);
+
+        foreach ($diagnostics as $diagnostic) {
+            $path = $diagnostic->path !== ''
+                ? sprintf(' <comment>%s</comment>', OutputFormatter::escape($diagnostic->path))
+                : '';
+            $output->writeln(sprintf(
+                '  <fg=%s>[%s]</> %s%s',
+                $color,
+                OutputFormatter::escape($diagnostic->code),
+                OutputFormatter::escape($diagnostic->message),
+                $path,
+            ));
         }
     }
 }

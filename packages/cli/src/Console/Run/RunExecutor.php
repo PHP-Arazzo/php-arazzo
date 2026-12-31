@@ -9,7 +9,7 @@ use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Protocol\Http\Exceptions\InvalidHttpPolicyException;
-use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
+use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
 use Alama\Arazzo\Runner\RunnerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -72,8 +72,12 @@ final class RunExecutor
             $previousCwd = $this->enterDocumentDir($file);
 
             $result = $stepId !== null
-                ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, (string) $workflow->workflowId, ExecutionPolicy::default()->withNoDeps($noDeps))
+                ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, (string) $workflow->workflowId, $this->policyBuilder->executionPolicy($noDeps))
                 : $activeRunner->run($arazzoDoc, (string) $workflow->workflowId, $inputs);
+        } catch (PreflightFailureException $exception) {
+            $this->renderer->renderPreflightFailure($output, $exception);
+
+            return Command::FAILURE;
         } catch (SchemaValidationException $exception) {
             $this->renderer->renderViolation($output, $exception);
 
