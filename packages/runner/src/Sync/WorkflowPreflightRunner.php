@@ -45,7 +45,7 @@ final readonly class WorkflowPreflightRunner
         }
 
         if ($this->preflight !== null) {
-            $preflightResult = $this->preflight->validate($document);
+            $preflightResult = $this->preflight->validateWorkflow($document, $workflow);
             $errors = [...$errors, ...$preflightResult->errors];
             $warnings = [...$warnings, ...$preflightResult->warnings];
         }

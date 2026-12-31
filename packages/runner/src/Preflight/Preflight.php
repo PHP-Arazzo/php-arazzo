@@ -29,9 +29,22 @@ final readonly class Preflight
 
     public function validate(ArazzoDocument $document): ValidationResult
     {
+        return $this->validateWorkflows($document, $document->workflows);
+    }
+
+    public function validateWorkflow(ArazzoDocument $document, Workflow $workflow): ValidationResult
+    {
+        return $this->validateWorkflows($document, WorkflowReachability::collect($document, $workflow));
+    }
+
+    /**
+     * @param  iterable<Workflow>  $workflows
+     */
+    private function validateWorkflows(ArazzoDocument $document, iterable $workflows): ValidationResult
+    {
         $errors = [];
 
-        foreach ($document->workflows as $workflow) {
+        foreach ($workflows as $workflow) {
             foreach ($workflow->steps as $step) {
                 $this->checkStep($document, $workflow, $step, $errors);
             }

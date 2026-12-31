@@ -112,7 +112,7 @@ final readonly class Runner implements RunnerInterface
         }
 
         if ($this->options->executors !== []) {
-            $this->validateExecutors($document, $errors, $warnings);
+            $this->validateExecutors($document, $workflowId, $errors, $warnings);
         }
 
         return new ValidationResult($document, $errors, $warnings, $inputs);
@@ -147,12 +147,15 @@ final readonly class Runner implements RunnerInterface
      * @param  list<Error>  $errors
      * @param  list<Warning>  $warnings
      */
-    private function validateExecutors(ArazzoDocument $document, array &$errors, array &$warnings): void
+    private function validateExecutors(ArazzoDocument $document, ?string $workflowId, array &$errors, array &$warnings): void
     {
         $registry = (new ExecutionGraphFactory($this->document, $this->expression, $this->options))
             ->createExecutorRegistry();
         $preflight = new Preflight($registry);
-        $stepResult = $preflight->validate($document);
+        $targetWorkflow = $document->findWorkflow($workflowId);
+        $stepResult = $targetWorkflow !== null
+            ? $preflight->validateWorkflow($document, $targetWorkflow)
+            : $preflight->validate($document);
         $errors = [...$errors, ...$stepResult->errors];
         $warnings = [...$warnings, ...$stepResult->warnings];
     }
