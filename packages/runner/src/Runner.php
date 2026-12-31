@@ -152,7 +152,7 @@ final readonly class Runner implements RunnerInterface
         $registry = (new ExecutionGraphFactory($this->document, $this->expression, $this->options))
             ->createExecutorRegistry();
         $preflight = new Preflight($registry);
-        $targetWorkflow = $workflowId !== null ? $document->findWorkflow($workflowId) : null;
+        $targetWorkflow = $document->findWorkflow($workflowId);
         $stepResult = $targetWorkflow !== null
             ? $preflight->validateWorkflow($document, $targetWorkflow)
             : $preflight->validate($document);

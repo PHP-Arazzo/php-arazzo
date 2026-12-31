@@ -140,6 +140,13 @@ final class WorkflowReachability
             return null;
         }
 
+        $stepsPos = strpos($rest, '.steps.');
+        if ($stepsPos !== false) {
+            $workflowId = substr($rest, 0, $stepsPos);
+
+            return $workflowId !== '' ? $workflowId : null;
+        }
+
         $dotPos = strpos($rest, '.');
         $workflowId = $dotPos === false ? $rest : substr($rest, 0, $dotPos);
 
