@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Prepares a package release: behavior gates, composer.json version bump,
-# CHANGELOG [Unreleased] promotion. Never tags or pushes.
+# Prepares a package release: behavior gates, root composer.json version pin
+# bump, CHANGELOG [Unreleased] promotion. Never tags or pushes.
 #
 # Usage:
-#   bash release.sh <core|laravel> <version> [--dry-run] [--no-gates]
+#   bash release.sh <package> <version> [--dry-run] [--no-gates]
 #
 # Examples:
 #   bash release.sh core 1.0.0-alpha.2
-#   bash release.sh laravel 2.0.0-beta.1 --dry-run
+#   bash release.sh cli 2.0.0-beta.1 --dry-run
+#
+# The package version lives as a `repositories[*].options.versions` pin in the
+# root `composer.json` (packages/$PKG/composer.json carries no static
+# "version" key, per #518). This script bumps that pin.
 
 set -euo pipefail
 
@@ -16,7 +20,7 @@ fail() {
   exit 2
 }
 
-ROOT="${ARAZZO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel)}"
+ROOT="${ARAZZO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
 
 PKG=""
 VERSION=""
@@ -31,29 +35,52 @@ for arg in "$@"; do
   esac
 done
 
-[ "$PKG" = "core" ] || [ "$PKG" = "laravel" ] || fail "package must be 'core' or 'laravel'"
+VALID_PACKAGES="cli contracts core document engine expression protocol-http protocol-rpc protocol-soap runner sources"
+case " $VALID_PACKAGES " in
+  *" $PKG "*) ;;
+  *) fail "package must be one of: $VALID_PACKAGES" ;;
+esac
 echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$' \
   || fail "version '$VERSION' is not semver (x.y.z[-suffix])"
 
-COMPOSER="$ROOT/packages/$PKG/composer.json"
+PACKAGE_COMPOSER="$ROOT/packages/$PKG/composer.json"
+ROOT_COMPOSER="$ROOT/composer.json"
 CHANGELOG="$ROOT/CHANGELOG.md"
-[ -f "$COMPOSER" ]   || fail "cannot read $COMPOSER"
-[ -f "$CHANGELOG" ]  || fail "cannot read $CHANGELOG"
+[ -f "$PACKAGE_COMPOSER" ] || fail "cannot read $PACKAGE_COMPOSER"
+[ -f "$ROOT_COMPOSER" ]     || fail "cannot read $ROOT_COMPOSER"
+[ -f "$CHANGELOG" ]         || fail "cannot read $CHANGELOG"
 
-NAME="$(grep -m1 -E '"name":[[:space:]]*"' "$COMPOSER" | sed -E 's/.*"name":[[:space:]]*"([^"]+)".*/\1/')"
+NAME="$(grep -m1 -E '"name":[[:space:]]*"' "$PACKAGE_COMPOSER" | sed -E 's/.*"name":[[:space:]]*"([^"]+)".*/\1/' || true)"
 [ -n "$NAME" ] || fail "cannot determine composer package name"
 SUFFIX="${NAME#*/}"
 
-CURRENT="$(grep -m1 -E '"version":[[:space:]]*"' "$COMPOSER" | sed -E 's/.*"version":[[:space:]]*"([^"]*)".*/\1/')"
-[ -n "$CURRENT" ] || fail 'no "version" key found in package composer.json'
+# Version pin lives in root composer.json: repositories[*].options.versions[$NAME]
+PIN_INFO="$(php -r '
+$root = $argv[1];
+$name = $argv[2];
+$json = json_decode((string) file_get_contents($root."/composer.json"), true);
+foreach ($json["repositories"] ?? [] as $i => $repo) {
+  $versions = $repo["options"]["versions"] ?? [];
+  if (isset($versions[$name])) {
+    echo $versions[$name]." ".$i;
+    exit(0);
+  }
+}
+exit(2);
+' "$ROOT" "$NAME")" || fail "no version pin for $NAME in root composer.json repositories"
 
-OLD_VERSION_LINE="$(grep -m1 -E '"version":[[:space:]]*"' "$COMPOSER")"
+read -r CURRENT REPO_INDEX <<< "$PIN_INFO"
+[ -n "$CURRENT" ] || fail "no version pin for $NAME in root composer.json"
 
 # --- preconditions --------------------------------------------------------
 
-DIRTY="$(git -C "$ROOT" status --porcelain | grep -v '^??' || true)"
-[ -z "$DIRTY" ] || fail "working tree has uncommitted changes:
+DIRTY="$(env -u GIT_DIR -u GIT_WORK_TREE git -C "$ROOT" status --porcelain | grep -v '^??' || true)"
+if [ "$DRY_RUN" -ne 1 ]; then
+  [ -z "$DIRTY" ] || fail "working tree has uncommitted changes:
 $DIRTY"
+elif [ -n "$DIRTY" ]; then
+  echo "note: working tree has uncommitted changes (allowed in --dry-run)"
+fi
 
 if [ "$NO_GATES" -ne 1 ]; then
   cd "$ROOT"
@@ -67,11 +94,6 @@ fi
 
 UNRELEASED_COUNT="$(grep -c '^## \[Unreleased\]$' "$CHANGELOG" || true)"
 [ "$UNRELEASED_COUNT" -eq 1 ] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading (found $UNRELEASED_COUNT)"
-
-VERSION_KEY_COUNT="$(grep -c -E '^[[:space:]]*"version":[[:space:]]*"' "$COMPOSER" || true)"
-[ "$VERSION_KEY_COUNT" -eq 1 ] || fail 'expected exactly one top-level "version" key'
-
-NEW_VERSION_LINE="$(printf '%s\n' "$OLD_VERSION_LINE" | sed -E 's/^([[:space:]]*"version":[[:space:]]*")[^"]*(")/\1'"$VERSION"'\2/')"
 
 DATE="$(date +%Y-%m-%d)"
 REPLACEMENT="$(printf '## [Unreleased]\n\n### Added\n\n### Changed\n\n### Fixed\n\n## [%s] - %s' "$VERSION" "$DATE")"
@@ -90,8 +112,9 @@ echo "version:  $CURRENT -> $VERSION"
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo
-  echo "--- composer.json (line) ---"
-  printf '%s\n%s\n' "$OLD_VERSION_LINE" "$NEW_VERSION_LINE"
+  echo "--- root composer.json (repositories[$REPO_INDEX].options.versions.$NAME) ---"
+  printf '"%s": "%s"\n' "$NAME" "$CURRENT"
+  printf '"%s": "%s"\n' "$NAME" "$VERSION"
   echo
   echo "--- CHANGELOG.md (head) ---"
   head -14 "$TMP"
@@ -100,18 +123,27 @@ if [ "$DRY_RUN" -eq 1 ]; then
   exit 0
 fi
 
-{
-  # Rewrite composer.json with only the version line swapped.
-  sed -E 's/^([[:space:]]*"version":[[:space:]]*")[^"]*(")/\1'"$VERSION"'\2/' "$COMPOSER"
-} > "$COMPOSER.release-tmp" && mv "$COMPOSER.release-tmp" "$COMPOSER"
+# Rewrite root composer.json: bump the version pin for $NAME at repositories[$REPO_INDEX].
+php -r '
+$root = $argv[1];
+$name = $argv[2];
+$version = $argv[3];
+$index = (int) $argv[4];
+$path = $root."/composer.json";
+$json = json_decode((string) file_get_contents($path), true);
+$json["repositories"][$index]["options"]["versions"][$name] = $version;
+file_put_contents($path, json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION)."\n");
+' "$ROOT" "$NAME" "$VERSION" "$REPO_INDEX"
 
 cp "$TMP" "$CHANGELOG"
 
-echo "written:  packages/$PKG/composer.json"
+echo "written:  composer.json (repositories[$REPO_INDEX].options.versions.$NAME -> $VERSION)"
 echo "written:  CHANGELOG.md ([Unreleased] -> [$VERSION] - $DATE)"
 echo
 echo "next:"
-echo "  bash scripts/smoke-install.sh          # clean-install smoke test"
+echo "  composer update --lock            # refresh lock for the new pin"
+echo "  composer run check-lock           # verify lock/manifests in step"
+echo "  bash scripts/smoke-install.sh     # clean-install smoke test"
 echo "  review docs/release-checklist.md sections 2-5"
 echo "  commit, then tag:"
 echo "    git tag -a $SUFFIX/$VERSION -m \"$NAME $VERSION\""

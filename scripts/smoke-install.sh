@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# Clean-installation smoke test: installs monorepo packages into a
-# throwaway Composer project using path repositories, verifies autoload,
-# and verifies vendor/bin/arazzo CLI execution.
+# Clean-installation smoke test: installs each of the 11 publishable
+# `php-arazzo/*` packages standalone in its own throwaway Composer project
+# using path repositories, verifies autoload for each package, and verifies
+# vendor/bin/arazzo CLI execution for the cli package.
 #
 # Usage: bash scripts/smoke-install.sh
 set -euo pipefail
@@ -11,52 +12,75 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d /tmp/arazzo-smoke.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "==> smoke project: $TMP"
-cd "$TMP"
+echo "==> smoke project root: $TMP"
 
-# Point path repositories straight at the monorepo package directories so
-# PSR-4 autoload roots resolve to their real src/ trees.
-cat > composer.json <<JSON
+# All 11 publishable packages with one public class/interface to verify
+# autoload for each. Format: "pkg:Class" pairs, newline-separated (Bash 3.2
+# compatible — no declare -A).
+PKG_CLASSES='
+cli:Alama\Arazzo\Cli\Console\Application
+contracts:Alama\Arazzo\Contracts\Spec\SourceDocument
+core:Alama\Arazzo\Arazzo
+document:Alama\Arazzo\Document\Document
+engine:Alama\Arazzo\Engine\WorkflowEngineInterface
+expression:Alama\Arazzo\Expression\Expression
+protocol-http:Alama\Arazzo\Protocol\Http\HttpProtocol
+protocol-rpc:Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer
+protocol-soap:Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer
+runner:Alama\Arazzo\Runner\AsyncRunnerInterface
+sources:Alama\Arazzo\Sources\Sources
+'
+
+# Shared path-repositories JSON fragment (all 11 packages, symlink: false so
+# Composer mirrors into the temp smoke project and works on clean CI
+# checkouts without $REPO_ROOT/vendor).
+REPOS=''
+for p in cli contracts core document engine expression protocol-http protocol-rpc protocol-soap runner sources; do
+  if [ -n "$REPOS" ]; then
+    REPOS="${REPOS},"
+  fi
+  REPOS="${REPOS}
+        {\"type\": \"path\", \"url\": \"$REPO_ROOT/packages/$p\", \"options\": {\"symlink\": false}}"
+done
+
+for entry in $PKG_CLASSES; do
+  pkg="${entry%%:*}"
+  cls="${entry##*:}"
+  pkgdir="$TMP/$pkg"
+  mkdir -p "$pkgdir"
+  cd "$pkgdir"
+
+  echo "==> [$pkg] standalone install"
+
+  cat > composer.json <<JSON
 {
-    "name": "smoke/smoke-test",
+    "name": "smoke/smoke-test-$pkg",
     "require": {
-        "php-arazzo/arazzo-core": "@dev",
-        "php-arazzo/arazzo-cli": "@dev"
+        "php-arazzo/arazzo-$pkg": "@dev"
     },
-    "repositories": [
-        {"type": "path", "url": "$REPO_ROOT/packages/cli", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/contracts", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/core", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/document", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/engine", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/expression", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-http", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-rpc", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/protocol-soap", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/runner", "options": {"symlink": false}},
-        {"type": "path", "url": "$REPO_ROOT/packages/sources", "options": {"symlink": false}}
+    "repositories": [$REPOS
     ],
-    "minimum-stability": "dev"
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
 JSON
 
-composer install --quiet --no-interaction --no-progress
+  composer install --quiet --no-interaction --no-progress
 
-# Verify CLI binary is installed in vendor/bin and executes
-php vendor/bin/arazzo --version
-php vendor/bin/arazzo validate --help
+  if [ "$pkg" = "cli" ]; then
+    php vendor/bin/arazzo --version
+    php vendor/bin/arazzo validate --help
+  fi
 
-php -r '
+  php -r '
 require $argv[1]."/vendor/autoload.php";
-
-use Alama\Arazzo\Cli\Console\Application;
-use Alama\Arazzo\Document\Parser\Parser;
-
-$app = new Application();
-echo "CLI application: ", $app->getName(), " v", $app->getVersion(), "\n";
-
-$parser = new Parser();
-echo "Parser loaded: ", get_class($parser), "\n";
-' "$TMP"
+$cls = $argv[2];
+if (!class_exists($cls) && !interface_exists($cls)) {
+    fwrite(STDERR, "autoload FAILED: {$cls}\n");
+    exit(1);
+}
+echo "autoload OK: {$cls}\n";
+' "$pkgdir" "$cls"
+done
 
 echo "==> smoke OK"

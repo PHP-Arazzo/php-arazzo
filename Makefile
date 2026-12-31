@@ -1,4 +1,4 @@
-.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs insights quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-core coverage-laravel coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
+.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-core coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
 
 # Every package with a src/ directory, in one place. The four phpmd targets and
 # the CI job all scan this set; tests/scripts/PhpmdGateWiringTest.php holds them
@@ -24,11 +24,10 @@ test: ## Run Pest tests
 	composer run test
 
 test-coverage: ## Run Pest tests with coverage
-	cd packages/laravel && vendor/bin/pest --coverage
+	vendor/bin/pest --coverage
 
 test-mutate: ## Run Pest mutation testing
 	vendor/bin/pest --mutate --covered-only packages/runner/tests
-	vendor/bin/pest --mutate --covered-only packages/laravel/tests
 
 format: ## Format code using Laravel Pint
 	vendor/bin/pint
@@ -51,7 +50,7 @@ analyse-baseline: ## Regenerate every PHPStan baseline (one per package that has
 	@# baseline (empty src, and its config's cwd-relative `includes:` cannot resolve).
 	@# Analysis runs from the repo root on the root binary, exactly like the
 	@# `composer analyse-*` scripts — larastan needs the root as cwd to bootstrap.
-	@# `--allow-empty-baseline` lets an errors-free package (laravel today) write an
+	@# `--allow-empty-baseline` lets an errors-free package write an
 	@# empty baseline; PHPStan spells that `ignoreErrors: []`, so rewrite it to the
 	@# `parameters: {}` the repo commits, or every run would churn the file.
 	@# And `--generate-baseline` freezes whatever it finds, so it is guarded (#203,
@@ -168,14 +167,11 @@ falsify: ## Alias for verify-falsification --quick
 	@bash .agents/skills/falsification-testing/scripts/verify-falsification.sh --quick
 
 # Coverage insights — Pest HTML (see .agents/skills/coverage-insights/SKILL.md)
-coverage: ## Generate coverage reports for both packages (phpdbg)
+coverage: ## Generate coverage reports for all packages (phpdbg)
 	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --all
 
 coverage-core: ## Generate coverage for core only
 	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --core
-
-coverage-laravel: ## Generate coverage for laravel only
-	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --laravel
 
 coverage-query: ## Query coverage report (ARGS="--overview --json" or --file X --hotspots)
 	@php .agents/skills/falsification-testing/scripts/query-coverage.php $(or $(ARGS),--overview)
@@ -186,26 +182,21 @@ coverage-hotspots: ## Show lowest-coverage hotspots (ARGS="--limit 10 --json")
 coverage-dashboard: ## Show dashboard/insufficient coverage (ARGS="--json --package all")
 	@php .agents/skills/falsification-testing/scripts/query-coverage.php --dashboard $(ARGS)
 
-# Serve coverage HTML for all packages (one command). :8000 = all-packages root report,
-# :8001 = laravel per-package report. Run `make coverage-serve`, open the URLs, then
-# `make coverage-serve-stop` in another shell.
-coverage-serve: ## Serve coverage HTML for all packages (:8000 all, :8001 laravel)
-	@mkdir -p coverage-report-all packages/laravel/coverage-report 2>/dev/null || true
+# Serve coverage HTML for all packages (one command). :8000 = all-packages root report.
+# Run `make coverage-serve`, open the URL, then `make coverage-serve-stop` in another shell.
+coverage-serve: ## Serve coverage HTML for all packages (:8000 all)
+	@mkdir -p coverage-report-all 2>/dev/null || true
 	@php -S 127.0.0.1:8000 -t coverage-report-all > /tmp/arazzo-coverage-all.log 2>&1 & echo $$! > /tmp/arazzo-coverage-all.pid
-	@php -S 127.0.0.1:8001 -t packages/laravel/coverage-report > /tmp/arazzo-coverage-laravel.log 2>&1 & echo $$! > /tmp/arazzo-coverage-laravel.pid
 	@echo ""
 	@echo "  all packages:  http://127.0.0.1:8000  (89.64% baseline)"
-	@echo "  laravel only:  http://127.0.0.1:8001  (96.1%)"
 	@echo ""
 	@echo "  Generate first (if missing): make coverage"
 	@echo "  Stop:          make coverage-serve-stop"
 
 coverage-serve-stop: ## Stop the coverage servers started by make coverage-serve
 	@kill $$(cat /tmp/arazzo-coverage-all.pid 2>/dev/null) 2>/dev/null || true
-	@kill $$(cat /tmp/arazzo-coverage-laravel.pid 2>/dev/null) 2>/dev/null || true
 	@pkill -f "php -S 127.0.0.1:8000" 2>/dev/null || true
-	@pkill -f "php -S 127.0.0.1:8001" 2>/dev/null || true
-	@rm -f /tmp/arazzo-coverage-all.pid /tmp/arazzo-coverage-laravel.pid
+	@rm -f /tmp/arazzo-coverage-all.pid
 	@echo "coverage servers stopped"
 
 # Falsification V2 — severity/grue/agon/demon (see .agents/skills/falsification-testing-v2/SKILL.md)
@@ -235,23 +226,6 @@ report-all: ## Both human + JSON to storage/report.json + storage/report.md
 	@bash .agents/skills/falsification-testing/scripts/generate-report.sh --json --out storage/report.json
 	@bash .agents/skills/falsification-testing/scripts/generate-report.sh > storage/report.md
 	@echo "reports: storage/report.json (agent) + storage/report.md (human)"
-
-INSIGHTS := $(HOME)/Code/Me/software-development-dashboard/bin/insights
-
-insights: ## Query code-quality insights (ARGS="command ..."; no ARGS = show options)
-	@if [ -z "$(ARGS)" ]; then \
-		$(INSIGHTS) --help; \
-		echo; \
-		echo "Examples:"; \
-		echo "  make insights ARGS=\"overview --format table\""; \
-		echo "  make insights ARGS=\"hotspots --limit 10\""; \
-		echo "  make insights ARGS=\"violations --severity critical --module core\""; \
-		echo "  make insights ARGS=\"history --metric avg_mi --since 2026-01-01\""; \
-		echo "  make insights ARGS=\"scan\"            # refresh metrics after coding"; \
-		echo "  make insights ARGS=\"schema\"           # full machine-readable contract for agents"; \
-	else \
-		$(INSIGHTS) $(ARGS); \
-	fi
 
 # Apptree - Docker-based isolated environments
 APPTREE_SCRIPT = scripts/apptree

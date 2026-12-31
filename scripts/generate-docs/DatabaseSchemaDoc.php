@@ -10,8 +10,7 @@ const BANNER = <<<'MD'
 
 # Generated: Persistence Schema (ER Diagram)
 
-Derived live from the Laravel migrations in
-`packages/laravel/database/migrations`. Regenerated before every commit.
+Derived live from migration files. Regenerated before every commit.
 
 MD;
 

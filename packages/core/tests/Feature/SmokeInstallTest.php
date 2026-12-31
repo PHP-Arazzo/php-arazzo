@@ -172,3 +172,58 @@ test('it_executes_http_workflow_with_arazzo_core_alone', function (): void {
         }
     }
 });
+
+test('it_lists_all_11_packages_in_smoke_install', function (): void {
+    $repoRoot = dirname(__DIR__, 4);
+    $smoke = (string) file_get_contents($repoRoot.'/scripts/smoke-install.sh');
+
+    $expectedPackages = [
+        'cli',
+        'contracts',
+        'core',
+        'document',
+        'engine',
+        'expression',
+        'protocol-http',
+        'protocol-rpc',
+        'protocol-soap',
+        'runner',
+        'sources',
+    ];
+
+    // All 11 packages must be declared in the standalone package:class map.
+    foreach ($expectedPackages as $pkg) {
+        expect(preg_match('/^'.preg_quote($pkg, '/').':Alama\\\\Arazzo\\\\/m', $smoke))->toBe(
+            1,
+            "scripts/smoke-install.sh must declare standalone smoke entry for $pkg",
+        );
+    }
+
+    // Each package is installed standalone in its own temp directory ($TMP/$pkg)
+    // requiring ONLY "php-arazzo/arazzo-$pkg": "@dev" (never bundling all 11).
+    expect($smoke)->toContain('pkgdir="$TMP/$pkg"')
+        ->and($smoke)->toContain('"php-arazzo/arazzo-$pkg": "@dev"')
+        ->and($smoke)->toContain('"minimum-stability": "dev"')
+        ->and($smoke)->toContain('"prefer-stable": true')
+        ->and(preg_match('/^\s*declare\s+-A\b/m', $smoke))->toBe(0);
+
+    foreach ($expectedPackages as $pkg) {
+        expect($smoke)->not->toContain('"php-arazzo/arazzo-'.$pkg.'": "@dev"');
+    }
+
+    // Path repositories must cover all 11 packages and use "symlink": false
+    // so Composer mirrors packages into the temp smoke project and works on
+    // clean CI checkouts without $REPO_ROOT/vendor.
+    expect($smoke)->toContain('for p in '.implode(' ', $expectedPackages).'; do')
+        ->and($smoke)->toContain('\"symlink\": false')
+        ->and($smoke)->not->toContain('\"symlink\": true')
+        ->and($smoke)->not->toContain('"symlink": true');
+
+    // The cli package also verifies the vendor/bin/arazzo binary executes.
+    expect($smoke)->toContain('php vendor/bin/arazzo --version')
+        ->and($smoke)->toContain('php vendor/bin/arazzo validate --help');
+
+    // "==> smoke OK" is printed only once, at the very end after all installs pass.
+    expect(preg_match_all('/echo "==> smoke OK"/', $smoke))->toBe(1)
+        ->and(trim($smoke))->toEndWith('echo "==> smoke OK"');
+});

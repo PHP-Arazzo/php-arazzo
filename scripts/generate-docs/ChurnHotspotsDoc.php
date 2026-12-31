@@ -119,7 +119,6 @@ function scanChurn(string $root): array
         fn (string $package): string => 'packages/'.$package.'/src',
         CORE_SRC_PACKAGES,
     );
-    $pathspecs[] = 'packages/laravel/src';
 
     $nullSink = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
     exec(
