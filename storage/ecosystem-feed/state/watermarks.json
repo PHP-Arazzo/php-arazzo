@@ -38,7 +38,7 @@
                     "lastSeenUpdatedAt": "2026-12-29T21:12:04Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-28T00:53:28Z"
+                    "lastSeenUpdatedAt": "2026-12-31T12:49:42Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-05-18T11:11:50Z",
@@ -132,7 +132,7 @@
         "OAI/org": {
             "endpoints": {
                 "org_diff": {
-                    "lastSeenUpdatedAt": "2026-12-30T14:13:49+00:00"
+                    "lastSeenUpdatedAt": "2026-12-31T14:26:50+00:00"
                 }
             }
         },
@@ -169,10 +169,10 @@
         "OAI/spec.openapis.org": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-29T11:34:12Z"
+                    "lastSeenUpdatedAt": "2026-12-31T10:54:10Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-30T08:32:29Z"
+                    "lastSeenUpdatedAt": "2026-12-31T10:54:13Z"
                 }
             }
         },
@@ -312,7 +312,7 @@
         "spec.arazzo.html": {
             "endpoints": {
                 "spec_html_checksum": {
-                    "lastSeenUpdatedAt": "2026-12-29T11:35:33+00:00"
+                    "lastSeenUpdatedAt": "2026-12-31T10:55:33+00:00"
                 }
             }
         },
@@ -385,10 +385,10 @@
         "usearazzo/arazzo-toolkit": {
             "endpoints": {
                 "issues": {
-                    "lastSeenUpdatedAt": "2026-12-29T22:00:42Z"
+                    "lastSeenUpdatedAt": "2026-12-31T09:45:06Z"
                 },
                 "pulls": {
-                    "lastSeenUpdatedAt": "2026-12-29T23:19:02Z"
+                    "lastSeenUpdatedAt": "2026-12-31T09:51:36Z"
                 },
                 "releases": {
                     "lastSeenUpdatedAt": "2026-12-29T22:07:24Z",
@@ -399,7 +399,7 @@
         "usearazzo/website": {
             "endpoints": {
                 "commits": {
-                    "lastSeenUpdatedAt": "2026-12-29T22:03:15Z"
+                    "lastSeenUpdatedAt": "2026-12-31T13:18:18Z"
                 }
             }
         },
