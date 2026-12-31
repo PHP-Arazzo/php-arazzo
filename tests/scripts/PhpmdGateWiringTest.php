@@ -40,6 +40,7 @@ function phpmdScannedPackages(): array
         'packages/document/src',
         'packages/engine/src',
         'packages/expression/src',
+        'packages/protocol-asyncapi/src',
         'packages/protocol-http/src',
         'packages/protocol-rpc/src',
         'packages/protocol-soap/src',

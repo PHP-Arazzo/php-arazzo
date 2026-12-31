@@ -185,6 +185,7 @@ YAML;
         ->and($index['channelWithoutAddress']->normalized->resolvedServerUrl)->toBe('https://api.dev.example.com/acme/v1/events')
         ->and($index['channelWithRefServer']->normalized->path)->toBe('custom/address')
         ->and($index['channelWithRefServer']->normalized->resolvedServerUrl)->toBe('https://api.dev.example.com/acme/v1/events')
+        ->and($index['channelFallbackToNonHttp']->normalized->resolvedServerUrl)->toBe('kafka://broker.example.com:9092')
         ->and($index['validOp']->normalized->path)->toBe('channelWithoutAddress');
 
     // Test fallback when servers are empty or have invalid server entries
@@ -239,7 +240,7 @@ YAML;
     expect($index['onMeasurement']->normalized->resolvedServerUrl)->toBe('http://bridge.example.com:8080/hub')
         ->and($index['sendAlert']->normalized->resolvedServerUrl)->toBe('http://bridge.example.com:8080/hub');
 
-    // Test AsyncAPI 2.x fallback to first server when no HTTP server exists (stripping non-http scheme)
+    // Test AsyncAPI 2.x fallback to first server when no HTTP server exists, preserving real scheme
     $yamlNonHttp = <<<'YAML'
 asyncapi: 2.0.0
 info:
@@ -255,7 +256,7 @@ channels:
       operationId: postTelemetry
 YAML;
     $indexNonHttp = $normalizer->normalize($source, json_encode(Yaml::parse($yamlNonHttp) ?: []));
-    expect($indexNonHttp['postTelemetry']->normalized->resolvedServerUrl)->toBe('https://broker.example.com:9092');
+    expect($indexNonHttp['postTelemetry']->normalized->resolvedServerUrl)->toBe('mqtt://broker.example.com:9092');
 
     // Test AsyncAPI 2.x with invalid servers entry falling through to null
     $docNoServers = [

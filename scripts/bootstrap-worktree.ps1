@@ -44,6 +44,7 @@ $packages = @(
     'document',
     'engine',
     'expression',
+    'protocol-asyncapi',
     'protocol-http',
     'protocol-rpc',
     'protocol-soap',

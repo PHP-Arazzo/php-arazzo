@@ -13,7 +13,7 @@ use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 
 /**
- * Registers HTTP/OpenAPI and AsyncAPI operation executors.
+ * Registers the HTTP/OpenAPI operation executor.
  */
 #[AsProtocolPlugin(OperationProtocol::Http)]
 final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
@@ -49,14 +49,6 @@ final readonly class HttpProtocolExtension implements ProtocolExtensionInterface
             $protocol = $protocol->withTracer($context->observability->tracer);
         }
 
-        $asyncExecutor = $protocol->asyncExecutor(
-            correlations: $context->transport->correlations,
-            streamFactory: $context->transport->streamFactory,
-            uriFactory: $context->transport->uriFactory,
-        );
-
-        return $bindings
-            ->withExecutor($protocol->executor())
-            ->withExecutor($asyncExecutor);
+        return $bindings->withExecutor($protocol->executor());
     }
 }

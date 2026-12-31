@@ -12,5 +12,6 @@ parameters:
         - ../contracts/src
         - ../expression/src
         - ../engine/src
+        - ../protocol-asyncapi/src
         - ../sources/src
     reportUnmatchedIgnoredErrors: true

@@ -18,6 +18,8 @@ use Alama\Arazzo\Expression\Criteria\Registries\CriterionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Criteria\Registries\ExpressionEvaluatorRegistry;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Registries\SelectorPluginRegistry;
+use Alama\Arazzo\Protocol\AsyncApi\AsyncApiProtocol;
+use Alama\Arazzo\Protocol\AsyncApi\Plugins\Protocol\AsyncApiProtocolExtension;
 use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
@@ -59,6 +61,7 @@ arch('no package in the monorepo imports PHP-DI')
 
 arch('every protocol extension implements ProtocolExtensionInterface, carries AsProtocolPlugin, and is final readonly')
     ->expect([
+        AsyncApiProtocolExtension::class,
         HttpProtocolExtension::class,
         SoapProtocolExtension::class,
         RpcProtocolExtension::class,
@@ -83,6 +86,7 @@ it('standardizes public facades, registries, and composition contexts on ::make(
         Sources::class,
         Runner::class,
         AsyncRunner::class,
+        AsyncApiProtocol::class,
         HttpProtocol::class,
         OperationExecutorRegistry::class,
         ExpressionEvaluatorRegistry::class,

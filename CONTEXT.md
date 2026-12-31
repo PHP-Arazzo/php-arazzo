@@ -47,7 +47,9 @@ same pull request.
 | **StepRole** | Typed verdict classification enum (`Alama\Arazzo\Runner\Data\Enum\StepRole`: `Standard`, `Dependency`, `Target`) on `StepExecutionResult` designating why a step ran and distinguishing dependencies from the target. |
 | **Missing dependency output** | Fatal execution condition (`step.missing_dependency_output`) detected prior to dispatch when a target step in no-deps mode references an upstream step output that was not provided via inputs or initial state. |
 | **AsyncRunner** | Durable, queue-driven workflow runner facade (`Alama\Arazzo\Runner\AsyncRunner`) for hosts executing persisted steps and resuming suspended correlations. _Avoid_: `RunnerGraphBuilder`, `AsyncGraphSeams`. |
-| **AsyncApiOperationResolver** | Protocol resolver (`Alama\Arazzo\Protocol\Http\Resolver\AsyncApiOperationResolver`) implementing `OperationResolverInterface` that dereferences an AsyncAPI step's `channelPath` reference against loaded AsyncAPI sources into a `ResolvedOperation`. |
+| **AsyncApiOperationResolver** | Protocol resolver (`Alama\Arazzo\Protocol\AsyncApi\Resolver\AsyncApiOperationResolver`) in `packages/protocol-asyncapi` that dereferences an AsyncAPI step's `channelPath` reference against loaded AsyncAPI sources into a `ResolvedOperation` while preserving real server schemes (`https://`, `mqtt://`, `mqtts://`, etc.). |
+| **AsyncAPI wire transport** | Protocol-specific wire plugin implementing `AsyncTransportPluginInterface` and annotated with `#[AsAsyncTransportPlugin(['scheme', ...])]` (e.g., `HttpAsyncTransport` for `http`/`https`), registered in `AsyncTransportRegistry`. |
+| **Dual-mode receive** | Execution semantics for AsyncAPI `action: receive` steps (`correlationId` optional): suspends via `PendingCorrelationRegistryInterface` when durable correlation is active with `correlationId` or a push-only transport, or blocks up to `step.flow.timeout` ms (default `AsyncApiPolicy::DEFAULT_RECEIVE_TIMEOUT_MS`) on transports with `supportsBlockingReceive()`. |
 | **WorkflowExecutionResult** | Immutable typed outcome returned by `Runner::run()` and `Runner::runStep()`, carrying workflow status (`ExecutionStatus`), outputs, per-step `StepExecutionResult` verdicts, steps spent, call stack, and sequential fallback records. _Avoid_: `ExecutionResult`. |
 | **StepExecutionResult** | Immutable typed verdict for a single executed step (`Alama\Arazzo\Runner\Data\StepExecutionResult`), carrying `stepId`, `success`, `outputs`, `error`, and `role` (`StepRole`). _Avoid_: `StepResult`. |
 | **Preflight** | Execution-readiness gate run before the first step side effect: validates workflow `inputs` against JSON Schema (always when enabled), step existence (`stepId`), and step operation resolution when `OperationResolverInterface`s are registered. |
@@ -120,7 +122,8 @@ same pull request.
 | `packages/expression` | Unified `Expression` (`ExpressionInterface`) facade: runtime expression parsing, JSONPath/XPath selectors (ABNF strictness, issue #386), and `Criteria\*` success criteria evaluation (issue #382 R5, ADR-019). |
 | `packages/engine` | Transport-agnostic request pipeline helpers (`RequestCompiler`, `StepParameterMerger`, `IdempotencyKeyInjector`) and runtime state/policy/telemetry utilities. |
 | `packages/runner` | Protocol-agnostic execution engine: `Runner` (sync), `AsyncRunner` (durable/queue), `WorkflowExecutionResult`, `StepExecutionResult`, `Preflight`, and workflow lifecycle events. |
-| `packages/protocol-http` | PSR-18 HTTP/OpenAPI + AsyncAPI protocol slice (`HttpProtocol`, `HttpStepExecutor`, request and response schema validation). |
+| `packages/protocol-asyncapi` | Multi-transport AsyncAPI execution domain (`AsyncApiProtocol`, `AsyncApiPolicy`, `AsyncTransportRegistry`, `AsyncApiOperationResolver`, `AsyncApiStepExecutor` with dual-mode `send`/`receive`). |
+| `packages/protocol-http` | PSR-18 HTTP/OpenAPI protocol slice (`HttpProtocol`, `HttpStepExecutor`, `HttpAsyncTransport`, request and response schema validation). |
 | `packages/sources` | Source resolution & reachability (`Sources`, `SourceNormalizerRegistry`). |
 | `packages/cli` | Console terminal edge: ships the `arazzo` executable binary (`bin/arazzo`), providing `run`, `validate`, `list-workflows`, `explain`, and `render` commands. |
 
@@ -149,6 +152,7 @@ same pull request.
 | ADR-019 | Merge `evaluation` into `expression` and unify entry point as `Expression` (`ExpressionInterface`) | #569 |
 | ADR-020 | Strict RFC 9535 JSONPath conformance and removal of non-RFC-9535 filter dialects | #544 |
 | ADR-021 | Source document cache identity by Resolved target URI and seeded-document target agreement | #550 |
+| ADR-022 | Multi-transport AsyncAPI domain (`packages/protocol-asyncapi`), `AsyncTransportPluginInterface`, dual-mode `receive`, and `HttpAsyncTransport` | #737 |
 
 ## 8. How to update this file
 

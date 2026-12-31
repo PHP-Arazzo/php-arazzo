@@ -141,6 +141,7 @@ test('it_declares_core_umbrella_library_scope_and_excludes_phpstan_from_producti
         'php-arazzo/arazzo-document',
         'php-arazzo/arazzo-engine',
         'php-arazzo/arazzo-expression',
+        'php-arazzo/arazzo-protocol-asyncapi',
         'php-arazzo/arazzo-protocol-http',
         'php-arazzo/arazzo-runner',
         'php-arazzo/arazzo-sources',

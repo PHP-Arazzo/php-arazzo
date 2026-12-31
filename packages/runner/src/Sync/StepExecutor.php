@@ -114,6 +114,13 @@ class StepExecutor
             'failureCategory' => $outcome->failureCategory,
         ], static fn (mixed $value): bool => $value !== null));
 
+        if ($step->isReceiveAction()) {
+            /** @var array<string, mixed> $record */
+            $record = $context->getStepRecord($step->stepId) ?? [];
+            $record['messageReceived'] = true;
+            $context = $context->withStepResult($step->stepId, $record);
+        }
+
         foreach ($outcome->outputs as $name => $value) {
             $context = $context->withStepOutput($step->stepId, $name, $value);
         }

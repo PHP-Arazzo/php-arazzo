@@ -139,9 +139,11 @@ it('exposes symmetric protocol script aliases and fast/e2e test shortcuts in com
 
     expect($scripts)
         ->toHaveKeys([
+            'test-protocol-asyncapi',
             'test-protocol-http',
             'test-protocol-soap',
             'test-protocol-rpc',
+            'analyse-protocol-asyncapi',
             'analyse-protocol-http',
             'analyse-protocol-soap',
             'analyse-protocol-rpc',

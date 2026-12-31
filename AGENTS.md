@@ -8,8 +8,8 @@ Guidance for autonomous AI agents and contributors developing in the `php-arazzo
 composer run test-e2e         # Fast cross-package multi-protocol + CLI E2E smoke (~2s)
 composer run test-fast        # Full monorepo Pest suite in parallel (~18s)
 composer run test             # Full monorepo Pest suites sequentially (or composer run test-<pkg>)
-composer run analyse          # Run PHPStan across all 11 packages (or composer run analyse-<pkg>)
-composer run phpmd            # Run PHPMD across all 11 packages
+composer run analyse          # Run PHPStan across all 12 packages (or composer run analyse-<pkg>)
+composer run phpmd            # Run PHPMD across all 12 packages
 composer run check-baselines  # Verify baseline policy compliance (no silent suppressions)
 composer run format           # Format codebase with Laravel Pint
 composer run docs             # Regenerate docs/generated/ architecture diagrams and API docs

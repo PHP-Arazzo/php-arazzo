@@ -1,0 +1,49 @@
+{
+    "name": "php-arazzo/arazzo-protocol-asyncapi",
+    "description": "Multi-transport AsyncAPI execution domain for php-arazzo/arazzo-core: channelPath resolution, dual-mode send/receive orchestration, AsyncTransportRegistry, and AsyncApiPolicy.",
+    "keywords": [
+        "alama",
+        "arazzo",
+        "asyncapi",
+        "messaging",
+        "protocol"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-sources": "self.version"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-arch": "^5.0",
+        "php-arazzo/arazzo-document": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "Alama\\Arazzo\\Protocol\\AsyncApi\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Alama\\Arazzo\\Tests\\Protocol\\AsyncApi\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "prefer-stable": true,
+    "extra": {
+        "arazzo": {
+            "plugins": [
+                "src/Plugins/Protocol"
+            ]
+        }
+    }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Clean-installation smoke test: installs each of the 11 publishable
+# Clean-installation smoke test: installs each of the 12 publishable
 # `php-arazzo/*` packages standalone in its own throwaway Composer project
 # using path repositories, verifies autoload for each package, and verifies
 # vendor/bin/arazzo CLI execution for the cli package.
@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 echo "==> smoke project root: $TMP"
 
-# All 11 publishable packages with one public class/interface to verify
+# All 12 publishable packages with one public class/interface to verify
 # autoload for each. Format: "pkg:Class" pairs, newline-separated (Bash 3.2
 # compatible — no declare -A).
 PKG_CLASSES='
@@ -24,6 +24,7 @@ core:Alama\Arazzo\Arazzo
 document:Alama\Arazzo\Document\Document
 engine:Alama\Arazzo\Engine\WorkflowEngineInterface
 expression:Alama\Arazzo\Expression\Expression
+protocol-asyncapi:Alama\Arazzo\Protocol\AsyncApi\AsyncApiProtocol
 protocol-http:Alama\Arazzo\Protocol\Http\HttpProtocol
 protocol-rpc:Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer
 protocol-soap:Alama\Arazzo\Protocol\Soap\Transfer\SoapResponseTransfer
@@ -31,11 +32,11 @@ runner:Alama\Arazzo\Runner\AsyncRunnerInterface
 sources:Alama\Arazzo\Sources\Sources
 '
 
-# Shared path-repositories JSON fragment (all 11 packages, symlink: false so
+# Shared path-repositories JSON fragment (all 12 packages, symlink: false so
 # Composer mirrors into the temp smoke project and works on clean CI
 # checkouts without $REPO_ROOT/vendor).
 REPOS=''
-for p in cli contracts core document engine expression protocol-http protocol-rpc protocol-soap runner sources; do
+for p in cli contracts core document engine expression protocol-asyncapi protocol-http protocol-rpc protocol-soap runner sources; do
   if [ -n "$REPOS" ]; then
     REPOS="${REPOS},"
   fi

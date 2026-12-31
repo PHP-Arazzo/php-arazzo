@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Http\Resolver;
+namespace Alama\Arazzo\Protocol\AsyncApi\Resolver;
 
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
@@ -11,15 +11,15 @@ use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 
 /**
- * Creates synthetic fallback operations for direct URLs or mock steps.
+ * Creates synthetic fallback operations for direct URIs or mock steps.
  *
  * @internal
  */
 final class AsyncApiFallbackResolver
 {
-    public static function tryDirectHttp(string $channelPath): ?ResolvedOperation
+    public static function tryDirectUri(string $channelPath): ?ResolvedOperation
     {
-        if (preg_match('#^https?://#i', $channelPath) !== 1) {
+        if (preg_match('#^[a-zA-Z][a-zA-Z0-9+.-]*://#', $channelPath) !== 1) {
             return null;
         }
 
