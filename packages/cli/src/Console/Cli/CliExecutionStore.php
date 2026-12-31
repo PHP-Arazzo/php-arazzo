@@ -9,22 +9,18 @@ use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
 use Alama\Arazzo\Contracts\Spec\PendingCorrelation;
 use Alama\Arazzo\Runner\ExecutionStoreInterface;
 use Alama\Arazzo\Runtime\State\Interfaces\StateStoreInterface;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Psr\Clock\ClockInterface;
 
 /**
- * CLI execution store combining a file-backed {@see StateStoreInterface}
- * for resumable hot state with in-process run status and correlation tracking.
+ * CLI execution store backed by {@see StateStoreInterface} for durable
+ * hot state, run status, and pending correlation tracking across processes.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final class CliExecutionStore implements ExecutionStoreInterface
 {
-    /** @var array<string, ExecutionStatus> */
-    private array $statuses = [];
-
-    /** @var array<string, PendingCorrelation> */
-    private array $correlations = [];
-
     public function __construct(
         private readonly StateStoreInterface $stateStore,
         private readonly ClockInterface $clock = new SystemClock(),
@@ -42,18 +38,33 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function deleteState(string $executionId): void
     {
+        foreach ($this->loadExecutionCorrelationIds($executionId) as $correlationId) {
+            $this->stateStore->delete(self::correlationKey($correlationId));
+        }
+
+        $this->stateStore->delete(self::executionCorrelationsKey($executionId));
         $this->stateStore->delete($executionId);
+        $this->stateStore->delete(self::statusKey($executionId));
     }
 
     public function markStarted(string $executionId, string $definitionId, string $workflowId): void
     {
-        unset($definitionId, $workflowId);
-        $this->statuses[$executionId] ??= ExecutionStatus::Running;
+        $this->stateStore->save(self::statusKey($executionId), [
+            'status' => ExecutionStatus::Running->value,
+            'definitionId' => $definitionId,
+            'workflowId' => $workflowId,
+        ]);
     }
 
     public function markCompleted(string $executionId, ExecutionStatus $status): void
     {
-        $this->statuses[$executionId] = $status;
+        $existing = $this->stateStore->load(self::statusKey($executionId));
+
+        $this->stateStore->save(self::statusKey($executionId), [
+            'status' => $status->value,
+            'definitionId' => is_array($existing) && is_string($existing['definitionId'] ?? null) ? $existing['definitionId'] : null,
+            'workflowId' => is_array($existing) && is_string($existing['workflowId'] ?? null) ? $existing['workflowId'] : null,
+        ]);
     }
 
     public function saveCorrelation(
@@ -67,29 +78,40 @@ final class CliExecutionStore implements ExecutionStoreInterface
             ? $this->clock->now()->modify("+{$timeoutSeconds} seconds")
             : null;
 
-        $this->correlations[$correlationId] = new PendingCorrelation(
-            correlationId: $correlationId,
-            executionId: $executionId,
-            stepId: $stepId,
-            channelPath: $channelPath,
-            expiresAt: $expiresAt,
-        );
+        $this->stateStore->save(self::correlationKey($correlationId), [
+            'correlationId' => $correlationId,
+            'executionId' => $executionId,
+            'stepId' => $stepId,
+            'channelPath' => $channelPath,
+            'expiresAt' => $expiresAt?->format(DateTimeInterface::ATOM),
+        ], $timeoutSeconds);
+        $this->addExecutionCorrelation($executionId, $correlationId);
     }
 
     public function findCorrelation(string $correlationId): ?PendingCorrelation
     {
-        return $this->correlations[$correlationId] ?? null;
+        $persisted = $this->stateStore->load(self::correlationKey($correlationId));
+        if ($persisted === null) {
+            return null;
+        }
+
+        return self::hydrateCorrelation($persisted);
     }
 
     public function consumeCorrelation(string $correlationId): void
     {
-        unset($this->correlations[$correlationId]);
+        $existing = $this->findCorrelation($correlationId);
+        $this->stateStore->delete(self::correlationKey($correlationId));
+
+        if ($existing !== null) {
+            $this->removeExecutionCorrelation($existing->executionId, $correlationId);
+        }
     }
 
     public function hasPendingCorrelations(string $executionId): bool
     {
-        foreach ($this->correlations as $correlation) {
-            if ($correlation->executionId === $executionId) {
+        foreach ($this->loadExecutionCorrelationIds($executionId) as $correlationId) {
+            if ($this->findCorrelation($correlationId) !== null) {
                 return true;
             }
         }
@@ -99,6 +121,103 @@ final class CliExecutionStore implements ExecutionStoreInterface
 
     public function statusOf(string $executionId): ?ExecutionStatus
     {
-        return $this->statuses[$executionId] ?? null;
+        $persisted = $this->stateStore->load(self::statusKey($executionId));
+        $rawStatus = is_array($persisted) ? ($persisted['status'] ?? null) : null;
+        if (!is_string($rawStatus)) {
+            return null;
+        }
+
+        return ExecutionStatus::tryFrom($rawStatus);
+    }
+
+    private static function statusKey(string $executionId): string
+    {
+        return "cli_status:{$executionId}";
+    }
+
+    private static function correlationKey(string $correlationId): string
+    {
+        return "cli_corr:{$correlationId}";
+    }
+
+    private static function executionCorrelationsKey(string $executionId): string
+    {
+        return "cli_exec_corrs:{$executionId}";
+    }
+
+    /**
+     * @param  array<string, mixed>  $persisted
+     */
+    private static function hydrateCorrelation(array $persisted): ?PendingCorrelation
+    {
+        $correlationId = $persisted['correlationId'] ?? null;
+        $executionId = $persisted['executionId'] ?? null;
+        $stepId = $persisted['stepId'] ?? null;
+        $channelPath = $persisted['channelPath'] ?? null;
+
+        if (!is_string($correlationId) || !is_string($executionId) || !is_string($stepId) || !is_string($channelPath)) {
+            return null;
+        }
+
+        $expiresAt = null;
+        if (array_key_exists('expiresAt', $persisted) && $persisted['expiresAt'] !== null) {
+            if (!is_string($persisted['expiresAt'])) {
+                return null;
+            }
+
+            $parsed = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, $persisted['expiresAt']);
+            if ($parsed === false) {
+                return null;
+            }
+
+            $expiresAt = $parsed;
+        }
+
+        return new PendingCorrelation(
+            correlationId: $correlationId,
+            executionId: $executionId,
+            stepId: $stepId,
+            channelPath: $channelPath,
+            expiresAt: $expiresAt,
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function loadExecutionCorrelationIds(string $executionId): array
+    {
+        $persisted = $this->stateStore->load(self::executionCorrelationsKey($executionId));
+        $rawIds = is_array($persisted) ? ($persisted['ids'] ?? null) : null;
+        if (!is_array($rawIds)) {
+            return [];
+        }
+
+        return array_values(array_filter($rawIds, 'is_string'));
+    }
+
+    private function addExecutionCorrelation(string $executionId, string $correlationId): void
+    {
+        $ids = $this->loadExecutionCorrelationIds($executionId);
+        if (!in_array($correlationId, $ids, true)) {
+            $ids[] = $correlationId;
+            $this->stateStore->save(self::executionCorrelationsKey($executionId), ['ids' => $ids]);
+        }
+    }
+
+    private function removeExecutionCorrelation(string $executionId, string $correlationId): void
+    {
+        $ids = array_values(array_filter(
+            $this->loadExecutionCorrelationIds($executionId),
+            static fn (string $id): bool => $id !== $correlationId,
+        ));
+
+        if ($ids === []) {
+            $this->stateStore->delete(self::executionCorrelationsKey($executionId));
+
+            return;
+        }
+
+        $this->stateStore->save(self::executionCorrelationsKey($executionId), ['ids' => $ids]);
     }
 }
