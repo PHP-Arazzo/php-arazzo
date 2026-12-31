@@ -10,6 +10,7 @@ use Alama\Arazzo\Contracts\Policy\SourcePolicy;
 use Alama\Arazzo\Contracts\Spec\NormalizedOpenApiOperation;
 use Alama\Arazzo\Contracts\Spec\OpenApiPayload;
 use Alama\Arazzo\Engine\Execution\ParameterSerializer;
+use Alama\Arazzo\Engine\Execution\ParameterValueFormatter;
 use Alama\Arazzo\Engine\Execution\TypeCaster;
 use Alama\Arazzo\Protocol\Http\Exceptions\HttpPolicyViolationException;
 use Alama\Arazzo\Protocol\Http\Execution\Interfaces\OpenApiExecutorInterface;
@@ -168,11 +169,11 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
     ): string {
         $urlPath = $normalized->path;
 
+        // ParameterSerializer already percent-encodes path values (RFC 3986);
+        // insert them verbatim so `,`/`=` style delimiters are not double-encoded.
         $serializedPath = $this->parameterSerializer->serialize('path', $normalized->pathParameters, $path);
         foreach ($serializedPath as $name => $value) {
-            $style = $normalized->pathParameters[$name]['style'] ?? 'simple';
-            $replacement = $style === 'simple' ? urlencode($value) : $value;
-            $urlPath = str_replace('{'.$name.'}', $replacement, $urlPath);
+            $urlPath = str_replace('{'.$name.'}', $value, $urlPath);
         }
 
         $url = $baseUrl.$urlPath;
@@ -208,16 +209,95 @@ class DefaultOpenApiExecutor implements OpenApiExecutorInterface
         }
 
         if ($payload->body !== null) {
-            $mediaType = $payload->bodyMediaType ?? 'application/json';
-            $request = $request->withHeader('Content-Type', $mediaType);
-
-            $bodyStream = $mediaType === 'application/json'
-                ? json_encode($payload->body, JSON_THROW_ON_ERROR)
-                : (is_scalar($payload->body) ? (string) $payload->body : http_build_query((array) $payload->body));
-            $request = $request->withBody(Utils::streamFor($bodyStream));
+            $encoded = self::encodeBody($payload->bodyMediaType ?? 'application/json', $payload->body);
+            $request = $request->withHeader('Content-Type', $encoded['contentType'])
+                ->withBody(Utils::streamFor($encoded['body']));
         }
 
         return $request;
+    }
+
+    /**
+     * Serializes the request body for the declared media type while keeping the
+     * full declared Content-Type (charset and other parameters included).
+     *
+     * @return array{body: string, contentType: string}
+     *
+     * @throws \JsonException
+     */
+    private static function encodeBody(string $mediaType, mixed $body): array
+    {
+        $normalized = strtolower(trim(explode(';', $mediaType, 2)[0]));
+
+        if ($normalized === 'application/json'
+            || preg_match('/^application\/[a-z0-9][a-z0-9!#$&^_.+-]*\+json$/', $normalized) === 1) {
+            return ['body' => json_encode($body, JSON_THROW_ON_ERROR), 'contentType' => $mediaType];
+        }
+
+        if ($normalized === 'multipart/form-data') {
+            return self::encodeMultipartBody($mediaType, $body);
+        }
+
+        return [
+            'body' => is_scalar($body) ? (string) $body : http_build_query((array) $body),
+            'contentType' => $mediaType,
+        ];
+    }
+
+    /**
+     * @return array{body: string, contentType: string}
+     *
+     * @throws \JsonException
+     */
+    private static function encodeMultipartBody(string $mediaType, mixed $body): array
+    {
+        if (is_string($body)) {
+            // Already a serialized multipart body: pass it through untouched.
+            return ['body' => $body, 'contentType' => $mediaType];
+        }
+
+        $boundary = self::explicitBoundary($mediaType) ?? bin2hex(random_bytes(16));
+
+        $content = '';
+        foreach ((array) $body as $name => $value) {
+            $content .= self::multipartField((string) $name, $value, $boundary);
+        }
+        $content .= '--'.$boundary."--\r\n";
+
+        return ['body' => $content, 'contentType' => 'multipart/form-data; boundary='.$boundary];
+    }
+
+    private static function explicitBoundary(string $mediaType): ?string
+    {
+        if (preg_match('/;\s*boundary=(?:"([^"\r\n]{1,70})"|([^\s;"\r\n]{1,70}))/i', $mediaType, $matches) !== 1) {
+            return null;
+        }
+
+        $boundary = $matches[1] !== '' ? $matches[1] : $matches[2];
+
+        return preg_match('/^[0-9A-Za-z\'()+_,\-.\/:=?]+$/', $boundary) === 1 ? $boundary : null;
+    }
+
+    /**
+     * @throws \JsonException
+     */
+    private static function multipartField(string $name, mixed $value, string $boundary): string
+    {
+        // Strip CR/LF and escape backslashes before quotes so a crafted field name cannot inject headers.
+        $fieldName = str_replace(['\\', "\r", "\n", '"'], ['\\\\', '', '', '\\"'], $name);
+        $items = is_array($value) && array_is_list($value) ? $value : [$value];
+
+        $parts = '';
+        foreach ($items as $item) {
+            $fieldValue = is_array($item) || is_object($item)
+                ? json_encode($item, JSON_THROW_ON_ERROR)
+                : ParameterValueFormatter::stringify($item);
+            $parts .= '--'.$boundary."\r\n"
+                .'Content-Disposition: form-data; name="'.$fieldName."\"\r\n\r\n"
+                .$fieldValue."\r\n";
+        }
+
+        return $parts;
     }
 
     private function injectTraceContext(RequestInterface $request): RequestInterface

@@ -49,7 +49,7 @@ class ParameterSerializer
     public function serializeValue(string $name, mixed $value, string $style, bool $explode, string $location): string
     {
         return match ($style) {
-            'simple' => self::serializeSimple($value, $explode),
+            'simple' => self::serializeSimple($value, $explode, $location),
             'form' => self::serializeForm($name, $value, $explode),
             'matrix' => self::serializeMatrix($name, $value, $explode),
             'label' => self::serializeLabel($value, $explode),
@@ -60,20 +60,34 @@ class ParameterSerializer
         };
     }
 
-    private function serializeSimple(mixed $value, bool $explode): string
+    /**
+     * Path values are percent-encoded per RFC 3986 (spaces become %20) while
+     * `,`/`=` style delimiters stay literal; header values remain raw.
+     */
+    private function serializeSimple(mixed $value, bool $explode, string $location): string
     {
         if (is_array($value)) {
             // associative vs sequential
             if (array_is_list($value)) {
-                $mapped = array_map(fn ($v) => ParameterValueFormatter::stringify($v), $value);
+                $mapped = array_map(
+                    fn ($v) => self::encodeForLocation(ParameterValueFormatter::stringify($v), $location),
+                    $value,
+                );
 
                 return implode(',', $mapped);
             }
 
-            return implode(',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ',', false));
+            $encode = $location === 'path' ? 'rawurlencode' : 'none';
+
+            return implode(',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ',', $encode));
         }
 
-        return ParameterValueFormatter::stringify($value);
+        return self::encodeForLocation(ParameterValueFormatter::stringify($value), $location);
+    }
+
+    private static function encodeForLocation(string $value, string $location): string
+    {
+        return $location === 'path' ? rawurlencode($value) : $value;
     }
 
     private function serializeForm(string $name, mixed $value, bool $explode): string
@@ -101,36 +115,38 @@ class ParameterSerializer
 
     private function serializeMatrix(string $name, mixed $value, bool $explode): string
     {
+        // Matrix styles are path-only: rawurlencode so spaces become %20, never +.
         if (is_array($value)) {
             if (array_is_list($value)) {
                 if ($explode) {
-                    $parts = array_map(fn ($v) => ';'.urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($v)), $value);
+                    $parts = array_map(fn ($v) => ';'.rawurlencode($name).'='.rawurlencode(ParameterValueFormatter::stringify($v)), $value);
 
                     return implode('', $parts);
                 }
 
-                return ';'.urlencode($name).'='.implode(',', array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
+                return ';'.rawurlencode($name).'='.implode(',', array_map(fn ($v) => rawurlencode(ParameterValueFormatter::stringify($v)), $value));
             }
 
             return $explode
-                ? implode('', ParameterValueFormatter::assocParts($value, ';', '='))
-                : ';'.urlencode($name).'='.implode(',', ParameterValueFormatter::assocParts($value, '', ','));
+                ? implode('', ParameterValueFormatter::assocParts($value, ';', '=', 'rawurlencode'))
+                : ';'.rawurlencode($name).'='.implode(',', ParameterValueFormatter::assocParts($value, '', ',', 'rawurlencode'));
         }
 
-        return ';'.urlencode($name).'='.urlencode(ParameterValueFormatter::stringify($value));
+        return ';'.rawurlencode($name).'='.rawurlencode(ParameterValueFormatter::stringify($value));
     }
 
     private function serializeLabel(mixed $value, bool $explode): string
     {
+        // Label styles are path-only: rawurlencode so spaces become %20, never +.
         if (is_array($value)) {
             if (array_is_list($value)) {
-                return '.'.implode($explode ? '.' : ',', array_map(fn ($v) => urlencode(ParameterValueFormatter::stringify($v)), $value));
+                return '.'.implode($explode ? '.' : ',', array_map(fn ($v) => rawurlencode(ParameterValueFormatter::stringify($v)), $value));
             }
 
-            return '.'.implode($explode ? '.' : ',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ','));
+            return '.'.implode($explode ? '.' : ',', ParameterValueFormatter::assocParts($value, '', $explode ? '=' : ',', 'rawurlencode'));
         }
 
-        return '.'.urlencode(ParameterValueFormatter::stringify($value));
+        return '.'.rawurlencode(ParameterValueFormatter::stringify($value));
     }
 
     /**
