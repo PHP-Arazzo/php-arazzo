@@ -52,6 +52,7 @@ final readonly class DocumentPolicyBinder
             'strict' => $policy->withStrict($this->parser->parseBool($value, $path)),
             'conformance' => $policy->withConformance($this->parser->parseBool($value, $path)),
             'disabled' => $policy->withDisabled(...$this->parser->parseStringList($value, $path)),
+            'enabled' => $policy->withEnabled(...$this->parser->parseStringList($value, $path)),
             default => throw CliConfigException::unknownPolicyPath($path),
         };
     }

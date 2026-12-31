@@ -19,6 +19,7 @@ final readonly class PolicyPathBinder
         'validation.strict',
         'validation.conformance',
         'validation.disabled',
+        'validation.enabled',
         'decode.maxBytes',
         'decode.maxDepth',
         'decode.maxNodes',

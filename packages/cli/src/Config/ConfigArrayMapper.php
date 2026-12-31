@@ -135,6 +135,8 @@ final readonly class ConfigArrayMapper
         return in_array($path, [
             'validation.disabled',
             'validator.disabled',
+            'validation.enabled',
+            'validator.enabled',
             'fetch.allowedBaseDirs',
             'fetch.allowedSchemes',
             'fetch.allowedHosts',

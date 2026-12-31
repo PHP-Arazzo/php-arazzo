@@ -27,10 +27,9 @@ final readonly class ValidateExecutor
     private ValidatePolicyResolver $policyResolver;
 
     public function __construct(
-        ValidateConfigLoader $configLoader = new ValidateConfigLoader(),
         CliConfigLoader $unifiedLoader = new CliConfigLoader(),
     ) {
-        $this->policyResolver = new ValidatePolicyResolver($configLoader, $unifiedLoader);
+        $this->policyResolver = new ValidatePolicyResolver($unifiedLoader);
     }
 
     public function execute(InputInterface $input, OutputInterface $output, ArazzoFactory $app): int
