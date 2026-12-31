@@ -66,7 +66,7 @@ final readonly class WorkerStateSynchronizer
             'response' => [
                 'statusCode' => $outcome->statusCode,
                 'headers' => $outcome->responseHeaders,
-                'body' => $outcome->responseBody,
+                'body' => $outcome->effectiveResponseBody(),
             ],
             'rawBody' => $outcome->rawBody,
             'contentType' => $outcome->contentType,

@@ -74,6 +74,10 @@ final readonly class AsyncApiMessageCompiler
         $parameters = (new ReusableParameterResolver())->resolve($step->io->parameters, $document);
 
         foreach ($parameters as $parameter) {
+            if ($parameter->in?->value === 'path') {
+                continue;
+            }
+
             $value = $this->expression->resolveValue($parameter->value, $context);
             if ($parameter->in?->value === 'header') {
                 $headers[$parameter->name] = self::stringify($value);

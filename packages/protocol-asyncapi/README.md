@@ -53,7 +53,7 @@ Resolves Arazzo 1.1+ `channelPath` references against AsyncAPI 2.x/3.x sources, 
 
 ### 3. Wire-transport plugins (`AsyncTransportRegistry`)
 
-Auto-discovers `#[AsAsyncTransportPlugin]` classes via `PluginDiscovery` and supports explicit `withTransport()` / `withTransports()` overrides.
+Auto-discovers `#[AsAsyncTransportPlugin]` classes via `PluginDiscovery` and supports explicit `withTransport()` registration (or `withTransports()` on `AsyncApiProtocol` / `AsyncApiProtocolExtension`).
 
 ---
 

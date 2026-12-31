@@ -108,7 +108,7 @@ class StepExecutor
         $context = $context->withStepResponse($step->stepId, array_filter([
             'statusCode' => $outcome->statusCode,
             'headers' => $outcome->responseHeaders,
-            'body' => $outcome->responseBody,
+            'body' => $outcome->effectiveResponseBody(),
             'rawBody' => $outcome->rawBody,
             'contentType' => $outcome->contentType,
             'failureCategory' => $outcome->failureCategory,
@@ -143,12 +143,14 @@ class StepExecutor
     {
         $classifier = new ErrorClassifier();
         $category = $classifier->classify($outcome);
-        $typedException = $classifier->toTransportException($outcome);
+        $typedException = $category === ErrorClassifier::CATEGORY_TRANSPORT
+            ? $classifier->toTransportException($outcome)
+            : $outcome->exception;
 
         $responseRecord = array_filter([
             'statusCode' => null,
             'headers' => $outcome->responseHeaders,
-            'body' => $outcome->responseBody,
+            'body' => $outcome->effectiveResponseBody(),
             'rawBody' => $outcome->rawBody,
             'contentType' => $outcome->contentType,
             'failureCategory' => $category,

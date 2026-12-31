@@ -2,9 +2,18 @@
 
 declare(strict_types=1);
 
+use Alama\Arazzo\Contracts\Exceptions\CriteriaException;
 use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
+use Alama\Arazzo\Contracts\Interfaces\OperationExecutorPluginInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
+use Alama\Arazzo\Contracts\Spec\Info;
+use Alama\Arazzo\Contracts\Spec\Step;
+use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
+use Alama\Arazzo\Contracts\Spec\StepFlow;
+use Alama\Arazzo\Contracts\Spec\StepIo;
+use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Expression\Lexer;
@@ -16,8 +25,11 @@ use Alama\Arazzo\Protocol\Http\Execution\StepOutputExtractor;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
+use Alama\Arazzo\Runner\Async\StepFailureClassifier;
+use Alama\Arazzo\Runner\Async\WorkerStateSynchronizer;
 use Alama\Arazzo\Runner\Events\RunFailedEvent;
 use Alama\Arazzo\Runner\Events\StepFailedEvent;
+use Alama\Arazzo\Runner\Store\InMemoryExecutionStore;
 use Alama\Arazzo\Runner\Sync\StepExecutor;
 use Alama\Arazzo\Runner\Sync\WorkflowEngine;
 use Alama\Arazzo\Runner\Sync\WorkflowExecutor;
@@ -220,4 +232,62 @@ it('classifies unmet-criteria failures on step events while keeping execution fa
         // Defaults stay stable for consumers.
         ->and((new StepFailedEvent('e', 'w', 's', new RuntimeException('x'), new DateTimeImmutable()))->category)->toBe('execution')
         ->and((new RunFailedEvent('e', 'w', new RuntimeException('x'), new DateTimeImmutable()))->category)->toBe('execution');
+});
+
+it('preserves non-transport outcome exceptions in StepExecutor and StepFailureClassifier and scalar payloads in WorkerStateSynchronizer', function (): void {
+    $criteriaException = CriteriaException::unmet('step1', '$message.payload == 1');
+    $criteriaOutcome = StepExecutionOutcome::failed($criteriaException, failureCategory: 'criteria');
+
+    $plugin = new class($criteriaOutcome) implements OperationExecutorPluginInterface
+    {
+        public function __construct(private readonly StepExecutionOutcome $outcome) {}
+
+        public function protocol(): string
+        {
+            return 'test';
+        }
+
+        public function isFallback(): bool
+        {
+            return true;
+        }
+
+        public function supports(Step $step, ArazzoDocument $document): bool
+        {
+            return true;
+        }
+
+        public function preflight(Step $step, ArazzoDocument $document): void {}
+
+        public function execute(Step $step, WorkflowContext $context, ArazzoDocument $document, string $executionId): StepExecutionOutcome
+        {
+            return $this->outcome;
+        }
+    };
+
+    $step = new Step('step1', null, StepTarget::async('receive', 'mqtt://broker.test/pong'), new StepFlow(), new StepIo());
+    $doc = new ArazzoDocument('1.0.0', new Info('T', null, null, '1'), [], [], new Components([], [], [], []), []);
+    $ctx = new WorkflowContext('def', [], [], [], 'wf', 'exec');
+
+    $stepExecutor = new StepExecutor(Expression::make(), localExecutors: [$plugin]);
+    [$updatedCtx, $ok] = $stepExecutor->execute($step, $ctx, $doc);
+    $record = $updatedCtx->getStepRecord('step1');
+
+    expect($ok)->toBeFalse()
+        ->and($record['failureCategory'] ?? null)->toBe('criteria')
+        ->and($record['exception'] ?? null)->toBe($criteriaException);
+
+    $classifier = new StepFailureClassifier();
+    $asyncCtx = $classifier->recordFailedOutcome($ctx, $step, $criteriaOutcome, 1);
+    $asyncRecord = $asyncCtx->getStepRecord('step1');
+
+    expect($asyncRecord['failureCategory'] ?? null)->toBe('criteria')
+        ->and($asyncRecord['exception'] ?? null)->toBe($criteriaException);
+
+    $scalarOutcome = StepExecutionOutcome::resolved(200, [], [], rawBody: 'PONG', contentType: 'text/plain')
+        ->withPayload('PONG');
+    $sync = new WorkerStateSynchronizer(new InMemoryExecutionStore(), Expression::make());
+    $recordedCtx = $sync->recordStepOutcome($ctx, $step, $scalarOutcome, 1, $doc);
+
+    expect($recordedCtx->getStepResponse('step1')['body'] ?? null)->toBe('PONG');
 });

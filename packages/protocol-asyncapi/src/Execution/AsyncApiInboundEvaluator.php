@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Protocol\AsyncApi\Execution;
 
 use Alama\Arazzo\Contracts\Async\AsyncInboundMessage;
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
-use Alama\Arazzo\Contracts\Exceptions\CriteriaException;
 use Alama\Arazzo\Contracts\Exceptions\TransportException;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -59,43 +58,40 @@ final readonly class AsyncApiInboundEvaluator
             );
         }
 
-        $messageContext = $context->withStepResult($step->stepId, [
-            'statusCode' => 200,
-            'response' => [
+        $outputs = [];
+        if ($step->io->outputs !== []) {
+            $messageContext = $context->withStepResult($step->stepId, [
                 'statusCode' => 200,
-                'headers' => $inbound->headers,
-                'body' => $inbound->payload,
-            ],
-            'rawBody' => $inbound->rawBody,
-            'contentType' => $inbound->contentType,
-            'messageReceived' => true,
-        ]);
-
-        if (!$this->expression->evaluateSuccessCriteria($step, $messageContext, $document)) {
-            $condition = $step->io->successCriteria[0]->condition ?? 'receive criteria';
-
-            return StepExecutionOutcome::failed(
-                exception: CriteriaException::unmet($step->stepId, $condition),
-                failureCategory: 'criteria',
-                request: $requestRecord,
-                responseHeaders: $inbound->headers,
-                meta: ['rawBody' => $inbound->rawBody, 'contentType' => $inbound->contentType],
-            );
+                'response' => [
+                    'statusCode' => 200,
+                    'headers' => $inbound->headers,
+                    'body' => $inbound->payload,
+                ],
+                'rawBody' => $inbound->rawBody,
+                'contentType' => $inbound->contentType,
+                'messageReceived' => true,
+            ]);
+            $outputs = $this->extractOutputs($step, $messageContext, $document, $inbound->payload);
         }
 
-        $outputs = $this->extractOutputs($step, $messageContext, $document, $inbound->payload);
         $rawBody = $inbound->rawBody ?? (is_string($inbound->payload) ? $inbound->payload : null);
+        /** @var array<string, mixed> $arrayBody */
+        $arrayBody = is_array($inbound->payload) ? $inbound->payload : [];
 
-        return StepExecutionOutcome::resolved(
+        $outcome = StepExecutionOutcome::resolved(
             statusCode: 200,
             outputs: $outputs,
-            responseBody: self::normalizeResponseBody($inbound->payload),
+            responseBody: $arrayBody,
             inputs: [],
             request: $requestRecord,
             responseHeaders: $inbound->headers,
             rawBody: $rawBody,
             contentType: $inbound->contentType,
         );
+
+        return is_array($inbound->payload) || $inbound->payload === null
+            ? $outcome
+            : $outcome->withPayload($inbound->payload);
     }
 
     /**
@@ -137,18 +133,5 @@ final readonly class AsyncApiInboundEvaluator
         }
 
         return $spec;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function normalizeResponseBody(mixed $payload): array
-    {
-        if (is_array($payload)) {
-            /** @var array<string, mixed> $payload */
-            return $payload;
-        }
-
-        return $payload === null ? [] : ['value' => $payload];
     }
 }

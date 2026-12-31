@@ -115,7 +115,11 @@ final readonly class AsyncApiChannelResolver
             if ($document->findSource($resolved->source->name) !== null) {
                 $sourceName = $resolved->source->name;
             }
-            $targetUrl = $this->operationResolver->resolveTargetUrl($step, $context, $document);
+            $targetUrl = match (true) {
+                preg_match('#^[a-zA-Z][a-zA-Z0-9+.-]*://#', $channelPath) === 1 => $channelAddress,
+                $resolvedServer === null || $resolvedServer === '' => $channelAddress,
+                default => rtrim($resolvedServer, '/').'/'.ltrim($channelAddress, '/'),
+            };
         } catch (AsyncApiResolutionException $e) {
             throw $e;
         } catch (Throwable) {

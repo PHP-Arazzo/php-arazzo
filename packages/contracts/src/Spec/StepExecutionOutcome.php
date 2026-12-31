@@ -14,13 +14,15 @@ final readonly class StepExecutionOutcome
 
     public int $stepsSpent;
 
+    private mixed $payloadBody;
+
     /**
      * @param  array<string, mixed>  $outputs
      * @param  array<string, mixed>  $responseBody
      * @param  array<string, mixed>  $inputs
      * @param  array<string, mixed>|null  $request
      * @param  array<string, string>  $responseHeaders
-     * @param  array{rawBody?: ?string, contentType?: ?string, stepsSpent?: int}  $meta
+     * @param  array{rawBody?: ?string, contentType?: ?string, stepsSpent?: int, payloadBody?: mixed}  $meta
      */
     private function __construct(
         public bool $suspended,
@@ -37,6 +39,7 @@ final readonly class StepExecutionOutcome
         $this->rawBody = $meta['rawBody'] ?? null;
         $this->contentType = $meta['contentType'] ?? null;
         $this->stepsSpent = $meta['stepsSpent'] ?? 0;
+        $this->payloadBody = $meta['payloadBody'] ?? null;
     }
 
     /**
@@ -104,6 +107,35 @@ final readonly class StepExecutionOutcome
 
     public function withStepsSpent(int $stepsSpent): self
     {
+        return $this->withMeta(['stepsSpent' => max(0, $stepsSpent)]);
+    }
+
+    /**
+     * Attach a raw scalar or non-associative payload alongside the canonical
+     * array `$responseBody` contract without breaking array consumers.
+     */
+    public function withPayload(mixed $payload): self
+    {
+        return $this->withMeta(['payloadBody' => $payload]);
+    }
+
+    public function effectiveResponseBody(): mixed
+    {
+        return $this->payloadBody ?? $this->responseBody;
+    }
+
+    /**
+     * @param  array{rawBody?: ?string, contentType?: ?string, stepsSpent?: int, payloadBody?: mixed}  $overrides
+     */
+    private function withMeta(array $overrides): self
+    {
+        $meta = array_merge([
+            'rawBody' => $this->rawBody,
+            'contentType' => $this->contentType,
+            'stepsSpent' => $this->stepsSpent,
+            'payloadBody' => $this->payloadBody,
+        ], $overrides);
+
         return new self(
             suspended: $this->suspended,
             statusCode: $this->statusCode,
@@ -114,11 +146,7 @@ final readonly class StepExecutionOutcome
             responseHeaders: $this->responseHeaders,
             failureCategory: $this->failureCategory,
             exception: $this->exception,
-            meta: [
-                'rawBody' => $this->rawBody,
-                'contentType' => $this->contentType,
-                'stepsSpent' => max(0, $stepsSpent),
-            ],
+            meta: $meta,
         );
     }
 

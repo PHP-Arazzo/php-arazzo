@@ -48,28 +48,36 @@ final readonly class AsyncApiProtocol
 
     public function withPolicy(AsyncApiPolicy $policy): self
     {
-        return new self($this->sources, $this->expression, $this->transports, $policy, $this->correlations);
+        return $this->with(policy: $policy);
     }
 
     public function withTransport(AsyncTransportPluginInterface $transport): self
     {
-        return new self(
-            $this->sources,
-            $this->expression,
-            $this->transports->withTransport($transport),
-            $this->policy,
-            $this->correlations,
-        );
+        return $this->with(transports: $this->transports->withTransport($transport));
     }
 
     public function withTransports(AsyncTransportRegistry $transports): self
     {
-        return new self($this->sources, $this->expression, $transports, $this->policy, $this->correlations);
+        return $this->with(transports: $transports);
     }
 
     public function withCorrelations(?PendingCorrelationRegistryInterface $correlations): self
     {
-        return new self($this->sources, $this->expression, $this->transports, $this->policy, $correlations);
+        return $this->with(correlations: $correlations);
+    }
+
+    private function with(
+        ?AsyncTransportRegistry $transports = null,
+        ?AsyncApiPolicy $policy = null,
+        PendingCorrelationRegistryInterface|false|null $correlations = false,
+    ): self {
+        return new self(
+            sources: $this->sources,
+            expression: $this->expression,
+            transports: $transports ?? $this->transports,
+            policy: $policy ?? $this->policy,
+            correlations: $correlations === false ? $this->correlations : $correlations,
+        );
     }
 
     public function resolver(string $basePath = ''): AsyncApiOperationResolver

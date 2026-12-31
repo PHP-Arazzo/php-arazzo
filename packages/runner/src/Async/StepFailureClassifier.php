@@ -32,12 +32,14 @@ final class StepFailureClassifier
 
         $classifier = new ErrorClassifier();
         $category = $classifier->classify($outcome);
-        $typedException = $classifier->toTransportException($outcome);
+        $typedException = $category === ErrorClassifier::CATEGORY_TRANSPORT
+            ? $classifier->toTransportException($outcome)
+            : $outcome->exception;
 
         $response = array_filter([
             'statusCode' => null,
             'headers' => $outcome->responseHeaders,
-            'body' => $outcome->responseBody,
+            'body' => $outcome->effectiveResponseBody(),
             'rawBody' => $outcome->rawBody,
             'contentType' => $outcome->contentType,
             'failureCategory' => $category,
