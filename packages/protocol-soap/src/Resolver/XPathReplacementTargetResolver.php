@@ -60,14 +60,14 @@ final class XPathReplacementTargetResolver implements ReplacementTargetResolverI
         $expression = str_starts_with($target, self::TARGET_PREFIX) ? substr($target, strlen(self::TARGET_PREFIX)) : $target;
         $text = self::scalarText($value);
 
-        $xpath = new DOMXPath($document);
-        self::registerNamespaces($xpath);
-
         $previous = libxml_use_internal_errors(true);
         libxml_clear_errors();
         try {
+            $xpath = new DOMXPath($document);
+            self::registerNamespaces($xpath);
             $nodes = $xpath->query($expression);
         } finally {
+            libxml_clear_errors();
             libxml_use_internal_errors($previous);
         }
 

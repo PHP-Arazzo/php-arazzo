@@ -199,7 +199,7 @@ it('posts a SOAP 1.1 envelope and reports the mapped transfer on success', funct
     expect((string) $client->lastRequest->getUri())->toBe('http://localhost:8080/soap/calculator');
     expect($client->lastRequest->getMethod())->toBe('POST');
     expect($client->lastRequest->getHeaderLine('Content-Type'))->toBe('text/xml; charset=utf-8');
-    expect($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('urn:calculator:Add');
+    expect($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('"urn:calculator:Add"');
 
     $body = (string) $client->lastRequest->getBody();
     expect($body)->toContain('soapenv:Envelope');
@@ -225,7 +225,7 @@ it('overrides the soap action from a step parameter', function (): void {
         'exec-1',
     );
 
-    expect($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('urn:custom-actions:Add');
+    expect($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('"urn:custom-actions:Add"');
 
     $body = (string) $client->lastRequest->getBody();
     expect($body)->toContain('<message>hi</message>');
@@ -379,7 +379,7 @@ it('applies SourcePolicy headers/timeout and emits Tier-2 logs and W3C tracepare
 
     expect($outcome->statusCode)->toBe(200)
         ->and($client->lastRequest->getHeaderLine('X-Soap-Tenant'))->toBe('acme')
-        ->and($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('urn:calculator:Add')
+        ->and($client->lastRequest->getHeaderLine('SOAPAction'))->toBe('"urn:calculator:Add"')
         ->and($client->lastRequest->getHeaderLine('traceparent'))->toBe('00-11111111111111111111111111111111-2222222222222222-01')
         ->and($spans)->toBe(['arazzo.soap.request'])
         ->and($logs)->toContain('Executed SOAP operation.');

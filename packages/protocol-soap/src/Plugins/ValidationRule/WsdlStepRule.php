@@ -57,41 +57,27 @@ final class WsdlStepRule implements ValidationRuleInterface
             return;
         }
 
-        $target = $step->target;
-        $source = $this->resolveSource($target, $doc);
-
-        if ($target->operationName !== null) {
-            $this->checkOperationName($step, $source, $pointer, $symbols, $errors);
+        if ($step->target->operationName !== null) {
+            $this->checkOperationName($step, $pointer, $doc, $symbols, $errors);
 
             return;
         }
 
-        $this->checkNonNameReference($step, $target, $source, $pointer, $errors);
+        $this->checkNonNameReference($step, $step->target, $this->resolveSource($step->target, $doc), $pointer, $errors);
     }
 
     private function checkOperationName(
         Step $step,
-        ?SourceDescription $source,
         string $pointer,
+        ArazzoDocument $doc,
         SymbolTable $symbols,
         ErrorCollector $errors,
     ): void {
         $target = $step->target;
+        $violation = WsdlOperationNameValidator::violation($step, $doc, $symbols);
 
-        if ($source !== null && !$source->isWsdl()) {
-            $errors->error(
-                $this->code(),
-                "Step '{$step->stepId}' uses operationName (wsdl) but references source '{$source->name}' of type ".($source->type === null ? 'unknown' : $source->type->value).'. wsdl steps require a wsdl source.',
-                $pointer,
-            );
-        } elseif ($source !== null && $target->operationName !== null
-            && $symbols->knownOperations->covers($source->name)
-            && !$this->isKnownOperation($symbols, $source->name, $target->operationName)) {
-            $errors->error(
-                $this->code(),
-                "Step '{$step->stepId}' uses unresolved operationName '{$target->operationName}' in wsdl source '{$source->name}'.",
-                $pointer.'/operationName',
-            );
+        if ($violation !== null) {
+            $errors->error($this->code(), $violation, $pointer.'/operationName');
         }
 
         if ($target->operationPath !== null) {
@@ -129,7 +115,9 @@ final class WsdlStepRule implements ValidationRuleInterface
 
     private function resolveSource(StepTarget $target, ArazzoDocument $doc): ?SourceDescription
     {
-        $name = $this->qualifiedSourceName($target) ?? $this->operationPathSourceName($target, $doc);
+        $name = $this->qualifiedSourceName($target)
+            ?? $this->operationPathSourceName($target, $doc)
+            ?? $this->bracedOperationIdSource($target->operationId, $doc->specVersion);
         if ($name !== null) {
             return $doc->findSource($name);
         }
@@ -140,20 +128,40 @@ final class WsdlStepRule implements ValidationRuleInterface
         return count($nonArazzo) === 1 ? $nonArazzo[0] : null;
     }
 
-    private function qualifiedSourceName(StepTarget $target): ?string
+    private function bracedOperationIdSource(?string $operationId, SpecVersion $version): ?string
     {
-        // Qualified runtime-expression form: $sourceDescriptions.<name>.<ref>
-        // (used by operationName and operationId).
-        foreach ([$target->operationName, $target->operationId] as $ref) {
-            if ($ref !== null && str_starts_with($ref, '$sourceDescriptions.')) {
-                $parts = explode('.', $ref, 3);
-                if (isset($parts[1]) && $parts[1] !== '') {
-                    return $parts[1];
-                }
+        if ($operationId === null) {
+            return null;
+        }
+
+        $patterns = $version === SpecVersion::V1_0
+            ? [
+                '/^\{\$sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}#/',
+                '/^\$\{sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}#/',
+            ]
+            : ['/^\{\$sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}#/'];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $operationId, $matches) === 1) {
+                return $matches[1];
             }
         }
 
         return null;
+    }
+
+    private function qualifiedSourceName(StepTarget $target): ?string
+    {
+        // Qualified runtime-expression form: $sourceDescriptions.<name>.<ref>.
+        // operationName is handled earlier by checkOperationName().
+        $ref = $target->operationId;
+        if ($ref === null || !str_starts_with($ref, '$sourceDescriptions.')) {
+            return null;
+        }
+
+        $parts = explode('.', $ref, 3);
+
+        return isset($parts[1]) && $parts[1] !== '' ? $parts[1] : null;
     }
 
     private function operationPathSourceName(StepTarget $target, ArazzoDocument $doc): ?string
@@ -193,20 +201,6 @@ final class WsdlStepRule implements ValidationRuleInterface
             : '/\{\$sourceDescriptions\.([A-Za-z0-9_-]+)\.url\}/';
 
         return preg_match($pattern, $operationPath, $matches) === 1 ? $matches[1] : null;
-    }
-
-    private function isKnownOperation(SymbolTable $symbols, string $sourceName, string $operationName): bool
-    {
-        if ($symbols->knownOperations->has($sourceName, $operationName)) {
-            return true;
-        }
-
-        $prefix = '$sourceDescriptions.'.$sourceName.'.';
-        if (str_starts_with($operationName, $prefix)) {
-            return $symbols->knownOperations->has($sourceName, substr($operationName, strlen($prefix)));
-        }
-
-        return false;
     }
 
     public function code(): string
