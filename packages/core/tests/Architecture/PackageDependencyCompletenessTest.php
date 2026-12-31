@@ -829,7 +829,7 @@ test('it_declares_no_unused_dependencies_across_all_packages', function (): void
     // Deliberate src-unused `require` entries. Expires with #513, which
     // converts arazzo-core into a metapackage that bundles these.
     $allowlist = [
-        'core' => ['php-arazzo/arazzo-engine', 'php-arazzo/arazzo-protocol-http'],
+        'core' => ['php-arazzo/arazzo-engine', 'php-arazzo/arazzo-protocol-asyncapi', 'php-arazzo/arazzo-protocol-http'],
     ];
 
     $violations = [];

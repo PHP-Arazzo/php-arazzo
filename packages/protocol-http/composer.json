@@ -18,6 +18,7 @@
         "php-arazzo/arazzo-contracts": "self.version",
         "php-arazzo/arazzo-engine": "self.version",
         "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-protocol-asyncapi": "self.version",
         "php-arazzo/arazzo-sources": "self.version",
         "cebe/php-openapi": "^1.7",
         "guzzlehttp/guzzle": "^7.9",
@@ -54,7 +55,8 @@
     "extra": {
         "arazzo": {
             "plugins": [
-                "src/Plugins/Protocol"
+                "src/Plugins/Protocol",
+                "src/Plugins/AsyncTransport"
             ]
         }
     }

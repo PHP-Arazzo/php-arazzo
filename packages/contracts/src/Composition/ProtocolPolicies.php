@@ -43,4 +43,12 @@ final readonly class ProtocolPolicies
 
         return $policy instanceof $policyClass ? $policy : null;
     }
+
+    /**
+     * @return list<object>
+     */
+    public function all(): array
+    {
+        return array_values($this->policies);
+    }
 }

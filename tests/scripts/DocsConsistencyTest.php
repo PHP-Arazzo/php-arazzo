@@ -448,7 +448,7 @@ it('it_keeps_root_and_core_readme_snippets_valid', function () {
             ->not->toContain('$document->workflows[0]');
     }
 
-    // Root README must list all 11 real php-arazzo/* packages and real CLI command `list-workflows`.
+    // Root README must list all 12 real php-arazzo/* packages and real CLI command `list-workflows`.
     $expectedPackages = [
         'php-arazzo/arazzo-contracts',
         'php-arazzo/arazzo-core',
@@ -457,6 +457,7 @@ it('it_keeps_root_and_core_readme_snippets_valid', function () {
         'php-arazzo/arazzo-document',
         'php-arazzo/arazzo-expression',
         'php-arazzo/arazzo-sources',
+        'php-arazzo/arazzo-protocol-asyncapi',
         'php-arazzo/arazzo-protocol-http',
         'php-arazzo/arazzo-protocol-rpc',
         'php-arazzo/arazzo-protocol-soap',
@@ -660,17 +661,17 @@ it('it_requires_a_readme_in_every_publishable_package', function () {
     $repo = dirname(__DIR__, 2);
 
     $packageDirs = glob($repo.'/packages/*', GLOB_ONLYDIR) ?: [];
-    expect(count($packageDirs))->toBe(11, 'Expected 11 live packages under packages/*');
+    expect(count($packageDirs))->toBe(12, 'Expected 12 live packages under packages/*');
 
     foreach ($packageDirs as $dir) {
         $pkg = basename($dir);
         $composerJson = json_decode((string) file_get_contents($dir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
         $packageName = (string) ($composerJson['name'] ?? '');
 
-        // The `new`/`Class::member()` reflection checks below apply to the 6
-        // new package READMEs; the 5 pre-existing READMEs are covered by the
+        // The `new`/`Class::member()` reflection checks below apply to the new
+        // package READMEs; the 5 pre-existing READMEs are covered by the
         // `use`-import check above plus the existing root/core snippet test.
-        $isNewPackage = in_array($pkg, ['contracts', 'engine', 'expression', 'protocol-http', 'protocol-rpc', 'protocol-soap'], true);
+        $isNewPackage = in_array($pkg, ['contracts', 'engine', 'expression', 'protocol-asyncapi', 'protocol-http', 'protocol-rpc', 'protocol-soap'], true);
 
         expect($packageName)->toStartWith('php-arazzo/', "packages/{$pkg}/composer.json name must start with php-arazzo/");
 
@@ -925,9 +926,9 @@ it('it_keeps_changelog_and_upgrading_aligned_with_php_arazzo', function () {
     assertRelativeMarkdownLinksResolve($upgrading, $repo.'/packages/core', 'packages/core/UPGRADING.md');
     assertNoDuplicateReleaseSectionHeadings($changelog);
 
-    // CHANGELOG.md must cover every live package under packages/* (11 packages).
+    // CHANGELOG.md must cover every live package under packages/* (12 packages).
     $packageDirs = glob($repo.'/packages/*', GLOB_ONLYDIR) ?: [];
-    expect(count($packageDirs))->toBe(11, 'Expected 11 live packages under packages/*');
+    expect(count($packageDirs))->toBe(12, 'Expected 12 live packages under packages/*');
 
     foreach ($packageDirs as $dir) {
         $composerJson = json_decode((string) file_get_contents($dir.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);

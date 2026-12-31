@@ -1,0 +1,16 @@
+includes:
+    - ../core/phpstan/rules/phpstan-custom.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+    excludePaths:
+        - tests
+    scanDirectories:
+        - ../contracts/src
+        - ../engine/src
+        - ../expression/src
+        - ../sources/src
+    reportUnmatchedIgnoredErrors: true

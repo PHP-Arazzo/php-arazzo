@@ -40,6 +40,9 @@
         <testsuite name="Arazzo Sources Test Suite">
             <directory>packages/sources/tests</directory>
         </testsuite>
+        <testsuite name="Arazzo Protocol AsyncApi Test Suite">
+            <directory>packages/protocol-asyncapi/tests</directory>
+        </testsuite>
         <testsuite name="Arazzo Protocol Http Test Suite">
             <directory>packages/protocol-http/tests</directory>
         </testsuite>
@@ -66,6 +69,7 @@
             <directory suffix=".php">packages/runner/src</directory>
             <directory suffix=".php">packages/cli/src</directory>
             <directory suffix=".php">packages/core/src</directory>
+            <directory suffix=".php">packages/protocol-asyncapi/src</directory>
             <directory suffix=".php">packages/protocol-http/src</directory>
             <directory suffix=".php">packages/protocol-soap/src</directory>
             <directory suffix=".php">packages/protocol-rpc/src</directory>

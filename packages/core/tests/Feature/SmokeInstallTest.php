@@ -173,7 +173,7 @@ test('it_executes_http_workflow_with_arazzo_core_alone', function (): void {
     }
 });
 
-test('it_lists_all_11_packages_in_smoke_install', function (): void {
+test('it_lists_all_12_packages_in_smoke_install', function (): void {
     $repoRoot = dirname(__DIR__, 4);
     $smoke = (string) file_get_contents($repoRoot.'/scripts/smoke-install.sh');
 
@@ -184,6 +184,7 @@ test('it_lists_all_11_packages_in_smoke_install', function (): void {
         'document',
         'engine',
         'expression',
+        'protocol-asyncapi',
         'protocol-http',
         'protocol-rpc',
         'protocol-soap',
@@ -191,7 +192,7 @@ test('it_lists_all_11_packages_in_smoke_install', function (): void {
         'sources',
     ];
 
-    // All 11 packages must be declared in the standalone package:class map.
+    // All 12 packages must be declared in the standalone package:class map.
     foreach ($expectedPackages as $pkg) {
         expect(preg_match('/^'.preg_quote($pkg, '/').':Alama\\\\Arazzo\\\\/m', $smoke))->toBe(
             1,
@@ -211,7 +212,7 @@ test('it_lists_all_11_packages_in_smoke_install', function (): void {
         expect($smoke)->not->toContain('"php-arazzo/arazzo-'.$pkg.'": "@dev"');
     }
 
-    // Path repositories must cover all 11 packages and use "symlink": false
+    // Path repositories must cover all 12 packages and use "symlink": false
     // so Composer mirrors packages into the temp smoke project and works on
     // clean CI checkouts without $REPO_ROOT/vendor.
     expect($smoke)->toContain('for p in '.implode(' ', $expectedPackages).'; do')

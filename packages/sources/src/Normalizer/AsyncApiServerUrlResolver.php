@@ -45,9 +45,10 @@ final class AsyncApiServerUrlResolver
         }
 
         foreach ($channelData['servers'] as $serverRef) {
-            if (is_string($serverRef) && isset($servers[$serverRef]) && is_array($servers[$serverRef])) {
+            $serverKey = self::extractServerKey($serverRef);
+            if ($serverKey !== null && isset($servers[$serverKey]) && is_array($servers[$serverKey])) {
                 /** @var array<string, mixed> $targetServer */
-                $targetServer = $servers[$serverRef];
+                $targetServer = $servers[$serverKey];
 
                 return self::formatServerUrl($targetServer);
             }
@@ -106,11 +107,26 @@ final class AsyncApiServerUrlResolver
             $rawUrl = self::substituteVariables($rawUrl, $variables);
         }
 
-        if (preg_match('#^https?://#i', $rawUrl) === 1) {
+        if (preg_match('#^[a-zA-Z][a-zA-Z0-9+.-]*://#', $rawUrl) === 1) {
             return rtrim($rawUrl, '/');
         }
 
         return self::applyProtocolScheme($rawUrl, $protocol);
+    }
+
+    private static function extractServerKey(mixed $serverRef): ?string
+    {
+        $raw = match (true) {
+            is_string($serverRef) => $serverRef,
+            is_array($serverRef) && isset($serverRef['$ref']) && is_string($serverRef['$ref']) => $serverRef['$ref'],
+            default => null,
+        };
+
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        return str_starts_with($raw, '#/servers/') ? substr($raw, 10) : $raw;
     }
 
     /**
@@ -136,7 +152,10 @@ final class AsyncApiServerUrlResolver
     private static function applyProtocolScheme(string $rawUrl, string $protocol): string
     {
         $stripped = (string) preg_replace('#^[a-zA-Z0-9+.-]+://#', '', $rawUrl);
-        $scheme = ($protocol === 'http') ? 'http://' : 'https://';
+        $cleanProtocol = strtolower(trim($protocol));
+        $scheme = preg_match('/^[a-z][a-z0-9+.-]*$/', $cleanProtocol) === 1
+            ? $cleanProtocol.'://'
+            : 'https://';
 
         return rtrim($scheme.$stripped, '/');
     }

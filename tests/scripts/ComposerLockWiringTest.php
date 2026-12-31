@@ -105,7 +105,7 @@ test('it_keeps_generating_branch_name_out_of_lock_for_all_php_arazzo_packages', 
 
     // Non-empty guard: if the lock ever stops listing the php-arazzo packages,
     // this test must fail instead of silently passing on an empty scan.
-    expect($checkedCount)->toBe(11);
+    expect($checkedCount)->toBe(12);
     expect($branchDerived)->toBe([]);
 });
 
@@ -178,7 +178,7 @@ it('forbids path repositories in subpackage manifests', function () use ($repo):
     $manifests = glob($repo.'/packages/*/composer.json') ?: [];
     sort($manifests);
     expect($manifests)->not->toBeEmpty();
-    expect(count($manifests))->toBe(11);
+    expect(count($manifests))->toBe(12);
 
     $withRepositories = [];
     foreach ($manifests as $manifestFile) {
@@ -193,7 +193,7 @@ it('forbids path repositories in subpackage manifests', function () use ($repo):
     // Each protocol package must still validate standalone once the relative
     // path repositories are gone — exit 0 and no "missing path repository"
     // errors.
-    foreach (['protocol-http', 'protocol-rpc', 'protocol-soap'] as $protocol) {
+    foreach (['protocol-asyncapi', 'protocol-http', 'protocol-rpc', 'protocol-soap'] as $protocol) {
         $manifestFile = $repo.'/packages/'.$protocol.'/composer.json';
         $sandbox = sys_get_temp_dir().'/arazzo-manifest-'.bin2hex(random_bytes(4));
 
@@ -226,7 +226,7 @@ it('forbids path repositories in subpackage manifests', function () use ($repo):
 test('it_forbids_dev_constraints_in_publishable_manifests', function () use ($repo): void {
     $manifests = glob($repo.'/packages/*/composer.json') ?: [];
     sort($manifests);
-    expect(count($manifests))->toBe(11);
+    expect(count($manifests))->toBe(12);
 
     $devConstraints = [];
     $devMinimumStability = [];
@@ -272,7 +272,7 @@ test('it_forbids_dev_constraints_in_publishable_manifests', function () use ($re
 test('it_resolves_packages_under_stable_minimum_stability', function () use ($repo): void {
     $manifests = glob($repo.'/packages/*/composer.json') ?: [];
     sort($manifests);
-    expect(count($manifests))->toBe(11);
+    expect(count($manifests))->toBe(12);
 
     $sandbox = sys_get_temp_dir().'/arazzo-stable-min-'.bin2hex(random_bytes(4));
     mkdir($sandbox);

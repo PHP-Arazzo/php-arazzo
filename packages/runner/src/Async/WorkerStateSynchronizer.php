@@ -60,13 +60,13 @@ final readonly class WorkerStateSynchronizer
             $context = $context->withBudget($context->getStepsSpent() + $outcome->stepsSpent);
         }
 
-        $recorded = $context->withStepResult($step->stepId, [
+        $record = [
             'statusCode' => $outcome->statusCode,
             'request' => $outcome->request ?? [],
             'response' => [
                 'statusCode' => $outcome->statusCode,
                 'headers' => $outcome->responseHeaders,
-                'body' => $outcome->responseBody,
+                'body' => $outcome->effectiveResponseBody(),
             ],
             'rawBody' => $outcome->rawBody,
             'contentType' => $outcome->contentType,
@@ -74,7 +74,13 @@ final readonly class WorkerStateSynchronizer
             'outputs' => $outcome->outputs,
             'inputs' => $outcome->inputs,
             'attempts' => $attempt,
-        ]);
+        ];
+
+        if ($step->isReceiveAction()) {
+            $record['messageReceived'] = true;
+        }
+
+        $recorded = $context->withStepResult($step->stepId, $record);
 
         if ($step->io->outputs !== [] && $this->outputExtractor !== null) {
             foreach ($this->outputExtractor->extractOutputs($step, $recorded, $document) as $name => $value) {

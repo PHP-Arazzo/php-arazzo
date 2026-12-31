@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-test('it_keeps_all_11_packages_free_of_illuminate_imports', function (): void {
+test('it_keeps_all_12_packages_free_of_illuminate_imports', function (): void {
     $root = dirname(__DIR__, 4);
     $packageSrcDirs = glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [];
     sort($packageSrcDirs);
 
-    expect($packageSrcDirs)->toHaveCount(11, 'expected all 11 publishable packages to expose a src/ directory');
+    expect($packageSrcDirs)->toHaveCount(12, 'expected all 12 publishable packages to expose a src/ directory');
 
     $fileCount = 0;
     $violations = [];
@@ -35,6 +35,6 @@ test('it_keeps_all_11_packages_free_of_illuminate_imports', function (): void {
 
     // Non-empty guard: if the glob or src/ layout changed, the scan must not
     // silently pass on zero files.
-    expect($fileCount)->toBeGreaterThan(400, "expected >400 PHP files across 11 packages, scanned {$fileCount}");
+    expect($fileCount)->toBeGreaterThan(400, "expected >400 PHP files across 12 packages, scanned {$fileCount}");
     expect($violations)->toBe([], 'framework imports found: '.implode(', ', $violations));
 });

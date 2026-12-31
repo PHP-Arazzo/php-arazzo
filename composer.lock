@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0873c3417bfecd12672f16ce59dd46cc",
+    "content-hash": "d2f2852978065155a4cc9e67643bbee5",
     "packages": [
         {
             "name": "brick/math",
@@ -1334,7 +1334,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "7687da594ddd5e70305d1d1ff1aaaaf847dc425f"
+                "reference": "e195ed49e67532c973f88e5e55c6abab2e06db4c"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1344,6 +1344,7 @@
                 "php-arazzo/arazzo-document": "self.version",
                 "php-arazzo/arazzo-engine": "self.version",
                 "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-protocol-asyncapi": "self.version",
                 "php-arazzo/arazzo-protocol-http": "self.version",
                 "php-arazzo/arazzo-runner": "self.version",
                 "php-arazzo/arazzo-sources": "self.version"
@@ -1551,12 +1552,65 @@
             }
         },
         {
+            "name": "php-arazzo/arazzo-protocol-asyncapi",
+            "version": "1.0.0-alpha.1",
+            "dist": {
+                "type": "path",
+                "url": "packages/protocol-asyncapi",
+                "reference": "6ca6ca72e7473dd73e367e17873371e461feaaa6"
+            },
+            "require": {
+                "php": "^8.4",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-sources": "self.version"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-document": "self.version"
+            },
+            "type": "library",
+            "extra": {
+                "arazzo": {
+                    "plugins": [
+                        "src/Plugins/Protocol"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Alama\\Arazzo\\Protocol\\AsyncApi\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Alama\\Arazzo\\Tests\\Protocol\\AsyncApi\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Multi-transport AsyncAPI execution domain for php-arazzo/arazzo-core: channelPath resolution, dual-mode send/receive orchestration, AsyncTransportRegistry, and AsyncApiPolicy.",
+            "keywords": [
+                "alama",
+                "arazzo",
+                "asyncapi",
+                "messaging",
+                "protocol"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "php-arazzo/arazzo-protocol-http",
             "version": "1.0.0-alpha.1",
             "dist": {
                 "type": "path",
                 "url": "packages/protocol-http",
-                "reference": "e70e5b3c5e88036a053e56281671362ec07a2e28"
+                "reference": "24c241f3eba3e80076d2d015b3d8fafb82c74e16"
             },
             "require": {
                 "cebe/php-openapi": "^1.7",
@@ -1569,6 +1623,7 @@
                 "php-arazzo/arazzo-contracts": "self.version",
                 "php-arazzo/arazzo-engine": "self.version",
                 "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-protocol-asyncapi": "self.version",
                 "php-arazzo/arazzo-sources": "self.version",
                 "psr/clock": "^1.0",
                 "psr/http-client": "^1.0",
@@ -1585,7 +1640,8 @@
             "extra": {
                 "arazzo": {
                     "plugins": [
-                        "src/Plugins/Protocol"
+                        "src/Plugins/Protocol",
+                        "src/Plugins/AsyncTransport"
                     ]
                 }
             },
@@ -14287,6 +14343,7 @@
         "php-arazzo/arazzo-document": 20,
         "php-arazzo/arazzo-engine": 20,
         "php-arazzo/arazzo-expression": 20,
+        "php-arazzo/arazzo-protocol-asyncapi": 20,
         "php-arazzo/arazzo-protocol-http": 20,
         "php-arazzo/arazzo-protocol-rpc": 20,
         "php-arazzo/arazzo-protocol-soap": 20,

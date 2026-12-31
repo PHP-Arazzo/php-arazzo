@@ -4,41 +4,52 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Exceptions;
 
-use LogicException;
+use Alama\Arazzo\Protocol\AsyncApi\Exceptions\AsyncApiStepException as BaseAsyncApiStepException;
 use Throwable;
 
 /**
+ * Backward-compatible alias subclass for {@see BaseAsyncApiStepException}.
+ *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
-final class AsyncApiStepException extends LogicException
+final class AsyncApiStepException extends BaseAsyncApiStepException
 {
     public static function unsupportedSpecVersion(string $stepId): self
     {
-        return new self("AsyncAPI step '{$stepId}' encountered under a 1.0.0 document; upgrade to arazzo: 1.1.0.");
+        return self::fromBase(parent::unsupportedSpecVersion($stepId));
     }
 
     public static function unsupportedAction(?string $action, string $stepId): self
     {
-        return new self("Unsupported action '{$action}' for step '{$stepId}'.");
+        return self::fromBase(parent::unsupportedAction($action, $stepId));
     }
 
     public static function missingCorrelationId(string $stepId): self
     {
-        return new self("Step '{$stepId}' has action 'receive' but no correlationId expression.");
+        return self::fromBase(parent::missingCorrelationId($stepId));
     }
 
     public static function missingReceiveChannelPath(string $stepId): self
     {
-        return new self("Step '{$stepId}' has action 'receive' but no channelPath.");
+        return self::fromBase(parent::missingReceiveChannelPath($stepId));
     }
 
     public static function missingSendChannelPath(string $stepId): self
     {
-        return new self("Send step '{$stepId}' has no channelPath.");
+        return self::fromBase(parent::missingSendChannelPath($stepId));
     }
 
     public static function unencodablePayload(string $stepId, Throwable $previous): self
     {
-        return new self("Step '{$stepId}' produced an unencodable message payload: {$previous->getMessage()}", 0, $previous);
+        return self::fromBase(parent::unencodablePayload($stepId, $previous));
+    }
+
+    public static function fromBase(BaseAsyncApiStepException $exception): self
+    {
+        if ($exception instanceof self) {
+            return $exception;
+        }
+
+        return new self($exception->getMessage(), $exception->getCode(), $exception->getPrevious() ?? $exception);
     }
 }

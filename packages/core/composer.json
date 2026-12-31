@@ -10,6 +10,7 @@
         "php-arazzo/arazzo-document": "self.version",
         "php-arazzo/arazzo-engine": "self.version",
         "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-protocol-asyncapi": "self.version",
         "php-arazzo/arazzo-protocol-http": "self.version",
         "php-arazzo/arazzo-runner": "self.version",
         "php-arazzo/arazzo-sources": "self.version",

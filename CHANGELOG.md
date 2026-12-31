@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Packages
 
-This monorepo publishes 11 framework-agnostic PHP 8.4+ packages:
+This monorepo publishes 12 framework-agnostic PHP 8.4+ packages:
 
 - [`php-arazzo/arazzo-contracts`](packages/contracts) — shared contracts, DTOs, port interfaces, plugin attributes, and parsed specification model
 - [`php-arazzo/arazzo-document`](packages/document) — JSON/YAML loading, JSON Schema 2020-12 input validation, and plugin-extensible specification validation
@@ -14,7 +14,8 @@ This monorepo publishes 11 framework-agnostic PHP 8.4+ packages:
 - [`php-arazzo/arazzo-sources`](packages/sources) — external source fetching, SSRF/scheme policies, and OpenAPI/WSDL/Protobuf/Arazzo normalization
 - [`php-arazzo/arazzo-engine`](packages/engine) — workflow step state machine, execution pipeline, retry policies, locks, state stores, and OpenTelemetry adapter
 - [`php-arazzo/arazzo-runner`](packages/runner) — synchronous (`Runner`) and durable queue-driven (`AsyncRunner`) workflow execution, preflight validation, and PSR-14 lifecycle events
-- [`php-arazzo/arazzo-protocol-http`](packages/protocol-http) — HTTP/OpenAPI and AsyncAPI protocol slice (`HttpProtocol`)
+- [`php-arazzo/arazzo-protocol-asyncapi`](packages/protocol-asyncapi) — multi-transport AsyncAPI execution domain (`AsyncApiProtocol`), dual-mode `send`/`receive`, `AsyncTransportRegistry`, and `AsyncApiPolicy`
+- [`php-arazzo/arazzo-protocol-http`](packages/protocol-http) — HTTP/OpenAPI protocol slice (`HttpProtocol`) and `HttpAsyncTransport`
 - [`php-arazzo/arazzo-protocol-soap`](packages/protocol-soap) — WSDL/SOAP protocol slice and XSD response validation
 - [`php-arazzo/arazzo-protocol-rpc`](packages/protocol-rpc) — Protobuf/gRPC, gRPC-Web, Twirp, and Connect protocol slice with vendored `.proto` parser
 - [`php-arazzo/arazzo-cli`](packages/cli) — standalone Symfony Console CLI (`vendor/bin/arazzo`)

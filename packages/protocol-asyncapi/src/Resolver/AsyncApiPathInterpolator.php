@@ -2,20 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Http\Resolver;
+namespace Alama\Arazzo\Protocol\AsyncApi\Resolver;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
-use Alama\Arazzo\Contracts\Spec\Expression;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Expression\ExpressionEvaluator;
+use Alama\Arazzo\Expression\Expression;
 use Stringable;
 
 /**
- * Interpolates {param} tokens in AsyncAPI channel paths.
+ * Interpolates `{param}` tokens in AsyncAPI channel paths.
  *
  * @internal
  */
@@ -37,18 +36,13 @@ final class AsyncApiPathInterpolator
         }
 
         $evalContext = $context !== null ? new EvaluationContext($context, $step, $document) : null;
-        $fallbackEvaluator = null;
+        $resolver = $this->expression ?? Expression::make();
 
         $replacements = [];
         foreach ($parameters as $parameter) {
             $val = $parameter->value;
-            if ($val instanceof Expression && $evalContext !== null) {
-                if ($this->expression !== null) {
-                    $val = $this->expression->evaluate($val, $evalContext);
-                } else {
-                    $fallbackEvaluator ??= new ExpressionEvaluator();
-                    $val = $fallbackEvaluator->evaluate($val, $evalContext);
-                }
+            if ($evalContext !== null) {
+                $val = $resolver->resolveValue($val, $evalContext);
             }
 
             $stringVal = is_scalar($val) || $val instanceof Stringable ? (string) $val : '';

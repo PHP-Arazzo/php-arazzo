@@ -19,7 +19,8 @@ use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
 use Alama\Arazzo\Contracts\Spec\SourceDescription;
 use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Contracts\Support\Events\Dispatcher\NullEventDispatcher;
-use Alama\Arazzo\Protocol\Http\Execution\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\AsyncApi\Execution\AsyncApiStepExecutor;
+use Alama\Arazzo\Protocol\AsyncApi\Plugins\Protocol\AsyncApiProtocolExtension;
 use Alama\Arazzo\Protocol\Http\Execution\HttpStepExecutor;
 use Alama\Arazzo\Protocol\Http\Plugins\Protocol\HttpProtocolExtension;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
@@ -46,6 +47,7 @@ it('auto-discovers installed protocol extensions via AsProtocolPlugin', function
     $classes = PluginDiscovery::classesWith(AsProtocolPlugin::class);
 
     expect($classes)->toContain(HttpProtocolExtension::class)
+        ->and($classes)->toContain(AsyncApiProtocolExtension::class)
         ->and($classes)->toContain(SoapProtocolExtension::class)
         ->and($classes)->toContain(RpcProtocolExtension::class);
 });
