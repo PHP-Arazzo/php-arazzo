@@ -11,7 +11,8 @@ use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
- * Builds an optional {@see HttpPolicy} from CLI rate-limit and concurrency flags.
+ * Builds an optional {@see HttpPolicy} from CLI rate-limit and concurrency flags,
+ * as well as the {@see ExecutionPolicy} for targeted step execution.
  *
  * @internal
  */

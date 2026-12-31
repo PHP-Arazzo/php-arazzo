@@ -19,39 +19,23 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-test('it_renders_preflight_error_details_on_failure', function (): void {
-    $runner = new class() implements RunnerInterface
+/**
+ * @param  callable(ArazzoDocument): ValidationResult  $resultFactory
+ */
+function createPreflightFailingRunner(callable $resultFactory): RunnerInterface
+{
+    return new class($resultFactory) implements RunnerInterface
     {
+        /** @param callable(ArazzoDocument): ValidationResult $resultFactory */
+        public function __construct(private readonly mixed $resultFactory) {}
+
         public function run(
             ArazzoDocument $document,
             string $workflowId,
             array $inputs = [],
             ?ExecutionPolicy $policy = null,
         ): WorkflowExecutionResult {
-            $result = new ValidationResult(
-                document: $document,
-                errors: [
-                    new Error(
-                        code: 'runner.unresolved_operation',
-                        message: 'Operation "api.missingOp" could not be resolved.',
-                        path: '/workflows/0/steps/0/operationId',
-                    ),
-                    new Error(
-                        code: 'runner.missing_input',
-                        message: 'Required workflow input "token" was not provided.',
-                        path: '',
-                    ),
-                ],
-                warnings: [
-                    new Warning(
-                        code: 'runner.deprecated_source',
-                        message: 'Source "api" uses a deprecated version.',
-                        path: '/sourceDescriptions/0',
-                    ),
-                ],
-            );
-
-            throw PreflightFailureException::fromResult($result);
+            throw PreflightFailureException::fromResult(($this->resultFactory)($document));
         }
 
         public function runStep(
@@ -61,7 +45,7 @@ test('it_renders_preflight_error_details_on_failure', function (): void {
             ?string $workflowId = null,
             ?ExecutionPolicy $policy = null,
         ): WorkflowExecutionResult {
-            throw new LogicException('Not implemented');
+            throw PreflightFailureException::fromResult(($this->resultFactory)($document));
         }
 
         public function preflight(
@@ -103,22 +87,103 @@ test('it_renders_preflight_error_details_on_failure', function (): void {
             return $this;
         }
     };
+}
+
+test('it_renders_preflight_error_details_on_failure', function (): void {
+    $runner = createPreflightFailingRunner(static fn (ArazzoDocument $document): ValidationResult => new ValidationResult(
+        document: $document,
+        errors: [
+            new Error(
+                code: 'runner.unresolved_operation',
+                message: 'Operation "api.missingOp" could not be resolved.',
+                path: '/workflows/0/steps/0/operationId',
+            ),
+            new Error(
+                code: 'runner.missing_input',
+                message: 'Required workflow input "token" was not provided.',
+                path: '',
+            ),
+        ],
+        warnings: [
+            new Warning(
+                code: 'runner.deprecated_source',
+                message: 'Source "api" uses a deprecated version.',
+                path: '/sourceDescriptions/0',
+            ),
+        ],
+    ));
 
     $tester = new CommandTester(new RunCommand(runner: $runner));
     $tester->execute([
         'file' => __DIR__.'/../../fixtures/loader/minimal.yaml',
     ]);
 
-    $display = $tester->getDisplay();
+    $lines = explode("\n", str_replace("\r\n", "\n", trim($tester->getDisplay())));
 
     expect($tester->getStatusCode())->toBe(Command::FAILURE)
-        ->and($display)->toContain('Preflight validation failed with 2 error(s).')
-        ->and($display)->toContain('runner.unresolved_operation')
-        ->and($display)->toContain('Operation "api.missingOp" could not be resolved.')
-        ->and($display)->toContain('/workflows/0/steps/0/operationId')
-        ->and($display)->toContain('runner.missing_input')
-        ->and($display)->toContain('Required workflow input "token" was not provided.')
-        ->and($display)->toContain('runner.deprecated_source')
-        ->and($display)->toContain('Source "api" uses a deprecated version.')
-        ->and($display)->toContain('/sourceDescriptions/0');
+        ->and($lines)->toBe([
+            'Preflight validation failed with 2 error(s).',
+            'Errors:',
+            '  [runner.unresolved_operation] Operation "api.missingOp" could not be resolved. /workflows/0/steps/0/operationId',
+            '  [runner.missing_input] Required workflow input "token" was not provided.',
+            'Warnings:',
+            '  [runner.deprecated_source] Source "api" uses a deprecated version. /sourceDescriptions/0',
+        ]);
+});
+
+test('it_escapes_console_formatting_tags_in_preflight_diagnostics', function (): void {
+    $runner = createPreflightFailingRunner(static fn (ArazzoDocument $document): ValidationResult => new ValidationResult(
+        document: $document,
+        errors: [
+            new Error(
+                code: 'runner.<error>',
+                message: 'Invalid literal tag <info>a</comment> in payload.',
+                path: '/workflows/<error>/0',
+            ),
+        ],
+        warnings: [],
+    ));
+
+    $tester = new CommandTester(new RunCommand(runner: $runner));
+    $tester->execute([
+        'file' => __DIR__.'/../../fixtures/loader/minimal.yaml',
+    ]);
+
+    $lines = explode("\n", str_replace("\r\n", "\n", trim($tester->getDisplay())));
+
+    expect($tester->getStatusCode())->toBe(Command::FAILURE)
+        ->and($lines)->toBe([
+            'Preflight validation failed with 1 error(s).',
+            'Errors:',
+            '  [runner.<error>] Invalid literal tag <info>a</comment> in payload. /workflows/<error>/0',
+        ]);
+});
+
+test('it_renders_preflight_error_details_on_targeted_step_failure', function (): void {
+    $runner = createPreflightFailingRunner(static fn (ArazzoDocument $document): ValidationResult => new ValidationResult(
+        document: $document,
+        errors: [
+            new Error(
+                code: 'runner.unresolved_operation',
+                message: 'Step "s1" operation could not be resolved.',
+                path: '/workflows/0/steps/0/operationId',
+            ),
+        ],
+        warnings: [],
+    ));
+
+    $tester = new CommandTester(new RunCommand(runner: $runner));
+    $tester->execute([
+        'file' => __DIR__.'/../../fixtures/loader/minimal.yaml',
+        '--step' => 's1',
+    ]);
+
+    $lines = explode("\n", str_replace("\r\n", "\n", trim($tester->getDisplay())));
+
+    expect($tester->getStatusCode())->toBe(Command::FAILURE)
+        ->and($lines)->toBe([
+            'Preflight validation failed with 1 error(s).',
+            'Errors:',
+            '  [runner.unresolved_operation] Step "s1" operation could not be resolved. /workflows/0/steps/0/operationId',
+        ]);
 });
