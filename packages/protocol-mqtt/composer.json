@@ -1,0 +1,53 @@
+{
+    "name": "php-arazzo/arazzo-protocol-mqtt",
+    "description": "Zero-vendor pure-PHP MQTT 3.1.1 AsyncTransportPlugin for php-arazzo/arazzo-protocol-asyncapi with pre-connect SSRF IP pinning, QoS 0/1, retained message handling, and bounded receive timeouts.",
+    "keywords": [
+        "alama",
+        "arazzo",
+        "asyncapi",
+        "mqtt",
+        "protocol"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.4",
+        "php-arazzo/arazzo-contracts": "self.version",
+        "php-arazzo/arazzo-engine": "self.version",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.0",
+        "pestphp/pest-plugin-arch": "^5.0",
+        "php-arazzo/arazzo-document": "self.version",
+        "php-arazzo/arazzo-expression": "self.version",
+        "php-arazzo/arazzo-protocol-asyncapi": "self.version",
+        "php-arazzo/arazzo-runner": "self.version",
+        "php-arazzo/arazzo-sources": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "Alama\\Arazzo\\Protocol\\Mqtt\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Alama\\Arazzo\\Tests\\Protocol\\Mqtt\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "prefer-stable": true,
+    "extra": {
+        "arazzo": {
+            "plugins": [
+                "src/Plugins/AsyncTransport"
+            ]
+        }
+    }
+}

@@ -198,6 +198,7 @@ it('test_phpunit_coverage_includes', function () {
     expect($directories)
         ->toContain('packages/protocol-asyncapi/src')
         ->toContain('packages/protocol-http/src')
+        ->toContain('packages/protocol-mqtt/src')
         ->toContain('packages/protocol-rpc/src')
         ->toContain('packages/protocol-soap/src');
 });

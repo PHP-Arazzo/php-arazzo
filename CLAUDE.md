@@ -21,7 +21,7 @@ $env:PATH = "C:\ProgramData\envkit\services\php\8.4.27;$env:PATH"
 ```bash
 make verify                   # Pre-push gate: docs, pint --test, analyse, check-baselines, pest
 composer run test             # Run all Pest suites (or composer run test-<pkg>)
-composer run analyse          # Run PHPStan across all 12 packages
+composer run analyse          # Run PHPStan across all 13 packages
 composer run check-baselines  # Enforce docs/BASELINE-POLICY.md (no correctness suppressions)
 composer run format           # Format with Laravel Pint
 composer run phpmd            # Run PHPMD against phpmd.xml + phpmd.baseline.xml
@@ -47,6 +47,7 @@ make phpmd                    # Run PHPMD via Makefile
 | `packages/engine/` | Step state machine, retry policy, execution pipeline, OTel adapter |
 | `packages/protocol-asyncapi/` | Multi-transport AsyncAPI domain (`AsyncApiProtocol`), dual-mode `send`/`receive`, `AsyncTransportRegistry` |
 | `packages/protocol-http/` | HTTP/OpenAPI executors, normalizers, `HttpAsyncTransport`, response validation |
+| `packages/protocol-mqtt/` | Zero-vendor pure-PHP MQTT 3.1.1 `AsyncTransportPlugin` with SSRF pinning |
 | `packages/protocol-rpc/` | gRPC, gRPC-Web, Twirp, and Connect protocol vertical slice |
 | `packages/protocol-soap/` | WSDL normalization, SOAP executor, response mapper, and XSD response validator |
 | `packages/runner/` | Sync (`Runner`) and durable (`AsyncRunner`) workflow execution facades |

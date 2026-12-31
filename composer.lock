@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d2f2852978065155a4cc9e67643bbee5",
+    "content-hash": "b3b82275d730a2f0c83b0d42e2b6a0f1",
     "packages": [
         {
             "name": "brick/math",
@@ -1334,7 +1334,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "e195ed49e67532c973f88e5e55c6abab2e06db4c"
+                "reference": "2003c69b6b23f901a186bcea676ee4f00009e8ff"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9",
@@ -1364,6 +1364,7 @@
                 "symfony/yaml": "^7.0"
             },
             "suggest": {
+                "php-arazzo/arazzo-protocol-mqtt": "Required for executing MQTT/MQTTS AsyncAPI workflows (auto-discovered when installed).",
                 "php-arazzo/arazzo-protocol-rpc": "Required for executing Protobuf/gRPC/Twirp/Connect workflows (auto-discovered when installed).",
                 "php-arazzo/arazzo-protocol-soap": "Required for executing WSDL/SOAP workflows (auto-discovered when installed)."
             },
@@ -1665,6 +1666,62 @@
                 "asyncapi",
                 "http",
                 "openapi",
+                "protocol"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "php-arazzo/arazzo-protocol-mqtt",
+            "version": "1.0.0-alpha.1",
+            "dist": {
+                "type": "path",
+                "url": "packages/protocol-mqtt",
+                "reference": "1242d9d1a4d94604cd5a4c956f0eff8834dcde1b"
+            },
+            "require": {
+                "php": "^8.4",
+                "php-arazzo/arazzo-contracts": "self.version",
+                "php-arazzo/arazzo-engine": "self.version",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "pestphp/pest-plugin-arch": "^5.0",
+                "php-arazzo/arazzo-document": "self.version",
+                "php-arazzo/arazzo-expression": "self.version",
+                "php-arazzo/arazzo-protocol-asyncapi": "self.version",
+                "php-arazzo/arazzo-runner": "self.version",
+                "php-arazzo/arazzo-sources": "self.version"
+            },
+            "type": "library",
+            "extra": {
+                "arazzo": {
+                    "plugins": [
+                        "src/Plugins/AsyncTransport"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Alama\\Arazzo\\Protocol\\Mqtt\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Alama\\Arazzo\\Tests\\Protocol\\Mqtt\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Zero-vendor pure-PHP MQTT 3.1.1 AsyncTransportPlugin for php-arazzo/arazzo-protocol-asyncapi with pre-connect SSRF IP pinning, QoS 0/1, retained message handling, and bounded receive timeouts.",
+            "keywords": [
+                "alama",
+                "arazzo",
+                "asyncapi",
+                "mqtt",
                 "protocol"
             ],
             "transport-options": {
@@ -14345,6 +14402,7 @@
         "php-arazzo/arazzo-expression": 20,
         "php-arazzo/arazzo-protocol-asyncapi": 20,
         "php-arazzo/arazzo-protocol-http": 20,
+        "php-arazzo/arazzo-protocol-mqtt": 20,
         "php-arazzo/arazzo-protocol-rpc": 20,
         "php-arazzo/arazzo-protocol-soap": 20,
         "php-arazzo/arazzo-runner": 20,

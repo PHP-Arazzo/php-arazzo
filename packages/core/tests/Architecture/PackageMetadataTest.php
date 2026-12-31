@@ -148,6 +148,7 @@ test('it_declares_core_umbrella_library_scope_and_excludes_phpstan_from_producti
         'guzzlehttp/guzzle',
         'guzzlehttp/psr7',
     )->and($suggestedPackages)->toContain(
+        'php-arazzo/arazzo-protocol-mqtt',
         'php-arazzo/arazzo-protocol-rpc',
         'php-arazzo/arazzo-protocol-soap',
     );

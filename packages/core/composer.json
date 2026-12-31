@@ -32,6 +32,7 @@
         "symfony/yaml": "^7.0"
     },
     "suggest": {
+        "php-arazzo/arazzo-protocol-mqtt": "Required for executing MQTT/MQTTS AsyncAPI workflows (auto-discovered when installed).",
         "php-arazzo/arazzo-protocol-rpc": "Required for executing Protobuf/gRPC/Twirp/Connect workflows (auto-discovered when installed).",
         "php-arazzo/arazzo-protocol-soap": "Required for executing WSDL/SOAP workflows (auto-discovered when installed)."
     },

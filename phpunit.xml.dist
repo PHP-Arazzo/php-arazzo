@@ -46,6 +46,9 @@
         <testsuite name="Arazzo Protocol Http Test Suite">
             <directory>packages/protocol-http/tests</directory>
         </testsuite>
+        <testsuite name="Arazzo Protocol Mqtt Test Suite">
+            <directory>packages/protocol-mqtt/tests</directory>
+        </testsuite>
         <testsuite name="Arazzo Protocol Soap Test Suite">
             <directory>packages/protocol-soap/tests</directory>
         </testsuite>
@@ -71,6 +74,7 @@
             <directory suffix=".php">packages/core/src</directory>
             <directory suffix=".php">packages/protocol-asyncapi/src</directory>
             <directory suffix=".php">packages/protocol-http/src</directory>
+            <directory suffix=".php">packages/protocol-mqtt/src</directory>
             <directory suffix=".php">packages/protocol-soap/src</directory>
             <directory suffix=".php">packages/protocol-rpc/src</directory>
             <directory suffix=".php">tools/issue-intake/src</directory>
