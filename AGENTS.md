@@ -1,30 +1,54 @@
-# Agent Guidelines
+# Agent & Contributor Guidelines (`php-arazzo`)
 
-Guidance for autonomous AI agents and contributors developing in the `php-arazzo` monorepo (PHP 8.4+).
+Framework-agnostic PHP 8.4+ monorepo implementing Arazzo 1.0/1.1/1.2. **Single source of truth** for all agent and developer instructions (`CLAUDE.md` points here).
 
-## 1. Verification & Quality Gates
+## 1. Worktree & Runtime Setup
+
+- Use native git worktrees (`git worktree add .worktrees/<branch> -b <branch> && composer install`); after adding or moving PSR-4 classes in a bootstrapped worktree, run `composer dump-autoload` if newly created classes are not found.
+- Remotes use **SSH** (do not switch remotes to HTTPS; resolve SSH auth directly with 1Password agent or disable its agent override locally if needed).
+- Windows PowerShell PHP 8.4 `PATH`: `$env:PATH = "C:\ProgramData\envkit\services\php\8.4.27;$env:PATH"`.
+- Hooks: `git config core.hooksPath .githooks` (`ARAZZO_SKIP_DOCGEN=1` skips doc generation without bypassing checks via `--no-verify`).
+
+## 2. Fast-First Feedback Loops & Gates
+
+- **Inner loop:** run scoped gates first — `composer run phpmd-<pkg> && composer run analyse-<pkg> && composer run test-<pkg>` — before full-monorepo sweeps.
+- Yield immediately after backgrounding long commands and wait for reactive completion events.
+- Slash-named repo skills (`/<name>`): read `.agents/skills/<name>/SKILL.md` directly.
 
 ```bash
-composer run test-e2e         # Fast cross-package multi-protocol + CLI E2E smoke (~2s)
-composer run test-fast        # Full monorepo Pest suite in parallel (~18s)
-composer run test             # Full monorepo Pest suites sequentially (or composer run test-<pkg>)
-composer run analyse          # Run PHPStan across all 12 packages (or composer run analyse-<pkg>)
-composer run phpmd            # Run PHPMD across all 12 packages
-composer run check-baselines  # Verify baseline policy compliance (no silent suppressions)
-composer run format           # Format codebase with Laravel Pint
-composer run docs             # Regenerate docs/generated/ architecture diagrams and API docs
+composer run test-e2e         # Fast cross-package multi-protocol + CLI E2E (~2s)
+composer run test-fast        # Full monorepo Pest suite in parallel (~20s)
+composer run test             # Full monorepo suites sequentially (or test-<pkg>)
+composer run analyse          # PHPStan across all 12 packages (or analyse-<pkg>)
+composer run phpmd            # PHPMD across all 12 packages (or phpmd-<pkg>)
+composer run check-baselines  # Verify baseline policy compliance
+composer run format           # Format with Laravel Pint
+composer run docs             # Regenerate docs/generated/
+make verify                   # Pre-push gate (docs, pint --test, analyse, baselines, pest)
+make coverage-pkg ARGS="<pkg>" # Scoped PCOV/Xdebug HTML + clover coverage for one package
 ```
 
-- On hosts with GNU Make available, `make verify` runs the full pre-push gate.
-- Enable pre-commit hooks with `git config core.hooksPath .githooks`.
-- Yield immediately after backgrounding long-running commands and wait for reactive completion events.
-- **Fast-First Feedback Loops:** Run fast package- or file-scoped checks first — `composer run phpmd` (or `vendor/bin/phpmd analyze packages/<pkg>/src --ruleset phpmd.xml --baseline-file phpmd.baseline.xml`), `composer run analyse-<pkg>`, and targeted Pest files (`vendor/bin/pest packages/<pkg>/tests/...`) — before invoking the full-monorepo `composer run test` sweep.
-- **Slash-Named Repo Skills:** When the user invokes `/<name>`, read `.agents/skills/<name>/SKILL.md` directly (some skills set `disable-model-invocation: true` and are omitted from the auto-loaded skill catalog).
+## 3. Context Pointers
 
-## 2. Context Pointers
+- **Coding standards & ceilings:** [`docs/CODING-STANDARDS.md`](docs/CODING-STANDARDS.md) (PHPMD/PHPStan limits, domain exceptions, facade seams, `@internal` collaborators).
+- **ADRs:** [`docs/adr/`](docs/adr/) (facade contracts `ADR-006`/`007`/`009`, plugins `ADR-008`, policy/observability `ADR-010`, unified CLI config `ADR-023`).
+- **Baselines & docs:** [`docs/BASELINE-POLICY.md`](docs/BASELINE-POLICY.md), `phpmd.baseline.xml`, `packages/*/phpstan-baseline.neon`, `scripts/generate-docs.php`.
+- **Domain glossary:** [`CONTEXT.md`](CONTEXT.md).
+- **Windows / PowerShell:** [`docs/WINDOWS.md`](docs/WINDOWS.md) (`bootstrap-worktree.ps1`, quoting, `GH_PAGER`).
 
-- **Coding Standards & Design Ceilings:** [`docs/CODING-STANDARDS.md`](docs/CODING-STANDARDS.md) — single source of truth for PHPMD/PHPStan ceilings, domain exceptions, facade seams, and concrete DI.
-- **Architecture Decision Records:** [`docs/adr/`](docs/adr/) for facade contracts, plugin attributes, and observability policies.
-- **Baseline Policy:** [`docs/BASELINE-POLICY.md`](docs/BASELINE-POLICY.md).
-- **Domain Glossary:** [`CONTEXT.md`](CONTEXT.md).
-- **Windows / PowerShell Setup:** [`docs/WINDOWS.md`](docs/WINDOWS.md) for PHP 8.4 `PATH` setup, PowerShell 5.1 chaining, non-TTY `gh` output, and worktree `vendor/` bootstrap (`scripts/bootstrap-worktree.ps1`).
+## 4. Monorepo Packages (`packages/`)
+
+| Package | Role |
+|---|---|
+| `packages/contracts/` | Foundation DTOs, spec/state models, tracing/clock/policy ports |
+| `packages/expression/` | Lexer, parser, AST, selectors, criteria, interpolation, replacements |
+| `packages/document/` | Arazzo document loading, parsing, validation, input schema validation |
+| `packages/sources/` | Source fetching, inspection, OpenAPI/AsyncAPI normalization |
+| `packages/engine/` | Step state machine, retry policy, execution pipeline, OTel adapter |
+| `packages/protocol-asyncapi/` | AsyncAPI dual-mode `send`/`receive`, `AsyncTransportRegistry` |
+| `packages/protocol-http/` | HTTP/OpenAPI executors, normalizers, `HttpAsyncTransport`, safety policies |
+| `packages/protocol-rpc/` | gRPC, gRPC-Web, Twirp, Connect protocol slice |
+| `packages/protocol-soap/` | WSDL normalization, SOAP executor, XSD response validator |
+| `packages/runner/` | Sync (`Runner`) and durable (`AsyncRunner`) workflow execution facades |
+| `packages/cli/` | `arazzo` CLI binary (`run`, `validate`, `list-workflows`, `explain`, `render`) |
+| `packages/core/` | Composition root (`Arazzo`, `ArazzoFactory`, `arazzo()`), arch/E2E tests, PHPStan rules |
