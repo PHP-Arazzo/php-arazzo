@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run;
 
-use Alama\Arazzo\Cli\Exceptions\CliConfigException;
+use Alama\Arazzo\Cli\Exceptions\CliException;
 use Alama\Arazzo\Contracts\Exceptions\SchemaValidationException;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Contracts\Validation\Error;
@@ -69,12 +69,17 @@ final class RunOutputRenderer
         }
     }
 
-    public function renderConfigFailure(OutputInterface $output, CliConfigException $exception, bool $isJson): int
+    public function renderConfigFailure(OutputInterface $output, CliException $exception, bool $isJson): int
     {
+        $isOutput = str_starts_with($exception->codeId, 'cli.output_')
+            || str_contains($exception->codeId, 'format');
+        $defaultCode = $isOutput ? 'cli.output_error' : 'cli.config_error';
+
         if ($isJson) {
-            $this->jsonRenderer->renderThrowable($output, $exception, 'cli.config_error');
+            $this->jsonRenderer->renderThrowable($output, $exception, $defaultCode);
         } else {
-            $output->writeln('<error>CONFIG ERROR</error> '.$exception->getMessage());
+            $label = $isOutput ? 'FORMAT ERROR' : 'CONFIG ERROR';
+            $output->writeln("<error>{$label}</error> ".$exception->getMessage());
         }
 
         return Command::INVALID;
@@ -97,7 +102,7 @@ final class RunOutputRenderer
      */
     public function renderExecutionFailure(RunExecutionContext $ctx, Throwable $exception, string $workflowId): int
     {
-        if ($exception instanceof CliConfigException) {
+        if ($exception instanceof CliException) {
             $ctx->isJson
                 ? $this->jsonRenderer->renderThrowable($ctx->output, $exception, 'cli.config_error', $workflowId)
                 : $ctx->output->writeln('<error>CONFIG ERROR</error> '.$exception->getMessage());

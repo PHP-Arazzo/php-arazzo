@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Cli\Console\Config;
 
 use Alama\Arazzo\Cli\Config\CliConfig;
 use Alama\Arazzo\Cli\Config\CliConfigLoader;
+use Alama\Arazzo\Cli\Console\Format\FormatOptionParser;
 use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -26,19 +27,32 @@ final readonly class ValidatePolicyResolver
 
     public function resolve(InputInterface $input, OutputInterface $output): CliConfig|int
     {
-        $onWarning = static function (string $message) use ($output): void {
+        $writer = new ValidateOutputWriter();
+        $parser = new FormatOptionParser();
+        $isRawStdout = $parser->isRawStdout($input);
+
+        $onWarning = static function (string $message) use ($output, $isRawStdout): void {
             if ($output instanceof ConsoleOutputInterface) {
                 $output->getErrorOutput()->writeln('<comment>'.$message.'</comment>');
 
                 return;
             }
-            $output->writeln('<comment>'.$message.'</comment>');
+            if (!$isRawStdout) {
+                $output->writeln('<comment>'.$message.'</comment>');
+
+                return;
+            }
+            if (defined('STDERR')) {
+                @fwrite(STDERR, $message.PHP_EOL);
+            }
         };
 
         try {
             return $this->unifiedLoader->resolveFromInput($input, $onWarning);
         } catch (CliConfigException $e) {
-            $output->writeln('<error>CONFIG ERROR</error> '.$e->getMessage());
+            $rawFile = $input->hasArgument('file') ? $input->getArgument('file') : '';
+            $file = is_string($rawFile) ? $rawFile : '';
+            $writer->emitFailure($output, $file, $e->codeId, $e->getMessage(), $parser->wantsJsonStdout($input));
 
             return Command::INVALID;
         }

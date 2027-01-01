@@ -57,6 +57,18 @@ final class ValidateCommand extends Command
                 'Disable execution of PHP configuration files',
             )
             ->addOption(
+                'format',
+                'f',
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'Output format (<format[=file]>): stylish, text, json, github-actions, junit, sarif, markdown (repeatable)',
+            )
+            ->addOption(
+                'json',
+                null,
+                InputOption::VALUE_NONE,
+                'Shorthand for --format json',
+            )
+            ->addOption(
                 'resolve-sources',
                 null,
                 InputOption::VALUE_NONE,

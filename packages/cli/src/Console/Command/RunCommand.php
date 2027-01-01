@@ -46,7 +46,8 @@ final class RunCommand extends Command
             ->addOption('profile', null, InputOption::VALUE_REQUIRED, 'Built-in policy preset (strict, local, ci)')
             ->addOption('policy', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Override policy setting (<section>.<field>=<value>)')
             ->addOption('no-php-config', null, InputOption::VALUE_NONE, 'Disable execution of PHP configuration files')
-            ->addOption('json', null, InputOption::VALUE_NONE, 'Emit structured machine-readable JSON output');
+            ->addOption('format', 'f', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Output format (<format[=file]>): stylish, json, junit, markdown (repeatable)')
+            ->addOption('json', null, InputOption::VALUE_NONE, 'Shorthand for --format json');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

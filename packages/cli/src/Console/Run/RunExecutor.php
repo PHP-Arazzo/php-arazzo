@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Console\Run;
 
 use Alama\Arazzo\ArazzoFactory;
-use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Runner\RunnerInterface;
-use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
@@ -25,7 +23,8 @@ final class RunExecutor
     public function __construct(
         private readonly RunPreflight $preflight = new RunPreflight(),
         private readonly RunOutputRenderer $renderer = new RunOutputRenderer(),
-        private readonly RunConfigResolver $configResolver = new RunConfigResolver(),
+        private readonly RunReportWriter $reportWriter = new RunReportWriter(),
+        private readonly RunContextFactory $contextFactory = new RunContextFactory(),
     ) {}
 
     public function execute(
@@ -35,15 +34,10 @@ final class RunExecutor
         ?RunnerInterface $runner = null,
         ?DocumentInterface $document = null,
     ): int {
-        $isJson = $input->hasOption('json') && (bool) $input->getOption('json');
-
-        try {
-            $config = $this->configResolver->load($input, $output, $isJson);
-        } catch (CliConfigException $exception) {
-            return $this->renderer->renderConfigFailure($output, $exception, $isJson);
+        $ctx = $this->contextFactory->create($input, $output, $arazzo);
+        if (is_int($ctx)) {
+            return $ctx;
         }
-
-        $ctx = new RunExecutionContext($input, $output, $arazzo, $config, $isJson);
 
         return $this->executeWithContext($ctx, $runner, $document);
     }
@@ -57,7 +51,7 @@ final class RunExecutor
             return $this->renderer->renderStepFlagsFailure($ctx);
         }
 
-        $documentFacade = $this->configResolver->resolveDocumentFacade($ctx->arazzo, $ctx->config, $document);
+        $documentFacade = $this->contextFactory->configResolver()->resolveDocumentFacade($ctx->arazzo, $ctx->config, $document);
         $arazzoDoc = $this->preflight->load($documentFacade, $ctx->file(), $ctx->output, $ctx->isJson);
         if ($arazzoDoc === null) {
             return $ctx->usageExit();
@@ -89,21 +83,19 @@ final class RunExecutor
         $previousCwd = null;
 
         try {
-            $activeRunner = $this->configResolver->prepareRunner($ctx, $runner);
+            $activeRunner = $this->contextFactory->configResolver()->prepareRunner($ctx, $runner);
             $previousCwd = $this->enterDocumentDir($ctx->file());
             $stepId = $ctx->stepId();
             $result = $stepId !== null
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, $workflowId)
                 : $activeRunner->run($arazzoDoc, $workflowId, $inputs);
         } catch (Throwable $exception) {
-            return $this->renderer->renderExecutionFailure($ctx, $exception, $workflowId);
+            return $this->reportWriter->renderExecutionFailure($ctx, $exception, $workflowId, $this->renderer);
         } finally {
             $this->restoreDirectory($previousCwd);
         }
 
-        $this->renderer->renderResult($ctx->output, $result, $ctx->isJson, (bool) $ctx->input->getOption('parallel'));
-
-        return $result->isSucceeded() ? Command::SUCCESS : Command::FAILURE;
+        return $this->reportWriter->renderAndWriteResult($ctx, $result, $this->renderer);
     }
 
     /**

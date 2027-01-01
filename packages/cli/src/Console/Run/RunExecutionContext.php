@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Cli\Console\Run;
 
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Config\CliConfig;
+use Alama\Arazzo\Cli\Console\Format\FormatOptionResult;
 use Alama\Arazzo\Cli\Enum\CliProfile;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -18,13 +19,17 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final readonly class RunExecutionContext
 {
+    public bool $isJson;
+
     public function __construct(
         public InputInterface $input,
         public OutputInterface $output,
         public ArazzoFactory $arazzo,
         public CliConfig $config,
-        public bool $isJson,
-    ) {}
+        public FormatOptionResult $formats = new FormatOptionResult('stylish'),
+    ) {
+        $this->isJson = $formats->isJsonStdout();
+    }
 
     public function file(): string
     {
