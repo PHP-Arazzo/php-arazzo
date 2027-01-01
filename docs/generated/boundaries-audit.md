@@ -97,17 +97,13 @@ when a boundary consciously moves.
 
 Cross-package references from library code must target `*Interface` facades, value types, or throwables. `laravel`/`cli` wiring is exempt by design.
 
-**2 facade-seam violation(s):**
-
-| From package | To package | From | References concrete facade |
-|---|---|---|---|
-| `protocol-asyncapi` | `expression` | `AsyncApiProtocol` | `Expression` |
-| `protocol-asyncapi` | `expression` | `AsyncApiPathInterpolator` | `Expression` |
+**Clean** — no library package references another package's concrete entry-point facade (`Expression`, `Document`, `SourceGraph`, `Runner`, `AsyncRunner`, `HttpProtocol`, `AsyncApiProtocol`) from non-facade code; facade-to-facade transitions are allowed by the seam policy.
 
 ### Facade-to-facade transitions (allowed by seam policy)
 
 | From package | To package | From | References concrete facade |
 |---|---|---|---|
+| `protocol-asyncapi` | `expression` | `AsyncApiProtocol` | `Expression` |
 | `protocol-http` | `expression` | `HttpProtocol` | `Expression` |
 | `runner` | `document` | `AsyncRunner` | `Document` |
 | `runner` | `document` | `Runner` | `Document` |

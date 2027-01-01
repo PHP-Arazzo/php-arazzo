@@ -376,7 +376,6 @@ flowchart TB
     M_protocol_asyncapi_Resolver --> M_contracts_Spec
     M_protocol_asyncapi_Resolver --> M_contracts_State
     M_protocol_asyncapi_Resolver --> M_engine_Execution
-    M_protocol_asyncapi_Resolver --> M_expression__
     M_protocol_asyncapi_Resolver --> M_protocol_asyncapi_Exceptions
     M_protocol_asyncapi_Resolver --> M_sources_Normalizer
     M_protocol_asyncapi_Resolver --> M_sources__
@@ -692,7 +691,7 @@ flowchart TB
 | `expression` | `contracts` | 282 |
 | `protocol-asyncapi` | `contracts` | 72 |
 | `protocol-asyncapi` | `engine` | 4 |
-| `protocol-asyncapi` | `expression` | 2 |
+| `protocol-asyncapi` | `expression` | 1 |
 | `protocol-asyncapi` | `sources` | 3 |
 | `protocol-http` | `contracts` | 104 |
 | `protocol-http` | `engine` | 17 |

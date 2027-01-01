@@ -9,4 +9,4 @@ test-method density, and the last measured suite cost. Cross-reference with
 
 | Package | Src LOC | Test LOC | Test/Src | Test files | Test methods | Methods/file |
 |---|---:|---:|---:|---:|---:|---:|
-| core | 71,695 | 90,432 | 126% | 527 | 2956 | 5.6 |
+| core | 71,693 | 90,432 | 126% | 527 | 2956 | 5.6 |

@@ -340,7 +340,6 @@ flowchart LR
     protocol_asyncapi_Resolver --> contracts_Spec
     protocol_asyncapi_Resolver --> contracts_State
     protocol_asyncapi_Resolver --> engine_Execution
-    protocol_asyncapi_Resolver --> expression__
     protocol_asyncapi_Resolver --> protocol_asyncapi_Exceptions
     protocol_asyncapi_Resolver --> sources_Normalizer
     protocol_asyncapi_Resolver --> sources__

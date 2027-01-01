@@ -23,7 +23,7 @@ flowchart LR
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
         S_document_Parser["document:Parser<br/><small>2948 LOC</small>"]:::supportingDomain
         S_document_Validator["document:Validator<br/><small>1349 LOC</small>"]:::supportingDomain
-        S_protocol_asyncapi_Resolver["protocol-asyncapi:Resolver<br/><small>309 LOC</small>"]:::supportingDomain
+        S_protocol_asyncapi_Resolver["protocol-asyncapi:Resolver<br/><small>307 LOC</small>"]:::supportingDomain
         S_protocol_http_Resolver["protocol-http:Resolver<br/><small>418 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>150 LOC</small>"]:::supportingDomain
         S_sources_Resolver["sources:Resolver<br/><small>2174 LOC</small>"]:::supportingDomain
@@ -124,7 +124,7 @@ flowchart LR
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
 | Core domain | 1 | 3,072 | 0 | 4% |
-| Supporting | 9 | 11,735 | 0 | 17% |
+| Supporting | 9 | 11,733 | 0 | 17% |
 | Generic subdomain | 5 | 2,320 | 0 | 3% |
 | Unclassified | 78 | 51,492 | 0 | 75% |
 

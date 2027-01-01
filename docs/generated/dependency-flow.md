@@ -239,7 +239,6 @@ protocol-asyncapi-Resolver,contracts-Interfaces,2
 protocol-asyncapi-Resolver,contracts-Spec,10
 protocol-asyncapi-Resolver,contracts-State,2
 protocol-asyncapi-Resolver,engine-Execution,1
-protocol-asyncapi-Resolver,expression-root,1
 protocol-asyncapi-Resolver,protocol-asyncapi-Exceptions,2
 protocol-asyncapi-Resolver,sources-Normalizer,1
 protocol-asyncapi-Resolver,sources-root,1

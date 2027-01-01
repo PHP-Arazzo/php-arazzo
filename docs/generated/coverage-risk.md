@@ -68,7 +68,7 @@ quadrantChart
     protocol-asyncapi/Plugins: [1, 1]
     protocol-asyncapi/Policy: [0.25, 1]
     protocol-asyncapi/Registries: [0.429, 1]
-    protocol-asyncapi/Resolver: [0.75, 1]
+    protocol-asyncapi/Resolver: [0.727, 1]
     protocol-http/Enum: [0, 1]
     protocol-http/Exceptions: [0.375, 1]
     protocol-http/Execution: [0.913, 1]
@@ -165,7 +165,7 @@ quadrantChart
 | `protocol-asyncapi/Plugins` | 1.00 | 5 | 1 | 100% |
 | `protocol-asyncapi/Policy` | 0.25 | 2 | 1 | 100% |
 | `protocol-asyncapi/Registries` | 0.43 | 2 | 1 | 100% |
-| `protocol-asyncapi/Resolver` | 0.75 | 7 | 3 | 100% |
+| `protocol-asyncapi/Resolver` | 0.73 | 7 | 3 | 100% |
 | `protocol-http/Enum` | 0.00 | 4 | 1 | 100% |
 | `protocol-http/Exceptions` | 0.38 | 17 | 6 | 100% |
 | `protocol-http/Execution` | 0.91 | 46 | 22 | 100% |

@@ -57,13 +57,13 @@ targets. Regenerated before every commit.
 | `expression:Registries` | 1 | 127 | 3 | 5 | 0.63 |  |
 | `expression:Support` | 4 | 481 | 2 | 5 | 0.71 |  |
 | `expression:Xpath` | 4 | 343 | 2 | 4 | 0.67 |  |
-| `(expression root)` | 9 | 1060 | 8 | 17 | 0.68 |  |
+| `(expression root)` | 9 | 1060 | 7 | 17 | 0.71 |  |
 | `protocol-asyncapi:Exceptions` | 3 | 131 | 7 | 1 | 0.13 |  |
 | `protocol-asyncapi:Execution` | 6 | 798 | 2 | 13 | 0.87 |  |
 | `protocol-asyncapi:Plugins` | 1 | 79 | 0 | 6 | 1.00 |  |
 | `protocol-asyncapi:Policy` | 1 | 50 | 3 | 1 | 0.25 |  |
 | `protocol-asyncapi:Registries` | 1 | 100 | 4 | 3 | 0.43 |  |
-| `protocol-asyncapi:Resolver` | 3 | 306 | 3 | 9 | 0.75 |  |
+| `protocol-asyncapi:Resolver` | 3 | 304 | 3 | 8 | 0.73 |  |
 | `(protocol-asyncapi root)` | 1 | 104 | 1 | 7 | 0.88 |  |
 | `protocol-http:Enum` | 1 | 11 | 2 | 0 | 0.00 |  |
 | `protocol-http:Exceptions` | 6 | 377 | 5 | 3 | 0.38 |  |
@@ -114,7 +114,7 @@ targets. Regenerated before every commit.
 | `sources:Resolver` | 23 | 2151 | 4 | 7 | 0.64 |  |
 | `(sources root)` | 2 | 364 | 7 | 10 | 0.59 |  |
 
-Total cross-module edges: **2413**
+Total cross-module edges: **2412**
 
 ## Most entangled module pairs
 
