@@ -100,10 +100,11 @@ _No catalog found (LedgerAppendingListener not found)._
 | `OutboundRateLimiter` <small>core</small> | `warning` | 1 |
 | `ParameterRouter` <small>core</small> | `warning` | 1 |
 | `StepOutputExtractor` <small>core</small> | `warning` | 1 |
+| `MqttTransportDispatcher` <small>core</small> | `debug` · `info` | 3 |
 | `RpcOperationExecutor` <small>core</small> | `debug` · `warning` | 4 |
 | `RpcStepRule` <small>core</small> | `error` | 5 |
 | `SoapOperationExecutor` <small>core</small> | `debug` · `warning` | 4 |
-| `WsdlStepRule` <small>core</small> | `error` | 4 |
+| `WsdlStepRule` <small>core</small> | `error` | 3 |
 | `AsyncExecutionDeadline` <small>core</small> | `error` | 2 |
 | `AsyncExecutionGraphAssembler` <small>core</small> | `info` | 1 |
 | `CorrelationResumer` <small>core</small> | `info` · `warning` | 6 |
@@ -115,7 +116,7 @@ _No catalog found (LedgerAppendingListener not found)._
 | `HttpFetcher` <small>core</small> | `debug` · `warning` | 3 |
 | `Sources` <small>core</small> | `warning` | 1 |
 
-167 logging calls total. PSR-14 events are dispatched independently (see events.md).
+169 logging calls total. PSR-14 events are dispatched independently (see events.md).
 
 ## Persistence adapters
 

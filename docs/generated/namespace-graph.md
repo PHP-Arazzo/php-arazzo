@@ -4,15 +4,17 @@
 # Generated: Namespace Dependency Graph
 
 Cross-module `use` relationships between top-level namespaces, scanned live from
-the split core packages (`packages/{contracts,expression,document,runner,cli}/src`)
-and `packages/laravel/src`. Regenerated before every commit.
+the split core packages (`packages/{contracts,expression,document,runner,cli}/src`). Regenerated before every commit.
 
 ```mermaid
 flowchart LR
-    cli_Console["Alama\Arazzo\Cli\Console\Command"]:::coreNode
+    cli_Config["Alama\Arazzo\Cli\Config"]:::coreNode
+    cli_Console["Alama\Arazzo\Cli\Console\Format"]:::coreNode
+    cli_Enum["Alama\Arazzo\Cli\Enum"]:::coreNode
     cli_Exceptions["Alama\Arazzo\Cli\Exceptions"]:::coreNode
     cli_Generator["Alama\Arazzo\Cli\Generator"]:::coreNode
     cli_Renderer["Alama\Arazzo\Cli\Renderer"]:::coreNode
+    contracts_Async["Alama\Arazzo\Contracts\Async"]:::coreNode
     contracts_Attributes["Alama\Arazzo\Contracts\Attributes"]:::coreNode
     contracts_Clock["Alama\Arazzo\Contracts\Clock"]:::coreNode
     contracts_Composition["Alama\Arazzo\Contracts\Composition"]:::coreNode
@@ -23,6 +25,7 @@ flowchart LR
     contracts_Interfaces["Alama\Arazzo\Contracts\Interfaces"]:::coreNode
     contracts_Observability["Alama\Arazzo\Contracts\Observability"]:::coreNode
     contracts_Policy["Alama\Arazzo\Contracts\Policy"]:::coreNode
+    contracts_Security["Alama\Arazzo\Contracts\Security"]:::coreNode
     contracts_Spec["Alama\Arazzo\Contracts\Spec"]:::coreNode
     contracts_State["Alama\Arazzo\Contracts\State"]:::coreNode
     contracts_Support["Alama\Arazzo\Contracts\Support\Events\Dispatcher"]:::coreNode
@@ -52,13 +55,28 @@ flowchart LR
     expression_Support["Alama\Arazzo\Expression\Support"]:::coreNode
     expression_Xpath["Alama\Arazzo\Expression\Xpath"]:::coreNode
     expression__["(expression package root)"]:::coreNode
+    protocol_asyncapi_Exceptions["Alama\Arazzo\Protocol\AsyncApi\Exceptions"]:::coreNode
+    protocol_asyncapi_Execution["Alama\Arazzo\Protocol\AsyncApi\Execution"]:::coreNode
+    protocol_asyncapi_Plugins["Alama\Arazzo\Protocol\AsyncApi\Plugins\Protocol"]:::coreNode
+    protocol_asyncapi_Policy["Alama\Arazzo\Protocol\AsyncApi\Policy"]:::coreNode
+    protocol_asyncapi_Registries["Alama\Arazzo\Protocol\AsyncApi\Registries"]:::coreNode
+    protocol_asyncapi_Resolver["Alama\Arazzo\Protocol\AsyncApi\Resolver"]:::coreNode
+    protocol_asyncapi__["(protocol-asyncapi package root)"]:::coreNode
     protocol_http_Enum["Alama\Arazzo\Protocol\Http\Enum"]:::coreNode
     protocol_http_Exceptions["Alama\Arazzo\Protocol\Http\Exceptions"]:::coreNode
     protocol_http_Execution["Alama\Arazzo\Protocol\Http\Execution"]:::coreNode
-    protocol_http_Plugins["Alama\Arazzo\Protocol\Http\Plugins\Protocol"]:::coreNode
+    protocol_http_Plugins["Alama\Arazzo\Protocol\Http\Plugins\AsyncTransport"]:::coreNode
     protocol_http_Policy["Alama\Arazzo\Protocol\Http\Policy"]:::coreNode
     protocol_http_Resolver["Alama\Arazzo\Protocol\Http\Resolver"]:::coreNode
     protocol_http__["(protocol-http package root)"]:::coreNode
+    protocol_mqtt_Enum["Alama\Arazzo\Protocol\Mqtt\Enum"]:::coreNode
+    protocol_mqtt_Exceptions["Alama\Arazzo\Protocol\Mqtt\Exceptions"]:::coreNode
+    protocol_mqtt_Plugins["Alama\Arazzo\Protocol\Mqtt\Plugins\AsyncTransport"]:::coreNode
+    protocol_mqtt_Policy["Alama\Arazzo\Protocol\Mqtt\Policy"]:::coreNode
+    protocol_mqtt_Security["Alama\Arazzo\Protocol\Mqtt\Security"]:::coreNode
+    protocol_mqtt_Transport["Alama\Arazzo\Protocol\Mqtt\Transport"]:::coreNode
+    protocol_mqtt_Wire["Alama\Arazzo\Protocol\Mqtt\Wire"]:::coreNode
+    protocol_mqtt__["(protocol-mqtt package root)"]:::coreNode
     protocol_rpc_Exceptions["Alama\Arazzo\Protocol\Rpc\Exceptions"]:::coreNode
     protocol_rpc_Execution["Alama\Arazzo\Protocol\Rpc\Execution"]:::coreNode
     protocol_rpc_Normalizer["Alama\Arazzo\Protocol\Rpc\Normalizer"]:::coreNode
@@ -69,7 +87,7 @@ flowchart LR
     protocol_soap_Exceptions["Alama\Arazzo\Protocol\Soap\Exceptions"]:::coreNode
     protocol_soap_Execution["Alama\Arazzo\Protocol\Soap\Execution"]:::coreNode
     protocol_soap_Normalizer["Alama\Arazzo\Protocol\Soap\Normalizer"]:::coreNode
-    protocol_soap_Plugins["Alama\Arazzo\Protocol\Soap\Plugins\Protocol"]:::coreNode
+    protocol_soap_Plugins["Alama\Arazzo\Protocol\Soap\Plugins\ValidationRule"]:::coreNode
     protocol_soap_Policy["Alama\Arazzo\Protocol\Soap\Policy"]:::coreNode
     protocol_soap_Resolver["Alama\Arazzo\Protocol\Soap\Resolver"]:::coreNode
     protocol_soap_Transfer["Alama\Arazzo\Protocol\Soap\Transfer"]:::coreNode
@@ -92,6 +110,20 @@ flowchart LR
     sources_Policy["Alama\Arazzo\Sources\Policy"]:::coreNode
     sources_Resolver["Alama\Arazzo\Sources\Resolver\Fetchers"]:::coreNode
     sources__["(sources package root)"]:::coreNode
+    cli_Config --> cli_Enum
+    cli_Config --> cli_Exceptions
+    cli_Config --> contracts_Interfaces
+    cli_Config --> contracts_Policy
+    cli_Config --> contracts_Support
+    cli_Config --> contracts_Validation
+    cli_Config --> core__
+    cli_Config --> engine_Runtime
+    cli_Config --> protocol_http_Exceptions
+    cli_Config --> protocol_http_Policy
+    cli_Config --> runner_Policy
+    cli_Config --> sources_Policy
+    cli_Console --> cli_Config
+    cli_Console --> cli_Enum
     cli_Console --> cli_Exceptions
     cli_Console --> cli_Renderer
     cli_Console --> contracts_Clock
@@ -105,18 +137,21 @@ flowchart LR
     cli_Console --> core__
     cli_Console --> engine_Runtime
     cli_Console --> protocol_http_Exceptions
-    cli_Console --> protocol_http_Policy
     cli_Console --> runner_Data
+    cli_Console --> runner_Exceptions
+    cli_Console --> runner_Execution
     cli_Console --> runner_Policy
     cli_Console --> runner_Preflight
     cli_Console --> runner_Queue
     cli_Console --> runner_Store
     cli_Console --> runner__
     cli_Console --> sources_Policy
+    cli_Enum --> cli_Exceptions
     cli_Exceptions --> engine_Exceptions
     cli_Generator --> cli_Exceptions
     cli_Generator --> contracts_Interfaces
     cli_Renderer --> contracts_Spec
+    contracts_Async --> contracts_Policy
     contracts_Attributes --> contracts_Spec
     contracts_Attributes --> contracts_Validation
     contracts_Composition --> contracts_Interfaces
@@ -126,6 +161,7 @@ flowchart LR
     contracts_Dependency --> contracts_State
     contracts_Discovery --> contracts_Exceptions
     contracts_Exceptions --> contracts_Support
+    contracts_Interfaces --> contracts_Async
     contracts_Interfaces --> contracts_Data
     contracts_Interfaces --> contracts_Exceptions
     contracts_Interfaces --> contracts_Policy
@@ -275,36 +311,87 @@ flowchart LR
     expression__ --> expression_Registries
     expression__ --> expression_Support
     expression__ --> expression_Xpath
+    protocol_asyncapi_Exceptions --> engine_Exceptions
+    protocol_asyncapi_Execution --> contracts_Async
+    protocol_asyncapi_Execution --> contracts_Data
+    protocol_asyncapi_Execution --> contracts_Exceptions
+    protocol_asyncapi_Execution --> contracts_Interfaces
+    protocol_asyncapi_Execution --> contracts_Policy
+    protocol_asyncapi_Execution --> contracts_Spec
+    protocol_asyncapi_Execution --> contracts_State
+    protocol_asyncapi_Execution --> engine_Exceptions
+    protocol_asyncapi_Execution --> engine_Execution
+    protocol_asyncapi_Execution --> protocol_asyncapi_Exceptions
+    protocol_asyncapi_Execution --> protocol_asyncapi_Policy
+    protocol_asyncapi_Execution --> protocol_asyncapi_Registries
+    protocol_asyncapi_Execution --> protocol_asyncapi_Resolver
+    protocol_asyncapi_Plugins --> contracts_Attributes
+    protocol_asyncapi_Plugins --> contracts_Composition
+    protocol_asyncapi_Plugins --> contracts_Spec
+    protocol_asyncapi_Plugins --> protocol_asyncapi_Policy
+    protocol_asyncapi_Plugins --> protocol_asyncapi_Registries
+    protocol_asyncapi_Plugins --> protocol_asyncapi__
+    protocol_asyncapi_Policy --> protocol_asyncapi_Exceptions
+    protocol_asyncapi_Registries --> contracts_Attributes
+    protocol_asyncapi_Registries --> contracts_Discovery
+    protocol_asyncapi_Registries --> contracts_Interfaces
+    protocol_asyncapi_Resolver --> contracts_Data
+    protocol_asyncapi_Resolver --> contracts_Interfaces
+    protocol_asyncapi_Resolver --> contracts_Spec
+    protocol_asyncapi_Resolver --> contracts_State
+    protocol_asyncapi_Resolver --> engine_Execution
+    protocol_asyncapi_Resolver --> expression__
+    protocol_asyncapi_Resolver --> protocol_asyncapi_Exceptions
+    protocol_asyncapi_Resolver --> sources_Normalizer
+    protocol_asyncapi_Resolver --> sources__
+    protocol_asyncapi__ --> contracts_Interfaces
+    protocol_asyncapi__ --> expression__
+    protocol_asyncapi__ --> protocol_asyncapi_Execution
+    protocol_asyncapi__ --> protocol_asyncapi_Policy
+    protocol_asyncapi__ --> protocol_asyncapi_Registries
+    protocol_asyncapi__ --> protocol_asyncapi_Resolver
+    protocol_asyncapi__ --> sources__
     protocol_http_Exceptions --> engine_Exceptions
+    protocol_http_Exceptions --> protocol_asyncapi_Exceptions
     protocol_http_Exceptions --> protocol_http_Policy
+    protocol_http_Execution --> contracts_Async
     protocol_http_Execution --> contracts_Clock
+    protocol_http_Execution --> contracts_Composition
     protocol_http_Execution --> contracts_Data
     protocol_http_Execution --> contracts_Exceptions
     protocol_http_Execution --> contracts_Interfaces
     protocol_http_Execution --> contracts_Observability
     protocol_http_Execution --> contracts_Policy
+    protocol_http_Execution --> contracts_Security
     protocol_http_Execution --> contracts_Spec
     protocol_http_Execution --> contracts_State
     protocol_http_Execution --> engine_Exceptions
     protocol_http_Execution --> engine_Execution
+    protocol_http_Execution --> protocol_asyncapi_Exceptions
+    protocol_http_Execution --> protocol_asyncapi_Execution
+    protocol_http_Execution --> protocol_asyncapi_Registries
     protocol_http_Execution --> protocol_http_Enum
     protocol_http_Execution --> protocol_http_Exceptions
+    protocol_http_Execution --> protocol_http_Plugins
     protocol_http_Execution --> protocol_http_Policy
     protocol_http_Execution --> protocol_http_Resolver
+    protocol_http_Plugins --> contracts_Async
     protocol_http_Plugins --> contracts_Attributes
     protocol_http_Plugins --> contracts_Composition
+    protocol_http_Plugins --> contracts_Interfaces
     protocol_http_Plugins --> contracts_Spec
+    protocol_http_Plugins --> protocol_asyncapi_Exceptions
+    protocol_http_Plugins --> protocol_http_Execution
     protocol_http_Plugins --> protocol_http_Policy
     protocol_http_Plugins --> protocol_http__
+    protocol_http_Policy --> contracts_Security
     protocol_http_Policy --> protocol_http_Enum
     protocol_http_Policy --> protocol_http_Exceptions
-    protocol_http_Policy --> protocol_http_Execution
-    protocol_http_Resolver --> contracts_Data
     protocol_http_Resolver --> contracts_Interfaces
     protocol_http_Resolver --> contracts_Spec
     protocol_http_Resolver --> contracts_State
-    protocol_http_Resolver --> engine_Execution
-    protocol_http_Resolver --> expression__
+    protocol_http_Resolver --> protocol_asyncapi_Exceptions
+    protocol_http_Resolver --> protocol_asyncapi_Resolver
     protocol_http_Resolver --> protocol_http_Exceptions
     protocol_http_Resolver --> sources_Normalizer
     protocol_http_Resolver --> sources_Resolver
@@ -316,12 +403,41 @@ flowchart LR
     protocol_http__ --> protocol_http_Policy
     protocol_http__ --> protocol_http_Resolver
     protocol_http__ --> sources__
+    protocol_mqtt_Exceptions --> engine_Exceptions
+    protocol_mqtt_Exceptions --> protocol_mqtt_Policy
+    protocol_mqtt_Plugins --> contracts_Async
+    protocol_mqtt_Plugins --> contracts_Attributes
+    protocol_mqtt_Plugins --> contracts_Interfaces
+    protocol_mqtt_Plugins --> protocol_mqtt_Policy
+    protocol_mqtt_Plugins --> protocol_mqtt_Security
+    protocol_mqtt_Plugins --> protocol_mqtt_Transport
+    protocol_mqtt_Policy --> contracts_Security
+    protocol_mqtt_Policy --> protocol_mqtt_Exceptions
+    protocol_mqtt_Policy --> protocol_mqtt_Wire
+    protocol_mqtt_Security --> contracts_Security
+    protocol_mqtt_Security --> protocol_mqtt_Exceptions
+    protocol_mqtt_Security --> protocol_mqtt_Policy
+    protocol_mqtt_Transport --> contracts_Async
+    protocol_mqtt_Transport --> contracts_Exceptions
+    protocol_mqtt_Transport --> contracts_Policy
+    protocol_mqtt_Transport --> protocol_mqtt_Enum
+    protocol_mqtt_Transport --> protocol_mqtt_Exceptions
+    protocol_mqtt_Transport --> protocol_mqtt_Policy
+    protocol_mqtt_Transport --> protocol_mqtt_Security
+    protocol_mqtt_Transport --> protocol_mqtt_Wire
+    protocol_mqtt_Wire --> contracts_Exceptions
+    protocol_mqtt_Wire --> protocol_mqtt_Enum
+    protocol_mqtt_Wire --> protocol_mqtt_Exceptions
+    protocol_mqtt_Wire --> protocol_mqtt_Transport
+    protocol_mqtt__ --> protocol_mqtt_Plugins
+    protocol_mqtt__ --> protocol_mqtt_Policy
     protocol_rpc_Exceptions --> engine_Exceptions
     protocol_rpc_Exceptions --> protocol_rpc_Policy
     protocol_rpc_Execution --> contracts_Data
     protocol_rpc_Execution --> contracts_Interfaces
     protocol_rpc_Execution --> contracts_Observability
     protocol_rpc_Execution --> contracts_Policy
+    protocol_rpc_Execution --> contracts_Security
     protocol_rpc_Execution --> contracts_Spec
     protocol_rpc_Execution --> contracts_State
     protocol_rpc_Execution --> engine_Execution
@@ -342,8 +458,8 @@ flowchart LR
     protocol_rpc_Plugins --> protocol_rpc_Policy
     protocol_rpc_Plugins --> protocol_rpc_Protocol
     protocol_rpc_Plugins --> protocol_rpc_Transfer
+    protocol_rpc_Policy --> contracts_Security
     protocol_rpc_Policy --> protocol_rpc_Exceptions
-    protocol_rpc_Policy --> protocol_rpc_Execution
     protocol_rpc_Protocol --> contracts_Interfaces
     protocol_rpc_Protocol --> contracts_Spec
     protocol_rpc_Protocol --> protocol_rpc_Exceptions
@@ -358,6 +474,7 @@ flowchart LR
     protocol_soap_Execution --> contracts_Interfaces
     protocol_soap_Execution --> contracts_Observability
     protocol_soap_Execution --> contracts_Policy
+    protocol_soap_Execution --> contracts_Security
     protocol_soap_Execution --> contracts_Spec
     protocol_soap_Execution --> contracts_State
     protocol_soap_Execution --> engine_Execution
@@ -380,8 +497,8 @@ flowchart LR
     protocol_soap_Plugins --> protocol_soap_Policy
     protocol_soap_Plugins --> protocol_soap_Resolver
     protocol_soap_Plugins --> protocol_soap_Transfer
+    protocol_soap_Policy --> contracts_Security
     protocol_soap_Policy --> protocol_soap_Exceptions
-    protocol_soap_Policy --> protocol_soap_Execution
     protocol_soap_Resolver --> contracts_Interfaces
     protocol_soap_Transfer --> contracts_Interfaces
     protocol_soap_Validation --> contracts_Exceptions
@@ -490,10 +607,11 @@ flowchart LR
     sources_Normalizer --> sources_Policy
     sources_Normalizer --> sources_Resolver
     sources_Normalizer --> sources__
+    sources_Policy --> contracts_Security
     sources_Policy --> sources_Exceptions
-    sources_Policy --> sources_Resolver
     sources_Resolver --> contracts_Interfaces
     sources_Resolver --> contracts_Observability
+    sources_Resolver --> contracts_Security
     sources_Resolver --> contracts_Spec
     sources_Resolver --> document_Parser
     sources_Resolver --> sources_Exceptions

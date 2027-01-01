@@ -17,16 +17,17 @@ Regenerated before every commit.
 | Exception | Raised by |
 |---|---|
 | **BadMethodCallException** | `Arazzo` <small>(core root)</small> |
-| **InvalidArgumentException** | `ValidateConfigLoader` <small>cli:Console</small>, `TransportContext` <small>contracts:Composition</small> |
+| **InvalidArgumentException** | `TransportContext` <small>contracts:Composition</small> |
 | **PluginInstantiationException** | `PluginInstantiator` <small>contracts:Discovery</small> |
-| **UnexpectedValueException** | `ValidateConfigLoader` <small>cli:Console</small> |
 | **AmbiguousStepException** | _(never raised in src)_ |
 | **ArazzoException** | _(never raised in src)_ |
 | **AsyncApiResolutionException** | _(never raised in src)_ |
 | **AsyncApiStepException** | _(never raised in src)_ |
 | **AuthoringException** | _(never raised in src)_ |
+| **CliConfigException** | _(never raised in src)_ |
 | **CliException** | _(never raised in src)_ |
 | **CliExecutionException** | _(never raised in src)_ |
+| **CliOutputException** | _(never raised in src)_ |
 | **ConditionLexException** | _(never raised in src)_ |
 | **ConditionSyntaxException** | _(never raised in src)_ |
 | **CriteriaException** | _(never raised in src)_ |
@@ -45,9 +46,12 @@ Regenerated before every commit.
 | **GotoTargetNotFoundException** | _(never raised in src)_ |
 | **HttpFetchSafetyException** | _(never raised in src)_ |
 | **HttpPolicyViolationException** | _(never raised in src)_ |
+| **InvalidAsyncApiPolicyException** | _(never raised in src)_ |
 | **InvalidAsyncApiSourceException** | _(never raised in src)_ |
+| **InvalidDecodePolicyException** | _(never raised in src)_ |
 | **InvalidFetchPolicyException** | _(never raised in src)_ |
 | **InvalidHttpPolicyException** | _(never raised in src)_ |
+| **InvalidMqttPolicyException** | _(never raised in src)_ |
 | **InvalidOpenApiSourceException** | _(never raised in src)_ |
 | **InvalidRetryPolicyException** | _(never raised in src)_ |
 | **InvalidRpcPolicyException** | _(never raised in src)_ |
@@ -62,11 +66,14 @@ Regenerated before every commit.
 | **JsonPathLexicalException** | _(never raised in src)_ |
 | **JsonPathSyntaxException** | _(never raised in src)_ |
 | **LoaderException** | _(never raised in src)_ |
+| **LocalFetchSafetyException** | _(never raised in src)_ |
 | **LockException** | _(never raised in src)_ |
 | **MaxAliasesExceededException** | _(never raised in src)_ |
 | **MaxBytesExceededException** | _(never raised in src)_ |
 | **MaxDepthExceededException** | _(never raised in src)_ |
 | **MaxNodesExceededException** | _(never raised in src)_ |
+| **MqttPolicyViolationException** | _(never raised in src)_ |
+| **MqttProtocolException** | _(never raised in src)_ |
 | **NotImplementedException** | _(never raised in src)_ |
 | **ObjectDeserializationForbiddenException** | _(never raised in src)_ |
 | **OpenApiResolutionException** | _(never raised in src)_ |
@@ -112,10 +119,18 @@ Regenerated before every commit.
 
 | Caught type | Handled by | Flag |
 |---|---|---|
+| `ArazzoException` | `PolicyObjectBinder` |  |
 | `ArazzoException` | `DocumentLoader` |  |
-| `ArazzoException` | `RunExecutor` |  |
 | `ArazzoException` | `RunPreflight` |  |
+| `AsyncApiResolutionException` | `AsyncApiChannelResolver` |  |
 | `AsyncApiResolutionException` | `AsyncApiStepExecutor` |  |
+| `AsyncApiResolutionException` | `AsyncApiOperationResolver` |  |
+| `AsyncApiStepException` | `AsyncApiStepExecutor` |  |
+| `AsyncApiStepException` | `AsyncApiOperationResolver` |  |
+| `CliConfigException` | `ValidatePolicyResolver` |  |
+| `CliException` | `RunContextFactory` |  |
+| `CliOutputException` | `ValidateExecutor` |  |
+| `CliOutputException` | `RunOutputEmitter` |  |
 | `ClientExceptionInterface` | `RpcOperationExecutor` |  |
 | `ClientExceptionInterface` | `SoapOperationExecutor` |  |
 | `ClientExceptionInterface` | `HttpSafeTransport` |  |
@@ -128,10 +143,14 @@ Regenerated before every commit.
 | `ExpressionSyntaxException` | `EmbeddedExpressionSplitter` |  |
 | `ExpressionSyntaxException` | `Parser` |  |
 | `GuzzleException` | `HttpSafeTransport` |  |
+| `InvalidArgumentException` | `PolicyObjectBinder` |  |
 | `InvalidArgumentException` | `StepOutputExtractor` |  |
-| `InvalidHttpPolicyException` | `RunExecutor` |  |
+| `InvalidHttpPolicyException` | `SpecialPolicyPathRule` |  |
+| `JsonException` | `ConfigFileReader` |  |
 | `JsonException` | `NativeJsonDecoder` |  |
-| `JsonException` | `AsyncApiStepExecutor` |  |
+| `JsonException` | `AsyncApiMessageCompiler` |  |
+| `JsonException` | `HttpAsyncRequestBuilder` |  |
+| `JsonException` | `MqttPayloadCodec` |  |
 | `JsonException` | `FileStateStore` |  |
 | `JsonSchemaException` | `InputsSchemaValidator` |  |
 | `OpenApiResolutionException` | `OpenApiDocumentLoader` |  |
@@ -140,17 +159,18 @@ Regenerated before every commit.
 | `RpcPolicyViolationException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `RpcOperationExecutor` |  |
 | `RuntimeException` | `SoapOperationExecutor` |  |
-| `SchemaValidationException` | `RunExecutor` |  |
 | `SelectorEvaluationException` | `CriteriaEvaluator` |  |
 | `SelectorEvaluationException` | `SelectorEvaluator` |  |
 | `SoapPolicyViolationException` | `SoapOperationExecutor` |  |
 | `SourceFetchException` | `HttpFetcher` |  |
 | `SourceParseException` | `SourceInspector` |  |
-| `Throwable` | `ValidateCommand` |  |
+| `Throwable` | `ConfigFileReader` |  |
+| `Throwable` | `ValidateExecutor` |  |
+| `Throwable` | `RunExecutor` |  |
 | `Throwable` | `CriteriaEvaluator` |  |
+| `Throwable` | `AsyncApiOperationResolver` |  |
 | `Throwable` | `DefaultOpenApiExecutor` |  |
 | `Throwable` | `HttpStepPipeline` |  |
-| `Throwable` | `AsyncApiOperationResolver` |  |
 | `Throwable` | `RpcOperationExecutor` |  |
 | `Throwable` | `SoapOperationExecutor` |  |
 | `Throwable` | `AsyncDependencyRunner` |  |
@@ -158,6 +178,7 @@ Regenerated before every commit.
 | `Throwable` | `StepExecutionWorker` |  |
 | `Throwable` | `Preflight` |  |
 | `Throwable` | `WorkflowExecutor` |  |
+| `Throwable` | `OtelSetup` |  |
 | `Throwable` | `SourceInspector` |  |
 | `Throwable` | `SourceOperationsNormalizer` |  |
 | `Throwable` | `SourceContentDecoder` |  |

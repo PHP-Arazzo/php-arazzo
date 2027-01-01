@@ -17,19 +17,20 @@ when a boundary consciously moves.
 | Vendor | core refs | laravel refs | Policy in core |
 |---|---:|---:|---|
 | `Composer` | 1 | 0 | _unclassified_ ⚠ |
-| `GuzzleHttp` | 33 | 0 | **forbidden** ⚠ |
+| `GuzzleHttp` | 35 | 0 | **forbidden** ⚠ |
 | `JsonSchema` | 12 | 0 | _unclassified_ ⚠ |
 | `OpenTelemetry` | 26 | 0 | _unclassified_ ⚠ |
-| `Psr` | 151 | 0 | allowed |
-| `Symfony` | 45 | 0 | **forbidden** ⚠ |
+| `Psr` | 157 | 0 | allowed |
+| `Symfony` | 66 | 0 | **forbidden** ⚠ |
 | `cebe` | 31 | 0 | **forbidden** ⚠ |
 
 ## Module detail
 
 | Package | Module | Vendor | References |
 |---|---|---|---:|
+| cli | `cli:Config` | `Symfony` | 1 |
 | cli | `cli:Console` | `Psr` | 1 |
-| cli | `cli:Console` | `Symfony` | 42 |
+| cli | `cli:Console` | `Symfony` | 62 |
 | cli | `cli:Generator` | `Psr` | 3 |
 | contracts | `contracts:Clock` | `Psr` | 1 |
 | contracts | `contracts:Composition` | `Psr` | 7 |
@@ -45,13 +46,16 @@ when a boundary consciously moves.
 | engine | `engine:Runtime` | `Psr` | 1 |
 | expression | `expression:Criteria` | `Psr` | 1 |
 | expression | `expression:_` | `Psr` | 1 |
-| protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 12 |
-| protocol-http | `protocol-http:Execution` | `Psr` | 33 |
+| protocol-http | `protocol-http:Execution` | `GuzzleHttp` | 14 |
+| protocol-http | `protocol-http:Execution` | `Psr` | 36 |
 | protocol-http | `protocol-http:Execution` | `cebe` | 19 |
 | protocol-http | `protocol-http:Policy` | `Psr` | 1 |
 | protocol-http | `protocol-http:Resolver` | `cebe` | 8 |
 | protocol-http | `protocol-http:_` | `GuzzleHttp` | 2 |
 | protocol-http | `protocol-http:_` | `Psr` | 5 |
+| protocol-mqtt | `protocol-mqtt:Plugins` | `Psr` | 1 |
+| protocol-mqtt | `protocol-mqtt:Transport` | `Psr` | 1 |
+| protocol-mqtt | `protocol-mqtt:_` | `Psr` | 1 |
 | protocol-rpc | `protocol-rpc:Execution` | `Psr` | 13 |
 | protocol-rpc | `protocol-rpc:Transfer` | `Psr` | 1 |
 | protocol-soap | `protocol-soap:Execution` | `Psr` | 13 |
@@ -68,8 +72,9 @@ when a boundary consciously moves.
 | sources | `sources:Resolver` | `Psr` | 12 |
 | sources | `sources:_` | `Psr` | 6 |
 
-**14 library boundary violation(s):**
-- `cli:Console` imports `Symfony\*` (42 refs)
+**15 library boundary violation(s):**
+- `cli:Config` imports `Symfony\*` (1 refs)
+- `cli:Console` imports `Symfony\*` (62 refs)
 - `contracts:Discovery` imports `Composer\*` (1 refs)
 - `core:_` imports `GuzzleHttp\*` (2 refs)
 - `document:Parser` imports `Symfony\*` (2 refs)
@@ -77,7 +82,7 @@ when a boundary consciously moves.
 - `document:Validator` imports `JsonSchema\*` (9 refs)
 - `engine:Execution` imports `cebe\*` (4 refs)
 - `engine:Runtime` imports `OpenTelemetry\*` (26 refs)
-- `protocol-http:Execution` imports `GuzzleHttp\*` (12 refs)
+- `protocol-http:Execution` imports `GuzzleHttp\*` (14 refs)
 - `protocol-http:Execution` imports `cebe\*` (19 refs)
 - `protocol-http:Resolver` imports `cebe\*` (8 refs)
 - `protocol-http:_` imports `GuzzleHttp\*` (2 refs)
@@ -92,7 +97,12 @@ when a boundary consciously moves.
 
 Cross-package references from library code must target `*Interface` facades, value types, or throwables. `laravel`/`cli` wiring is exempt by design.
 
-**Clean** — no library package references another package's concrete entry-point facade (`Expression`, `Document`, `SourceGraph`, `Runner`, `AsyncRunner`, `HttpProtocol`) from non-facade code; facade-to-facade transitions are allowed by the seam policy.
+**2 facade-seam violation(s):**
+
+| From package | To package | From | References concrete facade |
+|---|---|---|---|
+| `protocol-asyncapi` | `expression` | `AsyncApiProtocol` | `Expression` |
+| `protocol-asyncapi` | `expression` | `AsyncApiPathInterpolator` | `Expression` |
 
 ### Facade-to-facade transitions (allowed by seam policy)
 
@@ -137,32 +147,65 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `expression` | `StepSymbols` | `contracts` | 1 | `ExpressionUnresolvedStepRefRule` |
 | `expression` | `SymbolTable` | `contracts` | 16 | `ActionOutputTargetExclusivityRule` |
 | `expression` | `WorkflowSymbols` | `contracts` | 5 | `ExpressionSite` |
+| `protocol-asyncapi` | `AsAsyncTransportPlugin` | `contracts` | 1 | `AsyncTransportRegistry` |
+| `protocol-asyncapi` | `AsProtocolPlugin` | `contracts` | 1 | `AsyncApiProtocolExtension` |
+| `protocol-asyncapi` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
+| `protocol-asyncapi` | `AsyncChannelTarget` | `contracts` | 3 | `AsyncApiChannelResolver` |
+| `protocol-asyncapi` | `AsyncInboundMessage` | `contracts` | 1 | `AsyncApiInboundEvaluator` |
+| `protocol-asyncapi` | `AsyncMessageEnvelope` | `contracts` | 1 | `AsyncApiMessageCompiler` |
+| `protocol-asyncapi` | `AsyncOutboundMessage` | `contracts` | 1 | `AsyncApiMessageCompiler` |
+| `protocol-asyncapi` | `AsyncReceiveRequest` | `contracts` | 1 | `AsyncApiStepDispatcher` |
+| `protocol-asyncapi` | `EvaluationContext` | `contracts` | 3 | `AsyncApiInboundEvaluator` |
+| `protocol-asyncapi` | `PluginDiscovery` | `contracts` | 1 | `AsyncTransportRegistry` |
+| `protocol-asyncapi` | `ReusableParameterResolver` | `engine` | 2 | `AsyncApiMessageCompiler` |
+| `protocol-asyncapi` | `SourcePolicy` | `contracts` | 2 | `AsyncApiChannelResolver` |
+| `protocol-asyncapi` | `Sources` | `sources` | 2 | `AsyncApiProtocol` |
+| `protocol-http` | `AsAsyncTransportPlugin` | `contracts` | 1 | `HttpAsyncTransport` |
 | `protocol-http` | `AsProtocolPlugin` | `contracts` | 1 | `HttpProtocolExtension` |
-| `protocol-http` | `AsyncApiSourceNormalizer` | `sources` | 1 | `AsyncApiOperationResolver` |
+| `protocol-http` | `AsyncApiChannelResolver` | `protocol-asyncapi` | 1 | `AsyncApiStepExecutor` |
+| `protocol-http` | `AsyncApiOperationResolver` | `protocol-asyncapi` | 1 | `AsyncApiOperationResolver` |
+| `protocol-http` | `AsyncApiSourcePolicyApplicator` | `protocol-asyncapi` | 1 | `AsyncApiSourcePolicyApplicator` |
+| `protocol-http` | `AsyncApiStepExecutor` | `protocol-asyncapi` | 1 | `AsyncApiStepExecutor` |
+| `protocol-http` | `AsyncInboundMessage` | `contracts` | 1 | `HttpAsyncTransport` |
+| `protocol-http` | `AsyncOutboundMessage` | `contracts` | 3 | `HttpAsyncDispatcher` |
+| `protocol-http` | `AsyncReceiveRequest` | `contracts` | 1 | `HttpAsyncTransport` |
+| `protocol-http` | `AsyncSendReceipt` | `contracts` | 2 | `HttpAsyncDispatcher` |
+| `protocol-http` | `AsyncTransportCapabilities` | `contracts` | 1 | `HttpAsyncTransport` |
+| `protocol-http` | `AsyncTransportRegistry` | `protocol-asyncapi` | 1 | `AsyncApiStepExecutor` |
 | `protocol-http` | `Credential` | `contracts` | 2 | `AsyncApiSourcePolicyApplicator` |
-| `protocol-http` | `EvaluationContext` | `contracts` | 4 | `AsyncApiStepExecutor` |
-| `protocol-http` | `ExpressionEvaluator` | `expression` | 1 | `AsyncApiPathInterpolator` |
+| `protocol-http` | `EvaluationContext` | `contracts` | 2 | `HttpStepPipeline` |
 | `protocol-http` | `IdempotencyKeyInjector` | `engine` | 2 | `HttpStepExecutor` |
+| `protocol-http` | `IpNetworkMatcher` | `contracts` | 3 | `HostResolver` |
 | `protocol-http` | `NullTracer` | `contracts` | 2 | `DefaultOpenApiExecutor` |
 | `protocol-http` | `OpenApi30Normalizer` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `OpenApi31Normalizer` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `OpenApiVersionDetector` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `ParameterSerializer` | `engine` | 1 | `DefaultOpenApiExecutor` |
+| `protocol-http` | `ParameterValueFormatter` | `engine` | 1 | `DefaultOpenApiExecutor` |
 | `protocol-http` | `RequestCompiler` | `engine` | 1 | `HttpStepPipeline` |
-| `protocol-http` | `ReusableParameterResolver` | `engine` | 2 | `AsyncApiStepExecutor` |
 | `protocol-http` | `SchemaCompositionValidator` | `engine` | 2 | `RequestBodyValidator` |
 | `protocol-http` | `SchemaValidator` | `engine` | 3 | `RequestBodyValidator` |
-| `protocol-http` | `SourcePolicy` | `contracts` | 5 | `AsyncApiSourcePolicyApplicator` |
+| `protocol-http` | `SourcePolicy` | `contracts` | 4 | `AsyncApiSourcePolicyApplicator` |
 | `protocol-http` | `SourceReferenceParser` | `sources` | 1 | `OpenApiOperationResolver` |
 | `protocol-http` | `Sources` | `sources` | 3 | `HttpProtocol` |
 | `protocol-http` | `SystemClock` | `contracts` | 1 | `OutboundRateLimiter` |
 | `protocol-http` | `TypeCaster` | `engine` | 3 | `DefaultOpenApiExecutor` |
+| `protocol-mqtt` | `AsAsyncTransportPlugin` | `contracts` | 1 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `AsyncChannelTarget` | `contracts` | 1 | `MqttMessageMapper` |
+| `protocol-mqtt` | `AsyncInboundMessage` | `contracts` | 3 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `AsyncOutboundMessage` | `contracts` | 3 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `AsyncReceiveRequest` | `contracts` | 3 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `AsyncSendReceipt` | `contracts` | 3 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `AsyncTransportCapabilities` | `contracts` | 1 | `MqttAsyncTransport` |
+| `protocol-mqtt` | `IpNetworkMatcher` | `contracts` | 3 | `MqttNetworkPolicy` |
+| `protocol-mqtt` | `SourcePolicy` | `contracts` | 1 | `MqttMessageMapper` |
 | `protocol-rpc` | `AsProtocolPlugin` | `contracts` | 1 | `RpcProtocolExtension` |
 | `protocol-rpc` | `AsValidationRulePlugin` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `Credential` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `ErrorCollector` | `contracts` | 1 | `RpcStepRule` |
 | `protocol-rpc` | `EvaluationContext` | `contracts` | 2 | `RpcOperationExecutor` |
 | `protocol-rpc` | `GuzzleCurlPinningInspector` | `engine` | 1 | `RpcSafeDispatcher` |
+| `protocol-rpc` | `IpNetworkMatcher` | `contracts` | 3 | `RpcHostResolver` |
 | `protocol-rpc` | `NullTracer` | `contracts` | 1 | `RpcOperationExecutor` |
 | `protocol-rpc` | `PinnedHttpTransport` | `engine` | 1 | `RpcSafeDispatcher` |
 | `protocol-rpc` | `RequestCompiler` | `engine` | 1 | `RpcRequestBuilder` |
@@ -175,11 +218,12 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `protocol-soap` | `ErrorCollector` | `contracts` | 1 | `WsdlStepRule` |
 | `protocol-soap` | `EvaluationContext` | `contracts` | 2 | `SoapOperationExecutor` |
 | `protocol-soap` | `GuzzleCurlPinningInspector` | `engine` | 1 | `SoapSafeDispatcher` |
+| `protocol-soap` | `IpNetworkMatcher` | `contracts` | 3 | `SoapHostResolver` |
 | `protocol-soap` | `NullTracer` | `contracts` | 1 | `SoapOperationExecutor` |
 | `protocol-soap` | `PinnedHttpTransport` | `engine` | 1 | `SoapSafeDispatcher` |
 | `protocol-soap` | `RequestCompiler` | `engine` | 1 | `SoapRequestBuilder` |
 | `protocol-soap` | `SourcePolicy` | `contracts` | 1 | `SoapOperationExecutor` |
-| `protocol-soap` | `SymbolTable` | `contracts` | 1 | `WsdlStepRule` |
+| `protocol-soap` | `SymbolTable` | `contracts` | 2 | `WsdlOperationNameValidator` |
 | `runner` | `DependencyAnalyzer` | `contracts` | 1 | `StepOutcomeHandler` |
 | `runner` | `DependencyGraph` | `contracts` | 3 | `StepOutcomeHandler` |
 | `runner` | `ErrorClassifier` | `engine` | 2 | `StepFailureClassifier` |
@@ -196,6 +240,7 @@ Grouped cross-package uses of concrete internals (AST nodes, evaluators, resolve
 | `runner` | `Warning` | `contracts` | 1 | `Runner` |
 | `sources` | `DecodePolicy` | `document` | 3 | `DefaultSourceResolver` |
 | `sources` | `Decoders` | `document` | 1 | `SourceContentDecoder` |
+| `sources` | `IpNetworkMatcher` | `contracts` | 3 | `FetchPolicy` |
 | `sources` | `KnownOperations` | `contracts` | 3 | `SourceInspector` |
 | `sources` | `NullTracer` | `contracts` | 2 | `HttpFetcher` |
 | `sources` | `ResolvedOperationCollection` | `contracts` | 3 | `SourceOperationsNormalizer` |
