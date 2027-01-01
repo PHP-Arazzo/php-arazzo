@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Cli\Console\Validate\Formatter;
+namespace Alama\Arazzo\Cli\Console\Format\Formatter;
 
-use Alama\Arazzo\Contracts\Validation\Severity;
+use Alama\Arazzo\Cli\Console\Format\CliOutputFormatter;
+use Alama\Arazzo\Cli\Console\Format\CliReport;
 
 /**
  * Emits GitHub Actions workflow annotation commands (`::error`, `::warning`)
- * for PR diff and run-summary annotations.
+ * across validation and workflow execution reports.
  *
  * @internal
  */
-final readonly class GithubActionsValidationFormatter implements ValidationFormatterInterface
+final readonly class GithubActionsCliFormatter implements CliOutputFormatter
 {
     public function name(): string
     {
@@ -24,24 +25,25 @@ final readonly class GithubActionsValidationFormatter implements ValidationForma
         return true;
     }
 
-    public function render(ValidationReportContext $context): string
+    public function render(CliReport $report, bool $ansi = false): string
     {
         $lines = [];
-        $fileProp = $this->escapeProperty($context->sourceFile);
+        $file = $report->sourceFile !== '' ? $report->sourceFile : $report->target;
+        $fileProp = $this->escapeProperty($file);
 
-        foreach ($context->allDiagnostics() as $diagnostic) {
-            $command = $diagnostic->severity === Severity::Error ? 'error' : 'warning';
+        foreach ($report->diagnostics() as $item) {
+            $command = $item->isError() ? 'error' : 'warning';
             $props = ['file='.$fileProp];
-            if ($diagnostic->line !== null && $diagnostic->line > 0) {
-                $props[] = 'line='.$diagnostic->line;
+            if ($item->location->line !== null && $item->location->line > 0) {
+                $props[] = 'line='.$item->location->line;
             }
-            $props[] = 'title='.$this->escapeProperty($diagnostic->code);
+            $props[] = 'title='.$this->escapeProperty($item->name);
 
             $lines[] = sprintf(
                 '::%s %s::%s',
                 $command,
                 implode(',', $props),
-                $this->escapeData($diagnostic->message),
+                $this->escapeData($item->message),
             );
         }
 

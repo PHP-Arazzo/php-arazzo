@@ -29,11 +29,8 @@ final readonly class ObjectPolicyPathRule implements PolicyPathRule
 
         [$prefix, $field] = $parsed;
         $target = $this->router->get($config, $prefix);
-        if ($target === null) {
-            return null;
-        }
 
-        if ($target instanceof stdClass) {
+        if ($target === null || $target instanceof stdClass) {
             return null;
         }
 

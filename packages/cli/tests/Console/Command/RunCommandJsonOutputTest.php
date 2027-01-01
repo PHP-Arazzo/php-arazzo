@@ -399,12 +399,12 @@ it('emits valid --json output for parse, unknown workflow, invalid input, and ex
         ->and($jsonStep['status'])->toBe('failed')
         ->and($jsonStep['errors'])->not->toBeEmpty();
 
-    // 5. Invalid --rate-limit throws InvalidHttpPolicyException -> JSON error
-    $exitRate = $tester->execute(['file' => $doc, '--rate-limit' => '-5', '--json' => true]);
+    // 5. Invalid --policy http.rateLimit.requestsPerSecond emits config JSON error with exit code 2
+    $exitRate = $tester->execute(['file' => $doc, '--policy' => ['http.rateLimit.requestsPerSecond=-5'], '--json' => true]);
     $jsonRate = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
-    expect($exitRate)->toBe(Command::FAILURE)
+    expect($exitRate)->toBe(Command::INVALID)
         ->and($jsonRate['status'])->toBe('failed')
-        ->and($jsonRate['errors'][0]['code'])->toBe('cli.execution_error');
+        ->and($jsonRate['errors'][0]['code'])->toBe('cli.policy_invalid_value');
 });
 
 it('exits 2 with valid JSON on invalid optional protocol policy values (B3)', function (string $policySpec): void {

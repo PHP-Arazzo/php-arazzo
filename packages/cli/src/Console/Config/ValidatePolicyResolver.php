@@ -6,6 +6,8 @@ namespace Alama\Arazzo\Cli\Console\Config;
 
 use Alama\Arazzo\Cli\Config\CliConfig;
 use Alama\Arazzo\Cli\Config\CliConfigLoader;
+use Alama\Arazzo\Cli\Console\Format\CliOutputWriter;
+use Alama\Arazzo\Cli\Console\Format\CliReportFactory;
 use Alama\Arazzo\Cli\Console\Format\FormatOptionParser;
 use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 use Symfony\Component\Console\Command\Command;
@@ -27,7 +29,7 @@ final readonly class ValidatePolicyResolver
 
     public function resolve(InputInterface $input, OutputInterface $output): CliConfig|int
     {
-        $writer = new ValidateOutputWriter();
+        $writer = new CliOutputWriter();
         $parser = new FormatOptionParser();
         $isRawStdout = $parser->isRawStdout($input);
 
@@ -52,7 +54,8 @@ final readonly class ValidatePolicyResolver
         } catch (CliConfigException $e) {
             $rawFile = $input->hasArgument('file') ? $input->getArgument('file') : '';
             $file = is_string($rawFile) ? $rawFile : '';
-            $writer->emitFailure($output, $file, $e->codeId, $e->getMessage(), $parser->wantsJsonStdout($input));
+            $format = $parser->wantsJsonStdout($input) ? 'json' : 'stylish';
+            $writer->emitSingle($output, $format, CliReportFactory::forValidationFailure($file, $e->codeId, $e->getMessage()));
 
             return Command::INVALID;
         }

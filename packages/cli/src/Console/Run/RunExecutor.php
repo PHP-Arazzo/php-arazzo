@@ -14,17 +14,16 @@ use Throwable;
 
 /**
  * Coordinates configuration resolution, preflight validation, policy assembly,
- * runner dispatch, and text/JSON output rendering for `arazzo run`.
+ * runner dispatch, and unified multi-format output rendering for `arazzo run`.
  *
  * @internal
  */
-final class RunExecutor
+final readonly class RunExecutor
 {
     public function __construct(
-        private readonly RunPreflight $preflight = new RunPreflight(),
-        private readonly RunOutputRenderer $renderer = new RunOutputRenderer(),
-        private readonly RunReportWriter $reportWriter = new RunReportWriter(),
-        private readonly RunContextFactory $contextFactory = new RunContextFactory(),
+        private RunPreflight $preflight = new RunPreflight(),
+        private RunContextFactory $contextFactory = new RunContextFactory(),
+        private RunOutputEmitter $emitter = new RunOutputEmitter(),
     ) {}
 
     public function execute(
@@ -48,16 +47,22 @@ final class RunExecutor
         ?DocumentInterface $document,
     ): int {
         if ($ctx->noDeps() && $ctx->stepId() === null) {
-            return $this->renderer->renderStepFlagsFailure($ctx);
+            $this->emitter->emitErrors($ctx, '', [[
+                'code' => 'cli.invalid_step_flags',
+                'message' => 'The "--no-deps" option requires "--step" to be specified.',
+                'path' => '',
+            ]]);
+
+            return $ctx->usageExit();
         }
 
         $documentFacade = $this->contextFactory->configResolver()->resolveDocumentFacade($ctx->arazzo, $ctx->config, $document);
-        $arazzoDoc = $this->preflight->load($documentFacade, $ctx->file(), $ctx->output, $ctx->isJson);
+        $arazzoDoc = $this->preflight->load($documentFacade, $ctx);
         if ($arazzoDoc === null) {
             return $ctx->usageExit();
         }
 
-        $workflow = $this->preflight->resolveWorkflow($arazzoDoc, $ctx->stepId(), $ctx->workflowId(), $ctx->output, $ctx->isJson);
+        $workflow = $this->preflight->resolveWorkflow($arazzoDoc, $ctx);
         if ($workflow === null) {
             return $ctx->usageExit();
         }
@@ -90,12 +95,12 @@ final class RunExecutor
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, $workflowId)
                 : $activeRunner->run($arazzoDoc, $workflowId, $inputs);
         } catch (Throwable $exception) {
-            return $this->reportWriter->renderExecutionFailure($ctx, $exception, $workflowId, $this->renderer);
+            return $this->emitter->emitThrowable($ctx, $exception, $workflowId);
         } finally {
             $this->restoreDirectory($previousCwd);
         }
 
-        return $this->reportWriter->renderAndWriteResult($ctx, $result, $this->renderer);
+        return $this->emitter->emitResult($ctx, $result);
     }
 
     /**

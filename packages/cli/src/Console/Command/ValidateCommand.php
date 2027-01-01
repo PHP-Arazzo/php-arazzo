@@ -8,7 +8,7 @@ use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Config\CliConfigLoader;
 use Alama\Arazzo\Cli\Console\Config\ValidateExecutor;
-use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationFormatterRegistry;
+use Alama\Arazzo\Cli\Console\Format\CliFormatterRegistry;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -61,7 +61,7 @@ final class ValidateCommand extends Command
                 'format',
                 'f',
                 InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
-                sprintf('Output format (<format[=file]>): %s (repeatable)', implode(', ', (new ValidationFormatterRegistry())->names())),
+                sprintf('Output format (<format[=file]>): %s (repeatable)', implode(', ', (new CliFormatterRegistry())->names())),
             )
             ->addOption(
                 'json',

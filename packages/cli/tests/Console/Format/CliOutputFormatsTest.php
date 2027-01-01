@@ -5,13 +5,10 @@ declare(strict_types=1);
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
 use Alama\Arazzo\Cli\Console\Command\ValidateCommand;
-use Alama\Arazzo\Cli\Console\Run\Formatter\RunFormatterInterface;
-use Alama\Arazzo\Cli\Console\Run\Formatter\RunFormatterRegistry;
-use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationFormatterInterface;
-use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationFormatterRegistry;
-use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationReportContext;
+use Alama\Arazzo\Cli\Console\Format\CliFormatterRegistry;
+use Alama\Arazzo\Cli\Console\Format\CliOutputFormatter;
+use Alama\Arazzo\Cli\Console\Format\CliReport;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
-use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
@@ -348,12 +345,18 @@ it('renders multi-format run reports on stdout and files for both success and pr
             ->toContain('## Workflow `pingFlow` — ✔ succeeded')
             ->toContain('| `doPing` | standard | ✔ passed | - |');
 
-        // 2. Failure: preflight failure with junit stdout + markdown file
+        // 2. Failure: preflight failure with junit stdout + markdown + sarif + github-actions + text files
         file_put_contents($doc, str_replace('api.ping', 'api.missingOp', (string) file_get_contents($doc)));
         $failExit = $tester->execute([
             'file' => $doc,
             '--profile' => 'ci',
-            '--format' => ['junit', 'markdown='.$dir.'/fail.md'],
+            '--format' => [
+                'junit',
+                'markdown='.$dir.'/fail.md',
+                'sarif='.$dir.'/fail.sarif',
+                'github-actions='.$dir.'/fail.gha',
+                'text='.$dir.'/fail.txt',
+            ],
         ]);
 
         expect($failExit)->toBe(Command::INVALID);
@@ -365,17 +368,29 @@ it('renders multi-format run reports on stdout and files for both success and pr
         expect((string) file_get_contents($dir.'/fail.md'))
             ->toContain('## Workflow `pingFlow` — ✘ failed')
             ->toContain('preflight.operation_unresolvable');
+
+        $failSarif = json_decode((string) file_get_contents($dir.'/fail.sarif'), true, 512, JSON_THROW_ON_ERROR);
+        expect($failSarif['version'])->toBe('2.1.0')
+            ->and($failSarif['runs'][0]['results'][0]['ruleId'])->toBe('preflight.operation_unresolvable');
+
+        expect((string) file_get_contents($dir.'/fail.gha'))
+            ->toContain('::error file=')
+            ->toContain('title=preflight.operation_unresolvable::');
+
+        expect((string) file_get_contents($dir.'/fail.txt'))
+            ->toStartWith('failed workflow pingFlow')
+            ->toContain('[error] [preflight.operation_unresolvable]');
     } finally {
         cleanFormatTempDir($dir);
     }
 });
 
-it('allows extending RunFormatterRegistry and ValidationFormatterRegistry via constructor injection', function (): void {
-    $customRun = new class() implements RunFormatterInterface
+it('allows extending CliFormatterRegistry via constructor injection', function (): void {
+    $customFormatter = new class() implements CliOutputFormatter
     {
         public function name(): string
         {
-            return 'custom-run';
+            return 'custom';
         }
 
         public function isRaw(): bool
@@ -383,40 +398,15 @@ it('allows extending RunFormatterRegistry and ValidationFormatterRegistry via co
             return true;
         }
 
-        public function renderResult(WorkflowExecutionResult $result, bool $isParallel = false, bool $ansi = false): string
+        public function render(CliReport $report, bool $ansi = false): string
         {
-            return 'run:'.$result->workflowId;
-        }
-
-        public function renderErrors(string $workflowId, array $errors): string
-        {
-            return 'err:'.$workflowId.':'.count($errors);
+            return $report->command.':'.$report->target.':'.count($report->body->items);
         }
     };
 
-    $customValidate = new class() implements ValidationFormatterInterface
-    {
-        public function name(): string
-        {
-            return 'custom-val';
-        }
+    $registry = new CliFormatterRegistry([$customFormatter]);
+    $report = new CliReport(CliReport::COMMAND_RUN, 'doc.yaml', 'wf1', 'succeeded');
 
-        public function isRaw(): bool
-        {
-            return true;
-        }
-
-        public function render(ValidationReportContext $context): string
-        {
-            return 'val:'.$context->sourceFile;
-        }
-    };
-
-    $runRegistry = new RunFormatterRegistry([$customRun]);
-    $valRegistry = new ValidationFormatterRegistry([$customValidate]);
-
-    expect($runRegistry->names())->toBe(['custom-run'])
-        ->and($runRegistry->get('custom-run')->renderErrors('wf1', [['code' => 'c', 'message' => 'm', 'path' => '']]))->toBe('err:wf1:1')
-        ->and($valRegistry->names())->toBe(['custom-val'])
-        ->and($valRegistry->get('custom-val')->name())->toBe('custom-val');
+    expect($registry->names())->toBe(['custom'])
+        ->and($registry->get('custom')->render($report))->toBe('run:wf1:0');
 });

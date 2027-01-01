@@ -16,8 +16,8 @@ use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Resolves {@see CliConfig} and applies document, protocol, and execution
- * policies onto {@see ArazzoFactory} and {@see RunnerInterface}.
+ * Loads unified {@see CliConfig} for `arazzo run` and wires its document and
+ * protocol policies onto {@see ArazzoFactory} and {@see RunnerInterface}.
  *
  * @internal
  */
@@ -25,7 +25,6 @@ final readonly class RunConfigResolver
 {
     public function __construct(
         private CliConfigLoader $configLoader = new CliConfigLoader(),
-        private RunHttpPolicyBuilder $policyBuilder = new RunHttpPolicyBuilder(),
         private ProtocolPolicyApplier $protocolApplier = new ProtocolPolicyApplier(),
     ) {}
 
@@ -63,11 +62,8 @@ final readonly class RunConfigResolver
 
     public function prepareRunner(RunExecutionContext $ctx, ?RunnerInterface $runner): RunnerInterface
     {
-        $httpPolicy = $this->policyBuilder->mergeInto($ctx->input, $ctx->config->runtime->http);
-        $effectiveConfig = $ctx->config->withRuntime($ctx->config->runtime->withHttp($httpPolicy));
-        $executionPolicy = $this->protocolApplier->buildExecutionPolicy($effectiveConfig, $ctx->noDeps());
-
-        $activeRunner = $runner ?? $this->protocolApplier->applyToFactory($effectiveConfig, $ctx->arazzo)->runner();
+        $executionPolicy = $this->protocolApplier->buildExecutionPolicy($ctx->config, $ctx->noDeps());
+        $activeRunner = $runner ?? $this->protocolApplier->applyToFactory($ctx->config, $ctx->arazzo)->runner();
 
         if ($runner === null || $executionPolicy != ExecutionPolicy::default()) {
             return $activeRunner->withPolicy($executionPolicy);

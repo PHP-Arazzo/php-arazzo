@@ -7,6 +7,8 @@ namespace Alama\Arazzo\Cli\Console\Config;
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Config\CliConfig;
 use Alama\Arazzo\Cli\Config\CliConfigLoader;
+use Alama\Arazzo\Cli\Console\Format\CliOutputWriter;
+use Alama\Arazzo\Cli\Console\Format\CliReportFactory;
 use Alama\Arazzo\Cli\Console\Format\FormatOptionResult;
 use Alama\Arazzo\Cli\Exceptions\CliOutputException;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
@@ -28,7 +30,7 @@ final readonly class ValidateExecutor
 
     public function __construct(
         CliConfigLoader $unifiedLoader = new CliConfigLoader(),
-        private ValidateOutputWriter $outputWriter = new ValidateOutputWriter(),
+        private CliOutputWriter $outputWriter = new CliOutputWriter(),
     ) {
         $this->policyResolver = new ValidatePolicyResolver($unifiedLoader);
     }
@@ -42,7 +44,7 @@ final readonly class ValidateExecutor
         try {
             $formats = $this->outputWriter->resolveAndGuard($input);
         } catch (CliOutputException $e) {
-            $this->outputWriter->emitFailure($output, $file, $e->codeId, $e->getMessage(), $wantsJson);
+            $this->emitFailure($output, $file, $e->codeId, $e->getMessage(), $wantsJson);
 
             return Command::INVALID;
         }
@@ -55,7 +57,7 @@ final readonly class ValidateExecutor
         try {
             $document = $configOrExit->document->applyDecodePolicy($app->document())->load($file);
         } catch (Throwable $e) {
-            $this->outputWriter->emitFailure($output, $file, 'validation.parse_error', $e->getMessage(), $formats->isJsonStdout());
+            $this->emitFailure($output, $file, 'validation.parse_error', $e->getMessage(), $formats->isJsonStdout());
 
             return Command::FAILURE;
         }
@@ -87,7 +89,7 @@ final readonly class ValidateExecutor
                 $knownOperations = $inspection->knownOperations;
                 $sourceResolutions = $inspection->resolutions;
             } catch (Throwable $e) {
-                $this->outputWriter->emitFailure($output, $file, 'validation.source_resolution_error', $e->getMessage(), $formats->isJsonStdout());
+                $this->emitFailure($output, $file, 'validation.source_resolution_error', $e->getMessage(), $formats->isJsonStdout());
 
                 return Command::FAILURE;
             }
@@ -103,13 +105,22 @@ final readonly class ValidateExecutor
         $result = $app->document()->withValidatorPolicy($config->document->validation)->validate($document, $knownOperations, $sourceResolutions);
 
         try {
-            $this->outputWriter->renderAndWrite($output, $formats, $result, $file);
+            $this->outputWriter->emit($output, $formats, CliReportFactory::forValidation($file, $result));
         } catch (CliOutputException $e) {
-            $this->outputWriter->emitFailure($output, $file, $e->codeId, $e->getMessage(), $formats->isJsonStdout());
+            $this->emitFailure($output, $file, $e->codeId, $e->getMessage(), $formats->isJsonStdout());
 
             return Command::INVALID;
         }
 
         return $result->isValid() ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    private function emitFailure(OutputInterface $output, string $file, string $code, string $message, bool $isJson): void
+    {
+        $this->outputWriter->emitSingle(
+            $output,
+            $isJson ? 'json' : 'stylish',
+            CliReportFactory::forValidationFailure($file, $code, $message),
+        );
     }
 }
