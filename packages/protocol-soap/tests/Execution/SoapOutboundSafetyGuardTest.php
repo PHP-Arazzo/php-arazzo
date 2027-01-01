@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Soap\Execution;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Exceptions\InvalidSoapPolicyException;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapHostResolver;
-use Alama\Arazzo\Protocol\Soap\Execution\SoapNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Execution\SoapOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapNetworkPolicy;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
@@ -153,7 +153,7 @@ it('enforces allowedHosts, deniedHosts, wildcards, and CIDR rules', function ():
     // Public literal IP is allowed under default policy.
     $guard->assertTargetAllowed(new Uri('https://93.184.216.34/soap'), SoapPolicy::default());
     expect(SoapPolicy::default()->allowsIp('not-an-ip'))->toBeFalse();
-    expect(SoapNetworkMatcher::matchesAnyPattern('93.184.216.34', ['invalid/cidr', '93.184.216.34/99', 'not-ip/24', '2001:db8::/32', '']))->toBeFalse();
+    expect(IpNetworkMatcher::matchesAnyPattern('93.184.216.34', ['invalid/cidr', '93.184.216.34/99', 'not-ip/24', '2001:db8::/32', '']))->toBeFalse();
 });
 
 it('resolves DNS A/AAAA and OS IPv4/IPv6 hosts entries and blocks private/link-local resolved IPs', function (): void {
@@ -313,9 +313,9 @@ test('it_blocks_non_canonical_ipv4_including_octal_on_all_platforms', function (
         ->withBlockPrivateNetworks(false);
 
     foreach ($nonCanonical as $host) {
-        expect(SoapNetworkMatcher::isNonCanonicalIpv4($host))
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
             ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4")
-            ->and(SoapNetworkMatcher::isIpLiteral($host))
+            ->and(IpNetworkMatcher::isIpLiteral($host))
             ->toBeFalse("Expected '{$host}' NOT to be treated as a canonical IP literal")
             ->and($defaultPolicy->allowsIp($host))->toBeFalse();
 
@@ -342,7 +342,7 @@ test('it_blocks_non_canonical_ipv4_including_octal_on_all_platforms', function (
     ];
 
     foreach ($canonicalOrHostnames as $host) {
-        expect(SoapNetworkMatcher::isNonCanonicalIpv4($host))
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
             ->toBeFalse("Expected '{$host}' NOT to be flagged as non-canonical IPv4");
     }
 });

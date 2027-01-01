@@ -24,6 +24,9 @@ mindmap
       AsyncApi30Normalizer
     AsyncRunnerInterface
       AsyncRunner
+    AsyncTransportPluginInterface
+      HttpAsyncTransport
+      MqttAsyncTransport
     BackoffCalculatorInterface
       ExponentialBackoffCalculator
     CriteriaEvaluatorInterface
@@ -51,11 +54,14 @@ mindmap
       FileLockStrategy
       NullLockStrategy
       PessimisticLockStrategy
+    MqttSocketInterface
+      StreamMqttSocket
     OpenApiExecutorInterface
       DefaultOpenApiExecutor
     OpenApiNormalizerInterface
       OpenApi30Normalizer
     OperationExecutorPluginInterface
+      AsyncApiStepExecutor
       AsyncApiStepExecutor
       HttpStepExecutor
       RpcOperationExecutor
@@ -71,6 +77,7 @@ mindmap
     PendingCorrelationRegistryInterface
       ExecutionStoreCorrelationBridge
     ProtocolExtensionInterface
+      AsyncApiProtocolExtension
       HttpProtocolExtension
       RpcProtocolExtension
       SoapProtocolExtension
@@ -200,6 +207,7 @@ mindmap
 | `ArazzoExecutionExceptionInterface` | no | `AuthoringException` <small>core</small>, `CriteriaException` <small>core</small>, `ProtocolException` <small>core</small>, `TransportException` <small>core</small> |
 | `AsyncApiNormalizerInterface` | no | `AsyncApi20Normalizer` <small>core</small>, `AsyncApi30Normalizer` <small>core</small> |
 | `AsyncRunnerInterface` | no | `AsyncRunner` <small>core</small> |
+| `AsyncTransportPluginInterface` | no | `HttpAsyncTransport` <small>core</small>, `MqttAsyncTransport` <small>core</small> |
 | `BackoffCalculatorInterface` | no | `ExponentialBackoffCalculator` <small>core</small> |
 | `CriteriaEvaluatorInterface` | no | `CriteriaEvaluator` <small>core</small> |
 | `CriterionEvaluatorPluginInterface` | no | `JsonPathCriterionPlugin` <small>core</small> |
@@ -211,13 +219,14 @@ mindmap
 | `ExpressionInterface` | no | `Expression` <small>core</small> |
 | `LockManagerInterface` | no | `InMemoryLockManager` <small>core</small> |
 | `LockStrategyInterface` | no | `FileLockStrategy` <small>core</small>, `NullLockStrategy` <small>core</small>, `PessimisticLockStrategy` <small>core</small> |
+| `MqttSocketInterface` | no | `StreamMqttSocket` <small>core</small> |
 | `OpenApiExecutorInterface` | no | `DefaultOpenApiExecutor` <small>core</small> |
 | `OpenApiNormalizerInterface` | no | `OpenApi30Normalizer` <small>core</small> |
-| `OperationExecutorPluginInterface` | no | `AsyncApiStepExecutor` <small>core</small>, `HttpStepExecutor` <small>core</small>, `RpcOperationExecutor` <small>core</small>, `SoapOperationExecutor` <small>core</small>, `SubWorkflowStepExecutor` <small>core</small> |
+| `OperationExecutorPluginInterface` | no | `AsyncApiStepExecutor` <small>core</small>, `AsyncApiStepExecutor` <small>core</small>, `HttpStepExecutor` <small>core</small>, `RpcOperationExecutor` <small>core</small>, `SoapOperationExecutor` <small>core</small>, `SubWorkflowStepExecutor` <small>core</small> |
 | `OutputExtractorInterface` | no | `StepOutputExtractor` <small>core</small>, `EvaluationOutputExtractor` <small>core</small> |
 | `ParserInterface` | no | `CachedParser` <small>core</small>, `Parser` <small>core</small>, `Parser` <small>core</small> |
 | `PendingCorrelationRegistryInterface` | no | `ExecutionStoreCorrelationBridge` <small>core</small> |
-| `ProtocolExtensionInterface` | no | `HttpProtocolExtension` <small>core</small>, `RpcProtocolExtension` <small>core</small>, `SoapProtocolExtension` <small>core</small> |
+| `ProtocolExtensionInterface` | no | `AsyncApiProtocolExtension` <small>core</small>, `HttpProtocolExtension` <small>core</small>, `RpcProtocolExtension` <small>core</small>, `SoapProtocolExtension` <small>core</small> |
 | `QueueDriverInterface` | no | `SyncQueueDriver` <small>core</small> |
 | `ReplacementTargetResolverInterface` | no | `XPathReplacementTargetResolver` <small>core</small> |
 | `RequestValidatorInterface` | no | `RequestSchemaValidator` <small>core</small> |

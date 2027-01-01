@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\AsyncApi\Resolver;
 
+use Alama\Arazzo\Contracts\Interfaces\ExpressionInterface;
 use Alama\Arazzo\Contracts\Interfaces\SourceResolverInterface;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\ResolvedOperation;
@@ -27,17 +28,20 @@ class AsyncApiOperationResolver
         private readonly AsyncApiSourceNormalizer $normalizer = new AsyncApiSourceNormalizer(),
         ?AsyncApiPathInterpolator $interpolator = null,
         private readonly string $basePath = '',
+        ?ExpressionInterface $expression = null,
     ) {
-        $this->interpolator = $interpolator ?? new AsyncApiPathInterpolator();
+        $this->interpolator = $interpolator ?? new AsyncApiPathInterpolator($expression);
     }
 
     public static function make(
         ?SourceResolverInterface $sources = null,
         string $basePath = '',
+        ?ExpressionInterface $expression = null,
     ): self {
         return new self(
             sources: $sources ?? Sources::make(),
             basePath: $basePath,
+            expression: $expression,
         );
     }
 

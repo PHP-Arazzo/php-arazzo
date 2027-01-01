@@ -13,7 +13,9 @@ flowchart LR
     I_ArazzoExecutionExceptionInterface["ArazzoExecutionExceptionInterface<br/><small>contracts:Exceptions</small>"]:::contract
     I_AsyncApiNormalizerInterface["AsyncApiNormalizerInterface<br/><small>sources:Normalizer</small>"]:::contract
     I_AsyncRunnerInterface["AsyncRunnerInterface<br/><small>(runner root)</small>"]:::contract
+    I_AsyncTransportPluginInterface["AsyncTransportPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_BackoffCalculatorInterface["BackoffCalculatorInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_CliOutputFormatter["CliOutputFormatter<br/><small>cli:Console</small>"]:::contract
     I_ConditionNode["ConditionNode<br/><small>expression:Criteria</small>"]:::contract
     I_CriteriaEvaluatorInterface["CriteriaEvaluatorInterface<br/><small>expression:Criteria</small>"]:::contract
     I_CriterionEvaluatorPluginInterface["CriterionEvaluatorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -27,6 +29,7 @@ flowchart LR
     I_ExpressionInterface["ExpressionInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockManagerInterface["LockManagerInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_LockStrategyInterface["LockStrategyInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_MqttSocketInterface["MqttSocketInterface<br/><small>protocol-mqtt:Transport</small>"]:::contract
     I_OpenApiExecutorInterface["OpenApiExecutorInterface<br/><small>protocol-http:Execution</small>"]:::contract
     I_OpenApiNormalizerInterface["OpenApiNormalizerInterface<br/><small>sources:Normalizer</small>"]:::contract
     I_OperationExecutorPluginInterface["OperationExecutorPluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -34,6 +37,7 @@ flowchart LR
     I_ParserInterface["ParserInterface<br/><small>expression:Interfaces</small>"]:::contract
     I_PendingCorrelationRegistryInterface["PendingCorrelationRegistryInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_PluginInterface["PluginInterface<br/><small>contracts:Interfaces</small>"]:::contract
+    I_PolicyPathRule["PolicyPathRule<br/><small>cli:Config</small>"]:::contract
     I_ProtocolExtensionInterface["ProtocolExtensionInterface<br/><small>contracts:Composition</small>"]:::contract
     I_QueueDriverInterface["QueueDriverInterface<br/><small>contracts:Interfaces</small>"]:::contract
     I_ReplacementTargetResolverInterface["ReplacementTargetResolverInterface<br/><small>contracts:Interfaces</small>"]:::contract
@@ -325,6 +329,8 @@ flowchart LR
     C_engine_engine_Runtime_InMemoryStateStore -.->|implements| I_StateStoreInterface
     C_engine_engine_Runtime_StoredWorkflowStateRepository["StoredWorkflowStateRepository<br/><small>engine:Runtime</small>"]:::implCore
     C_engine_engine_Runtime_StoredWorkflowStateRepository -.->|implements| I_WorkflowStateRepositoryInterface
+    C_protocol_asyncapi_protocol_asyncapi_Execution_AsyncApiStepExecutor["AsyncApiStepExecutor<br/><small>protocol-asyncapi:Execution</small>"]:::implCore
+    C_protocol_asyncapi_protocol_asyncapi_Execution_AsyncApiStepExecutor -.->|implements| I_OperationExecutorPluginInterface
     C_protocol_http_protocol_http_Execution_AsyncApiStepExecutor["AsyncApiStepExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
     C_protocol_http_protocol_http_Execution_AsyncApiStepExecutor -.->|implements| I_OperationExecutorPluginInterface
     C_protocol_http_protocol_http_Execution_HttpStepExecutor["HttpStepExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
@@ -335,6 +341,14 @@ flowchart LR
     C_protocol_soap_protocol_soap_Execution_SoapOperationExecutor -.->|implements| I_OperationExecutorPluginInterface
     C_runner_runner_Execution_SubWorkflowStepExecutor["SubWorkflowStepExecutor<br/><small>runner:Execution</small>"]:::implCore
     C_runner_runner_Execution_SubWorkflowStepExecutor -.->|implements| I_OperationExecutorPluginInterface
+    C_protocol_asyncapi_protocol_asyncapi_Plugins_AsyncApiProtocolExtension["AsyncApiProtocolExtension<br/><small>protocol-asyncapi:Plugins</small>"]:::implCore
+    C_protocol_asyncapi_protocol_asyncapi_Plugins_AsyncApiProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension["HttpProtocolExtension<br/><small>protocol-http:Plugins</small>"]:::implCore
+    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension["RpcProtocolExtension<br/><small>protocol-rpc:Plugins</small>"]:::implCore
+    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension["SoapProtocolExtension<br/><small>protocol-soap:Plugins</small>"]:::implCore
+    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension -.->|implements| I_ProtocolExtensionInterface
     C_protocol_http_protocol_http_Execution_DefaultOpenApiExecutor["DefaultOpenApiExecutor<br/><small>protocol-http:Execution</small>"]:::implCore
     C_protocol_http_protocol_http_Execution_DefaultOpenApiExecutor -.->|implements| I_OpenApiExecutorInterface
     C_protocol_http_protocol_http_Execution_RequestSchemaValidator["RequestSchemaValidator<br/><small>protocol-http:Execution</small>"]:::implCore
@@ -347,12 +361,12 @@ flowchart LR
     C_protocol_http_protocol_http_Execution_StepOutputExtractor -.->|implements| I_OutputExtractorInterface
     C_runner_runner_Execution_EvaluationOutputExtractor["EvaluationOutputExtractor<br/><small>runner:Execution</small>"]:::implCore
     C_runner_runner_Execution_EvaluationOutputExtractor -.->|implements| I_OutputExtractorInterface
-    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension["HttpProtocolExtension<br/><small>protocol-http:Plugins</small>"]:::implCore
-    C_protocol_http_protocol_http_Plugins_HttpProtocolExtension -.->|implements| I_ProtocolExtensionInterface
-    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension["RpcProtocolExtension<br/><small>protocol-rpc:Plugins</small>"]:::implCore
-    C_protocol_rpc_protocol_rpc_Plugins_RpcProtocolExtension -.->|implements| I_ProtocolExtensionInterface
-    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension["SoapProtocolExtension<br/><small>protocol-soap:Plugins</small>"]:::implCore
-    C_protocol_soap_protocol_soap_Plugins_SoapProtocolExtension -.->|implements| I_ProtocolExtensionInterface
+    C_protocol_http_protocol_http_Plugins_HttpAsyncTransport["HttpAsyncTransport<br/><small>protocol-http:Plugins</small>"]:::implCore
+    C_protocol_http_protocol_http_Plugins_HttpAsyncTransport -.->|implements| I_AsyncTransportPluginInterface
+    C_protocol_mqtt_protocol_mqtt_Plugins_MqttAsyncTransport["MqttAsyncTransport<br/><small>protocol-mqtt:Plugins</small>"]:::implCore
+    C_protocol_mqtt_protocol_mqtt_Plugins_MqttAsyncTransport -.->|implements| I_AsyncTransportPluginInterface
+    C_protocol_mqtt_protocol_mqtt_Transport_StreamMqttSocket["StreamMqttSocket<br/><small>protocol-mqtt:Transport</small>"]:::implCore
+    C_protocol_mqtt_protocol_mqtt_Transport_StreamMqttSocket -.->|implements| I_MqttSocketInterface
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver["XPathReplacementTargetResolver<br/><small>protocol-soap:Resolver</small>"]:::implCore
     C_protocol_soap_protocol_soap_Resolver_XPathReplacementTargetResolver -.->|implements| I_ReplacementTargetResolverInterface
     C_runner_runner___AsyncRunner["AsyncRunner<br/><small>(runner root)</small>"]:::implCore
@@ -373,6 +387,26 @@ flowchart LR
     C_runner_runner___Runner -.->|implements| I_RunnerInterface
     C_runner_runner_Store_InMemoryDefinitionStore["InMemoryDefinitionStore<br/><small>runner:Store</small>"]:::implCore
     C_runner_runner_Store_InMemoryDefinitionStore -.->|implements| I_DefinitionStoreInterface
+    C_cli_cli_Config_ObjectPolicyPathRule["ObjectPolicyPathRule<br/><small>cli:Config</small>"]:::implCore
+    C_cli_cli_Config_ObjectPolicyPathRule -.->|implements| I_PolicyPathRule
+    C_cli_cli_Config_OptionalProtocolPathRule["OptionalProtocolPathRule<br/><small>cli:Config</small>"]:::implCore
+    C_cli_cli_Config_OptionalProtocolPathRule -.->|implements| I_PolicyPathRule
+    C_cli_cli_Config_SpecialPolicyPathRule["SpecialPolicyPathRule<br/><small>cli:Config</small>"]:::implCore
+    C_cli_cli_Config_SpecialPolicyPathRule -.->|implements| I_PolicyPathRule
+    C_cli_cli_Console_GithubActionsCliFormatter["GithubActionsCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_GithubActionsCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_JsonCliFormatter["JsonCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_JsonCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_JunitCliFormatter["JunitCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_JunitCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_MarkdownCliFormatter["MarkdownCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_MarkdownCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_SarifCliFormatter["SarifCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_SarifCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_StylishCliFormatter["StylishCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_StylishCliFormatter -.->|implements| I_CliOutputFormatter
+    C_cli_cli_Console_TextCliFormatter["TextCliFormatter<br/><small>cli:Console</small>"]:::implCore
+    C_cli_cli_Console_TextCliFormatter -.->|implements| I_CliOutputFormatter
     C_cli_cli_Generator_OpenAiClient["OpenAiClient<br/><small>cli:Generator</small>"]:::implCore
     C_cli_cli_Generator_OpenAiClient -.->|implements| I_AiClientInterface
     N_DefinitionRegistryInterface["no implementation found"]:::orphan --> I_DefinitionRegistryInterface

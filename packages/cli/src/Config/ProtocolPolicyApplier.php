@@ -14,7 +14,7 @@ use ReflectionClass;
 /**
  * Applies a resolved {@see CliConfig} onto {@see ArazzoFactory}, including
  * dynamic `class_exists(...)` wiring for `AsyncApiPolicy` and optional protocol
- * policy packages (`SoapPolicy`, `RpcOutboundSafetyPolicy`, `MqttPolicy`).
+ * policy packages (`SoapPolicy`, `RpcPolicy`, `MqttPolicy`).
  *
  * @internal
  */

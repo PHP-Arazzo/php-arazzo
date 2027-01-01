@@ -25,7 +25,7 @@ use Alama\Arazzo\Contracts\Support\Events\Dispatcher\SimpleEventDispatcher;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -174,7 +174,7 @@ it('executes a 4-protocol chained workflow (HTTP -> SOAP -> RPC -> AsyncAPI) wit
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources($sources)
             ->withObservability(ObservabilityContext::make()->withEventDispatcher($dispatcher));
 
@@ -408,7 +408,7 @@ it('memoizes raw WSDL and Protobuf fetches once per source across preflight and 
     $arazzo = Arazzo::make()
         ->withTransport(TransportContext::fromPsrClient($client, $factory))
         ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-        ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+        ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
         ->withSources($sources);
 
     $doc = $arazzo->document()->loadFromYaml(<<<'YAML'
@@ -491,7 +491,7 @@ it('executes a durable AsyncRunner workflow spanning SOAP -> AsyncAPI receive su
         $arazzo = Arazzo::make()
             ->withTransport(TransportContext::fromPsrClient($client, $factory)->withCorrelations(new ExecutionStoreCorrelationBridge($store)))
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withFetcher('https', $protoFetcher));
 
         $asyncRunner = $arazzo->asyncRunner()

@@ -16,17 +16,19 @@ Where mutable state lives, and which of it crosses process boundaries:
 
 | Package | Readonly | Mutable | Readonly share |
 |---|---:|---:|---:|
-| contracts | 86 | 32 | 73% |
+| contracts | 95 | 32 | 75% |
 | expression | 39 | 72 | 35% |
-| sources | 15 | 32 | 32% |
-| document | 12 | 94 | 11% |
+| sources | 14 | 34 | 29% |
+| document | 12 | 95 | 11% |
 | engine | 12 | 30 | 29% |
-| protocol-http | 19 | 23 | 45% |
-| protocol-rpc | 12 | 20 | 38% |
-| protocol-soap | 8 | 20 | 29% |
-| runner | 32 | 37 | 46% |
+| protocol-asyncapi | 9 | 7 | 56% |
+| protocol-http | 21 | 21 | 50% |
+| protocol-mqtt | 18 | 6 | 75% |
+| protocol-rpc | 11 | 20 | 35% |
+| protocol-soap | 7 | 23 | 23% |
+| runner | 32 | 38 | 46% |
 | core | 0 | 2 | 0% |
-| cli | 3 | 20 | 13% |
+| cli | 52 | 19 | 73% |
 
 ## Mutable clusters
 
@@ -40,6 +42,9 @@ Where mutable state lives, and which of it crosses process boundaries:
 | `DecodeException` | document | `Parser/Exceptions` | `hydrate` |
 | `ParameterSerializer` | engine | `Execution` | `serialize` |
 | `ExecutionContext` | engine | `Runtime/State/Data` | `toArray`, `hydrate` |
+| `AsyncApiResolutionException` | protocol-http | `Exceptions` | `hydrate` |
+| `AsyncApiStepException` | protocol-http | `Exceptions` | `hydrate` |
+| `StreamMqttSocket` | protocol-mqtt | `Transport` | `hydrate` |
 | `SoapEnvelope` | protocol-soap | `Execution` | `hydrate` |
 | `PreflightFailureException` | runner | `Exceptions` | `hydrate` |
 | `CliRunResult` | cli | `Console/Cli` | `hydrate` |
@@ -56,6 +61,9 @@ Mutable types that serialize themselves or are carried by queue jobs — each ne
 - `DecoderRegistry` <small>document · `hydrate`</small>
 - `DecodeException` <small>document · `hydrate`</small>
 - `ParameterSerializer` <small>engine · `serialize`</small>
+- `AsyncApiResolutionException` <small>protocol-http · `hydrate`</small>
+- `AsyncApiStepException` <small>protocol-http · `hydrate`</small>
+- `StreamMqttSocket` <small>protocol-mqtt · `hydrate`</small>
 - `SoapEnvelope` <small>protocol-soap · `hydrate`</small>
 - `PreflightFailureException` <small>runner · `hydrate`</small>
 - `ExecutionContext` <small>engine · `toArray`, `hydrate`</small>

@@ -175,7 +175,7 @@ jobs:
           vendor/bin/phpmd analyze \
             packages/core/src packages/contracts/src packages/document/src \
             packages/engine/src packages/expression/src \
-            packages/protocol-asyncapi/src packages/protocol-http/src packages/protocol-rpc/src packages/protocol-soap/src \
+            packages/protocol-asyncapi/src packages/protocol-http/src packages/protocol-mqtt/src packages/protocol-rpc/src packages/protocol-soap/src \
             packages/runner/src packages/sources/src packages/cli/src \
             --format github \
             --ruleset phpmd.xml \

@@ -283,7 +283,7 @@ _None — the entry surface exchanges plain arrays._
 - `RunCommand` (`class`)
   - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?ArazzoFactory $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 - `ValidateCommand` (`class`)
-  - `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?ArazzoFactory $arazzo = null)`
+  - `public function __construct(private readonly ?ArazzoFactory $arazzo = null, CliConfigLoader $unifiedLoader = new CliConfigLoader())`
 - `ListWorkflowsCommand` (`class`)
   - `public function __construct(private readonly ?ArazzoFactory $arazzo = null)`
 - `ExplainCommand` (`class`)

@@ -22,7 +22,7 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcNetworkPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
@@ -56,16 +56,16 @@ function fakeRpcHostResolver(array|false $dnsRecords, array|false $osHosts): Rpc
     };
 }
 
-it('rejects empty allowedSchemes on RpcOutboundSafetyPolicy', function (): void {
+it('rejects empty allowedSchemes on RpcPolicy', function (): void {
     expect(fn () => new RpcNetworkPolicy(allowedSchemes: []))
         ->toThrow(InvalidRpcPolicyException::class);
 
-    expect(fn () => RpcOutboundSafetyPolicy::default()->withAllowedSchemes(['  ']))
+    expect(fn () => RpcPolicy::default()->withAllowedSchemes(['  ']))
         ->toThrow(InvalidRpcPolicyException::class);
 });
 
 it('supports immutable policy withers and scheme filtering', function (): void {
-    $httpsOnly = RpcOutboundSafetyPolicy::default()->withAllowedSchemes(['HTTPS']);
+    $httpsOnly = RpcPolicy::default()->withAllowedSchemes(['HTTPS']);
     $guard = new RpcOutboundSafetyGuard($httpsOnly, fakeRpcHostResolver([['ip' => '93.184.216.34']], false));
 
     expect($guard->assertTargetAllowed(new Uri('https://rpc.example.com/Svc/Call')))
@@ -74,7 +74,7 @@ it('supports immutable policy withers and scheme filtering', function (): void {
     expect(fn () => $guard->assertTargetAllowed(new Uri('http://rpc.example.com/Svc/Call')))
         ->toThrow(RpcPolicyViolationException::class, 'scheme');
 
-    $allowLinkLocal = RpcOutboundSafetyPolicy::default()
+    $allowLinkLocal = RpcPolicy::default()
         ->withBlockLinkLocal(false)
         ->withBlockPrivateNetworks(false);
 
@@ -84,7 +84,7 @@ it('supports immutable policy withers and scheme filtering', function (): void {
 });
 
 it('rejects non-canonical IPv4 literals even when private networks and link-local are allowed', function (): void {
-    $permissive = RpcOutboundSafetyPolicy::default()
+    $permissive = RpcPolicy::default()
         ->withBlockLinkLocal(false)
         ->withBlockPrivateNetworks(false);
     $guard = new RpcOutboundSafetyGuard($permissive);
@@ -189,10 +189,10 @@ it('blocks IPv6 OS hosts file entries pointing to private or link-local ranges',
 it('supports fail-open default and opt-in fail-closed rejection for unresolvable hosts', function (): void {
     $resolver = fakeRpcHostResolver(false, false);
 
-    $defaultGuard = new RpcOutboundSafetyGuard(RpcOutboundSafetyPolicy::default(), $resolver);
+    $defaultGuard = new RpcOutboundSafetyGuard(RpcPolicy::default(), $resolver);
     expect($defaultGuard->assertTargetAllowed(new Uri('https://missing.invalid/Svc/Call')))->toBe([]);
 
-    $strictPolicy = RpcOutboundSafetyPolicy::default()->withBlockUnresolvable(true);
+    $strictPolicy = RpcPolicy::default()->withBlockUnresolvable(true);
     $strictGuard = new RpcOutboundSafetyGuard($strictPolicy, $resolver);
 
     expect(fn () => $strictGuard->assertTargetAllowed(new Uri('https://missing.invalid/Svc/Call')))
@@ -231,14 +231,14 @@ it('resolves localhost via default RpcHostResolver and allows it only when opted
         ->toThrow(RpcPolicyViolationException::class);
 
     $localGuard = new RpcOutboundSafetyGuard(
-        RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false),
+        RpcPolicy::default()->withBlockPrivateNetworks(false),
         $resolver,
     );
     expect($localGuard->assertTargetAllowed(new Uri('http://localhost:9090/Svc/Call')))
         ->toContain('127.0.0.1');
 });
 
-it('wires RpcOutboundSafetyPolicy through RpcProtocolExtension and ProtocolContext::policy()', function (): void {
+it('wires RpcPolicy through RpcProtocolExtension and ProtocolContext::policy()', function (): void {
     $factory = new HttpFactory();
     $client = new class() implements ClientInterface
     {
@@ -266,11 +266,11 @@ it('wires RpcOutboundSafetyPolicy through RpcProtocolExtension and ProtocolConte
         transport: TransportContext::fromPsrClient($client, $factory),
         observability: ObservabilityContext::make(),
         policies: new ProtocolPolicies([
-            RpcOutboundSafetyPolicy::class => RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false),
+            RpcPolicy::class => RpcPolicy::default()->withBlockPrivateNetworks(false),
         ]),
     );
 
-    $extension = (new RpcProtocolExtension())->withSafetyPolicy(RpcOutboundSafetyPolicy::default());
+    $extension = (new RpcProtocolExtension())->withSafetyPolicy(RpcPolicy::default());
     $bindings = $extension->register($context, new ProtocolBindings());
 
     expect($bindings->executors[0])->toBeInstanceOf(RpcOperationExecutor::class);

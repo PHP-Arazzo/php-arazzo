@@ -46,6 +46,7 @@ $packages = @(
     'expression',
     'protocol-asyncapi',
     'protocol-http',
+    'protocol-mqtt',
     'protocol-rpc',
     'protocol-soap',
     'runner',

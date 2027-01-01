@@ -13,23 +13,6 @@ namespace Alama\Arazzo\Protocol\Soap\Policy;
 final readonly class SoapPolicy
 {
     /** @var list<string> */
-    public const array DEFAULT_ALLOWED_SCHEMES = SoapNetworkPolicy::DEFAULT_ALLOWED_SCHEMES;
-
-    public const bool DEFAULT_BLOCK_LINK_LOCAL = SoapNetworkPolicy::DEFAULT_BLOCK_LINK_LOCAL;
-
-    public const bool DEFAULT_BLOCK_PRIVATE_NETWORKS = SoapNetworkPolicy::DEFAULT_BLOCK_PRIVATE_NETWORKS;
-
-    public const bool DEFAULT_BLOCK_UNRESOLVABLE = SoapNetworkPolicy::DEFAULT_BLOCK_UNRESOLVABLE;
-
-    public const int DEFAULT_MAX_RESPONSE_BYTES = SoapTransferPolicy::DEFAULT_MAX_RESPONSE_BYTES;
-
-    public const float DEFAULT_CONNECT_TIMEOUT = SoapTransferPolicy::DEFAULT_CONNECT_TIMEOUT;
-
-    public const float DEFAULT_TIMEOUT_SECONDS = SoapTransferPolicy::DEFAULT_TIMEOUT_SECONDS;
-
-    public const bool DEFAULT_ALLOW_UNSAFE_CLIENT = SoapTransferPolicy::DEFAULT_ALLOW_UNSAFE_CLIENT;
-
-    /** @var list<string> */
     public array $allowedSchemes;
 
     /** @var list<string> */

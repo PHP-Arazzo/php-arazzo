@@ -19,6 +19,7 @@ package boundaries directly, not just a flat list of namespaces.
 ```mermaid
 flowchart TB
     subgraph PKG_M_contracts["contracts"]
+        M_contracts_Async["contracts:Async"]:::node
         M_contracts_Attributes["contracts:Attributes"]:::node
         M_contracts_Clock["contracts:Clock"]:::node
         M_contracts_Composition["contracts:Composition"]:::node
@@ -29,6 +30,7 @@ flowchart TB
         M_contracts_Interfaces["contracts:Interfaces"]:::node
         M_contracts_Observability["contracts:Observability"]:::node
         M_contracts_Policy["contracts:Policy"]:::node
+        M_contracts_Security["contracts:Security"]:::node
         M_contracts_Spec["contracts:Spec"]:::node
         M_contracts_State["contracts:State"]:::node
         M_contracts_Support["contracts:Support"]:::node
@@ -72,6 +74,16 @@ flowchart TB
         M_engine_Runtime["engine:Runtime"]:::node
         M_engine__["(engine package root)"]:::node
     end
+    subgraph PKG_M_protocol_mqtt["protocol-mqtt"]
+        M_protocol_mqtt_Enum["protocol-mqtt:Enum"]:::node
+        M_protocol_mqtt_Exceptions["protocol-mqtt:Exceptions"]:::node
+        M_protocol_mqtt_Plugins["protocol-mqtt:Plugins"]:::node
+        M_protocol_mqtt_Policy["protocol-mqtt:Policy"]:::node
+        M_protocol_mqtt_Security["protocol-mqtt:Security"]:::node
+        M_protocol_mqtt_Transport["protocol-mqtt:Transport"]:::node
+        M_protocol_mqtt_Wire["protocol-mqtt:Wire"]:::node
+        M_protocol_mqtt__["(protocol-mqtt package root)"]:::node
+    end
     subgraph PKG_M_protocol_rpc["protocol-rpc"]
         M_protocol_rpc_Exceptions["protocol-rpc:Exceptions"]:::node
         M_protocol_rpc_Execution["protocol-rpc:Execution"]:::node
@@ -105,6 +117,15 @@ flowchart TB
         M_runner_Sync["runner:Sync"]:::node
         M_runner__["(runner package root)"]:::node
     end
+    subgraph PKG_M_protocol_asyncapi["protocol-asyncapi"]
+        M_protocol_asyncapi_Exceptions["protocol-asyncapi:Exceptions"]:::node
+        M_protocol_asyncapi_Execution["protocol-asyncapi:Execution"]:::node
+        M_protocol_asyncapi_Plugins["protocol-asyncapi:Plugins"]:::node
+        M_protocol_asyncapi_Policy["protocol-asyncapi:Policy"]:::node
+        M_protocol_asyncapi_Registries["protocol-asyncapi:Registries"]:::node
+        M_protocol_asyncapi_Resolver["protocol-asyncapi:Resolver"]:::node
+        M_protocol_asyncapi__["(protocol-asyncapi package root)"]:::node
+    end
     subgraph PKG_M_protocol_http["protocol-http"]
         M_protocol_http_Enum["protocol-http:Enum"]:::node
         M_protocol_http_Exceptions["protocol-http:Exceptions"]:::node
@@ -118,11 +139,27 @@ flowchart TB
         M_core__["(core package root)"]:::node
     end
     subgraph PKG_M_cli["cli"]
+        M_cli_Config["cli:Config"]:::node
         M_cli_Console["cli:Console"]:::node
+        M_cli_Enum["cli:Enum"]:::node
         M_cli_Exceptions["cli:Exceptions"]:::node
         M_cli_Generator["cli:Generator"]:::node
         M_cli_Renderer["cli:Renderer"]:::node
     end
+    M_cli_Config --> M_cli_Enum
+    M_cli_Config --> M_cli_Exceptions
+    M_cli_Config --> M_contracts_Interfaces
+    M_cli_Config --> M_contracts_Policy
+    M_cli_Config --> M_contracts_Support
+    M_cli_Config --> M_contracts_Validation
+    M_cli_Config --> M_core__
+    M_cli_Config --> M_engine_Runtime
+    M_cli_Config --> M_protocol_http_Exceptions
+    M_cli_Config --> M_protocol_http_Policy
+    M_cli_Config --> M_runner_Policy
+    M_cli_Config --> M_sources_Policy
+    M_cli_Console --> M_cli_Config
+    M_cli_Console --> M_cli_Enum
     M_cli_Console --> M_cli_Exceptions
     M_cli_Console --> M_cli_Renderer
     M_cli_Console --> M_contracts_Clock
@@ -136,18 +173,21 @@ flowchart TB
     M_cli_Console --> M_core__
     M_cli_Console --> M_engine_Runtime
     M_cli_Console --> M_protocol_http_Exceptions
-    M_cli_Console --> M_protocol_http_Policy
     M_cli_Console --> M_runner_Data
+    M_cli_Console --> M_runner_Exceptions
+    M_cli_Console --> M_runner_Execution
     M_cli_Console --> M_runner_Policy
     M_cli_Console --> M_runner_Preflight
     M_cli_Console --> M_runner_Queue
     M_cli_Console --> M_runner_Store
     M_cli_Console --> M_runner__
     M_cli_Console --> M_sources_Policy
+    M_cli_Enum --> M_cli_Exceptions
     M_cli_Exceptions --> M_engine_Exceptions
     M_cli_Generator --> M_cli_Exceptions
     M_cli_Generator --> M_contracts_Interfaces
     M_cli_Renderer --> M_contracts_Spec
+    M_contracts_Async --> M_contracts_Policy
     M_contracts_Attributes --> M_contracts_Spec
     M_contracts_Attributes --> M_contracts_Validation
     M_contracts_Composition --> M_contracts_Interfaces
@@ -157,6 +197,7 @@ flowchart TB
     M_contracts_Dependency --> M_contracts_State
     M_contracts_Discovery --> M_contracts_Exceptions
     M_contracts_Exceptions --> M_contracts_Support
+    M_contracts_Interfaces --> M_contracts_Async
     M_contracts_Interfaces --> M_contracts_Data
     M_contracts_Interfaces --> M_contracts_Exceptions
     M_contracts_Interfaces --> M_contracts_Policy
@@ -306,36 +347,86 @@ flowchart TB
     M_expression__ --> M_expression_Registries
     M_expression__ --> M_expression_Support
     M_expression__ --> M_expression_Xpath
+    M_protocol_asyncapi_Exceptions --> M_engine_Exceptions
+    M_protocol_asyncapi_Execution --> M_contracts_Async
+    M_protocol_asyncapi_Execution --> M_contracts_Data
+    M_protocol_asyncapi_Execution --> M_contracts_Exceptions
+    M_protocol_asyncapi_Execution --> M_contracts_Interfaces
+    M_protocol_asyncapi_Execution --> M_contracts_Policy
+    M_protocol_asyncapi_Execution --> M_contracts_Spec
+    M_protocol_asyncapi_Execution --> M_contracts_State
+    M_protocol_asyncapi_Execution --> M_engine_Exceptions
+    M_protocol_asyncapi_Execution --> M_engine_Execution
+    M_protocol_asyncapi_Execution --> M_protocol_asyncapi_Exceptions
+    M_protocol_asyncapi_Execution --> M_protocol_asyncapi_Policy
+    M_protocol_asyncapi_Execution --> M_protocol_asyncapi_Registries
+    M_protocol_asyncapi_Execution --> M_protocol_asyncapi_Resolver
+    M_protocol_asyncapi_Plugins --> M_contracts_Attributes
+    M_protocol_asyncapi_Plugins --> M_contracts_Composition
+    M_protocol_asyncapi_Plugins --> M_contracts_Spec
+    M_protocol_asyncapi_Plugins --> M_protocol_asyncapi_Policy
+    M_protocol_asyncapi_Plugins --> M_protocol_asyncapi_Registries
+    M_protocol_asyncapi_Plugins --> M_protocol_asyncapi__
+    M_protocol_asyncapi_Policy --> M_protocol_asyncapi_Exceptions
+    M_protocol_asyncapi_Registries --> M_contracts_Attributes
+    M_protocol_asyncapi_Registries --> M_contracts_Discovery
+    M_protocol_asyncapi_Registries --> M_contracts_Interfaces
+    M_protocol_asyncapi_Resolver --> M_contracts_Data
+    M_protocol_asyncapi_Resolver --> M_contracts_Interfaces
+    M_protocol_asyncapi_Resolver --> M_contracts_Spec
+    M_protocol_asyncapi_Resolver --> M_contracts_State
+    M_protocol_asyncapi_Resolver --> M_engine_Execution
+    M_protocol_asyncapi_Resolver --> M_protocol_asyncapi_Exceptions
+    M_protocol_asyncapi_Resolver --> M_sources_Normalizer
+    M_protocol_asyncapi_Resolver --> M_sources__
+    M_protocol_asyncapi__ --> M_contracts_Interfaces
+    M_protocol_asyncapi__ --> M_expression__
+    M_protocol_asyncapi__ --> M_protocol_asyncapi_Execution
+    M_protocol_asyncapi__ --> M_protocol_asyncapi_Policy
+    M_protocol_asyncapi__ --> M_protocol_asyncapi_Registries
+    M_protocol_asyncapi__ --> M_protocol_asyncapi_Resolver
+    M_protocol_asyncapi__ --> M_sources__
     M_protocol_http_Exceptions --> M_engine_Exceptions
+    M_protocol_http_Exceptions --> M_protocol_asyncapi_Exceptions
     M_protocol_http_Exceptions --> M_protocol_http_Policy
+    M_protocol_http_Execution --> M_contracts_Async
     M_protocol_http_Execution --> M_contracts_Clock
+    M_protocol_http_Execution --> M_contracts_Composition
     M_protocol_http_Execution --> M_contracts_Data
     M_protocol_http_Execution --> M_contracts_Exceptions
     M_protocol_http_Execution --> M_contracts_Interfaces
     M_protocol_http_Execution --> M_contracts_Observability
     M_protocol_http_Execution --> M_contracts_Policy
+    M_protocol_http_Execution --> M_contracts_Security
     M_protocol_http_Execution --> M_contracts_Spec
     M_protocol_http_Execution --> M_contracts_State
     M_protocol_http_Execution --> M_engine_Exceptions
     M_protocol_http_Execution --> M_engine_Execution
+    M_protocol_http_Execution --> M_protocol_asyncapi_Exceptions
+    M_protocol_http_Execution --> M_protocol_asyncapi_Execution
+    M_protocol_http_Execution --> M_protocol_asyncapi_Registries
     M_protocol_http_Execution --> M_protocol_http_Enum
     M_protocol_http_Execution --> M_protocol_http_Exceptions
+    M_protocol_http_Execution --> M_protocol_http_Plugins
     M_protocol_http_Execution --> M_protocol_http_Policy
     M_protocol_http_Execution --> M_protocol_http_Resolver
+    M_protocol_http_Plugins --> M_contracts_Async
     M_protocol_http_Plugins --> M_contracts_Attributes
     M_protocol_http_Plugins --> M_contracts_Composition
+    M_protocol_http_Plugins --> M_contracts_Interfaces
     M_protocol_http_Plugins --> M_contracts_Spec
+    M_protocol_http_Plugins --> M_protocol_asyncapi_Exceptions
+    M_protocol_http_Plugins --> M_protocol_http_Execution
     M_protocol_http_Plugins --> M_protocol_http_Policy
     M_protocol_http_Plugins --> M_protocol_http__
+    M_protocol_http_Policy --> M_contracts_Security
     M_protocol_http_Policy --> M_protocol_http_Enum
     M_protocol_http_Policy --> M_protocol_http_Exceptions
-    M_protocol_http_Policy --> M_protocol_http_Execution
-    M_protocol_http_Resolver --> M_contracts_Data
     M_protocol_http_Resolver --> M_contracts_Interfaces
     M_protocol_http_Resolver --> M_contracts_Spec
     M_protocol_http_Resolver --> M_contracts_State
-    M_protocol_http_Resolver --> M_engine_Execution
-    M_protocol_http_Resolver --> M_expression__
+    M_protocol_http_Resolver --> M_protocol_asyncapi_Exceptions
+    M_protocol_http_Resolver --> M_protocol_asyncapi_Resolver
     M_protocol_http_Resolver --> M_protocol_http_Exceptions
     M_protocol_http_Resolver --> M_sources_Normalizer
     M_protocol_http_Resolver --> M_sources_Resolver
@@ -347,12 +438,41 @@ flowchart TB
     M_protocol_http__ --> M_protocol_http_Policy
     M_protocol_http__ --> M_protocol_http_Resolver
     M_protocol_http__ --> M_sources__
+    M_protocol_mqtt_Exceptions --> M_engine_Exceptions
+    M_protocol_mqtt_Exceptions --> M_protocol_mqtt_Policy
+    M_protocol_mqtt_Plugins --> M_contracts_Async
+    M_protocol_mqtt_Plugins --> M_contracts_Attributes
+    M_protocol_mqtt_Plugins --> M_contracts_Interfaces
+    M_protocol_mqtt_Plugins --> M_protocol_mqtt_Policy
+    M_protocol_mqtt_Plugins --> M_protocol_mqtt_Security
+    M_protocol_mqtt_Plugins --> M_protocol_mqtt_Transport
+    M_protocol_mqtt_Policy --> M_contracts_Security
+    M_protocol_mqtt_Policy --> M_protocol_mqtt_Exceptions
+    M_protocol_mqtt_Policy --> M_protocol_mqtt_Wire
+    M_protocol_mqtt_Security --> M_contracts_Security
+    M_protocol_mqtt_Security --> M_protocol_mqtt_Exceptions
+    M_protocol_mqtt_Security --> M_protocol_mqtt_Policy
+    M_protocol_mqtt_Transport --> M_contracts_Async
+    M_protocol_mqtt_Transport --> M_contracts_Exceptions
+    M_protocol_mqtt_Transport --> M_contracts_Policy
+    M_protocol_mqtt_Transport --> M_protocol_mqtt_Enum
+    M_protocol_mqtt_Transport --> M_protocol_mqtt_Exceptions
+    M_protocol_mqtt_Transport --> M_protocol_mqtt_Policy
+    M_protocol_mqtt_Transport --> M_protocol_mqtt_Security
+    M_protocol_mqtt_Transport --> M_protocol_mqtt_Wire
+    M_protocol_mqtt_Wire --> M_contracts_Exceptions
+    M_protocol_mqtt_Wire --> M_protocol_mqtt_Enum
+    M_protocol_mqtt_Wire --> M_protocol_mqtt_Exceptions
+    M_protocol_mqtt_Wire --> M_protocol_mqtt_Transport
+    M_protocol_mqtt__ --> M_protocol_mqtt_Plugins
+    M_protocol_mqtt__ --> M_protocol_mqtt_Policy
     M_protocol_rpc_Exceptions --> M_engine_Exceptions
     M_protocol_rpc_Exceptions --> M_protocol_rpc_Policy
     M_protocol_rpc_Execution --> M_contracts_Data
     M_protocol_rpc_Execution --> M_contracts_Interfaces
     M_protocol_rpc_Execution --> M_contracts_Observability
     M_protocol_rpc_Execution --> M_contracts_Policy
+    M_protocol_rpc_Execution --> M_contracts_Security
     M_protocol_rpc_Execution --> M_contracts_Spec
     M_protocol_rpc_Execution --> M_contracts_State
     M_protocol_rpc_Execution --> M_engine_Execution
@@ -373,8 +493,8 @@ flowchart TB
     M_protocol_rpc_Plugins --> M_protocol_rpc_Policy
     M_protocol_rpc_Plugins --> M_protocol_rpc_Protocol
     M_protocol_rpc_Plugins --> M_protocol_rpc_Transfer
+    M_protocol_rpc_Policy --> M_contracts_Security
     M_protocol_rpc_Policy --> M_protocol_rpc_Exceptions
-    M_protocol_rpc_Policy --> M_protocol_rpc_Execution
     M_protocol_rpc_Protocol --> M_contracts_Interfaces
     M_protocol_rpc_Protocol --> M_contracts_Spec
     M_protocol_rpc_Protocol --> M_protocol_rpc_Exceptions
@@ -389,6 +509,7 @@ flowchart TB
     M_protocol_soap_Execution --> M_contracts_Interfaces
     M_protocol_soap_Execution --> M_contracts_Observability
     M_protocol_soap_Execution --> M_contracts_Policy
+    M_protocol_soap_Execution --> M_contracts_Security
     M_protocol_soap_Execution --> M_contracts_Spec
     M_protocol_soap_Execution --> M_contracts_State
     M_protocol_soap_Execution --> M_engine_Execution
@@ -411,8 +532,8 @@ flowchart TB
     M_protocol_soap_Plugins --> M_protocol_soap_Policy
     M_protocol_soap_Plugins --> M_protocol_soap_Resolver
     M_protocol_soap_Plugins --> M_protocol_soap_Transfer
+    M_protocol_soap_Policy --> M_contracts_Security
     M_protocol_soap_Policy --> M_protocol_soap_Exceptions
-    M_protocol_soap_Policy --> M_protocol_soap_Execution
     M_protocol_soap_Resolver --> M_contracts_Interfaces
     M_protocol_soap_Transfer --> M_contracts_Interfaces
     M_protocol_soap_Validation --> M_contracts_Exceptions
@@ -521,10 +642,11 @@ flowchart TB
     M_sources_Normalizer --> M_sources_Policy
     M_sources_Normalizer --> M_sources_Resolver
     M_sources_Normalizer --> M_sources__
+    M_sources_Policy --> M_contracts_Security
     M_sources_Policy --> M_sources_Exceptions
-    M_sources_Policy --> M_sources_Resolver
     M_sources_Resolver --> M_contracts_Interfaces
     M_sources_Resolver --> M_contracts_Observability
+    M_sources_Resolver --> M_contracts_Security
     M_sources_Resolver --> M_contracts_Spec
     M_sources_Resolver --> M_document_Parser
     M_sources_Resolver --> M_sources_Exceptions
@@ -546,18 +668,18 @@ flowchart TB
 
 ## Package boundaries
 
-**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-http -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
+**No package-level layering violations.** Every cross-package `use` points downward through `contracts -> expression -> sources -> document -> engine -> protocol-asyncapi -> protocol-http -> protocol-mqtt -> protocol-rpc -> protocol-soap -> runner -> core -> cli`
 
 ### All package edges (reference counts)
 
 | From package | To package | Refs |
 |---|---|---:|
-| `cli` | `contracts` | 41 |
-| `cli` | `core` | 13 |
-| `cli` | `engine` | 3 |
-| `cli` | `protocol-http` | 3 |
-| `cli` | `runner` | 15 |
-| `cli` | `sources` | 1 |
+| `cli` | `contracts` | 55 |
+| `cli` | `core` | 17 |
+| `cli` | `engine` | 4 |
+| `cli` | `protocol-http` | 13 |
+| `cli` | `runner` | 22 |
+| `cli` | `sources` | 5 |
 | `core` | `contracts` | 12 |
 | `core` | `document` | 1 |
 | `core` | `expression` | 1 |
@@ -567,19 +689,26 @@ flowchart TB
 | `engine` | `contracts` | 60 |
 | `engine` | `document` | 1 |
 | `expression` | `contracts` | 282 |
-| `protocol-http` | `contracts` | 106 |
-| `protocol-http` | `engine` | 19 |
-| `protocol-http` | `expression` | 2 |
-| `protocol-http` | `sources` | 10 |
-| `protocol-rpc` | `contracts` | 49 |
+| `protocol-asyncapi` | `contracts` | 72 |
+| `protocol-asyncapi` | `engine` | 4 |
+| `protocol-asyncapi` | `expression` | 1 |
+| `protocol-asyncapi` | `sources` | 3 |
+| `protocol-http` | `contracts` | 104 |
+| `protocol-http` | `engine` | 17 |
+| `protocol-http` | `expression` | 1 |
+| `protocol-http` | `protocol-asyncapi` | 13 |
+| `protocol-http` | `sources` | 9 |
+| `protocol-mqtt` | `contracts` | 22 |
+| `protocol-mqtt` | `engine` | 2 |
+| `protocol-rpc` | `contracts` | 52 |
 | `protocol-rpc` | `engine` | 8 |
-| `protocol-soap` | `contracts` | 58 |
+| `protocol-soap` | `contracts` | 68 |
 | `protocol-soap` | `engine` | 7 |
-| `runner` | `contracts` | 222 |
+| `runner` | `contracts` | 231 |
 | `runner` | `document` | 2 |
 | `runner` | `engine` | 13 |
 | `runner` | `expression` | 2 |
-| `sources` | `contracts` | 72 |
+| `sources` | `contracts` | 75 |
 | `sources` | `document` | 4 |
 
 ## Module-level detail

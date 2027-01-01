@@ -169,7 +169,7 @@ function render(array $scans, string $root): string
     $lines[] = '';
     $seams = seamViolations($scans);
     if ($seams['facades'] === []) {
-        $lines[] = '**Clean** — no library package references another package\'s concrete entry-point facade (`Expression`, `Document`, `SourceGraph`, `Runner`, `AsyncRunner`, `HttpProtocol`) from non-facade code; facade-to-facade transitions are allowed by the seam policy.';
+        $lines[] = '**Clean** — no library package references another package\'s concrete entry-point facade (`Expression`, `Document`, `SourceGraph`, `Runner`, `AsyncRunner`, `HttpProtocol`, `AsyncApiProtocol`) from non-facade code; facade-to-facade transitions are allowed by the seam policy.';
     } else {
         $lines[] = sprintf('**%d facade-seam violation(s):**', count($seams['facades']));
         $lines[] = '';
@@ -228,7 +228,7 @@ function coreStrayFiles(string $root): array
  *
  * @var list<string>
  */
-const CONCRETE_FACADES = ['Expression', 'Document', 'Runner', 'AsyncRunner', 'HttpProtocol', 'SourceGraph'];
+const CONCRETE_FACADES = ['Expression', 'Document', 'Runner', 'AsyncRunner', 'HttpProtocol', 'AsyncApiProtocol', 'SourceGraph'];
 
 /**
  * Cross-package references from non-exempt library packages, split into

@@ -24,8 +24,8 @@ Entry points where untrusted data (HTTP requests, queue payloads) first touches 
 
 | Category | Symbol | Sites |
 |---|---|---|
-| filesystem | `file_put_contents` | `RenderCommand` <small>cli</small>, `FileStateStore` <small>engine</small> |
-| filesystem | `fopen / fwrite` | `FileLockStrategy` <small>engine</small>, `OtelSetup` <small>engine</small> |
+| filesystem | `file_put_contents` | `RenderCommand` <small>cli</small>, `ReportFileWriter` <small>cli</small>, `FileStateStore` <small>engine</small> |
+| filesystem | `fopen / fwrite` | `CliConfigLoader` <small>cli</small>, `ValidatePolicyResolver` <small>cli</small>, `RunConfigResolver` <small>cli</small>, `FileLockStrategy` <small>engine</small>, `OtelSetup` <small>engine</small>, `StreamMqttSocket` <small>protocol-mqtt</small>, `LocalFetcher` <small>sources</small> |
 | filesystem | `unlink` | `FileLockStrategy` <small>engine</small>, `FileStateStore` <small>engine</small> |
 
 ## Weak or risky primitives

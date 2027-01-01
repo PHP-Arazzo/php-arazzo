@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Policy;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\InvalidRpcPolicyException;
-use Alama\Arazzo\Protocol\Rpc\Execution\RpcIpNetworkMatcher;
 
 /**
  * Immutable outbound RPC network SSRF policy governing allowed URI schemes,
@@ -69,24 +69,24 @@ final readonly class RpcNetworkPolicy
 
     public function allowsHost(string $host): bool
     {
-        $normalized = RpcIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || RpcIpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && RpcIpNetworkMatcher::isLocalhost($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isLocalhost($normalized)) {
             return false;
         }
 
-        if (RpcIpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->allowedHosts !== [] && !RpcIpNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
+        if ($this->allowedHosts !== [] && !IpNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
             return false;
         }
 
-        if (RpcIpNetworkMatcher::isIpLiteral($normalized)) {
+        if (IpNetworkMatcher::isIpLiteral($normalized)) {
             return $this->allowsIp($normalized);
         }
 
@@ -95,20 +95,20 @@ final readonly class RpcNetworkPolicy
 
     public function allowsIp(string $ip): bool
     {
-        $normalized = RpcIpNetworkMatcher::normalizeHost($ip);
-        if (!RpcIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($ip);
+        if (!IpNetworkMatcher::isIpLiteral($normalized)) {
             return false;
         }
 
-        if (RpcIpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->blockLinkLocal && RpcIpNetworkMatcher::isLinkLocal($normalized)) {
+        if ($this->blockLinkLocal && IpNetworkMatcher::isLinkLocal($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && RpcIpNetworkMatcher::isPrivateNetwork($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isPrivateNetwork($normalized)) {
             return false;
         }
 
@@ -206,7 +206,7 @@ final readonly class RpcNetworkPolicy
     {
         $normalized = [];
         foreach ($items as $item) {
-            $clean = $asHost ? RpcIpNetworkMatcher::normalizeHost($item) : strtolower(trim($item));
+            $clean = $asHost ? IpNetworkMatcher::normalizeHost($item) : strtolower(trim($item));
             if ($clean !== '' && !in_array($clean, $normalized, true)) {
                 $normalized[] = $clean;
             }

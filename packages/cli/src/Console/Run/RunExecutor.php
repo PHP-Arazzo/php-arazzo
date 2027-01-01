@@ -85,44 +85,16 @@ final readonly class RunExecutor
         string $workflowId,
         array $inputs,
     ): int {
-        $previousCwd = null;
-
         try {
             $activeRunner = $this->contextFactory->configResolver()->prepareRunner($ctx, $runner);
-            $previousCwd = $this->enterDocumentDir($ctx->file());
             $stepId = $ctx->stepId();
-            $result = $stepId !== null
+            $result = $this->preflight->inDocumentDirectory($ctx->file(), static fn () => $stepId !== null
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, $workflowId)
-                : $activeRunner->run($arazzoDoc, $workflowId, $inputs);
+                : $activeRunner->run($arazzoDoc, $workflowId, $inputs));
         } catch (Throwable $exception) {
             return $this->emitter->emitThrowable($ctx, $exception, $workflowId);
-        } finally {
-            $this->restoreDirectory($previousCwd);
         }
 
         return $this->emitter->emitResult($ctx, $result);
-    }
-
-    /**
-     * Temporarily switches to the document's parent directory so protocol
-     * resolvers can load relative `sourceDescriptions[*].url` paths.
-     */
-    private function enterDocumentDir(string $file): ?string
-    {
-        $previousCwd = getcwd();
-        $docDir = dirname($file);
-
-        if ($previousCwd === false || $docDir === '' || $docDir === '.' || !is_dir($docDir)) {
-            return null;
-        }
-
-        return chdir($docDir) ? $previousCwd : null;
-    }
-
-    private function restoreDirectory(?string $previousCwd): void
-    {
-        if ($previousCwd !== null) {
-            chdir($previousCwd);
-        }
     }
 }

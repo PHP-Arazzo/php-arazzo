@@ -14,7 +14,7 @@ namespace ArazzoDocs;
  *
  * @var list<string>
  */
-const CORE_SRC_PACKAGES = ['contracts', 'expression', 'document', 'sources', 'engine', 'runner', 'cli', 'protocol-asyncapi', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'core'];
+const CORE_SRC_PACKAGES = ['contracts', 'expression', 'document', 'sources', 'engine', 'runner', 'cli', 'protocol-asyncapi', 'protocol-http', 'protocol-mqtt', 'protocol-rpc', 'protocol-soap', 'core'];
 
 /**
  * Real cross-package dependency direction, bottom (most depended-upon) to top
@@ -26,7 +26,7 @@ const CORE_SRC_PACKAGES = ['contracts', 'expression', 'document', 'sources', 'en
  *
  * @var list<string>
  */
-const PACKAGE_LAYER_ORDER = ['contracts', 'expression', 'sources', 'document', 'engine', 'protocol-asyncapi', 'protocol-http', 'protocol-rpc', 'protocol-soap', 'runner', 'core', 'cli'];
+const PACKAGE_LAYER_ORDER = ['contracts', 'expression', 'sources', 'document', 'engine', 'protocol-asyncapi', 'protocol-http', 'protocol-mqtt', 'protocol-rpc', 'protocol-soap', 'runner', 'core', 'cli'];
 
 /**
  * Namespace segment each package claims, used to render package-qualified
@@ -44,6 +44,7 @@ const PACKAGE_NAMESPACE = [
     'cli' => 'Cli',
     'protocol-asyncapi' => 'Protocol\\AsyncApi',
     'protocol-http' => 'Protocol\\Http',
+    'protocol-mqtt' => 'Protocol\\Mqtt',
     'protocol-rpc' => 'Protocol\\Rpc',
     'protocol-soap' => 'Protocol\\Soap',
     'core' => '',

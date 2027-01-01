@@ -34,6 +34,9 @@ flowchart LR
         A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector["GuzzleHandlerInspector"]:::adapter
         A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector --- CORE
         A_Alama_Arazzo_Protocol_Http_Execution_GuzzleHandlerInspector --- net
+        A_Alama_Arazzo_Protocol_Http_Execution_HttpAsyncDispatcher["HttpAsyncDispatcher"]:::adapter
+        A_Alama_Arazzo_Protocol_Http_Execution_HttpAsyncDispatcher --- CORE
+        A_Alama_Arazzo_Protocol_Http_Execution_HttpAsyncDispatcher --- net
         A_Alama_Arazzo_Protocol_Http_HttpProtocol["HttpProtocol"]:::adapter
         A_Alama_Arazzo_Protocol_Http_HttpProtocol --- CORE
         A_Alama_Arazzo_Protocol_Http_HttpProtocol --- net

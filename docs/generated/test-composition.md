@@ -13,15 +13,15 @@ compliance — not an inverted pyramid of end-to-end tests.
 
 ```mermaid
 pie showData
-    title Contracts — 52 test files
-    "Module-scoped": 49
+    title Contracts — 53 test files
+    "Module-scoped": 50
     "Unit": 2
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 49 | 94% |
+| Module-scoped | 50 | 94% |
 | Unit | 2 | 4% |
 | Root | 1 | 2% |
 
@@ -59,75 +59,103 @@ pie showData
 
 ```mermaid
 pie showData
-    title Sources — 22 test files
-    "Module-scoped": 19
+    title Sources — 23 test files
+    "Module-scoped": 20
     "Root": 3
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 19 | 86% |
-| Root | 3 | 14% |
+| Module-scoped | 20 | 87% |
+| Root | 3 | 13% |
 
 ## Engine package
 
 ```mermaid
 pie showData
-    title Engine — 21 test files
-    "Module-scoped": 18
+    title Engine — 23 test files
+    "Module-scoped": 19
     "Root": 2
-    "Unit": 1
+    "Unit": 2
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 18 | 86% |
-| Root | 2 | 10% |
-| Unit | 1 | 5% |
+| Module-scoped | 19 | 83% |
+| Root | 2 | 9% |
+| Unit | 2 | 9% |
 
 ## Runner package
 
 ```mermaid
 pie showData
-    title Runner — 64 test files
-    "Module-scoped": 55
-    "Root": 9
+    title Runner — 67 test files
+    "Module-scoped": 57
+    "Root": 10
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 55 | 86% |
-| Root | 9 | 14% |
+| Module-scoped | 57 | 85% |
+| Root | 10 | 15% |
 
 ## Cli package
 
 ```mermaid
 pie showData
-    title Cli — 15 test files
-    "Module-scoped": 14
+    title Cli — 24 test files
+    "Module-scoped": 23
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 14 | 93% |
-| Root | 1 | 7% |
+| Module-scoped | 23 | 96% |
+| Root | 1 | 4% |
+
+## Protocol-asyncapi package
+
+```mermaid
+pie showData
+    title Protocol-asyncapi — 5 test files
+    "Module-scoped": 4
+    "Architecture": 1
+```
+
+| Suite | Files | Share |
+|---|---:|---:|
+| Module-scoped | 4 | 80% |
+| Architecture | 1 | 20% |
 
 ## Protocol-http package
 
 ```mermaid
 pie showData
-    title Protocol-http — 26 test files
-    "Module-scoped": 24
+    title Protocol-http — 28 test files
+    "Module-scoped": 26
     "Architecture": 1
     "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 24 | 92% |
+| Module-scoped | 26 | 93% |
 | Architecture | 1 | 4% |
 | Root | 1 | 4% |
+
+## Protocol-mqtt package
+
+```mermaid
+pie showData
+    title Protocol-mqtt — 5 test files
+    "Module-scoped": 4
+    "Architecture": 1
+```
+
+| Suite | Files | Share |
+|---|---:|---:|
+| Module-scoped | 4 | 80% |
+| Architecture | 1 | 20% |
 
 ## Protocol-rpc package
 
@@ -147,15 +175,17 @@ pie showData
 
 ```mermaid
 pie showData
-    title Protocol-soap — 15 test files
+    title Protocol-soap — 16 test files
     "Module-scoped": 14
     "Architecture": 1
+    "Root": 1
 ```
 
 | Suite | Files | Share |
 |---|---:|---:|
-| Module-scoped | 14 | 93% |
-| Architecture | 1 | 7% |
+| Module-scoped | 14 | 88% |
+| Architecture | 1 | 6% |
+| Root | 1 | 6% |
 
 ## Core package
 
@@ -204,7 +234,3 @@ pie showData
 | Architecture | 3 | 6% |
 | Root | 3 | 6% |
 | Property | 1 | 2% |
-
-## Laravel package
-
-_No test files found._

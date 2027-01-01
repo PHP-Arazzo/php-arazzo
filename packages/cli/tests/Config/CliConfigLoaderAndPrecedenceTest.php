@@ -16,7 +16,8 @@ use Alama\Arazzo\Contracts\Policy\CredentialType;
 use Alama\Arazzo\Contracts\Validation\Severity;
 use Alama\Arazzo\Protocol\Http\Enum\RateLimitScope;
 use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -412,7 +413,7 @@ it('rejects unknown --policy keys, invalid types, and invalid --profile with exi
     'nonexistent explicit config' => [['--config' => '/nonexistent/arazzo.yaml'], 'not found'],
 ]);
 
-it('maps full per-source policies and wires optional SoapPolicy and RpcOutboundSafetyPolicy onto ArazzoFactory', function (): void {
+it('maps full per-source policies and wires optional SoapPolicy and RpcPolicy onto ArazzoFactory', function (): void {
     $dir = makeTempConfigDir('arazzo_sources_');
     $loader = new CliConfigLoader();
 
@@ -462,7 +463,7 @@ it('maps full per-source policies and wires optional SoapPolicy and RpcOutboundS
         $execPolicy = $applier->buildExecutionPolicy($config);
         expect($execPolicy->sourcePolicy('billing'))->toEqual($source);
 
-        // Verify SoapPolicy & RpcOutboundSafetyPolicy wiring dynamically without hard coupling
+        // Verify SoapPolicy & RpcPolicy wiring dynamically without hard coupling
         $soapClient = new class() implements ClientInterface
         {
             public function sendRequest(RequestInterface $request): ResponseInterface
@@ -719,8 +720,11 @@ it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles c
             ->and(fn () => $binder->apply($base, 'soap.transfer.keepAliveSeconds', 30))->toThrow(CliConfigException::class, 'Unknown policy path')
             ->and(fn () => $binder->apply($base, 'soap.transfer.verifyPeer', false))->toThrow(CliConfigException::class, 'Unknown policy path')
             ->and(fn () => $binder->apply($base, 'rpc.transfer.defaultQos', 1))->toThrow(CliConfigException::class, 'Unknown policy path')
-            ->and(fn () => $binder->apply($base, 'mqtt.transfer.defaultQos', 2))->toThrow(CliConfigException::class, '<= 1')
-            ->and(fn () => $binder->apply($base, 'mqtt.transfer.keepAliveSeconds', 70000))->toThrow(CliConfigException::class, '<= 65535');
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.defaultQos', 2))->toThrow(CliConfigException::class, '0 or 1')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.keepAliveSeconds', 70000))->toThrow(CliConfigException::class, '65535')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.maxBytes', 268_435_456))->toThrow(CliConfigException::class, '268435455')
+            ->and(fn () => $binder->apply($base, 'mqtt.network.allowedSchemes', ['ws']))->toThrow(CliConfigException::class, 'ws')
+            ->and(fn () => $binder->apply($base, 'mqtt.network.allowedHosts', ['.']))->toThrow(CliConfigException::class, 'allowedHosts');
 
         // 3. Coupled connectTimeout + timeout pairs work in either order for both HTTP and SOAP
         $highConnectInput = new ArrayInput([
@@ -761,6 +765,53 @@ it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles c
             ->and(fn () => $loader->load($infPhp))->toThrow(CliConfigException::class, 'finite number');
     } finally {
         clearConfigEnv(['ARAZZO_POLICY_MQTT_TRANSFER_KEEP_ALIVE_SECONDS']);
+        removeTempDir($dir);
+    }
+});
+
+it('applies MqttPolicy via ProtocolPolicyApplier and RunCommand with --policy and --profile local', function (): void {
+    $dir = makeTempConfigDir('arazzo_mqtt_cli_');
+    $loader = new CliConfigLoader();
+    $command = new RunCommand();
+
+    try {
+        $input = new ArrayInput([
+            'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
+            '--policy' => [
+                'mqtt.network.blockPrivateNetworks=false',
+                'mqtt.network.blockLinkLocal=false',
+                'mqtt.network.blockUnresolvable=true',
+                'mqtt.network.allowedSchemes=mqtt,mqtts',
+                'mqtt.network.allowedHosts=127.0.0.1,broker.example.com',
+                'mqtt.network.deniedHosts=evil.invalid',
+                'mqtt.transfer.maxBytes=2048',
+                'mqtt.transfer.connectTimeout=4.5',
+                'mqtt.transfer.defaultQos=1',
+                'mqtt.transfer.keepAliveSeconds=45',
+                'mqtt.transfer.verifyPeer=false',
+            ],
+        ], $command->getDefinition());
+
+        $config = $loader->resolveFromInput($input);
+        $factory = (new ProtocolPolicyApplier())->applyToFactory($config, Arazzo::make());
+        $bindingsRef = (new ReflectionClass($factory))->getProperty('policies');
+        /** @var array<class-string, object> $policies */
+        $policies = $bindingsRef->getValue($factory);
+
+        $mqttPolicy = $policies[MqttPolicy::class] ?? null;
+        expect($mqttPolicy)->toBeInstanceOf(MqttPolicy::class)
+            ->and($mqttPolicy?->blockPrivateNetworks)->toBeFalse()
+            ->and($mqttPolicy?->blockLinkLocal)->toBeFalse()
+            ->and($mqttPolicy?->blockUnresolvable)->toBeTrue()
+            ->and($mqttPolicy?->allowedSchemes)->toBe(['mqtt', 'mqtts'])
+            ->and($mqttPolicy?->allowedHosts)->toBe(['127.0.0.1', 'broker.example.com'])
+            ->and($mqttPolicy?->deniedHosts)->toBe(['evil.invalid'])
+            ->and($mqttPolicy?->maxBytes)->toBe(2048)
+            ->and($mqttPolicy?->connectTimeout)->toBe(4.5)
+            ->and($mqttPolicy?->defaultQos)->toBe(1)
+            ->and($mqttPolicy?->keepAliveSeconds)->toBe(45)
+            ->and($mqttPolicy?->verifyPeer)->toBeFalse();
+    } finally {
         removeTempDir($dir);
     }
 });

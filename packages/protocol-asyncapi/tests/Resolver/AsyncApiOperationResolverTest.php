@@ -18,6 +18,7 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\AsyncApi\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\AsyncApi\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\AsyncApi\Resolver\AsyncApiOperationResolver;
@@ -60,7 +61,7 @@ it('preserves mqtt and mqtts server schemes and interpolates channel address par
         ],
     );
 
-    $resolver = AsyncApiOperationResolver::make(Sources::make()->withDocument($sourceDoc));
+    $resolver = AsyncApiOperationResolver::make(Sources::make()->withDocument($sourceDoc), expression: Expression::make());
     $context = new WorkflowContext('def1', ['cust' => 'cust-99'], [], [], 'wf1', 'exec1');
 
     $mqttStep = new Step(

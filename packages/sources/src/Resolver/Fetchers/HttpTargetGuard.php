@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Sources\Resolver\Fetchers;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Sources\Exceptions\HttpFetchSafetyException;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
@@ -34,10 +35,10 @@ final readonly class HttpTargetGuard
         }
 
         $rawHost = self::extractHost($url);
-        $normalized = SourceIpNetworkMatcher::normalizeHost($rawHost);
+        $normalized = IpNetworkMatcher::normalizeHost($rawHost);
         $this->assertHostPatternAllowed($url, $rawHost, $normalized, $policy);
 
-        if (SourceIpNetworkMatcher::isIpLiteral($normalized)) {
+        if (IpNetworkMatcher::isIpLiteral($normalized)) {
             $this->assertIpAllowed($url, $rawHost, $normalized, $policy);
 
             return [];
@@ -57,39 +58,39 @@ final readonly class HttpTargetGuard
         string $normalized,
         FetchPolicy $policy,
     ): void {
-        if ($normalized === '' || SourceIpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
+        if ($normalized === '' || IpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
             throw HttpFetchSafetyException::hostDisallowed($url, $rawHost);
         }
 
-        if ($policy->blockPrivateNetworks && SourceIpNetworkMatcher::isLocalhost($normalized)) {
+        if ($policy->blockPrivateNetworks && IpNetworkMatcher::isLocalhost($normalized)) {
             throw HttpFetchSafetyException::hostDisallowed($url, $rawHost);
         }
 
-        if (SourceIpNetworkMatcher::matchesAnyPattern($normalized, $policy->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $policy->deniedHosts)) {
             throw HttpFetchSafetyException::hostDisallowed($url, $rawHost);
         }
 
-        if ($policy->allowedHosts !== [] && !SourceIpNetworkMatcher::matchesAnyPattern($normalized, $policy->allowedHosts)) {
+        if ($policy->allowedHosts !== [] && !IpNetworkMatcher::matchesAnyPattern($normalized, $policy->allowedHosts)) {
             throw HttpFetchSafetyException::hostDisallowed($url, $rawHost);
         }
     }
 
     private function assertIpAllowed(string $url, string $host, string $ip, FetchPolicy $policy): void
     {
-        $normalized = SourceIpNetworkMatcher::normalizeHost($ip);
-        if (!SourceIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($ip);
+        if (!IpNetworkMatcher::isIpLiteral($normalized)) {
             throw HttpFetchSafetyException::resolvedIpDisallowed($url, $host, $ip);
         }
 
-        if (SourceIpNetworkMatcher::matchesAnyPattern($normalized, $policy->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $policy->deniedHosts)) {
             throw HttpFetchSafetyException::resolvedIpDisallowed($url, $host, $ip);
         }
 
-        if (SourceIpNetworkMatcher::isLinkLocal($normalized)) {
+        if (IpNetworkMatcher::isLinkLocal($normalized)) {
             throw HttpFetchSafetyException::resolvedIpDisallowed($url, $host, $ip);
         }
 
-        if ($policy->blockPrivateNetworks && SourceIpNetworkMatcher::isPrivateNetwork($normalized)) {
+        if ($policy->blockPrivateNetworks && IpNetworkMatcher::isPrivateNetwork($normalized)) {
             throw HttpFetchSafetyException::resolvedIpDisallowed($url, $host, $ip);
         }
     }

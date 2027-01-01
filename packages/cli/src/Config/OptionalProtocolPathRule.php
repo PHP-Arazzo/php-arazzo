@@ -22,7 +22,7 @@ final readonly class OptionalProtocolPathRule implements PolicyPathRule
     /** @var array<string, string> */
     public const array PROTOCOL_CLASSES = [
         'soap' => 'Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy',
-        'rpc' => 'Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy',
+        'rpc' => 'Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy',
         'mqtt' => 'Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy',
     ];
 
@@ -34,7 +34,7 @@ final readonly class OptionalProtocolPathRule implements PolicyPathRule
         'network.allowedSchemes' => ['type' => 'list'],
         'network.allowedHosts' => ['type' => 'list'],
         'network.deniedHosts' => ['type' => 'list'],
-        'transfer.maxResponseBytes' => ['type' => 'int', 'min' => 1],
+        'transfer.maxBytes' => ['type' => 'int', 'min' => 1, 'max' => 268_435_455],
         'transfer.connectTimeout' => ['type' => 'float', 'positive' => true],
         'transfer.defaultQos' => ['type' => 'int', 'min' => 0, 'max' => 1],
         'transfer.keepAliveSeconds' => ['type' => 'int', 'min' => 0, 'max' => 65535],
@@ -101,8 +101,13 @@ final readonly class OptionalProtocolPathRule implements PolicyPathRule
 
         if ($resolved !== null) {
             [$target, $method] = $resolved;
+            $parsed = $this->objectBinder->parseFieldValue($target, $method, $value, $path);
 
-            return $this->objectBinder->parseFieldValue($target, $method, $value, $path);
+            if (!in_array($field, ['transfer.connectTimeout', 'transfer.timeoutSeconds'], true)) {
+                $this->objectBinder->apply($target, $method, $value, $path);
+            }
+
+            return $parsed;
         }
 
         if (!class_exists($className) && $protocol === 'mqtt' && isset(self::UNINSTALLED_MQTT_FIELDS[$field])) {

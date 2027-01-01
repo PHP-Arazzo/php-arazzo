@@ -4,35 +4,36 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Execution;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Psr\Http\Message\UriInterface;
 
 /**
  * Enforces outbound RPC target scheme, host, IP literal, and DNS/OS-resolved IP
- * SSRF safety checks against {@see RpcOutboundSafetyPolicy}.
+ * SSRF safety checks against {@see RpcPolicy}.
  *
  * @internal stays out of the advertised contract; not part of the public API surface
  */
 final readonly class RpcOutboundSafetyGuard
 {
     public function __construct(
-        private RpcOutboundSafetyPolicy $policy = new RpcOutboundSafetyPolicy(),
+        private RpcPolicy $policy = new RpcPolicy(),
         private RpcHostResolver $hostResolver = new RpcHostResolver(),
     ) {}
 
-    public function policy(): RpcOutboundSafetyPolicy
+    public function policy(): RpcPolicy
     {
         return $this->policy;
     }
 
-    public function withPolicy(RpcOutboundSafetyPolicy $policy): self
+    public function withPolicy(RpcPolicy $policy): self
     {
         return new self($policy, $this->hostResolver);
     }
 
     /**
-     * Validates scheme, host, and resolved IP addresses against {@see RpcOutboundSafetyPolicy}.
+     * Validates scheme, host, and resolved IP addresses against {@see RpcPolicy}.
      *
      * @return list<string> Validated resolved IPs for hostname targets, or empty list for IP literals
      */
@@ -49,7 +50,7 @@ final readonly class RpcOutboundSafetyGuard
             throw RpcPolicyViolationException::deniedHost($url, $host, 'host is not permitted');
         }
 
-        if (RpcIpNetworkMatcher::isIpLiteral($host)) {
+        if (IpNetworkMatcher::isIpLiteral($host)) {
             return [];
         }
 

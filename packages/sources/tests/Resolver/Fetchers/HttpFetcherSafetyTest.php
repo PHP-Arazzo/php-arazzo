@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Sources\Resolver\Fetchers;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Sources\Exceptions\HttpFetchSafetyException;
 use Alama\Arazzo\Sources\Exceptions\SourceFetchException;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
@@ -11,7 +12,6 @@ use Alama\Arazzo\Sources\Resolver\Fetchers\DefaultFetchers;
 use Alama\Arazzo\Sources\Resolver\Fetchers\HttpFetcher;
 use Alama\Arazzo\Sources\Resolver\Fetchers\SourceGuzzleHandlerInspector;
 use Alama\Arazzo\Sources\Resolver\Fetchers\SourceHostResolver;
-use Alama\Arazzo\Sources\Resolver\Fetchers\SourceIpNetworkMatcher;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\CurlHandler;
@@ -564,7 +564,7 @@ it('pins resolved IPs via CURLOPT_RESOLVE on cURL-capable Guzzle clients, forwar
     expect($defaultConfig['allow_redirects'])->toBeFalse();
 });
 
-it('classifies Guzzle handlers accurately in SourceGuzzleHandlerInspector and matches CIDR/wildcard patterns in SourceIpNetworkMatcher', function (): void {
+it('classifies Guzzle handlers accurately in SourceGuzzleHandlerInspector and matches CIDR/wildcard patterns in IpNetworkMatcher', function (): void {
     $curlDirect = new Client(['handler' => HandlerStack::create(new CurlHandler())]);
     $curlMulti = new Client(['handler' => HandlerStack::create(new CurlMultiHandler())]);
     $mockClient = new Client(['handler' => HandlerStack::create(new MockHandler())]);
@@ -582,11 +582,11 @@ it('classifies Guzzle handlers accurately in SourceGuzzleHandlerInspector and ma
         ->and(SourceGuzzleHandlerInspector::canEnforceCurlResolve($streamingProxyDefaultCurl))->toBeTrue()
         ->and(SourceGuzzleHandlerInspector::needsBufferedPinning($streamingProxyDefaultCurl))->toBeTrue()
         ->and(SourceGuzzleHandlerInspector::canEnforceCurlResolve($defaultClient))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::isIpLiteral('93.184.216.34'))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::isIpLiteral('0177.0.0.1'))->toBeFalse()
-        ->and(SourceIpNetworkMatcher::isNonCanonicalIpv4('0177.0.0.1'))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::isPrivateNetwork('::ffff:127.0.0.1'))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::isLinkLocal('fe80::1%eth0'))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::matchesAnyPattern('api.example.com', ['*.example.com']))->toBeTrue()
-        ->and(SourceIpNetworkMatcher::matchesAnyPattern('example.com', ['*.example.com']))->toBeFalse();
+        ->and(IpNetworkMatcher::isIpLiteral('93.184.216.34'))->toBeTrue()
+        ->and(IpNetworkMatcher::isIpLiteral('0177.0.0.1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isNonCanonicalIpv4('0177.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('fe80::1%eth0'))->toBeTrue()
+        ->and(IpNetworkMatcher::matchesAnyPattern('api.example.com', ['*.example.com']))->toBeTrue()
+        ->and(IpNetworkMatcher::matchesAnyPattern('example.com', ['*.example.com']))->toBeFalse();
 });

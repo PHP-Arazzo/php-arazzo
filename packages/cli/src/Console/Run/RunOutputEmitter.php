@@ -25,6 +25,7 @@ final readonly class RunOutputEmitter
     public function __construct(
         private CliOutputWriter $outputWriter = new CliOutputWriter(),
         private RunReportFactory $reportFactory = new RunReportFactory(),
+        private UnixProcessControl $processControl = new UnixProcessControl(),
     ) {}
 
     public function emitCliFailure(InputInterface $input, OutputInterface $output, CliException $exception, bool $isJson): int
@@ -57,6 +58,17 @@ final readonly class RunOutputEmitter
 
     public function emitResult(RunExecutionContext $ctx, WorkflowExecutionResult $result): int
     {
+        if ($ctx->output->isVerbose() && in_array($ctx->formats->stdoutFormat, ['stylish', 'text'], true)) {
+            $info = $this->processControl->diagnostics();
+            $ctx->output->writeln(sprintf(
+                '<comment>process: os=%s signal_mask=%s child_wait=%s qos=%s</comment>',
+                $info['os'],
+                $info['signalMask'] ? 'on' : 'off',
+                $info['childWait'] ? 'on' : 'off',
+                $info['qosClass'] ?? 'n/a',
+            ));
+        }
+
         $report = $this->reportFactory->fromResult($ctx->file(), $result, (bool) $ctx->input->getOption('parallel'));
         $fallbackExit = $result->isSucceeded() ? Command::SUCCESS : Command::FAILURE;
 

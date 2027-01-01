@@ -19,12 +19,12 @@ The [Arazzo Specification](https://github.com/OAI/Arazzo-Specification) is an ex
 
 ## 📦 Packages
 
-This repository is organized as a monorepo containing 12 Composer packages:
+This repository is organized as a monorepo containing 13 Composer packages:
 
 | Package | Description | Version |
 |---------|-------------|---------|
 | **[php-arazzo/arazzo-contracts](packages/contracts)** | Shared contracts, DTOs, port interfaces, plugin attributes, and parsed document model (`ArazzoDocument`, `Workflow`, `Step`, `SourceDescription`, `ExecutionState`, `WorkflowContext`). | `^1.0.0-alpha.1` |
-| **[php-arazzo/arazzo-core](packages/core)** | Umbrella library and framework-agnostic composition root (`Arazzo`, `ArazzoFactory`, `arazzo()`). Requires `arazzo-contracts`, `arazzo-document`, `arazzo-expression`, `arazzo-engine`, `arazzo-sources`, `arazzo-runner`, `arazzo-protocol-asyncapi`, and `arazzo-protocol-http`, and suggests `arazzo-protocol-soap` and `arazzo-protocol-rpc`. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-core](packages/core)** | Umbrella library and framework-agnostic composition root (`Arazzo`, `ArazzoFactory`, `arazzo()`). Requires `arazzo-contracts`, `arazzo-document`, `arazzo-expression`, `arazzo-engine`, `arazzo-sources`, `arazzo-runner`, `arazzo-protocol-asyncapi`, and `arazzo-protocol-http`, and suggests `arazzo-protocol-mqtt`, `arazzo-protocol-soap`, and `arazzo-protocol-rpc`. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-engine](packages/engine)** | Application core: step state machine, execution pipeline, retry policy, OpenTelemetry adapter, lock strategies, and state stores. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-runner](packages/runner)** | Synchronous (`Runner` / `RunnerInterface`) and durable queue-driven (`AsyncRunner` / `AsyncRunnerInterface`) workflow execution engines, `ExecutionPolicy`, preflight validation, and PSR-14 lifecycle events. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-document](packages/document)** | Document parsing (`Document::make()`), JSON/YAML loading, JSON Schema 2020-12 input validation, and plugin-extensible specification validation. | `^1.0.0-alpha.1` |
@@ -32,6 +32,7 @@ This repository is organized as a monorepo containing 12 Composer packages:
 | **[php-arazzo/arazzo-sources](packages/sources)** | Source resolution (`Sources::make()`), HTTP/file fetching with SSRF and scheme policies, and OpenAPI/WSDL/Protobuf/Arazzo source normalization. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-protocol-asyncapi](packages/protocol-asyncapi)** | Multi-transport AsyncAPI domain (`AsyncApiProtocol::make()`): `channelPath` resolution, dual-mode `send`/`receive`, `AsyncTransportRegistry`, and `AsyncApiPolicy`. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-protocol-http](packages/protocol-http)** | HTTP/OpenAPI protocol slice (`HttpProtocol::make()`): normalizers, operation executors, `HttpAsyncTransport`, transport safety, and request/response schema validation. | `^1.0.0-alpha.1` |
+| **[php-arazzo/arazzo-protocol-mqtt](packages/protocol-mqtt)** | Zero-vendor pure-PHP MQTT 3.1.1 AsyncAPI transport (`MqttProtocol::make()`, `MqttAsyncTransport`) with SSRF IP pinning and bounded receive timeouts. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-protocol-rpc](packages/protocol-rpc)** | Protocol-Buffer RPC vertical slice: gRPC, gRPC-Web, Twirp, and Connect executors plus vendored `.proto` parser. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-protocol-soap](packages/protocol-soap)** | SOAP vertical slice: SOAP executor, `SoapResponseTransfer` mapper, and XSD response validator. | `^1.0.0-alpha.1` |
 | **[php-arazzo/arazzo-cli](packages/cli)** | Standalone Symfony Console CLI (`vendor/bin/arazzo`): `validate`, `run`, `list-workflows`, `explain`, and `render` commands built on `ArazzoFactory`. | `^1.0.0-alpha.1` |

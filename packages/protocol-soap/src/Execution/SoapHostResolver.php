@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Soap\Execution;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 
 /**
@@ -25,8 +26,8 @@ class SoapHostResolver
      */
     public function resolveIps(string $host): array
     {
-        $normalized = SoapNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || SoapNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isIpLiteral($normalized)) {
             return [];
         }
 
@@ -127,7 +128,7 @@ class SoapHostResolver
             return [];
         }
 
-        $target = SoapNetworkMatcher::normalizeHost($host);
+        $target = IpNetworkMatcher::normalizeHost($host);
         if ($target === '') {
             return [];
         }
@@ -171,7 +172,7 @@ class SoapHostResolver
         }
 
         foreach ($tokens as $alias) {
-            if (SoapNetworkMatcher::normalizeHost($alias) === $target) {
+            if (IpNetworkMatcher::normalizeHost($alias) === $target) {
                 return $ip;
             }
         }
@@ -182,9 +183,9 @@ class SoapHostResolver
     private static function normalizeHostsIp(string $rawIp): ?string
     {
         $withoutZone = explode('%', $rawIp, 2)[0];
-        $normalized = SoapNetworkMatcher::normalizeHost($withoutZone);
+        $normalized = IpNetworkMatcher::normalizeHost($withoutZone);
 
-        return SoapNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
+        return IpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
     }
 
     /**

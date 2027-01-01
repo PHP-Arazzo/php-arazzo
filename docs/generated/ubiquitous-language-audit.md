@@ -16,27 +16,27 @@ Evans' first question: does the code speak one language?
 ### run vs execute vs invoke
 
 - **Execute**: `ExecuteStepJob`, `StepExecutedEvent` (2 types)
-- **Executor**: `AsyncApiStepExecutor`, `DefaultOpenApiExecutor`, `HttpStepExecutor`, `OpenApiExecutorInterface` + 8 more (12 types)
+- **Executor**: `AsyncApiStepExecutor`, `DefaultOpenApiExecutor`, `HttpStepExecutor`, `OpenApiExecutorInterface` + 9 more (13 types)
 - **Invoke**: `SubWorkflowInvokeTargetResolvesRule`, `SubWorkflowInvoker` (2 types)
-- **Run**: `AsyncDependencyRunner`, `AsyncRunStore`, `AsyncRunner`, `AsyncRunnerInterface` + 19 more (23 types)
+- **Run**: `AsyncDependencyRunner`, `AsyncRunStore`, `AsyncRunner`, `AsyncRunnerInterface` + 24 more (28 types)
 - **Runner**: `AsyncDependencyRunner`, `AsyncRunner`, `AsyncRunnerInterface`, `CliRunner` + 5 more (9 types)
 
 ### parse vs load vs decode
 
-- **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `NativeJsonDecoder` + 2 more (6 types)
-- **Loader**: `DocumentLoader`, `Loader`, `LoaderException`, `OpenApiDocumentLoader` + 1 more (5 types)
-- **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 17 more (21 types)
+- **Decoder**: `DecoderInterface`, `DecoderRegistry`, `Decoders`, `MqttPacketDecoder` + 3 more (7 types)
+- **Loader**: `CliConfigLoader`, `DocumentLoader`, `Loader`, `LoaderException` + 1 more (5 types)
+- **Parser**: `AccessorParser`, `ActionParser`, `CachedParser`, `ComponentsParser` + 20 more (24 types)
 
 ### document vs definition vs spec
 
 - **Definition**: `DefinitionHydrationException`, `DefinitionRegistryInterface`, `DefinitionStoreInterface`, `InMemoryDefinitionStore` + 1 more (5 types)
-- **Document**: `ArazzoDocument`, `Document`, `DocumentArazzoVersionRule`, `DocumentInfoRequiredRule` + 8 more (12 types)
-- **Spec**: `InvalidSpecVersionException`, `SpecVersion` (2 types)
+- **Document**: `ArazzoDocument`, `Document`, `DocumentArazzoVersionRule`, `DocumentConfig` + 9 more (13 types)
+- **Spec**: `FormatSpec`, `InvalidSpecVersionException`, `SpecVersion`, `SpecialPolicyPathRule` (4 types)
 
 ### fetch vs resolve vs retrieve
 
 - **Fetcher**: `CachedFetcher`, `DefaultFetchers`, `HttpFetcher`, `LocalFetcher` + 2 more (6 types)
-- **Resolver**: `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver`, `DefaultSourceResolver` + 18 more (22 types)
+- **Resolver**: `AsyncApiChannelResolver`, `AsyncApiFallbackResolver`, `AsyncApiOperationResolver`, `AsyncApiServerUrlResolver` + 24 more (28 types)
 - **Retriever**: `DenyingUriRetriever` (1 types)
 
 ### state vs status
@@ -46,29 +46,35 @@ Evans' first question: does the code speak one language?
 
 ### registry vs store vs repository
 
-- **Registry**: `CriterionEvaluatorRegistry`, `DecoderRegistry`, `DefinitionRegistryInterface`, `ExecutionRegistryInterface` + 7 more (11 types)
+- **Registry**: `AsyncTransportRegistry`, `CliFormatterRegistry`, `CriterionEvaluatorRegistry`, `DecoderRegistry` + 9 more (13 types)
 - **Repository**: `StoredWorkflowStateRepository`, `WorkflowStateRepositoryInterface` (2 types)
 - **Store**: `AsyncRunStore`, `CliExecutionStore`, `DefinitionStoreInterface`, `ExecutionStoreCorrelationBridge` + 8 more (12 types)
 
 ### validate vs verify vs check
 
 - **Check**: `FilterTypeChecker` (1 types)
-- **Validator**: `InputsSchemaValidator`, `RequestBodyValidator`, `RequestParameterValidator`, `RequestSchemaValidator` + 10 more (14 types)
+- **Validator**: `InputsSchemaValidator`, `RequestBodyValidator`, `RequestParameterValidator`, `RequestSchemaValidator` + 11 more (15 types)
 
 ### workflow vs process vs flow
 
 - **Flow**: `RunControlFlow`, `StepFlow` (2 types)
-- **Workflow**: `ExpressionUnresolvedWorkflowRefRule`, `ListWorkflowsCommand`, `StepNestedWorkflowExistsRule`, `StepNestedWorkflowNoCycleRule` + 34 more (38 types)
+- **Process**: `UnixProcessControl` (1 types)
+- **Workflow**: `ExpressionUnresolvedWorkflowRefRule`, `ListWorkflowsCommand`, `StepNestedWorkflowExistsRule`, `StepNestedWorkflowNoCycleRule` + 35 more (39 types)
 
 ### render vs generate
 
 - **Generator**: `ArazzoGenerator`, `GeneratorApiException` (2 types)
-- **Render**: `MarkdownRenderer`, `MermaidRenderer`, `RenderCommand`, `Renderer` + 1 more (5 types)
+- **Render**: `MarkdownRenderer`, `MermaidRenderer`, `RenderCommand`, `Renderer` (4 types)
 
 ## Homonyms (same name, multiple homes)
 
 | Name | Locations | Packages |
 |---|---|---|
+| `AsyncApiOperationResolver` | `Protocol\AsyncApi\Resolver\AsyncApiOperationResolver`<br/>`Protocol\Http\Resolver\AsyncApiOperationResolver` | protocol-asyncapi, protocol-http |
+| `AsyncApiResolutionException` | `Protocol\AsyncApi\Exceptions\AsyncApiResolutionException`<br/>`Protocol\Http\Exceptions\AsyncApiResolutionException` | protocol-asyncapi, protocol-http |
+| `AsyncApiSourcePolicyApplicator` | `Protocol\AsyncApi\Execution\AsyncApiSourcePolicyApplicator`<br/>`Protocol\Http\Execution\AsyncApiSourcePolicyApplicator` | protocol-asyncapi, protocol-http |
+| `AsyncApiStepException` | `Protocol\AsyncApi\Exceptions\AsyncApiStepException`<br/>`Protocol\Http\Exceptions\AsyncApiStepException` | protocol-asyncapi, protocol-http |
+| `AsyncApiStepExecutor` | `Protocol\AsyncApi\Execution\AsyncApiStepExecutor`<br/>`Protocol\Http\Execution\AsyncApiStepExecutor` | protocol-asyncapi, protocol-http |
 | `Expression` | `Contracts\Spec\Expression`<br/>`Expression\Expression` | contracts, expression |
 | `Lexer` | `Expression\Criteria\Condition\Lexer`<br/>`Expression\Lexer` | expression |
 | `NormalizedOpenApiOperation` | `Contracts\Spec\NormalizedOpenApiOperation`<br/>`Document\NormalizedOpenApiOperation` | contracts, document |

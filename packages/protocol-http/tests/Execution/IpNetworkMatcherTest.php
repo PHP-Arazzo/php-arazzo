@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Http\Execution;
 
-use Alama\Arazzo\Protocol\Http\Execution\IpNetworkMatcher;
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 
 test('it_detects_ipv4_compatible_and_nat64_embedded_addresses', function (): void {
     // IPv4-compatible IPv6 (::/96)

@@ -22,7 +22,7 @@ use Alama\Arazzo\Contracts\Spec\StepExecutionOutcome;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcFieldBag;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
@@ -290,7 +290,7 @@ final class RpcOperationExecutor implements OperationExecutorPluginInterface
         return $clone;
     }
 
-    public function withSafetyPolicy(RpcOutboundSafetyPolicy $policy): self
+    public function withSafetyPolicy(RpcPolicy $policy): self
     {
         return $this->withSafetyGuard($this->dispatcher->safetyGuard()->withPolicy($policy));
     }

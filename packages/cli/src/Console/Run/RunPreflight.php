@@ -21,7 +21,33 @@ final readonly class RunPreflight
 {
     public function __construct(
         private RunOutputEmitter $emitter = new RunOutputEmitter(),
+        private UnixProcessControl $processControl = new UnixProcessControl(),
     ) {}
+
+    /**
+     * Temporarily switches to the document's parent directory so protocol
+     * resolvers can load relative `sourceDescriptions[*].url` paths, masking
+     * Unix termination signals while restoring the previous directory.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    public function inDocumentDirectory(string $file, callable $callback): mixed
+    {
+        $previousCwd = getcwd();
+        $docDir = dirname($file);
+        $switched = $previousCwd !== false && $docDir !== '' && $docDir !== '.' && is_dir($docDir) && chdir($docDir);
+
+        try {
+            return $callback();
+        } finally {
+            if ($switched) {
+                $this->processControl->withMaskedSignals(static fn () => chdir($previousCwd));
+            }
+        }
+    }
 
     public function load(DocumentInterface $facade, RunExecutionContext $ctx): ?ArazzoDocument
     {

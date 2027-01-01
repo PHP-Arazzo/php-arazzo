@@ -12,6 +12,12 @@ this file on a commit is a public API change — review it deliberately.
 
 ## contracts
 
+### `Alama\Arazzo\Contracts\Async`
+
+#### `AsyncTransportCapabilities` class
+- `public function __construct(public bool $blockingReceive = false, public bool $retainedMessages = false)`
+- `public function supportsRetainedMessages(): bool`
+
 ### `Alama\Arazzo\Contracts\Attributes`
 
 #### `AsProtocolPlugin` class
@@ -45,6 +51,7 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `ProtocolPolicies` class
 - `public function __construct(private array $policies = [])`
+- `public function all(): array`
 - `public function get(string $policyClass): ?object`
 - `public function with(object $policy): self`
 
@@ -212,6 +219,13 @@ this file on a commit is a public API change — review it deliberately.
 
 #### `AiClientInterface` interface
 - `public function generate(string $systemPrompt, string $userPrompt): string;`
+
+#### `AsyncTransportPluginInterface` interface
+- `public function capabilities(): AsyncTransportCapabilities;`
+- `public function protocols(): array;`
+- `public function receive(AsyncReceiveRequest $request): ?AsyncInboundMessage;`
+- `public function send(AsyncOutboundMessage $message): AsyncSendReceipt;`
+- `public function supportsProtocol(string $protocol): bool;`
 
 #### `BackoffCalculatorInterface` interface
 - `public function calculate(float $baseDelay, int $attempt, float $multiplier): int;`
@@ -557,10 +571,12 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function fromArray(array $steps): self`
 
 #### `StepExecutionOutcome` class
+- `public function effectiveResponseBody(): mixed`
 - `public function isFailed(): bool`
 - `public function isResolved(): bool`
 - `public function requestMethod(): string`
 - `public function targetUrl(): string`
+- `public function withPayload(mixed $payload): self`
 - `public function withStepsSpent(int $stepsSpent): self`
 - `public static function failed(Throwable $exception, string $failureCategory = 'transport', ?array $request = null, array $responseHeaders = [], array $meta = [], ): self`
 - `public static function resolved(int $statusCode, array $outputs, array $responseBody, array $inputs = [], ?array $request = null, array $responseHeaders = [], ?string $rawBody = null, ?string $contentType = null, ?string $failureCategory = null, ): self`
@@ -1101,6 +1117,13 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function invalidOperationPath(string $stepId): self`
 - `public static function missingOperationTarget(string $stepId): self`
 
+#### `LocalFetchSafetyException` class
+- `public static function absolutePathDisallowed(string $path): self`
+- `public static function fileTooLarge(int $maxBytes): self`
+- `public static function invalidFileUri(string $uri): self`
+- `public static function nullByteInPath(): self`
+- `public static function pathOutsideAllowedBaseDirs(string $path): self`
+
 #### `SourceFetchException` class
 - `public static function fileReadFailed(string $path): static`
 - `public static function httpConnectionFailed(string $url, Throwable $previous): static`
@@ -1141,6 +1164,8 @@ this file on a commit is a public API change — review it deliberately.
 #### `FetchPolicy` class
 - `public function __construct(public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public float $timeout = self::DEFAULT_TIMEOUT, public int $maxBytes = self::DEFAULT_MAX_BYTES, array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, public bool $strictReachability = self::DEFAULT_STRICT_REACHABILITY)`
 - `public function allowsScheme(string $scheme): bool`
+- `public function withAllowAbsoluteLocalPaths(bool $allow = true): self`
+- `public function withAllowedBaseDirs(array $dirs): self`
 - `public function withAllowedHosts(array $hosts): self`
 - `public function withAllowedSchemes(array $schemes): self`
 - `public function withBlockPrivateNetworks(bool $block = true): self`
@@ -1151,6 +1176,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withStrictReachability(bool $strict = true): self`
 - `public function withTimeout(float $seconds): self`
 - `public static function default(): self`
+- `public static function remoteOnly(): self`
 
 ## document
 
@@ -1176,6 +1202,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withMaxDepth(int $maxDepth): self`
 - `public function withMaxNodes(int $maxNodes): self`
 - `public function withYamlPolicy(YamlPolicy $yaml): self`
+- `public static function default(): self`
 
 #### `Decoders` class
 - `public static function for(Format $format, ?DecodePolicy $policy = null): DecoderInterface`
@@ -1185,8 +1212,13 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withAllowCustomTags(bool $allowCustomTags): self`
 - `public function withAllowObjectDeserialization(bool $allowObjectDeserialization): self`
 - `public function withMaxAliases(int $maxAliases): self`
+- `public static function default(): self`
 
 ### `Alama\Arazzo\Document\Parser\Exceptions`
+
+#### `InvalidDecodePolicyException` class
+- `public static function negativeMaxAliases(int $value): self`
+- `public static function nonPositiveLimit(string $field, int $value): self`
 
 #### `LoaderException` class
 - `public static function decodeFailed(string $path, Throwable $previous): self`
@@ -1267,6 +1299,76 @@ this file on a commit is a public API change — review it deliberately.
 - `public function extractContext(array $carrier): ?array`
 - `public function injectContext(array &$carrier): void`
 
+## protocol-asyncapi
+
+### `Alama\Arazzo\Protocol\AsyncApi`
+
+#### `AsyncApiProtocol` class
+- `public function executor(?PendingCorrelationRegistryInterface $correlations = null, string $basePath = '', ): OperationExecutorPluginInterface`
+- `public function resolver(string $basePath = ''): AsyncApiOperationResolver`
+- `public function withCorrelations(?PendingCorrelationRegistryInterface $correlations): self`
+- `public function withPolicy(AsyncApiPolicy $policy): self`
+- `public function withTransport(AsyncTransportPluginInterface $transport): self`
+- `public function withTransports(AsyncTransportRegistry $transports): self`
+- `public static function make(?SourceResolverInterface $sources = null, ?ExpressionInterface $expression = null, ?AsyncTransportRegistry $transports = null, ?AsyncApiPolicy $policy = null, ): self`
+
+### `Alama\Arazzo\Protocol\AsyncApi\Exceptions`
+
+#### `AsyncApiResolutionException` class
+- `public static function channelNotFound(string $channelRef, string $sourceName): self`
+- `public static function documentLoadFailed(string $sourceName, ?Throwable $previous = null): self`
+- `public static function sourceNotFound(string $sourceName, string $stepId): self`
+- `public static function unresolvableChannelTarget(string $stepId, string $channelPath): self`
+
+#### `AsyncApiStepException` class
+- `public static function blockingReceiveDisabled(string $stepId): self`
+- `public static function blockingReceiveUnsupported(string $protocol, string $stepId): self`
+- `public static function missingCorrelationId(string $stepId): self`
+- `public static function missingReceiveChannelPath(string $stepId): self`
+- `public static function missingSendChannelPath(string $stepId): self`
+- `public static function unencodablePayload(string $stepId, Throwable $previous): self`
+- `public static function unsupportedAction(?string $action, string $stepId): self`
+- `public static function unsupportedProtocol(string $protocol, string $stepId): self`
+- `public static function unsupportedSpecVersion(string $stepId): self`
+
+#### `InvalidAsyncApiPolicyException` class
+- `public static function nonPositiveTimeout(int $timeoutMs): self`
+
+### `Alama\Arazzo\Protocol\AsyncApi\Plugins\Protocol`
+
+#### `AsyncApiProtocolExtension` class
+- `public function __construct(private ?AsyncApiPolicy $policy = null, private ?AsyncTransportRegistry $transports = null)`
+- `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
+- `public function withTransports(AsyncTransportRegistry $transports): self`
+
+### `Alama\Arazzo\Protocol\AsyncApi\Policy`
+
+#### `AsyncApiPolicy` class
+- `public function __construct(public int $receiveTimeoutMs = self::DEFAULT_RECEIVE_TIMEOUT_MS, public bool $allowBlocking = self::DEFAULT_ALLOW_BLOCKING)`
+- `public function withAllowBlockingReceive(bool $allow = true): self`
+- `public function withDefaultReceiveTimeoutMs(int $timeoutMs): self`
+- `public static function default(): self`
+
+### `Alama\Arazzo\Protocol\AsyncApi\Registries`
+
+#### `AsyncTransportRegistry` class
+- `public function all(): array`
+- `public function has(string $protocol): bool`
+- `public function resolve(string $protocol): ?AsyncTransportPluginInterface`
+- `public function withTransport(AsyncTransportPluginInterface $transport): self`
+- `public static function empty(): self`
+- `public static function make(array $services = []): self`
+
+### `Alama\Arazzo\Protocol\AsyncApi\Resolver`
+
+#### `AsyncApiOperationResolver` class
+- `public function __construct(private readonly SourceResolverInterface $sources, private readonly AsyncApiSourceNormalizer $normalizer = new AsyncApiSourceNormalizer(), ?AsyncApiPathInterpolator $interpolator = null, private readonly string $basePath = '')`
+- `public function interpolatePath(string $path, Step $step, ?WorkflowContext $context, ArazzoDocument $document): string`
+- `public function resolve(Step $step, ArazzoDocument $document): ResolvedOperation`
+- `public function resolveTargetUrl(Step $step, ?WorkflowContext $context, ArazzoDocument $document): string`
+- `public function supportsStep(Step $step, ArazzoDocument $document): bool`
+- `public static function make(?SourceResolverInterface $sources = null, string $basePath = '', ): self`
+
 ## protocol-http
 
 ### `Alama\Arazzo\Protocol\Http`
@@ -1309,6 +1411,21 @@ this file on a commit is a public API change — review it deliberately.
 - `public static function nonPositiveLimit(string $field, int|float $value): self`
 - `public static function nonPositiveRequestsPerSecond(float $value): self`
 - `public static function totalBelowConnectTimeout(float $totalTimeout, float $connectTimeout): self`
+
+### `Alama\Arazzo\Protocol\Http\Plugins\AsyncTransport`
+
+#### `HttpAsyncTransport` class
+- `public function __construct(private HttpAsyncDispatcher $dispatcher)`
+- `public function capabilities(): AsyncTransportCapabilities`
+- `public function name(): string`
+- `public function priority(): int`
+- `public function protocols(): array`
+- `public function receive(AsyncReceiveRequest $request): ?AsyncInboundMessage`
+- `public function send(AsyncOutboundMessage $message): AsyncSendReceipt`
+- `public function supportsProtocol(string $protocol): bool`
+- `public function withHostResolver(HostResolver $hostResolver): self`
+- `public function withPolicy(HttpPolicy $policy): self`
+- `public function withRateLimiter(OutboundRateLimiter $rateLimiter): self`
 
 ### `Alama\Arazzo\Protocol\Http\Plugins\Protocol`
 
@@ -1385,6 +1502,108 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withTotalTimeout(float $seconds): self`
 - `public static function default(): self`
 
+## protocol-mqtt
+
+### `Alama\Arazzo\Protocol\Mqtt`
+
+#### `MqttProtocol` class
+- `public function transport(): MqttAsyncTransport`
+- `public function withLogger(?LoggerInterface $logger): self`
+- `public function withPolicy(MqttPolicy $policy): self`
+- `public static function make(?MqttPolicy $policy = null, ?LoggerInterface $logger = null, ): self`
+
+### `Alama\Arazzo\Protocol\Mqtt\Exceptions`
+
+#### `InvalidMqttPolicyException` class
+- `public static function emptyAllowedSchemes(): self`
+- `public static function emptyNormalizedHostList(string $field): self`
+- `public static function invalidKeepAlive(int $seconds): self`
+- `public static function invalidQos(int $qos): self`
+- `public static function limitTooLarge(string $field, int $value, int $max): self`
+- `public static function nonFiniteLimit(string $field, float $value): self`
+- `public static function nonPositiveLimit(string $field, int|float $value): self`
+- `public static function unsupportedScheme(string $scheme): self`
+
+#### `MqttPolicyViolationException` class
+- `public function getErrorCode(): string`
+- `public static function deniedHost(string $url, string $host, string $reason): self`
+- `public static function invalidTarget(string $url, string $reason): self`
+- `public static function packetTooLarge(string $url, int $maxBytes): self`
+- `public static function schemeRefused(string $url, string $scheme): self`
+- `public static function unresolvableHost(string $host): self`
+
+#### `MqttProtocolException` class
+- `public function getErrorCode(): string`
+- `public static function connectionRefused(int $returnCode): self`
+- `public static function invalidMessage(string $reason, ?Throwable $previous = null): self`
+- `public static function malformedPacket(string $reason): self`
+- `public static function subscriptionRejected(string $topicFilter): self`
+- `public static function truncatedPacket(int $expected, int $actual): self`
+- `public static function unexpectedPacket(string $expected, int $actualType): self`
+
+### `Alama\Arazzo\Protocol\Mqtt\Plugins\AsyncTransport`
+
+#### `MqttAsyncTransport` class
+- `public function __construct(private MqttTransportDispatcher $dispatcher)`
+- `public function capabilities(): AsyncTransportCapabilities`
+- `public function name(): string`
+- `public function priority(): int`
+- `public function protocols(): array`
+- `public function receive(AsyncReceiveRequest $request): ?AsyncInboundMessage`
+- `public function send(AsyncOutboundMessage $message): AsyncSendReceipt`
+- `public function supportsProtocol(string $protocol): bool`
+- `public function withConnector(MqttSocketConnector $connector): self`
+- `public function withGuard(MqttOutboundSafetyGuard $guard): self`
+- `public function withLogger(?LoggerInterface $logger): self`
+- `public function withPolicy(MqttPolicy $policy): self`
+
+### `Alama\Arazzo\Protocol\Mqtt\Policy`
+
+#### `MqttNetworkPolicy` class
+- `public function __construct(array $allowedSchemes = self::DEFAULT_ALLOWED_SCHEMES, array $allowedHosts = [], array $deniedHosts = [], public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL, public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS)`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $blockPrivateNetworks = true): self`
+- `public function withBlockUnresolvable(bool $blockUnresolvable = true): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public static function default(): self`
+- `public static function strict(): self`
+
+#### `MqttPolicy` class
+- `public function __construct(public MqttNetworkPolicy $network = new MqttNetworkPolicy(), public MqttTransferPolicy $transfer = new MqttTransferPolicy())`
+- `public function allowsHost(string $host): bool`
+- `public function allowsIp(string $ip): bool`
+- `public function allowsScheme(string $scheme): bool`
+- `public function withAllowedHosts(array $allowedHosts): self`
+- `public function withAllowedSchemes(array $allowedSchemes): self`
+- `public function withBlockLinkLocal(bool $blockLinkLocal = true): self`
+- `public function withBlockPrivateNetworks(bool $block = true): self`
+- `public function withBlockUnresolvable(bool $block = true): self`
+- `public function withConnectTimeoutSeconds(float $seconds): self`
+- `public function withDefaultQos(int $qos): self`
+- `public function withDeniedHosts(array $deniedHosts): self`
+- `public function withKeepAliveSeconds(int $seconds): self`
+- `public function withMaxBytes(int $maxBytes): self`
+- `public function withNetwork(MqttNetworkPolicy $network): self`
+- `public function withTransfer(MqttTransferPolicy $transfer): self`
+- `public function withVerifyPeer(bool $verifyPeer = true): self`
+- `public static function default(): self`
+- `public static function strict(): self`
+
+#### `MqttTransferPolicy` class
+- `public function __construct(public int $maxBytes = self::DEFAULT_MAX_BYTES, public float $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT, public int $defaultQos = self::DEFAULT_QOS, public int $keepAliveSeconds = self::DEFAULT_KEEP_ALIVE_SECONDS, public bool $verifyPeer = self::DEFAULT_VERIFY_PEER)`
+- `public function exceedsMaxBytes(int $byteCount): bool`
+- `public function withConnectTimeout(float $seconds): self`
+- `public function withDefaultQos(int $qos): self`
+- `public function withKeepAliveSeconds(int $seconds): self`
+- `public function withMaxBytes(int $maxBytes): self`
+- `public function withVerifyPeer(bool $verifyPeer = true): self`
+- `public static function default(): self`
+
 ## protocol-rpc
 
 ### `Alama\Arazzo\Protocol\Rpc\Exceptions`
@@ -1407,7 +1626,7 @@ this file on a commit is a public API change — review it deliberately.
 ### `Alama\Arazzo\Protocol\Rpc\Plugins\Protocol`
 
 #### `RpcProtocolExtension` class
-- `public function __construct(private ?RpcOutboundSafetyPolicy $safetyPolicy = null)`
+- `public function __construct(private ?RpcPolicy $safetyPolicy = null)`
 - `public function register(ProtocolContext $context, ProtocolBindings $bindings): ProtocolBindings`
 
 ### `Alama\Arazzo\Protocol\Rpc\Policy`
@@ -1425,7 +1644,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withDeniedHosts(array $deniedHosts): self`
 - `public static function default(): self`
 
-#### `RpcOutboundSafetyPolicy` class
+#### `RpcPolicy` class
 - `public function __construct(public RpcNetworkPolicy $network = new RpcNetworkPolicy(), public RpcTransferPolicy $transfer = new RpcTransferPolicy())`
 - `public function allowsHost(string $host): bool`
 - `public function allowsIp(string $ip): bool`
@@ -1648,6 +1867,7 @@ this file on a commit is a public API change — review it deliberately.
 #### `ExecutionError` class
 - `public static function ambiguousActionTarget(string $actionName): self`
 - `public static function dependencyFailed(string $dependencyId): self`
+- `public static function invalidBudgetLimit(string $field, int $min, int $value): self`
 - `public static function invalidExecutionTimeout(float $seconds): self`
 - `public static function missingDependencyOutput(string $stepId, string $outputKey, ?string $depStepId = null): self`
 - `public static function stateMissing(string $executionId): self`
@@ -1725,6 +1945,7 @@ this file on a commit is a public API change — review it deliberately.
 - `public function withRetryPolicy(RetryPolicy $retryPolicy): self`
 - `public function withSourcePolicy(string $sourceName, SourcePolicy $policy): self`
 - `public function withStateTtlSeconds(int $seconds): self`
+- `public static function default(): self`
 
 ### `Alama\Arazzo\Runner\Queue`
 
@@ -1784,6 +2005,46 @@ this file on a commit is a public API change — review it deliberately.
 
 ## cli
 
+### `Alama\Arazzo\Cli\Config`
+
+#### `CliConfig` class
+- `public function __construct(public DocumentConfig $document = new DocumentConfig(), public RuntimeConfig $runtime = new RuntimeConfig(), public ProtocolConfig $protocol = new ProtocolConfig(), public ?CliProfile $profile = null)`
+- `public function withDocument(DocumentConfig $document): self`
+- `public function withProfile(?CliProfile $profile): self`
+- `public function withProtocol(ProtocolConfig $protocol): self`
+- `public function withRuntime(RuntimeConfig $runtime): self`
+- `public static function forProfile(?CliProfile $profile): self`
+
+#### `CliConfigLoader` class
+- `public function __construct(private ConfigFileReader $reader = new ConfigFileReader(), private PolicyPathBinder $pathBinder = new PolicyPathBinder(), private ProtocolPolicyApplier $protocolApplier = new ProtocolPolicyApplier())`
+- `public function load(?string $explicitPath = null, ?string $workingDir = null, ?CliProfile $profile = null, bool $noPhpConfig = false, ?Closure $onWarning = null, ): CliConfig`
+- `public function resolveFromInput(InputInterface $input, ?Closure $onWarning = null): CliConfig`
+
+#### `DocumentConfig` class
+- `public function __construct(public ValidatorPolicy $validation = new ValidatorPolicy(), ?object $decode = null, ?object $yaml = null, public FetchPolicy $fetch = new FetchPolicy())`
+- `public function applyDecodePolicy(DocumentInterface $docFacade, string $wither = 'withDecodePolicy'): DocumentInterface`
+- `public function withDecode(object $decode): self`
+- `public function withFetch(FetchPolicy $fetch): self`
+- `public function withValidation(ValidatorPolicy $validation): self`
+- `public function withYaml(object $yaml): self`
+- `public static function default(): self`
+
+#### `ProtocolConfig` class
+- `public function __construct(public array $overrides = [])`
+- `public function forProtocol(string $protocol): array`
+- `public function hasOverrides(): bool`
+- `public function withOverride(string $protocol, string $key, mixed $value): self`
+- `public function withProtocol(string $protocol, array $settings): self`
+
+#### `RuntimeConfig` class
+- `public function __construct(public ExecutionPolicy $execution = new ExecutionPolicy(), public HttpPolicy $http = new HttpPolicy(), ?object $asyncApi = null, public array $sources = [])`
+- `public function withAsyncApi(object $asyncApi): self`
+- `public function withExecution(ExecutionPolicy $execution): self`
+- `public function withHttp(HttpPolicy $http): self`
+- `public function withSource(string $name, SourcePolicy $policy): self`
+- `public function withSources(array $sources): self`
+- `public static function default(): self`
+
 ### `Alama\Arazzo\Cli\Console`
 
 #### `Application` class
@@ -1805,12 +2066,32 @@ this file on a commit is a public API change — review it deliberately.
 - `public function __construct(private readonly ?RunnerInterface $runner = null, private readonly ?DocumentInterface $document = null, private readonly ?ArazzoFactory $arazzo = null, private readonly RunExecutor $executor = new RunExecutor())`
 
 #### `ValidateCommand` class
-- `public function __construct(private readonly ValidateConfigLoader $configLoader = new ValidateConfigLoader(), private readonly ?ArazzoFactory $arazzo = null)`
+- `public function __construct(private readonly ?ArazzoFactory $arazzo = null, CliConfigLoader $unifiedLoader = new CliConfigLoader())`
 
-### `Alama\Arazzo\Cli\Console\Config`
+### `Alama\Arazzo\Cli\Enum`
 
-#### `ValidateConfigLoader` class
-- `public function buildFromArray(array $data): ValidatorPolicy`
-- `public function load(?string $explicitPath = null, ?string $workingDirectory = null): ValidatorPolicy`
-- `public function parseSeverityLevel(string $level): ?Severity`
+#### `CliProfile` enum
+- Cases: `Ci`, `Local`, `Strict`
+- `public static function parse(string $value): self`
+
+### `Alama\Arazzo\Cli\Exceptions`
+
+#### `CliConfigException` class
+- `public static function fileNotFound(string $path): self`
+- `public static function invalidFormat(string $path, string $reason): self`
+- `public static function invalidPolicySyntax(string $spec): self`
+- `public static function invalidProfile(string $profile): self`
+- `public static function invalidValue(string $path, string $reason): self`
+- `public static function missingEnvVar(string $name, string $path): self`
+- `public static function phpConfigDisabled(string $path): self`
+- `public static function unknownPolicyPath(string $path): self`
+- `public static function unreadableFile(string $path): self`
+
+#### `CliOutputException` class
+- `public static function conflictingStdoutFormats(string $first, string $second): self`
+- `public static function duplicateOutputFile(string $path): self`
+- `public static function invalidFormatFile(string $raw): self`
+- `public static function unknownFormat(string $format, array $allowed): self`
+- `public static function unwritableOutputFile(string $path, string $reason): self`
+- `public static function wouldOverwriteInput(string $path, string $what): self`
 

@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Tests\Protocol\Rpc\Execution;
 
 use Alama\Arazzo\Contracts\Data\EvaluationContext;
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Components;
 use Alama\Arazzo\Contracts\Spec\Enum\RpcProtocol;
@@ -25,12 +26,11 @@ use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcExecutionException;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcFailureMapper;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
-use Alama\Arazzo\Protocol\Rpc\Execution\RpcIpNetworkMatcher;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcNetworkPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Policy\RpcTransferPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
@@ -108,7 +108,7 @@ function buildRpcSafetyExecutor(
     ClientInterface $client,
     string $url = 'https://rpc.example.com',
     ?RpcHostResolver $resolver = null,
-    ?RpcOutboundSafetyPolicy $policy = null,
+    ?RpcPolicy $policy = null,
 ): RpcOperationExecutor {
     $resolved = new ResolvedOperation(
         source: new SourceDescription('calculator', 'calculator.proto', SourceType::Protobuf),
@@ -161,7 +161,7 @@ function buildRpcSafetyExecutor(
         failureMapper: new RpcFailureMapper(),
     );
 
-    $effectivePolicy = $policy ?? RpcOutboundSafetyPolicy::default();
+    $effectivePolicy = $policy ?? RpcPolicy::default();
     if ($resolver !== null) {
         return $executor->withSafetyGuard(new RpcOutboundSafetyGuard($effectivePolicy, $resolver));
     }
@@ -178,7 +178,7 @@ test('it_returns_typed_transport_failure_without_synthetic_500', function (): vo
             throw new class('connection refused') extends RuntimeException implements ClientExceptionInterface {};
         }
     };
-    $policy = RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true);
+    $policy = RpcPolicy::default()->withAllowUnsafeClient(true);
     $executor = buildRpcSafetyExecutor($client, 'https://198.51.100.10:9090', null, $policy);
 
     $outcome = $executor->execute(rpcSafetyStep(), rpcSafetyContext(), rpcSafetyDocument(), 'exec-err');
@@ -191,14 +191,14 @@ test('it_returns_typed_transport_failure_without_synthetic_500', function (): vo
         ->and($outcome->targetUrl())->toBe('https://198.51.100.10:9090/CalculatorService/Add')
         ->and($outcome->requestMethod())->toBe('POST');
 
-    // 2. RpcOutboundSafetyPolicy enforces allowedHosts, deniedHosts, wildcards, CIDRs, and blockUnresolvable.
+    // 2. RpcPolicy enforces allowedHosts, deniedHosts, wildcards, CIDRs, and blockUnresolvable.
     $resolver = rpcSafetyResolver([
         'rpc.example.com' => ['93.184.216.34'],
         'evil.example.com' => ['93.184.216.34'],
         'missing.invalid' => [],
     ]);
 
-    $allowList = RpcOutboundSafetyPolicy::default()->withAllowedHosts(['*.example.com', '198.51.100.0/24']);
+    $allowList = RpcPolicy::default()->withAllowedHosts(['*.example.com', '198.51.100.0/24']);
     $allowGuard = new RpcOutboundSafetyGuard($allowList, $resolver);
     expect($allowGuard->assertTargetAllowed(new Uri('https://rpc.example.com/Svc/Call')))->toBe(['93.184.216.34'])
         ->and($allowGuard->assertTargetAllowed(new Uri('https://198.51.100.42/Svc/Call')))->toBe([]);
@@ -207,7 +207,7 @@ test('it_returns_typed_transport_failure_without_synthetic_500', function (): vo
     expect(fn () => $allowGuard->assertTargetAllowed(new Uri('https://other.org/Svc/Call')))
         ->toThrow(RpcPolicyViolationException::class);
 
-    $denyList = RpcOutboundSafetyPolicy::default()->withDeniedHosts(['evil.example.com', '93.184.216.0/24']);
+    $denyList = RpcPolicy::default()->withDeniedHosts(['evil.example.com', '93.184.216.0/24']);
     $denyGuard = new RpcOutboundSafetyGuard($denyList, $resolver);
     expect(fn () => $denyGuard->assertTargetAllowed(new Uri('https://evil.example.com/Svc/Call')))
         ->toThrow(RpcPolicyViolationException::class);
@@ -215,7 +215,7 @@ test('it_returns_typed_transport_failure_without_synthetic_500', function (): vo
         ->toThrow(RpcPolicyViolationException::class, '93.184.216.34');
 
     $strictGuard = new RpcOutboundSafetyGuard(
-        RpcOutboundSafetyPolicy::default()->withBlockUnresolvable(true),
+        RpcPolicy::default()->withBlockUnresolvable(true),
         $resolver,
     );
     expect(fn () => $strictGuard->assertTargetAllowed(new Uri('https://missing.invalid/Svc/Call')))
@@ -224,23 +224,23 @@ test('it_returns_typed_transport_failure_without_synthetic_500', function (): vo
     // 3. Invalid network & transfer bounds throw InvalidRpcPolicyException.
     expect(fn () => new RpcNetworkPolicy(allowedSchemes: []))
         ->toThrow(InvalidRpcPolicyException::class);
-    expect(fn () => RpcOutboundSafetyPolicy::default()->withMaxResponseBytes(0))
+    expect(fn () => RpcPolicy::default()->withMaxResponseBytes(0))
         ->toThrow(InvalidRpcPolicyException::class);
-    expect(fn () => RpcOutboundSafetyPolicy::default()->withConnectTimeout(0.0))
+    expect(fn () => RpcPolicy::default()->withConnectTimeout(0.0))
         ->toThrow(InvalidRpcPolicyException::class);
-    expect(fn () => RpcOutboundSafetyPolicy::default()->withTimeoutSeconds(-1.0))
+    expect(fn () => RpcPolicy::default()->withTimeoutSeconds(-1.0))
         ->toThrow(InvalidRpcPolicyException::class);
     expect(fn () => new RpcTransferPolicy(connectTimeout: 20.0, timeoutSeconds: 5.0))
         ->toThrow(InvalidRpcPolicyException::class);
 
-    $composed = RpcOutboundSafetyPolicy::default()
+    $composed = RpcPolicy::default()
         ->withNetwork(RpcNetworkPolicy::default()->withBlockUnresolvable(true))
         ->withTransfer(RpcTransferPolicy::default()->withMaxResponseBytes(2048));
     expect($composed->blockUnresolvable)->toBeTrue()
         ->and($composed->maxResponseBytes)->toBe(2048)
         ->and($composed->transfer->exceedsResponseCap(2049))->toBeTrue()
         ->and($composed->transfer->exceedsResponseCap(2048))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::matchesAnyPattern('93.184.216.34', ['', 'invalid/cidr']))->toBeFalse();
+        ->and(IpNetworkMatcher::matchesAnyPattern('93.184.216.34', ['', 'invalid/cidr']))->toBeFalse();
 
     // Missing RPC request body metadata throws RpcExecutionException and records span failure cleanly.
     $badResolved = new ResolvedOperation(
@@ -284,7 +284,7 @@ test('it_pins_resolved_ips_and_blocks_redirects_and_oversized_responses_in_rpc',
     })->andReturn(new Response(200, ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc'], rpcSafetyBody(8)));
 
     $resolver = rpcSafetyResolver(['rpc.example.com' => ['93.184.216.34']]);
-    $policy = RpcOutboundSafetyPolicy::default()
+    $policy = RpcPolicy::default()
         ->withConnectTimeout(3.0)
         ->withTimeoutSeconds(9.0);
     $executor = buildRpcSafetyExecutor($guzzle, 'https://rpc.example.com', $resolver, $policy);
@@ -335,7 +335,7 @@ test('it_pins_resolved_ips_and_blocks_redirects_and_oversized_responses_in_rpc',
     $streamClient = Mockery::mock(Client::class);
     $streamClient->shouldReceive('request')->once()->andReturn(new Response(200, [], $oversizedStream));
 
-    $cappedPolicy = RpcOutboundSafetyPolicy::default()->withMaxResponseBytes(64);
+    $cappedPolicy = RpcPolicy::default()->withMaxResponseBytes(64);
     $streamExecutor = buildRpcSafetyExecutor($streamClient, 'https://rpc.example.com', $resolver, $cappedPolicy);
 
     try {
@@ -425,7 +425,7 @@ it('refuses non-Guzzle PSR-18 clients and non-cURL Guzzle handlers by default in
     }
 
     // 3. Explicit opt-in permits non-Guzzle PSR-18 dispatch.
-    $optedIn = RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true);
+    $optedIn = RpcPolicy::default()->withAllowUnsafeClient(true);
     $okOutcome = buildRpcSafetyExecutor($psrClient, 'https://rpc.example.com', $resolver, $optedIn)
         ->execute(rpcSafetyStep(), rpcSafetyContext(), rpcSafetyDocument(), 'exec-rpc-optin');
     expect($okOutcome->isFailed())->toBeFalse()

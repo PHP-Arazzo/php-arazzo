@@ -10,17 +10,21 @@ source. Use this to decide which exception to throw or catch.
 classDiagram
     direction TB
     class E_RuntimeException["RuntimeException"]:::builtin
-    class E_LogicException["LogicException"]:::builtin
+    class E_BaseAsyncApiResolutionException["BaseAsyncApiResolutionException"]:::builtin
+    class E_BaseAsyncApiStepException["BaseAsyncApiStepException"]:::builtin
     class E_ResourceNotFoundException["ResourceNotFoundException"]:::builtin
     class E_InvalidArgumentException["InvalidArgumentException"]:::builtin
     class E_BaseException["BaseException"]:::builtin
+    class E_LogicException["LogicException"]:::builtin
     class E_AmbiguousStepException["AmbiguousStepException<br/><small>runner:Exceptions</small>"]:::domain
     class E_ArazzoException["ArazzoException<br/><small>contracts:Support</small>"]:::domain
     class E_AsyncApiResolutionException["AsyncApiResolutionException<br/><small>protocol-http:Exceptions</small>"]:::domain
     class E_AsyncApiStepException["AsyncApiStepException<br/><small>protocol-http:Exceptions</small>"]:::domain
     class E_AuthoringException["AuthoringException<br/><small>contracts:Exceptions</small>"]:::domain
+    class E_CliConfigException["CliConfigException<br/><small>cli:Exceptions</small>"]:::domain
     class E_CliException["CliException<br/><small>cli:Exceptions</small>"]:::domain
     class E_CliExecutionException["CliExecutionException<br/><small>cli:Exceptions</small>"]:::domain
+    class E_CliOutputException["CliOutputException<br/><small>cli:Exceptions</small>"]:::domain
     class E_ConditionLexException["ConditionLexException<br/><small>expression:Criteria</small>"]:::domain
     class E_ConditionSyntaxException["ConditionSyntaxException<br/><small>expression:Criteria</small>"]:::domain
     class E_CriteriaException["CriteriaException<br/><small>contracts:Exceptions</small>"]:::domain
@@ -38,9 +42,12 @@ classDiagram
     class E_GotoTargetNotFoundException["GotoTargetNotFoundException<br/><small>runner:Exceptions</small>"]:::domain
     class E_HttpFetchSafetyException["HttpFetchSafetyException<br/><small>sources:Exceptions</small>"]:::domain
     class E_HttpPolicyViolationException["HttpPolicyViolationException<br/><small>protocol-http:Exceptions</small>"]:::domain
+    class E_InvalidAsyncApiPolicyException["InvalidAsyncApiPolicyException<br/><small>protocol-asyncapi:Exceptions</small>"]:::domain
     class E_InvalidAsyncApiSourceException["InvalidAsyncApiSourceException<br/><small>sources:Exceptions</small>"]:::domain
+    class E_InvalidDecodePolicyException["InvalidDecodePolicyException<br/><small>document:Parser</small>"]:::domain
     class E_InvalidFetchPolicyException["InvalidFetchPolicyException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidHttpPolicyException["InvalidHttpPolicyException<br/><small>protocol-http:Exceptions</small>"]:::domain
+    class E_InvalidMqttPolicyException["InvalidMqttPolicyException<br/><small>protocol-mqtt:Exceptions</small>"]:::domain
     class E_InvalidOpenApiSourceException["InvalidOpenApiSourceException<br/><small>sources:Exceptions</small>"]:::domain
     class E_InvalidRetryPolicyException["InvalidRetryPolicyException<br/><small>engine:Exceptions</small>"]:::domain
     class E_InvalidRpcPolicyException["InvalidRpcPolicyException<br/><small>protocol-rpc:Exceptions</small>"]:::domain
@@ -55,11 +62,14 @@ classDiagram
     class E_JsonPathLexicalException["JsonPathLexicalException<br/><small>expression:Exceptions</small>"]:::domain
     class E_JsonPathSyntaxException["JsonPathSyntaxException<br/><small>expression:Exceptions</small>"]:::domain
     class E_LoaderException["LoaderException<br/><small>document:Parser</small>"]:::domain
+    class E_LocalFetchSafetyException["LocalFetchSafetyException<br/><small>sources:Exceptions</small>"]:::domain
     class E_LockException["LockException<br/><small>engine:Exceptions</small>"]:::domain
     class E_MaxAliasesExceededException["MaxAliasesExceededException<br/><small>document:Parser</small>"]:::domain
     class E_MaxBytesExceededException["MaxBytesExceededException<br/><small>document:Parser</small>"]:::domain
     class E_MaxDepthExceededException["MaxDepthExceededException<br/><small>document:Parser</small>"]:::domain
     class E_MaxNodesExceededException["MaxNodesExceededException<br/><small>document:Parser</small>"]:::domain
+    class E_MqttPolicyViolationException["MqttPolicyViolationException<br/><small>protocol-mqtt:Exceptions</small>"]:::domain
+    class E_MqttProtocolException["MqttProtocolException<br/><small>protocol-mqtt:Exceptions</small>"]:::domain
     class E_NotImplementedException["NotImplementedException<br/><small>contracts:Support</small>"]:::domain
     class E_ObjectDeserializationForbiddenException["ObjectDeserializationForbiddenException<br/><small>document:Parser</small>"]:::domain
     class E_OpenApiResolutionException["OpenApiResolutionException<br/><small>protocol-http:Exceptions</small>"]:::domain
@@ -103,11 +113,13 @@ classDiagram
     class E_WsdlResolutionException["WsdlResolutionException<br/><small>protocol-soap:Exceptions</small>"]:::domain
     E_RunnerException <|-- E_AmbiguousStepException
     E_RuntimeException <|-- E_ArazzoException
-    E_EngineException <|-- E_AsyncApiResolutionException
-    E_LogicException <|-- E_AsyncApiStepException
+    E_BaseAsyncApiResolutionException <|-- E_AsyncApiResolutionException
+    E_BaseAsyncApiStepException <|-- E_AsyncApiStepException
     E_RuntimeException <|-- E_AuthoringException
+    E_CliException <|-- E_CliConfigException
     E_RuntimeException <|-- E_CliException
     E_CliException <|-- E_CliExecutionException
+    E_CliException <|-- E_CliOutputException
     E_ConditionSyntaxException <|-- E_ConditionLexException
     E_ArazzoException <|-- E_ConditionSyntaxException
     E_RuntimeException <|-- E_CriteriaException
@@ -125,9 +137,12 @@ classDiagram
     E_RunnerException <|-- E_GotoTargetNotFoundException
     E_SourceFetchException <|-- E_HttpFetchSafetyException
     E_EngineException <|-- E_HttpPolicyViolationException
+    E_InvalidArgumentException <|-- E_InvalidAsyncApiPolicyException
     E_SourceResolutionException <|-- E_InvalidAsyncApiSourceException
+    E_InvalidArgumentException <|-- E_InvalidDecodePolicyException
     E_InvalidArgumentException <|-- E_InvalidFetchPolicyException
     E_InvalidArgumentException <|-- E_InvalidHttpPolicyException
+    E_InvalidArgumentException <|-- E_InvalidMqttPolicyException
     E_InvalidArgumentException <|-- E_InvalidOpenApiSourceException
     E_InvalidArgumentException <|-- E_InvalidRetryPolicyException
     E_InvalidArgumentException <|-- E_InvalidRpcPolicyException
@@ -142,11 +157,14 @@ classDiagram
     E_JsonPathSyntaxException <|-- E_JsonPathLexicalException
     E_ArazzoException <|-- E_JsonPathSyntaxException
     E_ArazzoException <|-- E_LoaderException
+    E_SourceFetchException <|-- E_LocalFetchSafetyException
     E_EngineException <|-- E_LockException
     E_DecodeLimitException <|-- E_MaxAliasesExceededException
     E_DecodeLimitException <|-- E_MaxBytesExceededException
     E_DecodeLimitException <|-- E_MaxDepthExceededException
     E_DecodeLimitException <|-- E_MaxNodesExceededException
+    E_ExecutionException <|-- E_MqttPolicyViolationException
+    E_ExecutionException <|-- E_MqttProtocolException
     E_ArazzoException <|-- E_NotImplementedException
     E_DecodeLimitException <|-- E_ObjectDeserializationForbiddenException
     E_EngineException <|-- E_OpenApiResolutionException
@@ -196,11 +214,13 @@ classDiagram
 |---|---|---|
 | `AmbiguousStepException` | `RunnerException` | runner:Exceptions |
 | `ArazzoException` | `RuntimeException` | contracts:Support |
-| `AsyncApiResolutionException` | `EngineException` | protocol-http:Exceptions |
-| `AsyncApiStepException` | `LogicException` | protocol-http:Exceptions |
+| `AsyncApiResolutionException` | `BaseAsyncApiResolutionException` | protocol-http:Exceptions |
+| `AsyncApiStepException` | `BaseAsyncApiStepException` | protocol-http:Exceptions |
 | `AuthoringException` | `RuntimeException` | contracts:Exceptions |
+| `CliConfigException` | `CliException` | cli:Exceptions |
 | `CliException` | `RuntimeException` | cli:Exceptions |
 | `CliExecutionException` | `CliException` | cli:Exceptions |
+| `CliOutputException` | `CliException` | cli:Exceptions |
 | `ConditionLexException` | `ConditionSyntaxException` | expression:Criteria |
 | `ConditionSyntaxException` | `ArazzoException` | expression:Criteria |
 | `CriteriaException` | `RuntimeException` | contracts:Exceptions |
@@ -218,9 +238,12 @@ classDiagram
 | `GotoTargetNotFoundException` | `RunnerException` | runner:Exceptions |
 | `HttpFetchSafetyException` | `SourceFetchException` | sources:Exceptions |
 | `HttpPolicyViolationException` | `EngineException` | protocol-http:Exceptions |
+| `InvalidAsyncApiPolicyException` | `InvalidArgumentException` | protocol-asyncapi:Exceptions |
 | `InvalidAsyncApiSourceException` | `SourceResolutionException` | sources:Exceptions |
+| `InvalidDecodePolicyException` | `InvalidArgumentException` | document:Parser |
 | `InvalidFetchPolicyException` | `InvalidArgumentException` | sources:Exceptions |
 | `InvalidHttpPolicyException` | `InvalidArgumentException` | protocol-http:Exceptions |
+| `InvalidMqttPolicyException` | `InvalidArgumentException` | protocol-mqtt:Exceptions |
 | `InvalidOpenApiSourceException` | `InvalidArgumentException` | sources:Exceptions |
 | `InvalidRetryPolicyException` | `InvalidArgumentException` | engine:Exceptions |
 | `InvalidRpcPolicyException` | `InvalidArgumentException` | protocol-rpc:Exceptions |
@@ -235,11 +258,14 @@ classDiagram
 | `JsonPathLexicalException` | `JsonPathSyntaxException` | expression:Exceptions |
 | `JsonPathSyntaxException` | `ArazzoException` | expression:Exceptions |
 | `LoaderException` | `ArazzoException` | document:Parser |
+| `LocalFetchSafetyException` | `SourceFetchException` | sources:Exceptions |
 | `LockException` | `EngineException` | engine:Exceptions |
 | `MaxAliasesExceededException` | `DecodeLimitException` | document:Parser |
 | `MaxBytesExceededException` | `DecodeLimitException` | document:Parser |
 | `MaxDepthExceededException` | `DecodeLimitException` | document:Parser |
 | `MaxNodesExceededException` | `DecodeLimitException` | document:Parser |
+| `MqttPolicyViolationException` | `ExecutionException` | protocol-mqtt:Exceptions |
+| `MqttProtocolException` | `ExecutionException` | protocol-mqtt:Exceptions |
 | `NotImplementedException` | `ArazzoException` | contracts:Support |
 | `ObjectDeserializationForbiddenException` | `DecodeLimitException` | document:Parser |
 | `OpenApiResolutionException` | `EngineException` | protocol-http:Exceptions |

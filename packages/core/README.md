@@ -20,7 +20,7 @@ composer require php-arazzo/arazzo-core
 `php-arazzo/arazzo-core` bundles `guzzlehttp/guzzle` and `guzzlehttp/psr7` out of the box, and lets you supply any PSR-18 HTTP client and PSR-17 factory via `TransportContext::fromPsrClient(...)`. For SOAP or Protobuf/RPC workflows, also install the optional suggested protocol packages:
 
 ```bash
-composer require php-arazzo/arazzo-protocol-soap php-arazzo/arazzo-protocol-rpc
+composer require php-arazzo/arazzo-protocol-soap php-arazzo/arazzo-protocol-rpc php-arazzo/arazzo-protocol-mqtt
 ```
 
 ## What this package does

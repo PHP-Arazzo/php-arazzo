@@ -15,17 +15,18 @@ the declaration honest.
 ```mermaid
 flowchart LR
     subgraph S_core["Core domain"]
-        S_contracts_Spec["contracts:Spec<br/><small>3044 LOC</small>"]:::coreDomain
+        S_contracts_Spec["contracts:Spec<br/><small>3072 LOC</small>"]:::coreDomain
     end
     subgraph S_supporting["Supporting"]
-        S_cli_Console["cli:Console<br/><small>1476 LOC</small>"]:::supportingDomain
+        S_cli_Console["cli:Console<br/><small>3929 LOC</small>"]:::supportingDomain
         S_cli_Generator["cli:Generator<br/><small>141 LOC</small>"]:::supportingDomain
         S_cli_Renderer["cli:Renderer<br/><small>317 LOC</small>"]:::supportingDomain
-        S_document_Parser["document:Parser<br/><small>2912 LOC</small>"]:::supportingDomain
+        S_document_Parser["document:Parser<br/><small>2948 LOC</small>"]:::supportingDomain
         S_document_Validator["document:Validator<br/><small>1349 LOC</small>"]:::supportingDomain
-        S_protocol_http_Resolver["protocol-http:Resolver<br/><small>668 LOC</small>"]:::supportingDomain
+        S_protocol_asyncapi_Resolver["protocol-asyncapi:Resolver<br/><small>307 LOC</small>"]:::supportingDomain
+        S_protocol_http_Resolver["protocol-http:Resolver<br/><small>418 LOC</small>"]:::supportingDomain
         S_protocol_soap_Resolver["protocol-soap:Resolver<br/><small>150 LOC</small>"]:::supportingDomain
-        S_sources_Resolver["sources:Resolver<br/><small>2108 LOC</small>"]:::supportingDomain
+        S_sources_Resolver["sources:Resolver<br/><small>2174 LOC</small>"]:::supportingDomain
     end
     subgraph S_generic["Generic subdomain"]
         S_contracts_State["contracts:State<br/><small>1247 LOC</small>"]:::genericDomain
@@ -35,25 +36,29 @@ flowchart LR
         S_runner_Queue["runner:Queue<br/><small>25 LOC</small>"]:::genericDomain
     end
     subgraph S_unclassified["Unclassified"]
-        S_cli_Exceptions["cli:Exceptions<br/><small>51 LOC</small>"]:::unknownDomain
-        S_contracts_Attributes["contracts:Attributes<br/><small>100 LOC</small>"]:::unknownDomain
+        S_cli_Config["cli:Config<br/><small>2545 LOC</small>"]:::unknownDomain
+        S_cli_Enum["cli:Enum<br/><small>25 LOC</small>"]:::unknownDomain
+        S_cli_Exceptions["cli:Exceptions<br/><small>233 LOC</small>"]:::unknownDomain
+        S_contracts_Async["contracts:Async<br/><small>141 LOC</small>"]:::unknownDomain
+        S_contracts_Attributes["contracts:Attributes<br/><small>124 LOC</small>"]:::unknownDomain
         S_contracts_Clock["contracts:Clock<br/><small>20 LOC</small>"]:::unknownDomain
-        S_contracts_Composition["contracts:Composition<br/><small>319 LOC</small>"]:::unknownDomain
+        S_contracts_Composition["contracts:Composition<br/><small>327 LOC</small>"]:::unknownDomain
         S_contracts_Data["contracts:Data<br/><small>820 LOC</small>"]:::unknownDomain
         S_contracts_Dependency["contracts:Dependency<br/><small>506 LOC</small>"]:::unknownDomain
         S_contracts_Discovery["contracts:Discovery<br/><small>1245 LOC</small>"]:::unknownDomain
         S_contracts_Exceptions["contracts:Exceptions<br/><small>600 LOC</small>"]:::unknownDomain
-        S_contracts_Interfaces["contracts:Interfaces<br/><small>726 LOC</small>"]:::unknownDomain
+        S_contracts_Interfaces["contracts:Interfaces<br/><small>762 LOC</small>"]:::unknownDomain
         S_contracts_Observability["contracts:Observability<br/><small>108 LOC</small>"]:::unknownDomain
         S_contracts_Policy["contracts:Policy<br/><small>305 LOC</small>"]:::unknownDomain
+        S_contracts_Security["contracts:Security<br/><small>209 LOC</small>"]:::unknownDomain
         S_contracts_Validation["contracts:Validation<br/><small>535 LOC</small>"]:::unknownDomain
         S_document_Plugins["document:Plugins<br/><small>3952 LOC</small>"]:::unknownDomain
         S_document_Registries["document:Registries<br/><small>97 LOC</small>"]:::unknownDomain
         S_engine_Data["engine:Data<br/><small>99 LOC</small>"]:::unknownDomain
         S_engine_Enum["engine:Enum<br/><small>17 LOC</small>"]:::unknownDomain
-        S_engine_Exceptions["engine:Exceptions<br/><small>258 LOC</small>"]:::unknownDomain
-        S_engine_Execution["engine:Execution<br/><small>1775 LOC</small>"]:::unknownDomain
-        S_engine_Runtime["engine:Runtime<br/><small>2079 LOC</small>"]:::unknownDomain
+        S_engine_Exceptions["engine:Exceptions<br/><small>263 LOC</small>"]:::unknownDomain
+        S_engine_Execution["engine:Execution<br/><small>1797 LOC</small>"]:::unknownDomain
+        S_engine_Runtime["engine:Runtime<br/><small>2181 LOC</small>"]:::unknownDomain
         S_expression_Ast["expression:Ast<br/><small>362 LOC</small>"]:::unknownDomain
         S_expression_Criteria["expression:Criteria<br/><small>3146 LOC</small>"]:::unknownDomain
         S_expression_Data["expression:Data<br/><small>176 LOC</small>"]:::unknownDomain
@@ -65,38 +70,50 @@ flowchart LR
         S_expression_Plugins["expression:Plugins<br/><small>1834 LOC</small>"]:::unknownDomain
         S_expression_Registries["expression:Registries<br/><small>128 LOC</small>"]:::unknownDomain
         S_expression_Xpath["expression:Xpath<br/><small>347 LOC</small>"]:::unknownDomain
+        S_protocol_asyncapi_Exceptions["protocol-asyncapi:Exceptions<br/><small>134 LOC</small>"]:::unknownDomain
+        S_protocol_asyncapi_Execution["protocol-asyncapi:Execution<br/><small>804 LOC</small>"]:::unknownDomain
+        S_protocol_asyncapi_Plugins["protocol-asyncapi:Plugins<br/><small>80 LOC</small>"]:::unknownDomain
+        S_protocol_asyncapi_Policy["protocol-asyncapi:Policy<br/><small>51 LOC</small>"]:::unknownDomain
+        S_protocol_asyncapi_Registries["protocol-asyncapi:Registries<br/><small>101 LOC</small>"]:::unknownDomain
         S_protocol_http_Enum["protocol-http:Enum<br/><small>12 LOC</small>"]:::unknownDomain
-        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>374 LOC</small>"]:::unknownDomain
-        S_protocol_http_Execution["protocol-http:Execution<br/><small>3706 LOC</small>"]:::unknownDomain
-        S_protocol_http_Plugins["protocol-http:Plugins<br/><small>63 LOC</small>"]:::unknownDomain
+        S_protocol_http_Exceptions["protocol-http:Exceptions<br/><small>383 LOC</small>"]:::unknownDomain
+        S_protocol_http_Execution["protocol-http:Execution<br/><small>3528 LOC</small>"]:::unknownDomain
+        S_protocol_http_Plugins["protocol-http:Plugins<br/><small>151 LOC</small>"]:::unknownDomain
         S_protocol_http_Policy["protocol-http:Policy<br/><small>760 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Enum["protocol-mqtt:Enum<br/><small>26 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Exceptions["protocol-mqtt:Exceptions<br/><small>224 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Plugins["protocol-mqtt:Plugins<br/><small>103 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Policy["protocol-mqtt:Policy<br/><small>524 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Security["protocol-mqtt:Security<br/><small>357 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Transport["protocol-mqtt:Transport<br/><small>840 LOC</small>"]:::unknownDomain
+        S_protocol_mqtt_Wire["protocol-mqtt:Wire<br/><small>534 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Exceptions["protocol-rpc:Exceptions<br/><small>361 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>1275 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Execution["protocol-rpc:Execution<br/><small>1063 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Normalizer["protocol-rpc:Normalizer<br/><small>749 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Plugins["protocol-rpc:Plugins<br/><small>181 LOC</small>"]:::unknownDomain
-        S_protocol_rpc_Policy["protocol-rpc:Policy<br/><small>473 LOC</small>"]:::unknownDomain
+        S_protocol_rpc_Policy["protocol-rpc:Policy<br/><small>456 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Protocol["protocol-rpc:Protocol<br/><small>795 LOC</small>"]:::unknownDomain
         S_protocol_rpc_Transfer["protocol-rpc:Transfer<br/><small>337 LOC</small>"]:::unknownDomain
         S_protocol_soap_Exceptions["protocol-soap:Exceptions<br/><small>302 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>1575 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Normalizer["protocol-soap:Normalizer<br/><small>471 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>292 LOC</small>"]:::unknownDomain
-        S_protocol_soap_Policy["protocol-soap:Policy<br/><small>469 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Execution["protocol-soap:Execution<br/><small>1695 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Normalizer["protocol-soap:Normalizer<br/><small>476 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Plugins["protocol-soap:Plugins<br/><small>482 LOC</small>"]:::unknownDomain
+        S_protocol_soap_Policy["protocol-soap:Policy<br/><small>452 LOC</small>"]:::unknownDomain
         S_protocol_soap_Transfer["protocol-soap:Transfer<br/><small>325 LOC</small>"]:::unknownDomain
         S_protocol_soap_Validation["protocol-soap:Validation<br/><small>145 LOC</small>"]:::unknownDomain
-        S_runner_Async["runner:Async<br/><small>2377 LOC</small>"]:::unknownDomain
+        S_runner_Async["runner:Async<br/><small>2384 LOC</small>"]:::unknownDomain
         S_runner_Data["runner:Data<br/><small>280 LOC</small>"]:::unknownDomain
-        S_runner_Exceptions["runner:Exceptions<br/><small>377 LOC</small>"]:::unknownDomain
-        S_runner_Execution["runner:Execution<br/><small>858 LOC</small>"]:::unknownDomain
-        S_runner_Policy["runner:Policy<br/><small>177 LOC</small>"]:::unknownDomain
-        S_runner_Preflight["runner:Preflight<br/><small>256 LOC</small>"]:::unknownDomain
+        S_runner_Exceptions["runner:Exceptions<br/><small>386 LOC</small>"]:::unknownDomain
+        S_runner_Execution["runner:Execution<br/><small>875 LOC</small>"]:::unknownDomain
+        S_runner_Policy["runner:Policy<br/><small>188 LOC</small>"]:::unknownDomain
+        S_runner_Preflight["runner:Preflight<br/><small>425 LOC</small>"]:::unknownDomain
         S_runner_Registries["runner:Registries<br/><small>120 LOC</small>"]:::unknownDomain
         S_runner_Store["runner:Store<br/><small>138 LOC</small>"]:::unknownDomain
-        S_runner_Sync["runner:Sync<br/><small>1610 LOC</small>"]:::unknownDomain
-        S_sources_Exceptions["sources:Exceptions<br/><small>332 LOC</small>"]:::unknownDomain
+        S_runner_Sync["runner:Sync<br/><small>1676 LOC</small>"]:::unknownDomain
+        S_sources_Exceptions["sources:Exceptions<br/><small>373 LOC</small>"]:::unknownDomain
         S_sources_Inspection["sources:Inspection<br/><small>195 LOC</small>"]:::unknownDomain
-        S_sources_Normalizer["sources:Normalizer<br/><small>1363 LOC</small>"]:::unknownDomain
-        S_sources_Policy["sources:Policy<br/><small>202 LOC</small>"]:::unknownDomain
+        S_sources_Normalizer["sources:Normalizer<br/><small>1382 LOC</small>"]:::unknownDomain
+        S_sources_Policy["sources:Policy<br/><small>222 LOC</small>"]:::unknownDomain
     end
     classDef coreDomain fill:#e6f4ea,stroke:#34a853,color:#1a1a1a;
     classDef supportingDomain fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a;
@@ -106,13 +123,16 @@ flowchart LR
 
 | Subdomain | Modules | Core pkg LOC | Laravel pkg LOC | Share |
 |---|---:|---:|---:|---:|
-| Core domain | 1 | 3,044 | 0 | 5% |
-| Supporting | 8 | 9,121 | 0 | 16% |
-| Generic subdomain | 5 | 2,320 | 0 | 4% |
-| Unclassified | 62 | 44,068 | 0 | 75% |
+| Core domain | 1 | 3,072 | 0 | 4% |
+| Supporting | 9 | 11,733 | 0 | 17% |
+| Generic subdomain | 5 | 2,320 | 0 | 3% |
+| Unclassified | 78 | 51,492 | 0 | 75% |
 
 **Unclassified modules** — classify them in `SUBDOMAINS` or delete them:
+- `cli:Config`
+- `cli:Enum`
 - `cli:Exceptions`
+- `contracts:Async`
 - `contracts:Attributes`
 - `contracts:Clock`
 - `contracts:Composition`
@@ -123,6 +143,7 @@ flowchart LR
 - `contracts:Interfaces`
 - `contracts:Observability`
 - `contracts:Policy`
+- `contracts:Security`
 - `contracts:Validation`
 - `document:Plugins`
 - `document:Registries`
@@ -142,11 +163,23 @@ flowchart LR
 - `expression:Plugins`
 - `expression:Registries`
 - `expression:Xpath`
+- `protocol-asyncapi:Exceptions`
+- `protocol-asyncapi:Execution`
+- `protocol-asyncapi:Plugins`
+- `protocol-asyncapi:Policy`
+- `protocol-asyncapi:Registries`
 - `protocol-http:Enum`
 - `protocol-http:Exceptions`
 - `protocol-http:Execution`
 - `protocol-http:Plugins`
 - `protocol-http:Policy`
+- `protocol-mqtt:Enum`
+- `protocol-mqtt:Exceptions`
+- `protocol-mqtt:Plugins`
+- `protocol-mqtt:Policy`
+- `protocol-mqtt:Security`
+- `protocol-mqtt:Transport`
+- `protocol-mqtt:Wire`
 - `protocol-rpc:Exceptions`
 - `protocol-rpc:Execution`
 - `protocol-rpc:Normalizer`

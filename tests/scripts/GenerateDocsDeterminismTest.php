@@ -141,10 +141,12 @@ it('exposes symmetric protocol script aliases and fast/e2e test shortcuts in com
         ->toHaveKeys([
             'test-protocol-asyncapi',
             'test-protocol-http',
+            'test-protocol-mqtt',
             'test-protocol-soap',
             'test-protocol-rpc',
             'analyse-protocol-asyncapi',
             'analyse-protocol-http',
+            'analyse-protocol-mqtt',
             'analyse-protocol-soap',
             'analyse-protocol-rpc',
             'test-fast',
