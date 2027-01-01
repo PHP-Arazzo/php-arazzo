@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 // Query Pest coverage HTML — human + agent (--json) readable.
 // Usage:
-//   php query-coverage.php --overview [--package core|laravel|all] [--json]
-//   php query-coverage.php --dashboard [--package core] [--json]
-//   php query-coverage.php --hotspots [--limit 10] [--package core] [--json]
-//   php query-coverage.php --file Runner/Execution/StepExecutor.php [--package core] [--json]
-//   php query-coverage.php --uncovered --file Runner/Execution/WorkflowEngine.php [--package core] [--json]
+//   php query-coverage.php --overview [--package <pkg>|all] [--json]
+//   php query-coverage.php --dashboard [--package <pkg>] [--json]
+//   php query-coverage.php --hotspots [--limit 10] [--package <pkg>] [--json]
+//   php query-coverage.php --file Console/Format/CliOutputWriter.php [--package cli] [--json]
+//   php query-coverage.php --uncovered --file Runner/Execution/WorkflowEngine.php [--package runner] [--json]
 //   php query-coverage.php --help
 
 $root = dirname(__DIR__, 4);
@@ -30,7 +30,7 @@ if ($has('--help') || $has('-h') || $args === []) {
     if ($args === []) {
         $args = ['--overview'];
     } else {
-        fwrite(STDERR, "usage: php query-coverage.php [--overview|--dashboard|--hotspots|--file <path>|--uncovered --file <path>] [--package core|laravel|all] [--limit N] [--json]\n");
+        fwrite(STDERR, "usage: php query-coverage.php [--overview|--dashboard|--hotspots|--file <path>|--uncovered --file <path>] [--package <pkg>|all] [--limit N] [--json]\n");
         if ($has('--help') || $has('-h')) {
             exit(0);
         }
@@ -86,11 +86,58 @@ function parseIndex(string $html): array
     $dom = new DOMDocument();
     @$dom->loadHTML($html, LIBXML_NOERROR);
     $xp = new DOMXPath($dom);
-    // Total is the first tr after thead where first td is Total
+    // Total is the first tr after thead where first td is Total (or php-code-coverage 12+ summary card)
     $total = ['lines_percent' => null, 'lines_covered' => null, 'lines_total' => null, 'func_percent' => null, 'class_percent' => null];
     $directories = [];
+
+    $summaryNodes = $xp->query('//div[contains(@class,"summary") and @data-coverage]');
+    if ($summaryNodes !== false && $summaryNodes->length > 0) {
+        $summaryEl = $summaryNodes->item(0);
+        if ($summaryEl instanceof DOMElement) {
+            $data = json_decode($summaryEl->getAttribute('data-coverage'), true);
+            if (is_array($data)) {
+                $lTot = (int) ($data['linesTotal'] ?? 0);
+                $lCov = (int) ($data['linesAll'] ?? 0);
+                $mTot = (int) ($data['methodsTotal'] ?? 0);
+                $mCov = (int) ($data['methodsAll'] ?? 0);
+                $cTot = (int) ($data['classesTotal'] ?? 0);
+                $cCov = (int) ($data['classesAll'] ?? 0);
+                $total = [
+                    'lines_percent' => $lTot > 0 ? round($lCov * 100 / $lTot, 2) : 100.0,
+                    'lines_covered' => $lCov,
+                    'lines_total' => $lTot,
+                    'functions_percent' => $mTot > 0 ? round($mCov * 100 / $mTot, 2) : 100.0,
+                    'classes_percent' => $cTot > 0 ? round($cCov * 100 / $cTot, 2) : 100.0,
+                ];
+            }
+        }
+    }
+
     $rows = $xp->query('//tbody/tr');
     foreach ($rows as $tr) {
+        if ($tr instanceof DOMElement && $tr->hasAttribute('data-coverage')) {
+            $nameNodes = $xp->query('./th|./td', $tr);
+            $name = $nameNodes && $nameNodes->length > 0 ? trim(preg_replace('/\s+/', ' ', $nameNodes->item(0)?->textContent ?? '')) : '';
+            $data = json_decode($tr->getAttribute('data-coverage'), true);
+            if ($name !== '' && is_array($data)) {
+                $lTot = (int) ($data['linesTotal'] ?? 0);
+                $lCov = (int) ($data['linesAll'] ?? 0);
+                $mTot = (int) ($data['methodsTotal'] ?? 0);
+                $mCov = (int) ($data['methodsAll'] ?? 0);
+                $cTot = (int) ($data['classesTotal'] ?? 0);
+                $cCov = (int) ($data['classesAll'] ?? 0);
+                $directories[] = [
+                    'name' => $name,
+                    'lines_percent' => $lTot > 0 ? round($lCov * 100 / $lTot, 2) : 100.0,
+                    'lines_covered' => $lCov,
+                    'lines_total' => $lTot,
+                    'functions_percent' => $mTot > 0 ? round($mCov * 100 / $mTot, 2) : 100.0,
+                    'classes_percent' => $cTot > 0 ? round($cCov * 100 / $cTot, 2) : 100.0,
+                ];
+                continue;
+            }
+        }
+
         $tds = $xp->query('td', $tr);
         if ($tds === false || $tds->length < 10) {
             continue;

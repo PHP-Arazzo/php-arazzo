@@ -151,10 +151,12 @@ it('test_windows_bootstrap_hooks_and_fast_first_guidance', function () {
     $agents = agentsDocContents($repo);
     expect($agents)
         ->toContain('Fast-First Feedback Loops')
-        ->toContain('composer run phpmd');
+        ->toContain('composer run phpmd')
+        ->toContain('phpmd-<pkg>')
+        ->toContain('docs/WINDOWS.md');
 
     $claude = (string) file_get_contents($repo.'/CLAUDE.md');
-    expect($claude)->toContain('docs/WINDOWS.md');
+    expect($claude)->toContain('AGENTS.md');
 });
 
 it('it_keeps_document_and_sources_readme_snippets_executable', function () {
