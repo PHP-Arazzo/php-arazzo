@@ -24,20 +24,31 @@ fi
 echo "✅ composer.lock is in step with the root and package manifests."
 echo ""
 
-echo "1. Regenerating architecture docs (mermaid)..."
-if ! ARAZZO_DOCS_INCLUDE_STAGED=1 php scripts/generate-docs.php; then
-    echo "========================================"
-    echo "❌ Doc generation failed!"
-    echo "💡 Fix the error from scripts/generate-docs.php shown above."
-    echo "   (skip with: git commit --no-verify)"
-    echo "========================================"
-    exit 1
+echo "1. Checking architecture docs (mermaid)..."
+if [ "${ARAZZO_SKIP_DOCGEN:-0}" = "1" ]; then
+    echo "⏭️  Skipped docs regeneration (ARAZZO_SKIP_DOCGEN=1)."
+elif [ -z "$(git diff --cached --name-only -- 'packages/*/src')" ] && [ "${ARAZZO_FORCE_DOCGEN:-0}" != "1" ]; then
+    echo "⏭️  No packages/*/src changes staged — skipping docs regeneration."
+else
+    if ! ARAZZO_DOCS_INCLUDE_STAGED=1 php scripts/generate-docs.php; then
+        echo "========================================"
+        echo "❌ Doc generation failed!"
+        echo "💡 Fix the error from scripts/generate-docs.php shown above."
+        echo "   (skip docs only with: ARAZZO_SKIP_DOCGEN=1 git commit)"
+        echo "========================================"
+        exit 1
+    fi
+    if [ "${ARAZZO_DOCS_CHECK_ONLY:-0}" = "1" ]; then
+        if [ -n "$(git status --porcelain -- docs/generated)" ]; then
+            echo "❌ docs/generated drifted (read-only check failed; run composer run docs and stage)."
+            exit 1
+        fi
+    elif [ -n "$(git status --porcelain -- docs/generated)" ]; then
+        git add docs/generated
+        echo "   📚 docs/generated changed — staged automatically."
+    fi
 fi
-if [ -n "$(git status --porcelain -- docs/generated)" ]; then
-    git add docs/generated
-    echo "   📚 docs/generated changed — staged automatically."
-fi
-echo "✅ Docs up to date."
+echo "✅ Docs check passed."
 echo ""
 
 echo "2. Running Design Metrics (PHPMD)..."

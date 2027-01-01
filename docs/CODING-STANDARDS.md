@@ -135,6 +135,7 @@ To prevent architectural degradation and avoid CI quality gate rejections, every
    - Separate orchestration/coordination from evaluation, schema validation, and transport execution.
    - Group related parameter sets and domain concepts into rich Value Objects or DTOs to collapse parameter counts and coupling footprints.
    - Maintain entry points as thin facades that delegate to internal collaborators.
+   - For command executors and heavy orchestrators approaching `CBO ≤ 13`, separate result adaptation (`*ReportFactory` + `*FailureNormalizer`) from stdout/file writing (`*OutputEmitter` / `CliOutputWriter`), keeping the executor limited to workflow coordination.
 
 5. **Attributed Entry-Point Namespace Purity:**
    - Keep `Alama\Arazzo\Cli\Console\Command\` strictly for Symfony `#[AsCommand]` classes (enforced by `packages/cli/tests/ArchTest.php`).

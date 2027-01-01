@@ -1,4 +1,4 @@
-.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-core coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
+.PHONY: help test test-coverage test-mutate format analyse analyse-baseline phpmd phpmd-report phpmd-baseline pdepend phpdoc ci-all ci-test ci-phpstan ci-format hooks-install verify docs quality-gates detect-fake audit-boundaries hume-audit scaffold-test test-scripts verify-falsification falsify coverage coverage-pkg coverage-core coverage-query coverage-hotspots coverage-dashboard coverage-serve coverage-serve-stop severity-audit property-audit socratic-fuzz demon-sim verify-falsification-v2 report report-json report-all
 
 # Every package with a src/ directory, in one place. The four phpmd targets and
 # the CI job all scan this set; tests/scripts/PhpmdGateWiringTest.php holds them
@@ -167,11 +167,15 @@ falsify: ## Alias for verify-falsification --quick
 	@bash .agents/skills/falsification-testing/scripts/verify-falsification.sh --quick
 
 # Coverage insights — Pest HTML (see .agents/skills/coverage-insights/SKILL.md)
-coverage: ## Generate coverage reports for all packages (phpdbg)
+coverage: ## Generate coverage reports for all packages (auto-detects Xdebug/PCOV)
 	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --all
 
+coverage-pkg: ## Generate coverage for one package (ARGS="cli" or any packages/* name)
+	@if [ -z "$(ARGS)" ]; then echo "Usage: make coverage-pkg ARGS=<package>"; exit 2; fi
+	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --package $(ARGS)
+
 coverage-core: ## Generate coverage for core only
-	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --core
+	@bash .agents/skills/falsification-testing/scripts/generate-coverage.sh --package core
 
 coverage-query: ## Query coverage report (ARGS="--overview --json" or --file X --hotspots)
 	@php .agents/skills/falsification-testing/scripts/query-coverage.php $(or $(ARGS),--overview)
