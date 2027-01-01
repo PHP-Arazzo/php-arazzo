@@ -2,9 +2,18 @@
 
 declare(strict_types=1);
 
-use Alama\Arazzo\Cli\Console\Run\RunOutputRenderer;
+use Alama\Arazzo\Arazzo;
+use Alama\Arazzo\Cli\Config\CliConfig;
+use Alama\Arazzo\Cli\Console\Command\RunCommand;
+use Alama\Arazzo\Cli\Console\Format\FormatOptionResult;
+use Alama\Arazzo\Cli\Console\Run\RunExecutionContext;
+use Alama\Arazzo\Cli\Console\Run\RunOutputEmitter;
 use Alama\Arazzo\Cli\Console\Run\UnixProcessControl;
+use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
+use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 
 test('UnixProcessControl runs signal-masked callbacks and returns diagnostics cross-platform', function (): void {
     $control = new UnixProcessControl();
@@ -54,16 +63,26 @@ test('UnixProcessControl waitForChild reaps an exited Unix child process via pcn
         ->and($info['status'] ?? null)->toBe(0);
 });
 
-test('RunOutputRenderer renders cross-platform verbose process diagnostics cleanly', function (): void {
-    $renderer = new RunOutputRenderer();
-    $output = new BufferedOutput();
+test('RunOutputEmitter renders verbose process diagnostics in text/stylish modes without altering machine formats', function (): void {
+    $emitter = new RunOutputEmitter();
+    $output = new BufferedOutput(OutputInterface::VERBOSITY_VERBOSE);
+    $command = new RunCommand();
+    $ctx = new RunExecutionContext(
+        input: new ArrayInput(['file' => 'workflow.yaml'], $command->getDefinition()),
+        output: $output,
+        arazzo: Arazzo::make(),
+        config: CliConfig::default(),
+        formats: new FormatOptionResult('text'),
+    );
+    $result = new WorkflowExecutionResult(
+        workflowId: 'wf',
+        status: ExecutionStatus::Succeeded,
+        stepResults: [],
+        outputs: [],
+    );
 
-    $renderer->renderProcessInfo($output, [
-        'os' => 'Windows',
-        'signalMask' => false,
-        'childWait' => false,
-        'qosClass' => null,
-    ]);
+    $exit = $emitter->emitResult($ctx, $result);
 
-    expect($output->fetch())->toContain('process: os=Windows signal_mask=off child_wait=off qos=n/a');
+    expect($exit)->toBe(0)
+        ->and($output->fetch())->toContain('process: os='.PHP_OS_FAMILY);
 });

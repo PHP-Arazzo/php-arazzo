@@ -57,4 +57,13 @@ final class ExecutionError extends RunnerException
             'runner.invalid_execution_timeout',
         );
     }
+
+    public static function invalidBudgetLimit(string $field, int $min, int $value): self
+    {
+        return new self(
+            "{$field} must be >= {$min}, got {$value}.",
+            '/workflows',
+            'runner.invalid_budget_limit',
+        );
+    }
 }

@@ -114,7 +114,7 @@ it('fails on duplicate replacements by default with exit code 1', function (): v
     }
 });
 
-it('demotes severity via --severity CLI flag and exits 0 when only warnings remain', function (): void {
+it('demotes severity via --policy validation.severity CLI flag and exits 0 when only warnings remain', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
@@ -123,7 +123,7 @@ it('demotes severity via --severity CLI flag and exits 0 when only warnings rema
         $tester = new CommandTester(new ValidateCommand());
         $status = $tester->execute([
             'file' => $file,
-            '--severity' => ['step.request_body_replacements_duplicate_target:warn'],
+            '--policy' => ['validation.severity.step.request_body_replacements_duplicate_target=warn'],
         ]);
 
         expect($status)->toBe(Command::SUCCESS)
@@ -136,7 +136,7 @@ it('demotes severity via --severity CLI flag and exits 0 when only warnings rema
     }
 });
 
-it('disables rule via --disable-rule CLI flag', function (): void {
+it('disables rule via --policy validation.disabled CLI flag', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
@@ -145,7 +145,7 @@ it('disables rule via --disable-rule CLI flag', function (): void {
         $tester = new CommandTester(new ValidateCommand());
         $status = $tester->execute([
             'file' => $file,
-            '--disable-rule' => ['step.request_body_replacements_duplicate_target'],
+            '--policy' => ['validation.disabled=step.request_body_replacements_duplicate_target'],
         ]);
 
         expect($status)->toBe(Command::SUCCESS)
@@ -157,7 +157,7 @@ it('disables rule via --disable-rule CLI flag', function (): void {
     }
 });
 
-it('toggles strict mode via --no-strict flag', function (): void {
+it('toggles strict mode via --policy validation.strict=false', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithUnknownField($tempDir);
@@ -169,11 +169,11 @@ it('toggles strict mode via --no-strict flag', function (): void {
         expect($strictStatus)->toBe(Command::FAILURE)
             ->and($strictTester->getDisplay())->toContain('doc.unknown_field');
 
-        // With --no-strict -> doc.unknown_field is a Warning -> SUCCESS
+        // With --policy validation.strict=false -> doc.unknown_field is a Warning -> SUCCESS
         $nonStrictTester = new CommandTester(new ValidateCommand());
         $nonStrictStatus = $nonStrictTester->execute([
             'file' => $file,
-            '--no-strict' => true,
+            '--policy' => ['validation.strict=false'],
         ]);
         expect($nonStrictStatus)->toBe(Command::SUCCESS)
             ->and($nonStrictTester->getDisplay())->toContain('✔ valid')
@@ -184,7 +184,7 @@ it('toggles strict mode via --no-strict flag', function (): void {
     }
 });
 
-it('loads policy from config file and allows CLI flags to override', function (): void {
+it('loads policy from config file and allows --policy CLI flags to override', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
@@ -207,12 +207,12 @@ it('loads policy from config file and allows CLI flags to override', function ()
         expect($status)->toBe(Command::SUCCESS)
             ->and($tester->getDisplay())->not->toContain('step.request_body_replacements_duplicate_target');
 
-        // 2. Overriding config with --enable-rule re-enables the rule -> FAILURE
+        // 2. Overriding config with --policy validation.enabled re-enables the rule -> FAILURE
         $overrideTester = new CommandTester(new ValidateCommand());
         $overrideStatus = $overrideTester->execute([
             'file' => $file,
             '--config' => $configFile,
-            '--enable-rule' => ['step.request_body_replacements_duplicate_target'],
+            '--policy' => ['validation.enabled=step.request_body_replacements_duplicate_target'],
         ]);
         expect($overrideStatus)->toBe(Command::FAILURE)
             ->and($overrideTester->getDisplay())->toContain('step.request_body_replacements_duplicate_target');
@@ -223,7 +223,7 @@ it('loads policy from config file and allows CLI flags to override', function ()
     }
 });
 
-it('rejects invalid --severity format with exit code 2 (Command::INVALID)', function (): void {
+it('rejects invalid validation.severity format with exit code 2 (Command::INVALID)', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
@@ -231,28 +231,28 @@ it('rejects invalid --severity format with exit code 2 (Command::INVALID)', func
     try {
         $tester = new CommandTester(new ValidateCommand());
 
-        // Missing level
+        // Missing rule code
         $statusMissing = $tester->execute([
             'file' => $file,
-            '--severity' => ['some-rule'],
+            '--policy' => ['validation.severity.=warn'],
         ]);
         expect($statusMissing)->toBe(Command::INVALID)
-            ->and($tester->getDisplay())->toContain("Invalid severity option 'some-rule'");
+            ->and($tester->getDisplay())->toContain('Unknown policy path');
 
         // Invalid level
         $statusBogus = $tester->execute([
             'file' => $file,
-            '--severity' => ['some-rule:bogus'],
+            '--policy' => ['validation.severity.some-rule=bogus'],
         ]);
         expect($statusBogus)->toBe(Command::INVALID)
-            ->and($tester->getDisplay())->toContain("Invalid severity option 'some-rule:bogus'");
+            ->and($tester->getDisplay())->toContain("Invalid value for 'validation.severity.some-rule'");
     } finally {
         unlink($file);
         rmdir($tempDir);
     }
 });
 
-it('passes documents with beyond-spec extensions in default permissive mode but rejects them with --conformance', function (): void {
+it('passes documents with beyond-spec extensions in default permissive mode but rejects them with validation.conformance=true', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_conf_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithExtensions($tempDir);
@@ -268,7 +268,7 @@ it('passes documents with beyond-spec extensions in default permissive mode but 
         $confTester = new CommandTester(new ValidateCommand());
         $confStatus = $confTester->execute([
             'file' => $file,
-            '--conformance' => true,
+            '--policy' => ['validation.conformance=true'],
         ]);
         expect($confStatus)->toBe(Command::FAILURE)
             ->and($confTester->getDisplay())->toContain('✘ invalid')
@@ -531,13 +531,13 @@ YAML);
         expect($tester->execute(['file' => $unknownWsdlOpDoc, '--resolve-sources' => true]))->toBe(Command::FAILURE)
             ->and($tester->getDisplay())->toContain('step.wsdl_step');
 
-        expect($tester->execute(['file' => $validProtoDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::SUCCESS)
+        expect($tester->execute(['file' => $validProtoDoc, '--resolve-sources' => true, '--policy' => ['validation.disabled=schema.invalid']]))->toBe(Command::SUCCESS)
             ->and($tester->getDisplay())->toContain('✔ valid');
 
-        expect($tester->execute(['file' => $unknownProtoOpDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::FAILURE)
+        expect($tester->execute(['file' => $unknownProtoOpDoc, '--resolve-sources' => true, '--policy' => ['validation.disabled=schema.invalid']]))->toBe(Command::FAILURE)
             ->and($tester->getDisplay())->toContain('step.rpc_step');
 
-        expect($tester->execute(['file' => $badProtoDoc, '--resolve-sources' => true, '--disable-rule' => ['schema.invalid']]))->toBe(Command::FAILURE)
+        expect($tester->execute(['file' => $badProtoDoc, '--resolve-sources' => true, '--policy' => ['validation.disabled=schema.invalid']]))->toBe(Command::FAILURE)
             ->and($tester->getDisplay())->toContain('source.unparseable');
     } finally {
         array_map('unlink', glob($tempDir.'/*') ?: []);
@@ -593,7 +593,7 @@ it('does not auto execute php config from document directory', function (): void
     mkdir($tempDir);
     $file = createDocWithSourcesTest($tempDir, './openapi.yaml', 'openapi');
     $markerFile = $tempDir.'/rce-marker.txt';
-    $phpConfig = $tempDir.'/arazzo.validate.php';
+    $phpConfig = $tempDir.'/arazzo.config.php';
 
     file_put_contents(
         $phpConfig,
@@ -614,10 +614,10 @@ it('does not auto execute php config from document directory', function (): void
             ->and($tester->getDisplay())->toContain('✔ valid')
             ->and(file_exists($markerFile))->toBeFalse();
 
-        // 2. Even when caller CWD is the untrusted directory itself
+        // 2. Even in caller CWD when --no-php-config is active
         chdir($tempDir);
         $cwdTester = new CommandTester(new ValidateCommand());
-        $cwdStatus = $cwdTester->execute(['file' => basename($file)]);
+        $cwdStatus = $cwdTester->execute(['file' => basename($file), '--no-php-config' => true]);
 
         expect($cwdStatus)->toBe(Command::SUCCESS)
             ->and($cwdTester->getDisplay())->toContain('✔ valid')
@@ -637,12 +637,11 @@ it('loads config when explicitly passed via option', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_explicit_php_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
-    $phpConfig = $tempDir.'/arazzo.validate.php';
+    $phpConfig = $tempDir.'/arazzo.config.php';
 
     file_put_contents(
         $phpConfig,
-        "<?php return Alama\Arazzo\Contracts\Validation\ValidatorPolicy::default()"
-        ."->withSeverity('step.request_body_replacements_duplicate_target', Alama\Arazzo\Contracts\Validation\Severity::Warning);",
+        "<?php return ['validation' => ['severity' => ['step.request_body_replacements_duplicate_target' => 'warn']]];",
     );
 
     try {

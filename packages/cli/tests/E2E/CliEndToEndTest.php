@@ -187,15 +187,15 @@ it('executes every CLI command via real php bin/arazzo subprocess against local 
         $valOk = runArazzoCliSubprocess(['validate', 'valid-multi.arazzo.yaml', '--resolve-sources'], $dir);
         expect($valOk['exitCode'])->toBe(0);
 
-        // 2. validate rejects broken goto document (non-zero), and --disable-rule / --severity overrides cleanly.
+        // 2. validate rejects broken goto document (non-zero), and --policy validation.* overrides cleanly.
         $valFail = runArazzoCliSubprocess(['validate', $dir.'/invalid-goto.arazzo.yaml']);
         expect($valFail['exitCode'])->not->toBe(0);
 
         $valWarn = runArazzoCliSubprocess([
             'validate',
             $dir.'/invalid-goto.arazzo.yaml',
-            '--severity=action.goto_target_resolves:warn',
-            '--no-strict',
+            '--policy=validation.severity.action.goto_target_resolves=warn',
+            '--policy=validation.strict=false',
         ]);
         expect($valWarn['exitCode'])->toBe(0);
 
