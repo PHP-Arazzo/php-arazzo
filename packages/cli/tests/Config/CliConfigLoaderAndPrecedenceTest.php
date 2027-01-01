@@ -220,7 +220,6 @@ it('enforces untrusted-CI safety via --no-php-config and ARAZZO_PHP_CONFIG=false
 
         expect(file_exists($marker))->toBeFalse()
             ->and($config->runtime->execution->maxSteps())->toBe(123)
-            ->and($config->noPhpConfig)->toBeTrue()
             ->and($warnings)->toHaveCount(1)
             ->and($warnings[0])->toContain('Skipping PHP configuration file');
 
@@ -264,12 +263,10 @@ it('enforces untrusted-CI safety via --no-php-config and ARAZZO_PHP_CONFIG=false
 it('builds accurate presets for omitted, strict, local, and ci profiles', function (): void {
     $default = CliConfig::forProfile(null);
     expect($default)->toEqual(CliConfig::default())
-        ->and($default->profile)->toBeNull()
-        ->and($default->noPhpConfig)->toBeFalse();
+        ->and($default->profile)->toBeNull();
 
     $strict = CliConfig::forProfile(CliProfile::Strict);
     expect($strict->profile)->toBe(CliProfile::Strict)
-        ->and($strict->noPhpConfig)->toBeFalse()
         ->and($strict->runtime->http->safety->network)->toEqual(NetworkPolicy::strict())
         ->and($strict->document->fetch)->toEqual(FetchPolicy::remoteOnly())
         ->and($strict->protocol->forProtocol('soap'))->toMatchArray([
@@ -295,7 +292,6 @@ it('builds accurate presets for omitted, strict, local, and ci profiles', functi
 
     $ci = CliConfig::forProfile(CliProfile::Ci);
     expect($ci->profile)->toBe(CliProfile::Ci)
-        ->and($ci->noPhpConfig)->toBeTrue()
         ->and($ci->runtime->http->safety->network)->toEqual(NetworkPolicy::strict())
         ->and($ci->document->fetch)->toEqual(FetchPolicy::remoteOnly());
 });

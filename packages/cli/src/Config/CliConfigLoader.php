@@ -53,7 +53,6 @@ final readonly class CliConfigLoader
             $config = $this->pathBinder->applyOverrides($config, $policyArgs);
         }
 
-        $config = $noPhpConfig ? $config->withNoPhpConfig(true) : $config;
         $this->protocolApplier->validateOptionalPolicies($config);
 
         return $config;
@@ -79,7 +78,7 @@ final readonly class CliConfigLoader
         $discovered = $this->discoverConfig($dir, $phpDisabled, $onWarning);
 
         if ($discovered === null) {
-            return CliConfig::forProfile($profile)->withNoPhpConfig($phpDisabled);
+            return CliConfig::forProfile($profile);
         }
 
         return $this->reader->read($discovered, $profile, $phpDisabled);

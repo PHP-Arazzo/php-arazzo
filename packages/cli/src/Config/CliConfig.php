@@ -17,7 +17,6 @@ final readonly class CliConfig
         public RuntimeConfig $runtime = new RuntimeConfig(),
         public ProtocolConfig $protocol = new ProtocolConfig(),
         public ?CliProfile $profile = null,
-        public bool $noPhpConfig = false,
     ) {}
 
     public static function default(): self
@@ -50,24 +49,17 @@ final readonly class CliConfig
         return $this->with(profile: $profile);
     }
 
-    public function withNoPhpConfig(bool $noPhpConfig = true): self
-    {
-        return $this->with(noPhpConfig: $noPhpConfig);
-    }
-
     private function with(
         ?DocumentConfig $document = null,
         ?RuntimeConfig $runtime = null,
         ?ProtocolConfig $protocol = null,
         CliProfile|false|null $profile = false,
-        ?bool $noPhpConfig = null,
     ): self {
         return new self(
             document: $document ?? $this->document,
             runtime: $runtime ?? $this->runtime,
             protocol: $protocol ?? $this->protocol,
             profile: $profile === false ? $this->profile : $profile,
-            noPhpConfig: $noPhpConfig ?? $this->noPhpConfig,
         );
     }
 }

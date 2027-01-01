@@ -32,11 +32,11 @@ final readonly class ConfigFileReader
 
         $lower = strtolower($path);
         if (str_ends_with($lower, '.yaml') || str_ends_with($lower, '.yml')) {
-            return $this->loadYaml($path, $profile, $phpDisabled);
+            return $this->loadYaml($path, $profile);
         }
 
         if (str_ends_with($lower, '.json')) {
-            return $this->loadJson($path, $profile, $phpDisabled);
+            return $this->loadJson($path, $profile);
         }
 
         throw CliConfigException::invalidFormat($path, 'unsupported config extension (expected .php, .yaml, .yml, or .json)');
@@ -60,7 +60,7 @@ final readonly class ConfigFileReader
         }
 
         if (is_array($result)) {
-            return $this->arrayMapper->map($result, $profile, false);
+            return $this->arrayMapper->map($result, $profile);
         }
 
         throw CliConfigException::invalidFormat(
@@ -69,7 +69,7 @@ final readonly class ConfigFileReader
         );
     }
 
-    private function loadYaml(string $path, ?CliProfile $profile, bool $phpDisabled): CliConfig
+    private function loadYaml(string $path, ?CliProfile $profile): CliConfig
     {
         $content = $this->readContents($path);
         $yamlClass = self::YAML_CLASS;
@@ -93,10 +93,10 @@ final readonly class ConfigFileReader
             throw CliConfigException::invalidFormat($path, 'YAML root must be a mapping.');
         }
 
-        return $this->arrayMapper->map($this->interpolator->interpolateArray($parsed), $profile, $phpDisabled);
+        return $this->arrayMapper->map($this->interpolator->interpolateArray($parsed), $profile);
     }
 
-    private function loadJson(string $path, ?CliProfile $profile, bool $phpDisabled): CliConfig
+    private function loadJson(string $path, ?CliProfile $profile): CliConfig
     {
         $content = $this->readContents($path);
 
@@ -110,7 +110,7 @@ final readonly class ConfigFileReader
             throw CliConfigException::invalidFormat($path, 'JSON root must be an object.');
         }
 
-        return $this->arrayMapper->map($this->interpolator->interpolateArray($decoded), $profile, $phpDisabled);
+        return $this->arrayMapper->map($this->interpolator->interpolateArray($decoded), $profile);
     }
 
     private function readContents(string $path): string

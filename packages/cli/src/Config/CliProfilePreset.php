@@ -22,13 +22,12 @@ final readonly class CliProfilePreset
     {
         return match ($profile) {
             null => CliConfig::default(),
-            CliProfile::Strict => self::strict(CliProfile::Strict, noPhpConfig: false),
-            CliProfile::Ci => self::strict(CliProfile::Ci, noPhpConfig: true),
+            CliProfile::Strict, CliProfile::Ci => self::strict($profile),
             CliProfile::Local => self::local(),
         };
     }
 
-    private static function strict(CliProfile $profile, bool $noPhpConfig): CliConfig
+    private static function strict(CliProfile $profile): CliConfig
     {
         $document = DocumentConfig::default()
             ->withValidation(ValidatorPolicy::default()->withStrict(true))
@@ -49,7 +48,6 @@ final readonly class CliProfilePreset
             runtime: $runtime,
             protocol: $protocol,
             profile: $profile,
-            noPhpConfig: $noPhpConfig,
         );
     }
 
@@ -75,7 +73,6 @@ final readonly class CliProfilePreset
             runtime: $runtime,
             protocol: $protocol,
             profile: CliProfile::Local,
-            noPhpConfig: false,
         );
     }
 

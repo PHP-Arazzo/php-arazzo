@@ -42,7 +42,7 @@ final readonly class ConfigArrayMapper
     /**
      * @param  array<array-key, mixed>  $data
      */
-    public function map(array $data, ?CliProfile $explicitProfile = null, bool $noPhpConfig = false): CliConfig
+    public function map(array $data, ?CliProfile $explicitProfile = null): CliConfig
     {
         $profile = $explicitProfile;
         if ($profile === null && array_key_exists('profile', $data)) {
@@ -53,9 +53,6 @@ final readonly class ConfigArrayMapper
         }
 
         $config = CliConfig::forProfile($profile);
-        if ($noPhpConfig) {
-            $config = $config->withNoPhpConfig(true);
-        }
 
         foreach ($data as $key => $value) {
             $config = $this->applyRootSection($config, (string) $key, $value);
