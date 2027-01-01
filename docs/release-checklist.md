@@ -2,7 +2,7 @@
 
 Run top-to-bottom before tagging a release of any `php-arazzo/*` package
 (`cli`, `contracts`, `core`, `document`, `engine`, `expression`,
-`protocol-http`, `protocol-rpc`, `protocol-soap`, `runner`, `sources` — 11
+`protocol-http`, `protocol-mqtt`, `protocol-rpc`, `protocol-soap`, `runner`, `sources` — 12
 publishable packages in total). Every gate must pass in the environment doing
 the release; record any external prerequisite that is missing instead of
 weakening the gate.
