@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run\Formatter;
 
+use Alama\Arazzo\Cli\Console\Format\ReportEscaper;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 
 /**
@@ -11,9 +12,19 @@ use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
  *
  * @internal
  */
-final readonly class JunitRunFormatter
+final readonly class JunitRunFormatter implements RunFormatterInterface
 {
-    public function renderResult(WorkflowExecutionResult $result): string
+    public function name(): string
+    {
+        return 'junit';
+    }
+
+    public function isRaw(): bool
+    {
+        return true;
+    }
+
+    public function renderResult(WorkflowExecutionResult $result, bool $isParallel = false, bool $ansi = false): string
     {
         $steps = $result->stepResults;
         $failures = count(array_filter($steps, static fn ($s): bool => $s->isFailed()));
@@ -22,7 +33,7 @@ final readonly class JunitRunFormatter
         }
 
         $tests = max(1, count($steps));
-        $suiteName = $this->xmlAttr($result->workflowId !== '' ? $result->workflowId : 'workflow');
+        $suiteName = ReportEscaper::xmlAttr($result->workflowId !== '' ? $result->workflowId : 'workflow');
 
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -34,15 +45,15 @@ final readonly class JunitRunFormatter
             $lines[] = $this->renderEmptySuiteCase($suiteName, $result);
         } else {
             foreach ($steps as $stepResult) {
-                $caseName = $this->xmlAttr($stepResult->stepId);
+                $caseName = ReportEscaper::xmlAttr($stepResult->stepId);
                 if ($stepResult->isFailed()) {
                     $msg = $stepResult->errorMessage() ?? sprintf("Step '%s' failed.", $stepResult->stepId);
                     $lines[] = sprintf(
                         "    <testcase classname=\"%s\" name=\"%s\">\n      <failure message=\"%s\">%s</failure>\n    </testcase>",
                         $suiteName,
                         $caseName,
-                        $this->xmlAttr($msg),
-                        $this->xmlText($msg),
+                        ReportEscaper::xmlAttr($msg),
+                        ReportEscaper::xmlText($msg),
                     );
                 } else {
                     $lines[] = sprintf('    <testcase classname="%s" name="%s"/>', $suiteName, $caseName);
@@ -56,12 +67,9 @@ final readonly class JunitRunFormatter
         return implode("\n", $lines)."\n";
     }
 
-    /**
-     * @param  list<array{code: string, message: string, path: string}>  $errors
-     */
     public function renderErrors(string $workflowId, array $errors): string
     {
-        $suiteName = $this->xmlAttr($workflowId !== '' ? $workflowId : 'workflow');
+        $suiteName = ReportEscaper::xmlAttr($workflowId !== '' ? $workflowId : 'workflow');
         $tests = max(1, count($errors));
 
         $lines = [
@@ -74,10 +82,10 @@ final readonly class JunitRunFormatter
             $lines[] = sprintf(
                 "    <testcase classname=\"%s\" name=\"%s\">\n      <failure type=\"%s\" message=\"%s\">%s</failure>\n    </testcase>",
                 $suiteName,
-                $this->xmlAttr($error['code']),
-                $this->xmlAttr($error['code']),
-                $this->xmlAttr($error['message']),
-                $this->xmlText(trim($error['message'].' '.$error['path'])),
+                ReportEscaper::xmlAttr($error['code']),
+                ReportEscaper::xmlAttr($error['code']),
+                ReportEscaper::xmlAttr($error['message']),
+                ReportEscaper::xmlText(trim($error['message'].' '.$error['path'])),
             );
         }
 
@@ -98,18 +106,8 @@ final readonly class JunitRunFormatter
         return sprintf(
             "    <testcase classname=\"%s\" name=\"workflow\">\n      <failure message=\"%s\">%s</failure>\n    </testcase>",
             $suiteName,
-            $this->xmlAttr($msg),
-            $this->xmlText($msg),
+            ReportEscaper::xmlAttr($msg),
+            ReportEscaper::xmlText($msg),
         );
-    }
-
-    private function xmlAttr(string $value): string
-    {
-        return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-    }
-
-    private function xmlText(string $value): string
-    {
-        return htmlspecialchars($value, ENT_XML1 | ENT_NOQUOTES, 'UTF-8');
     }
 }

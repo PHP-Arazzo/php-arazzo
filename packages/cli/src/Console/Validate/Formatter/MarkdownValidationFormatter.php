@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Validate\Formatter;
 
+use Alama\Arazzo\Cli\Console\Format\ReportEscaper;
+
 /**
  * Emits a GitHub-flavored Markdown validation summary table.
  *
@@ -44,19 +46,14 @@ final readonly class MarkdownValidationFormatter implements ValidationFormatterI
                 $lines[] = sprintf(
                     '| %s | `%s` | %s | `%s` | %s |',
                     $diagnostic->severity->value,
-                    $this->escapeCell($diagnostic->code),
+                    ReportEscaper::markdownCell($diagnostic->code),
                     $diagnostic->line !== null ? (string) $diagnostic->line : '-',
-                    $this->escapeCell($diagnostic->path),
-                    $this->escapeCell($diagnostic->message),
+                    ReportEscaper::markdownCell($diagnostic->path),
+                    ReportEscaper::markdownCell($diagnostic->message),
                 );
             }
         }
 
         return implode("\n", $lines)."\n";
-    }
-
-    private function escapeCell(string $value): string
-    {
-        return str_replace(['|', "\r\n", "\r", "\n"], ['\|', ' ', ' ', ' '], $value);
     }
 }

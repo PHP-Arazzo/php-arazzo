@@ -6,6 +6,7 @@ namespace Alama\Arazzo\Cli\Console\Command;
 
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Cli\Console\Run\Formatter\RunFormatterRegistry;
 use Alama\Arazzo\Cli\Console\Run\RunExecutor;
 use Alama\Arazzo\Contracts\Interfaces\DocumentInterface;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -46,7 +47,7 @@ final class RunCommand extends Command
             ->addOption('profile', null, InputOption::VALUE_REQUIRED, 'Built-in policy preset (strict, local, ci)')
             ->addOption('policy', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Override policy setting (<section>.<field>=<value>)')
             ->addOption('no-php-config', null, InputOption::VALUE_NONE, 'Disable execution of PHP configuration files')
-            ->addOption('format', 'f', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Output format (<format[=file]>): stylish, json, junit, markdown (repeatable)')
+            ->addOption('format', 'f', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, sprintf('Output format (<format[=file]>): %s (repeatable)', implode(', ', (new RunFormatterRegistry())->names())))
             ->addOption('json', null, InputOption::VALUE_NONE, 'Shorthand for --format json');
     }
 

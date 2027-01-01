@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Validate\Formatter;
 
+use Alama\Arazzo\Cli\Console\Format\ReportEscaper;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Contracts\Validation\Severity;
 use Alama\Arazzo\Contracts\Validation\Warning;
@@ -30,7 +31,7 @@ final readonly class JunitValidationFormatter implements ValidationFormatterInte
         $diagnostics = $context->allDiagnostics();
         $failures = count($context->result->errors);
         $tests = max(1, count($diagnostics));
-        $suiteName = $this->xmlAttr($context->sourceFile);
+        $suiteName = ReportEscaper::xmlAttr($context->sourceFile);
 
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -54,7 +55,7 @@ final readonly class JunitValidationFormatter implements ValidationFormatterInte
 
     private function renderTestCase(string $suiteName, Error|Warning $diagnostic): string
     {
-        $caseName = $this->xmlAttr(
+        $caseName = ReportEscaper::xmlAttr(
             $diagnostic->code.($diagnostic->line !== null ? ' line '.$diagnostic->line : '').' '.$diagnostic->path,
         );
 
@@ -63,9 +64,9 @@ final readonly class JunitValidationFormatter implements ValidationFormatterInte
                 "    <testcase classname=\"%s\" name=\"%s\">\n      <failure type=\"%s\" message=\"%s\">%s</failure>\n    </testcase>",
                 $suiteName,
                 $caseName,
-                $this->xmlAttr($diagnostic->code),
-                $this->xmlAttr($diagnostic->message),
-                $this->xmlText(sprintf('%s (%s)', $diagnostic->message, $diagnostic->path)),
+                ReportEscaper::xmlAttr($diagnostic->code),
+                ReportEscaper::xmlAttr($diagnostic->message),
+                ReportEscaper::xmlText(sprintf('%s (%s)', $diagnostic->message, $diagnostic->path)),
             );
         }
 
@@ -73,17 +74,7 @@ final readonly class JunitValidationFormatter implements ValidationFormatterInte
             "    <testcase classname=\"%s\" name=\"%s\">\n      <system-out>%s</system-out>\n    </testcase>",
             $suiteName,
             $caseName,
-            $this->xmlText(sprintf('[warning] %s (%s)', $diagnostic->message, $diagnostic->path)),
+            ReportEscaper::xmlText(sprintf('[warning] %s (%s)', $diagnostic->message, $diagnostic->path)),
         );
-    }
-
-    private function xmlAttr(string $value): string
-    {
-        return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-    }
-
-    private function xmlText(string $value): string
-    {
-        return htmlspecialchars($value, ENT_XML1 | ENT_NOQUOTES, 'UTF-8');
     }
 }

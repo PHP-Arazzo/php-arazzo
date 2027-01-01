@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Cli\Console\Run\Formatter;
 
+use Alama\Arazzo\Cli\Console\Format\ReportEscaper;
 use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 
 /**
@@ -11,9 +12,19 @@ use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
  *
  * @internal
  */
-final readonly class MarkdownRunFormatter
+final readonly class MarkdownRunFormatter implements RunFormatterInterface
 {
-    public function renderResult(WorkflowExecutionResult $result): string
+    public function name(): string
+    {
+        return 'markdown';
+    }
+
+    public function isRaw(): bool
+    {
+        return true;
+    }
+
+    public function renderResult(WorkflowExecutionResult $result, bool $isParallel = false, bool $ansi = false): string
     {
         $icon = $result->isSucceeded() ? '✔' : '✘';
         $lines = [
@@ -30,10 +41,10 @@ final readonly class MarkdownRunFormatter
                 $err = $stepResult->errorMessage() ?? '-';
                 $lines[] = sprintf(
                     '| `%s` | %s | %s | %s |',
-                    $this->escapeCell($stepResult->stepId),
+                    ReportEscaper::markdownCell($stepResult->stepId),
                     $stepResult->role->value,
                     $status,
-                    $this->escapeCell($err),
+                    ReportEscaper::markdownCell($err),
                 );
             }
         }
@@ -50,9 +61,6 @@ final readonly class MarkdownRunFormatter
         return implode("\n", $lines)."\n";
     }
 
-    /**
-     * @param  list<array{code: string, message: string, path: string}>  $errors
-     */
     public function renderErrors(string $workflowId, array $errors): string
     {
         $title = $workflowId !== '' ? "`{$workflowId}`" : '(execution)';
@@ -66,17 +74,12 @@ final readonly class MarkdownRunFormatter
         foreach ($errors as $error) {
             $lines[] = sprintf(
                 '| `%s` | `%s` | %s |',
-                $this->escapeCell($error['code']),
-                $this->escapeCell($error['path']),
-                $this->escapeCell($error['message']),
+                ReportEscaper::markdownCell($error['code']),
+                ReportEscaper::markdownCell($error['path']),
+                ReportEscaper::markdownCell($error['message']),
             );
         }
 
         return implode("\n", $lines)."\n";
-    }
-
-    private function escapeCell(string $value): string
-    {
-        return str_replace(['|', "\r\n", "\r", "\n"], ['\|', ' ', ' ', ' '], $value);
     }
 }

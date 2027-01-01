@@ -5,7 +5,13 @@ declare(strict_types=1);
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
 use Alama\Arazzo\Cli\Console\Command\ValidateCommand;
+use Alama\Arazzo\Cli\Console\Run\Formatter\RunFormatterInterface;
+use Alama\Arazzo\Cli\Console\Run\Formatter\RunFormatterRegistry;
+use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationFormatterInterface;
+use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationFormatterRegistry;
+use Alama\Arazzo\Cli\Console\Validate\Formatter\ValidationReportContext;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
+use Alama\Arazzo\Runner\Data\WorkflowExecutionResult;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
@@ -362,4 +368,55 @@ it('renders multi-format run reports on stdout and files for both success and pr
     } finally {
         cleanFormatTempDir($dir);
     }
+});
+
+it('allows extending RunFormatterRegistry and ValidationFormatterRegistry via constructor injection', function (): void {
+    $customRun = new class() implements RunFormatterInterface
+    {
+        public function name(): string
+        {
+            return 'custom-run';
+        }
+
+        public function isRaw(): bool
+        {
+            return true;
+        }
+
+        public function renderResult(WorkflowExecutionResult $result, bool $isParallel = false, bool $ansi = false): string
+        {
+            return 'run:'.$result->workflowId;
+        }
+
+        public function renderErrors(string $workflowId, array $errors): string
+        {
+            return 'err:'.$workflowId.':'.count($errors);
+        }
+    };
+
+    $customValidate = new class() implements ValidationFormatterInterface
+    {
+        public function name(): string
+        {
+            return 'custom-val';
+        }
+
+        public function isRaw(): bool
+        {
+            return true;
+        }
+
+        public function render(ValidationReportContext $context): string
+        {
+            return 'val:'.$context->sourceFile;
+        }
+    };
+
+    $runRegistry = new RunFormatterRegistry([$customRun]);
+    $valRegistry = new ValidationFormatterRegistry([$customValidate]);
+
+    expect($runRegistry->names())->toBe(['custom-run'])
+        ->and($runRegistry->get('custom-run')->renderErrors('wf1', [['code' => 'c', 'message' => 'm', 'path' => '']]))->toBe('err:wf1:1')
+        ->and($valRegistry->names())->toBe(['custom-val'])
+        ->and($valRegistry->get('custom-val')->name())->toBe('custom-val');
 });
