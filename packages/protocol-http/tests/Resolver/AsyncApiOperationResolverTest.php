@@ -89,7 +89,7 @@ it('resolves raw absolute HTTP URLs directly without source lookup', function ()
 it('resolves standard Arazzo 1.1 channelPath and interpolates path parameters', function (): void {
     $sourceDoc = createAsyncApiSourceDoc();
     $sources = Sources::make()->withDocument($sourceDoc);
-    $resolver = AsyncApiOperationResolver::make($sources);
+    $resolver = AsyncApiOperationResolver::make($sources, expression: \Alama\Arazzo\Expression\Expression::make());
     $doc = createAsyncApiTestDocument();
 
     $step = new Step(
@@ -226,7 +226,7 @@ it('interpolates path parameters with expressions, handles empty parameters, and
     );
 
     $sources = Sources::make()->withDocument($docWithoutServer);
-    $resolver = AsyncApiOperationResolver::make($sources);
+    $resolver = AsyncApiOperationResolver::make($sources, expression: \Alama\Arazzo\Expression\Expression::make());
     $doc = createAsyncApiTestDocument();
 
     // 1. Step with no parameters returns un-interpolated path and no server URL

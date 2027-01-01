@@ -10,7 +10,6 @@ use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
 use Alama\Arazzo\Contracts\Spec\Step;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
 use Alama\Arazzo\Engine\Execution\ReusableParameterResolver;
-use Alama\Arazzo\Expression\Expression;
 use Stringable;
 
 /**
@@ -36,13 +35,12 @@ final class AsyncApiPathInterpolator
         }
 
         $evalContext = $context !== null ? new EvaluationContext($context, $step, $document) : null;
-        $resolver = $this->expression ?? Expression::make();
 
         $replacements = [];
         foreach ($parameters as $parameter) {
             $val = $parameter->value;
-            if ($evalContext !== null) {
-                $val = $resolver->resolveValue($val, $evalContext);
+            if ($evalContext !== null && $this->expression !== null) {
+                $val = $this->expression->resolveValue($val, $evalContext);
             }
 
             $stringVal = is_scalar($val) || $val instanceof Stringable ? (string) $val : '';
