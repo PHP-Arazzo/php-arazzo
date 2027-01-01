@@ -18,10 +18,10 @@ use Alama\Arazzo\Contracts\Spec\StepFlow;
 use Alama\Arazzo\Contracts\Spec\StepIo;
 use Alama\Arazzo\Contracts\Spec\StepTarget;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Protocol\AsyncApi\Exceptions\AsyncApiResolutionException;
 use Alama\Arazzo\Protocol\AsyncApi\Exceptions\AsyncApiStepException;
 use Alama\Arazzo\Protocol\AsyncApi\Resolver\AsyncApiOperationResolver;
-use Alama\Arazzo\Expression\Expression;
 use Alama\Arazzo\Sources\Sources;
 
 it('preserves mqtt and mqtts server schemes and interpolates channel address parameters', function (): void {
