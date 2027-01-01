@@ -21,8 +21,15 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class RunOutputRenderer
 {
+    public function __construct(
+        private readonly UnixProcessControl $processControl = new UnixProcessControl(),
+    ) {}
+
     public function render(OutputInterface $output, WorkflowExecutionResult $result, bool $isParallel = false): void
     {
+        if ($output->isVerbose()) {
+            $this->renderProcessInfo($output, $this->processControl->diagnostics());
+        }
         $output->writeln(sprintf('workflow <info>%s</info>: <comment>%s</comment>', $result->workflowId, $result->status->value));
 
         foreach ($result->stepResults as $stepResult) {
@@ -47,6 +54,21 @@ final class RunOutputRenderer
                 $output->writeln(sprintf('  %s = %s', $name, json_encode($value)));
             }
         }
+    }
+
+    /**
+     * @param  array{os: string, signalMask: bool, childWait: bool, qosClass: ?string}  $info
+     */
+    public function renderProcessInfo(OutputInterface $output, array $info): void
+    {
+        $qos = $info['qosClass'] ?? 'n/a';
+        $output->writeln(sprintf(
+            '<comment>process: os=%s signal_mask=%s child_wait=%s qos=%s</comment>',
+            $info['os'],
+            $info['signalMask'] ? 'on' : 'off',
+            $info['childWait'] ? 'on' : 'off',
+            $qos,
+        ));
     }
 
     public function renderViolation(OutputInterface $output, SchemaValidationException $exception): void

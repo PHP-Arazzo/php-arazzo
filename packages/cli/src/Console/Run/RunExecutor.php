@@ -65,15 +65,12 @@ final class RunExecutor
             return Command::FAILURE;
         }
 
-        $previousCwd = null;
-
         try {
             $activeRunner = $runner ?? $this->policyBuilder->applyTo($input, $app)->runner();
-            $previousCwd = $this->enterDocumentDir($file);
 
-            $result = $stepId !== null
+            $result = $this->preflight->inDocumentDirectory($file, fn () => $stepId !== null
                 ? $activeRunner->runStep($arazzoDoc, $stepId, $inputs, (string) $workflow->workflowId, $this->policyBuilder->executionPolicy($noDeps))
-                : $activeRunner->run($arazzoDoc, (string) $workflow->workflowId, $inputs);
+                : $activeRunner->run($arazzoDoc, (string) $workflow->workflowId, $inputs));
         } catch (PreflightFailureException $exception) {
             $this->renderer->renderPreflightFailure($output, $exception);
 
@@ -86,8 +83,6 @@ final class RunExecutor
             $output->writeln('<error>'.$exception->getMessage().'</error>');
 
             return Command::FAILURE;
-        } finally {
-            $this->restoreDirectory($previousCwd);
         }
 
         $this->renderer->render($output, $result, (bool) $input->getOption('parallel'));
@@ -104,28 +99,5 @@ final class RunExecutor
         }
 
         return true;
-    }
-
-    /**
-     * Temporarily switches to the document's parent directory so protocol
-     * resolvers can load relative `sourceDescriptions[*].url` paths.
-     */
-    private function enterDocumentDir(string $file): ?string
-    {
-        $previousCwd = getcwd();
-        $docDir = dirname($file);
-
-        if ($previousCwd === false || $docDir === '' || $docDir === '.' || !is_dir($docDir)) {
-            return null;
-        }
-
-        return chdir($docDir) ? $previousCwd : null;
-    }
-
-    private function restoreDirectory(?string $previousCwd): void
-    {
-        if ($previousCwd !== null) {
-            chdir($previousCwd);
-        }
     }
 }

@@ -130,9 +130,12 @@ function resolveSymbolOwnerPackage(string $fqcn, string $repoRoot): ?string
 
 /**
  * Record a dependency violation if `$owner` is an external package or non-core
- * extension absent from `$declaredRequires`.
+ * extension absent from `$declaredRequires` (unless an optional `ext-*` is
+ * listed in `suggest` and guarded in the file via `function_exists`/`defined`/
+ * `extension_loaded`).
  *
  * @param  list<string>  $declaredRequires
+ * @param  list<string>  $declaredSuggests
  * @param  array<string, array<string, list<string>>>  $missing
  */
 function recordIfUndeclaredDependency(
@@ -142,6 +145,8 @@ function recordIfUndeclaredDependency(
     array $declaredRequires,
     string $relativeFile,
     array &$missing,
+    array $declaredSuggests = [],
+    string $fileContents = '',
 ): void {
     if ($owner === null || strtolower($owner) === strtolower($selfPackageName)) {
         return;
@@ -151,9 +156,36 @@ function recordIfUndeclaredDependency(
         return;
     }
 
-    if (!in_array(strtolower($owner), $declaredRequires, true)) {
-        $missing[$owner][$symbol][] = $relativeFile;
+    $ownerLower = strtolower($owner);
+    if (in_array($ownerLower, $declaredRequires, true)) {
+        return;
     }
+
+    if (str_starts_with($ownerLower, 'ext-') && in_array($ownerLower, $declaredSuggests, true) && isGuardedOptionalExtensionSymbol($symbol, $ownerLower, $fileContents)) {
+        return;
+    }
+
+    $missing[$owner][$symbol][] = $relativeFile;
+}
+
+function isGuardedOptionalExtensionSymbol(string $symbol, string $extOwner, string $fileContents): bool
+{
+    if ($fileContents === '') {
+        return false;
+    }
+
+    $extShort = substr($extOwner, 4);
+    if (preg_match('/\bextension_loaded\s*\(\s*[\'"]'.preg_quote($extShort, '/').'[\'"]\s*\)/', $fileContents) === 1) {
+        return true;
+    }
+
+    if (str_ends_with($symbol, '()')) {
+        $fn = substr($symbol, 0, -2);
+
+        return preg_match('/\bfunction_exists\s*\(\s*[\'"]'.preg_quote($fn, '/').'[\'"]\s*\)/', $fileContents) === 1;
+    }
+
+    return preg_match('/\bdefined\s*\(\s*[\'"]'.preg_quote($symbol, '/').'[\'"]\s*\)/', $fileContents) === 1;
 }
 
 /**
@@ -169,10 +201,11 @@ function auditPackageRuntimeDependencies(string $repoRoot, string $packageDir): 
     $packageDir = str_replace('\\', '/', $packageDir);
     $manifestPath = $packageDir.'/composer.json';
 
-    /** @var array{name: string, require?: array<string, string>} $manifest */
+    /** @var array{name: string, require?: array<string, string>, suggest?: array<string, string>} $manifest */
     $manifest = json_decode((string) file_get_contents($manifestPath), true, 512, JSON_THROW_ON_ERROR);
     $selfName = $manifest['name'];
     $declaredRequires = array_map('strtolower', array_keys($manifest['require'] ?? []));
+    $declaredSuggests = array_map('strtolower', array_keys($manifest['suggest'] ?? []));
 
     $srcDir = $packageDir.'/src';
     if (!is_dir($srcDir)) {
@@ -200,7 +233,8 @@ function auditPackageRuntimeDependencies(string $repoRoot, string $packageDir): 
             ? substr($normalizedPath, strlen($repoRoot) + 1)
             : $normalizedPath;
 
-        $tokens = PhpToken::tokenize((string) file_get_contents($file->getPathname()));
+        $fileContents = (string) file_get_contents($file->getPathname());
+        $tokens = PhpToken::tokenize($fileContents);
         $count = count($tokens);
         $currentNamespace = '';
         /** @var array<string, string> $useAliases */
@@ -476,6 +510,8 @@ function auditPackageRuntimeDependencies(string $repoRoot, string $packageDir): 
                             $declaredRequires,
                             $relativeFile,
                             $missing,
+                            $declaredSuggests,
+                            $fileContents,
                         );
                     }
                 } elseif (isset($constOwners[$token->text]) && !in_array($constOwners[$token->text], $alwaysOn, true)) {
@@ -486,6 +522,8 @@ function auditPackageRuntimeDependencies(string $repoRoot, string $packageDir): 
                         $declaredRequires,
                         $relativeFile,
                         $missing,
+                        $declaredSuggests,
+                        $fileContents,
                     );
                 } elseif ($currentNamespace === '' && !isset($useAliases[$token->text])
                     && (class_exists($token->text, false) || interface_exists($token->text, false))) {
@@ -576,7 +614,8 @@ function collectUsedOwnerPackages(string $dir, string $repoRoot): array
             continue;
         }
 
-        $tokens = PhpToken::tokenize((string) file_get_contents($file->getPathname()));
+        $fileContents = (string) file_get_contents($file->getPathname());
+        $tokens = PhpToken::tokenize($fileContents);
         $count = count($tokens);
         $namespace = '';
         /** @var array<string, string> $aliases */
