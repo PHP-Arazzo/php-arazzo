@@ -9,8 +9,7 @@ use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 
 /**
  * Maps declarative YAML, JSON, or PHP array configurations onto {@see CliConfig},
- * preserving backward compatibility with legacy `arazzo.json` / `arazzo.validate.php`
- * validator configurations.
+ * supporting flat validator keys in `arazzo.json` as well as full policy sections.
  *
  * @internal
  */

@@ -36,7 +36,7 @@ final readonly class ValidatePolicyResolver
         };
 
         try {
-            return $this->unifiedLoader->withDiscoverLegacy(false)->resolveFromInput($input, $onWarning);
+            return $this->unifiedLoader->resolveFromInput($input, $onWarning);
         } catch (CliConfigException $e) {
             $output->writeln('<error>CONFIG ERROR</error> '.$e->getMessage());
 

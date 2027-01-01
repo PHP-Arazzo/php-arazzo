@@ -6,7 +6,6 @@ namespace Alama\Arazzo\Cli\Config;
 
 use Alama\Arazzo\Cli\Enum\CliProfile;
 use Alama\Arazzo\Cli\Exceptions\CliConfigException;
-use Alama\Arazzo\Contracts\Validation\ValidatorPolicy;
 use JsonException;
 use Throwable;
 
@@ -60,19 +59,13 @@ final readonly class ConfigFileReader
             return $profile !== null && $result->profile === null ? $result->withProfile($profile) : $result;
         }
 
-        if ($result instanceof ValidatorPolicy) {
-            $base = CliConfig::forProfile($profile);
-
-            return $base->withDocument($base->document->withValidation($result));
-        }
-
         if (is_array($result)) {
             return $this->arrayMapper->map($result, $profile, false);
         }
 
         throw CliConfigException::invalidFormat(
             $path,
-            'PHP config file must return a CliConfig, ValidatorPolicy, or array.',
+            'PHP config file must return a CliConfig or array.',
         );
     }
 

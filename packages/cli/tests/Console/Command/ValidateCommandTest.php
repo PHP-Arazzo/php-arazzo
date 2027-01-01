@@ -593,7 +593,7 @@ it('does not auto execute php config from document directory', function (): void
     mkdir($tempDir);
     $file = createDocWithSourcesTest($tempDir, './openapi.yaml', 'openapi');
     $markerFile = $tempDir.'/rce-marker.txt';
-    $phpConfig = $tempDir.'/arazzo.validate.php';
+    $phpConfig = $tempDir.'/arazzo.config.php';
 
     file_put_contents(
         $phpConfig,
@@ -614,10 +614,10 @@ it('does not auto execute php config from document directory', function (): void
             ->and($tester->getDisplay())->toContain('✔ valid')
             ->and(file_exists($markerFile))->toBeFalse();
 
-        // 2. Even when caller CWD is the untrusted directory itself
+        // 2. Even in caller CWD when --no-php-config is active
         chdir($tempDir);
         $cwdTester = new CommandTester(new ValidateCommand());
-        $cwdStatus = $cwdTester->execute(['file' => basename($file)]);
+        $cwdStatus = $cwdTester->execute(['file' => basename($file), '--no-php-config' => true]);
 
         expect($cwdStatus)->toBe(Command::SUCCESS)
             ->and($cwdTester->getDisplay())->toContain('✔ valid')
@@ -637,12 +637,11 @@ it('loads config when explicitly passed via option', function (): void {
     $tempDir = sys_get_temp_dir().'/arazzo_val_explicit_php_'.uniqid();
     mkdir($tempDir);
     $file = createDocWithDuplicateReplacements($tempDir);
-    $phpConfig = $tempDir.'/arazzo.validate.php';
+    $phpConfig = $tempDir.'/arazzo.config.php';
 
     file_put_contents(
         $phpConfig,
-        "<?php return Alama\Arazzo\Contracts\Validation\ValidatorPolicy::default()"
-        ."->withSeverity('step.request_body_replacements_duplicate_target', Alama\Arazzo\Contracts\Validation\Severity::Warning);",
+        "<?php return ['validation' => ['severity' => ['step.request_body_replacements_duplicate_target' => 'warn']]];",
     );
 
     try {

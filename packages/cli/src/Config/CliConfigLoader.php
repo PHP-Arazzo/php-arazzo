@@ -11,40 +11,28 @@ use Symfony\Component\Console\Input\InputInterface;
 
 /**
  * Unified CLI configuration loader (ADR-023) supporting auto-discovery across
- * `arazzo.config.php`, `.arazzo.{yaml,yml,json}`, `arazzo.{yaml,yml,json}`,
- * and legacy `arazzo.validate.php`, `${ENV_VAR}` interpolation, `--profile`,
- * repeatable `--policy` overrides, and `--no-php-config` / `ARAZZO_PHP_CONFIG=false`.
+ * `arazzo.config.php`, `.arazzo.{yaml,yml,json}`, and `arazzo.{yaml,yml,json}`,
+ * `${ENV_VAR}` interpolation, `--profile`, repeatable `--policy` overrides,
+ * and `--no-php-config` / `ARAZZO_PHP_CONFIG=false`.
  */
 final readonly class CliConfigLoader
 {
-    /** @var list<array{file: string, php: bool, legacy: bool}> */
+    /** @var list<array{file: string, php: bool}> */
     private const array DISCOVERY_ORDER = [
-        ['file' => 'arazzo.config.php', 'php' => true, 'legacy' => false],
-        ['file' => '.arazzo.yaml', 'php' => false, 'legacy' => false],
-        ['file' => '.arazzo.yml', 'php' => false, 'legacy' => false],
-        ['file' => '.arazzo.json', 'php' => false, 'legacy' => false],
-        ['file' => 'arazzo.yaml', 'php' => false, 'legacy' => false],
-        ['file' => 'arazzo.yml', 'php' => false, 'legacy' => false],
-        ['file' => 'arazzo.json', 'php' => false, 'legacy' => false],
-        ['file' => 'arazzo.validate.php', 'php' => true, 'legacy' => true],
+        ['file' => 'arazzo.config.php', 'php' => true],
+        ['file' => '.arazzo.yaml', 'php' => false],
+        ['file' => '.arazzo.yml', 'php' => false],
+        ['file' => '.arazzo.json', 'php' => false],
+        ['file' => 'arazzo.yaml', 'php' => false],
+        ['file' => 'arazzo.yml', 'php' => false],
+        ['file' => 'arazzo.json', 'php' => false],
     ];
 
     public function __construct(
         private ConfigFileReader $reader = new ConfigFileReader(),
         private PolicyPathBinder $pathBinder = new PolicyPathBinder(),
-        private bool $discoverLegacy = true,
         private ProtocolPolicyApplier $protocolApplier = new ProtocolPolicyApplier(),
     ) {}
-
-    public function withDiscoverLegacy(bool $discover = true): self
-    {
-        return new self(
-            reader: $this->reader,
-            pathBinder: $this->pathBinder,
-            discoverLegacy: $discover,
-            protocolApplier: $this->protocolApplier,
-        );
-    }
 
     /**
      * @param  ?Closure(string): void  $onWarning
@@ -100,10 +88,6 @@ final readonly class CliConfigLoader
     private function discoverConfig(string $dir, bool $phpDisabled, ?Closure $onWarning): ?string
     {
         foreach (self::DISCOVERY_ORDER as $entry) {
-            if ($entry['legacy'] && !$this->discoverLegacy) {
-                continue;
-            }
-
             $path = $dir.DIRECTORY_SEPARATOR.$entry['file'];
             if (!is_file($path)) {
                 continue;

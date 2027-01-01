@@ -64,13 +64,13 @@ function clearConfigEnv(array $names): void
     }
 }
 
-it('follows exact auto-discovery priority order across php, hidden yaml/yml/json, visible yaml/yml/json, and legacy php', function (): void {
+it('follows exact auto-discovery priority order across php, hidden yaml/yml/json, and visible yaml/yml/json without loading arazzo.validate.php', function (): void {
     $dir = makeTempConfigDir('arazzo_prio_');
     $loader = new CliConfigLoader();
 
     try {
         file_put_contents($dir.'/arazzo.validate.php', "<?php return ['strict' => false, 'execution' => ['maxSteps' => 10]];");
-        expect($loader->load(null, $dir)->runtime->execution->maxSteps())->toBe(10);
+        expect($loader->load(null, $dir)->runtime->execution->maxSteps())->not->toBe(10);
 
         file_put_contents($dir.'/arazzo.json', json_encode(['execution' => ['maxSteps' => 20]], JSON_THROW_ON_ERROR));
         expect($loader->load(null, $dir)->runtime->execution->maxSteps())->toBe(20);
@@ -150,7 +150,7 @@ it('interpolates ${ENV_VAR} and ${ENV_VAR:-default} in YAML and JSON and fails e
     }
 });
 
-it('loads typed CliConfig and legacy ValidatorPolicy from PHP config files', function (): void {
+it('loads typed CliConfig and array config from arazzo.config.php', function (): void {
     $dir = makeTempConfigDir('arazzo_php_');
     $loader = new CliConfigLoader();
 
@@ -175,18 +175,19 @@ it('loads typed CliConfig and legacy ValidatorPolicy from PHP config files', fun
             ->and($typed->runtime->execution->maxSteps())->toBe(77)
             ->and($typed->protocol->forProtocol('mqtt'))->toBe(['network.blockPrivateNetworks' => false]);
 
-        unlink($dir.'/arazzo.config.php');
-
-        file_put_contents($dir.'/arazzo.validate.php', <<<'PHP'
+        file_put_contents($dir.'/arazzo.config.php', <<<'PHP'
             <?php
-            return Alama\Arazzo\Contracts\Validation\ValidatorPolicy::default()
-                ->withSeverity('doc.unknown_field', Alama\Arazzo\Contracts\Validation\Severity::Warning)
-                ->withConformance(true);
+            return [
+                'validation' => [
+                    'conformance' => true,
+                    'severity' => ['doc.unknown_field' => 'warn'],
+                ],
+            ];
             PHP);
 
-        $legacy = $loader->load(null, $dir);
-        expect($legacy->document->validation->severityFor('doc.unknown_field'))->toBe(Severity::Warning)
-            ->and($legacy->document->validation->isConformance())->toBeTrue();
+        $arrayConfig = $loader->load(null, $dir);
+        expect($arrayConfig->document->validation->severityFor('doc.unknown_field'))->toBe(Severity::Warning)
+            ->and($arrayConfig->document->validation->isConformance())->toBeTrue();
     } finally {
         removeTempDir($dir);
     }

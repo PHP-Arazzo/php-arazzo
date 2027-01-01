@@ -20,7 +20,7 @@ Accepted
 
 ## Decision
 
-1. **Unified Configuration File (`CliConfigLoader`):** Auto-discovers `arazzo.config.php` > `.arazzo.{yaml,yml,json}` > `arazzo.{yaml,yml,json}` > legacy `arazzo.validate.php`. PHP config accepts typed `CliConfig` or array; YAML/JSON supports `${ENV_VAR}` and `${ENV_VAR:-default}` interpolation. `--no-php-config` / `ARAZZO_PHP_CONFIG=false` disables PHP config execution in untrusted CI (warn on skip, fail exit `2` on explicit `-c file.php`).
+1. **Unified Configuration File (`CliConfigLoader`):** Auto-discovers `arazzo.config.php` > `.arazzo.{yaml,yml,json}` > `arazzo.{yaml,yml,json}` (superseding the removed legacy `arazzo.validate.php`). PHP config accepts typed `CliConfig` or array; YAML/JSON supports `${ENV_VAR}` and `${ENV_VAR:-default}` interpolation. `--no-php-config` / `ARAZZO_PHP_CONFIG=false` disables PHP config execution in untrusted CI (warn on skip, fail exit `2` on explicit `-c file.php`).
 2. **Built-In Profiles (`--profile <strict|local|ci>`):** Omitted `--profile` preserves `Policy::default()`. `strict` enables `NetworkPolicy::strict()` + `FetchPolicy::remoteOnly()`; `local` enables loopback/private networks across HTTP/SOAP/RPC/MQTT for Docker conformance harnesses; `ci` combines `strict` + `--no-php-config` + structured diagnostics + 3-tier exit codes (`0`/`1`/`2`).
 3. **Repeatable Dot-Path Overrides (`--policy <section>.<field>=<value>`):** Strictly validated against known policy paths/types; unknown keys or invalid types exit `2` before any network I/O.
 4. **Deterministic Precedence (highest → lowest):** Explicit CLI flags & `--policy` > `ARAZZO_*` env vars > config file > `--profile` > `Policy::default()`.
