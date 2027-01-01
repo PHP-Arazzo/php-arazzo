@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Sources\Resolver\Fetchers;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
+
 /**
  * Concrete DNS and OS hosts resolver used by {@see HttpTargetGuard} to inspect
  * resolved IP addresses before outbound source fetches.
@@ -22,8 +24,8 @@ class SourceHostResolver
      */
     public function resolveIps(string $host): array
     {
-        $normalized = SourceIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || SourceIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isIpLiteral($normalized)) {
             return [];
         }
 
@@ -124,7 +126,7 @@ class SourceHostResolver
             return [];
         }
 
-        $target = SourceIpNetworkMatcher::normalizeHost($host);
+        $target = IpNetworkMatcher::normalizeHost($host);
         if ($target === '') {
             return [];
         }
@@ -168,7 +170,7 @@ class SourceHostResolver
         }
 
         foreach ($tokens as $alias) {
-            if (SourceIpNetworkMatcher::normalizeHost($alias) === $target) {
+            if (IpNetworkMatcher::normalizeHost($alias) === $target) {
                 return $ip;
             }
         }
@@ -178,9 +180,9 @@ class SourceHostResolver
 
     private static function normalizeHostsIp(string $rawIp): ?string
     {
-        $normalized = SourceIpNetworkMatcher::normalizeHost(explode('%', $rawIp, 2)[0]);
+        $normalized = IpNetworkMatcher::normalizeHost(explode('%', $rawIp, 2)[0]);
 
-        return SourceIpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
+        return IpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
     }
 
     /**

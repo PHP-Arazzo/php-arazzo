@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Sources\Policy;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Sources\Exceptions\InvalidFetchPolicyException;
-use Alama\Arazzo\Sources\Resolver\Fetchers\SourceIpNetworkMatcher;
 use ReflectionClass;
 
 /**
@@ -210,7 +210,7 @@ final readonly class FetchPolicy
     {
         $normalized = [];
         foreach ($hosts as $host) {
-            $clean = SourceIpNetworkMatcher::normalizeHost($host);
+            $clean = IpNetworkMatcher::normalizeHost($host);
             if ($clean !== '' && !in_array($clean, $normalized, true)) {
                 $normalized[] = $clean;
             }
