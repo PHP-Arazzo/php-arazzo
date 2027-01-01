@@ -19,8 +19,8 @@ Framework-agnostic PHP 8.4+ monorepo implementing Arazzo 1.0/1.1/1.2. **Single s
 composer run test-e2e         # Fast cross-package multi-protocol + CLI E2E (~2s)
 composer run test-fast        # Full monorepo Pest suite in parallel (~20s)
 composer run test             # Full monorepo suites sequentially (or test-<pkg>)
-composer run analyse          # PHPStan across all 12 packages (or analyse-<pkg>)
-composer run phpmd            # PHPMD across all 12 packages (or phpmd-<pkg>)
+composer run analyse          # PHPStan across all 13 packages (or analyse-<pkg>)
+composer run phpmd            # PHPMD across all 13 packages (or phpmd-<pkg>)
 composer run check-baselines  # Verify baseline policy compliance
 composer run format           # Format with Laravel Pint
 composer run docs             # Regenerate docs/generated/
@@ -47,6 +47,7 @@ make coverage-pkg ARGS="<pkg>" # Scoped PCOV/Xdebug HTML + clover coverage for o
 | `packages/engine/` | Step state machine, retry policy, execution pipeline, OTel adapter |
 | `packages/protocol-asyncapi/` | AsyncAPI dual-mode `send`/`receive`, `AsyncTransportRegistry` |
 | `packages/protocol-http/` | HTTP/OpenAPI executors, normalizers, `HttpAsyncTransport`, safety policies |
+| `packages/protocol-mqtt/` | MQTT 3.1.1 async transport plugin, SSRF-pinned broker connections, bounded receive |
 | `packages/protocol-rpc/` | gRPC, gRPC-Web, Twirp, Connect protocol slice |
 | `packages/protocol-soap/` | WSDL normalization, SOAP executor, XSD response validator |
 | `packages/runner/` | Sync (`Runner`) and durable (`AsyncRunner`) workflow execution facades |

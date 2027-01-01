@@ -37,6 +37,7 @@ All 11 packages live under `packages/` and are wired via Composer path repositor
 - `packages/engine` (`php-arazzo/arazzo-engine`)
 - `packages/runner` (`php-arazzo/arazzo-runner`)
 - `packages/protocol-http` (`php-arazzo/arazzo-protocol-http`)
+- `packages/protocol-mqtt` (`php-arazzo/arazzo-protocol-mqtt`)
 - `packages/protocol-soap` (`php-arazzo/arazzo-protocol-soap`)
 - `packages/protocol-rpc` (`php-arazzo/arazzo-protocol-rpc`)
 - `packages/cli` (`php-arazzo/arazzo-cli`)
