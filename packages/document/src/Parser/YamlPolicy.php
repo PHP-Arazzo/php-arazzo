@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Document\Parser;
 
+use Alama\Arazzo\Document\Parser\Exceptions\InvalidDecodePolicyException;
+
 /**
  * @SuppressWarnings("PHPMD.LongVariable")
  */
@@ -19,7 +21,11 @@ final readonly class YamlPolicy
         public int $maxAliases = self::DEFAULT_MAX_ALIASES,
         public bool $allowCustomTags = self::DEFAULT_ALLOW_CUSTOM_TAGS,
         public bool $allowObjectDeserialization = self::DEFAULT_ALLOW_OBJECT_DESERIALIZATION,
-    ) {}
+    ) {
+        if ($this->maxAliases < 0) {
+            throw InvalidDecodePolicyException::negativeMaxAliases($this->maxAliases);
+        }
+    }
 
     public static function default(): self
     {

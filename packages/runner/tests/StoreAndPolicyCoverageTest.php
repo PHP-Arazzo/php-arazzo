@@ -149,6 +149,10 @@ it('covers ExecutionBudgets, ExecutionPolicy, and all SourcePolicyResolver rules
         ->and($policy->maxWorkflowDepth())->toBe(8)
         ->and($policy->stateTtlSeconds)->toBe(300);
 
+    expect(fn () => ExecutionBudgets::default()->withMaxSteps(0))->toThrow(ExecutionError::class)
+        ->and(fn () => ExecutionBudgets::default()->withMaxWorkflowDepth(0))->toThrow(ExecutionError::class)
+        ->and(fn () => ExecutionPolicy::default()->withStateTtlSeconds(0))->toThrow(ExecutionError::class);
+
     $resolver = new SourcePolicyResolver();
 
     // Duplicate URL across two sourceDescription names is rejected fail-fast.

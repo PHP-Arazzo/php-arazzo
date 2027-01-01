@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Alama\Arazzo\Arazzo;
 use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Cli\Config\CliConfigLoader;
 use Alama\Arazzo\Cli\Console\Command\RunCommand;
-use Alama\Arazzo\Cli\Console\Run\RunHttpPolicyBuilder;
 use Alama\Arazzo\Contracts\Composition\TransportContext;
 use Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface;
 use Alama\Arazzo\Contracts\Spec\Enum\ExecutionStatus;
@@ -716,7 +716,7 @@ it('fails cleanly when --input is not a valid JSON object', function (): void {
         ->and($tester->getDisplay())->toContain('--input must be a JSON object');
 });
 
-it('accepts rate limiting and concurrency CLI flags', function (): void {
+it('accepts rate limiting and concurrency policies via --policy overrides', function (): void {
     $client = okClient();
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
@@ -725,33 +725,35 @@ it('accepts rate limiting and concurrency CLI flags', function (): void {
     arazzoDoc($doc);
 
     $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
-    $flags = [
-        'file' => $doc,
-        '--rate-limit' => '10',
-        '--rate-burst' => '2',
-        '--max-concurrency' => '8',
-        '--rate-limit-scope' => 'run',
-        '--rate-limit-fail-fast' => true,
+    $specs = [
+        'http.rateLimit.requestsPerSecond=10',
+        'http.rateLimit.burst=2',
+        'http.rateLimit.maxConcurrent=8',
+        'http.rateLimit.scope=run',
+        'http.rateLimit.failFast=true',
     ];
 
-    $policy = (new RunHttpPolicyBuilder())->build(new ArrayInput($flags, $command->getDefinition()));
+    $input = new ArrayInput(['file' => $doc, '--policy' => $specs], $command->getDefinition());
+    $bound = (new CliConfigLoader())->resolveFromInput($input);
 
     $tester = new CommandTester($command);
-    $tester->execute($flags);
+    $tester->execute([
+        'file' => $doc,
+        '--policy' => $specs,
+    ]);
 
     unlink($doc);
 
     expect($tester->getStatusCode())->toBe(0)
         ->and($tester->getDisplay())->toContain('workflow pingFlow: succeeded')
-        ->and($policy)->not->toBeNull()
-        ->and($policy?->rateLimit->requestsPerSecond)->toBe(10.0)
-        ->and($policy?->rateLimit->burst)->toBe(2)
-        ->and($policy?->rateLimit->maxConcurrent)->toBe(8)
-        ->and($policy?->rateLimit->scope)->toBe(RateLimitScope::Run)
-        ->and($policy?->rateLimit->failFast)->toBeTrue();
+        ->and($bound->runtime->http->rateLimit->requestsPerSecond)->toBe(10.0)
+        ->and($bound->runtime->http->rateLimit->burst)->toBe(2)
+        ->and($bound->runtime->http->rateLimit->maxConcurrent)->toBe(8)
+        ->and($bound->runtime->http->rateLimit->scope)->toBe(RateLimitScope::Run)
+        ->and($bound->runtime->http->rateLimit->failFast)->toBeTrue();
 });
 
-it('formats invalid rate-limit policy errors cleanly and exits 1', function (): void {
+it('formats invalid rate-limit policy errors cleanly and exits 2', function (): void {
     $client = okClient();
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
@@ -763,12 +765,12 @@ it('formats invalid rate-limit policy errors cleanly and exits 1', function (): 
     $tester = new CommandTester($command);
     $tester->execute([
         'file' => $doc,
-        '--rate-limit' => '-1',
+        '--policy' => ['http.rateLimit.requestsPerSecond=-1'],
     ]);
 
     unlink($doc);
 
-    expect($tester->getStatusCode())->toBe(1)
+    expect($tester->getStatusCode())->toBe(2)
         ->and($tester->getDisplay())->not->toContain('Stack trace');
 });
 
@@ -1187,7 +1189,7 @@ it('formats unknown workflow errors cleanly when --step is combined with an unkn
         ->and($tester->getDisplay())->not->toContain('Stack trace');
 });
 
-it('formats invalid --rate-limit-scope values cleanly without throwing ValueError', function (): void {
+it('formats invalid http.rateLimit.scope values cleanly without throwing ValueError', function (): void {
     $client = okClient();
     $factory = new HttpFactory();
     $sources = createTestSources($client, $factory);
@@ -1197,11 +1199,11 @@ it('formats invalid --rate-limit-scope values cleanly without throwing ValueErro
 
     $command = new RunCommand(arazzo: createTestArazzo($client, $factory, $sources));
     $tester = new CommandTester($command);
-    $tester->execute(['file' => $doc, '--rate-limit-scope' => 'invalid-scope']);
+    $tester->execute(['file' => $doc, '--policy' => ['http.rateLimit.scope=invalid-scope']]);
 
     unlink($doc);
 
-    expect($tester->getStatusCode())->toBe(1)
+    expect($tester->getStatusCode())->toBe(2)
         ->and($tester->getDisplay())->toContain('invalid-scope')
         ->and($tester->getDisplay())->not->toContain('Stack trace');
 });

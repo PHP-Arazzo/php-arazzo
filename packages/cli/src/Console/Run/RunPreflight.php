@@ -10,8 +10,6 @@ use Alama\Arazzo\Contracts\Spec\Workflow;
 use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Contracts\Validation\Error;
 use Alama\Arazzo\Runner\Preflight\StepPreflightValidator;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Loads an Arazzo document and runs preflight workflow, input, and dependency checks
@@ -19,33 +17,35 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @internal
  */
-final class RunPreflight
+final readonly class RunPreflight
 {
-    public function load(
-        DocumentInterface $facade,
-        string $file,
-        OutputInterface $output,
-    ): ?ArazzoDocument {
+    public function __construct(
+        private RunOutputEmitter $emitter = new RunOutputEmitter(),
+    ) {}
+
+    public function load(DocumentInterface $facade, RunExecutionContext $ctx): ?ArazzoDocument
+    {
         try {
-            return $facade->load($file);
+            return $facade->load($ctx->file());
         } catch (ArazzoException $e) {
-            $output->writeln('<error>PARSE ERROR</error> '.$e->getMessage());
+            $code = $e->codeId !== '' ? $e->codeId : 'document.parse_error';
+            $this->emitter->emitErrors($ctx, '', [['code' => $code, 'message' => $e->getMessage(), 'path' => $e->path]], 'PARSE ERROR');
 
             return null;
         }
     }
 
-    public function resolveWorkflow(
-        ArazzoDocument $document,
-        ?string $stepId,
-        ?string $workflowId,
-        OutputInterface $output,
-    ): ?Workflow {
+    public function resolveWorkflow(ArazzoDocument $document, RunExecutionContext $ctx): ?Workflow
+    {
+        $stepId = $ctx->stepId();
+        $workflowId = $ctx->workflowId();
+
         if ($stepId !== null) {
             try {
                 return (new StepPreflightValidator())->resolveTargetWorkflow($document, $stepId, $workflowId);
             } catch (ArazzoException $e) {
-                $output->writeln('<error>'.$e->getMessage().'</error>');
+                $code = $e->codeId !== '' ? $e->codeId : 'runner.unknown_step';
+                $this->emitter->emitErrors($ctx, $workflowId ?? '', [['code' => $code, 'message' => $e->getMessage(), 'path' => $e->path]]);
 
                 return null;
             }
@@ -56,7 +56,8 @@ final class RunPreflight
             : $document->firstWorkflow();
 
         if ($workflow === null) {
-            $output->writeln('<error>'.sprintf("unknown workflow '%s'", (string) $workflowId).'</error>');
+            $msg = sprintf("unknown workflow '%s'", (string) $workflowId);
+            $this->emitter->emitErrors($ctx, (string) $workflowId, [['code' => 'runner.unknown_workflow', 'message' => $msg, 'path' => '']]);
 
             return null;
         }
@@ -71,82 +72,63 @@ final class RunPreflight
         DocumentInterface $facade,
         ArazzoDocument $doc,
         Workflow $workflow,
-        InputInterface $input,
-        OutputInterface $output,
+        RunExecutionContext $ctx,
     ): ?array {
         /** @var string|null $rawInput */
-        $rawInput = $input->getOption('input');
-        $inputs = $this->parseInputs($rawInput, $output);
+        $rawInput = $ctx->input->getOption('input');
+        $workflowId = (string) $workflow->workflowId;
+        $inputs = $this->parseInputs($rawInput, $ctx, $workflowId);
         if ($inputs === null) {
             return null;
         }
 
-        $preflightResult = $facade->validateInputs($doc, (string) $workflow->workflowId, $inputs);
+        $preflightResult = $facade->validateInputs($doc, $workflowId, $inputs);
         if (!$preflightResult->isValid()) {
-            foreach ($preflightResult->errors as $error) {
-                $output->writeln('<error>'.$error->message.'</error>');
-            }
+            $this->emitValidationErrors($ctx, $preflightResult->errors, $workflowId);
 
             return null;
         }
 
         $inputs = $preflightResult->inputs;
-        /** @var string|null $stepId */
-        $stepId = $input->getOption('step');
-        $noDeps = (bool) $input->getOption('no-deps');
+        $stepId = $ctx->stepId();
 
-        if ($stepId !== null && $noDeps && !$this->checkDependencies($doc, $stepId, (string) $workflow->workflowId, $inputs, $output)) {
-            return null;
+        if ($stepId !== null && $ctx->noDeps()) {
+            /** @var list<Error> $depErrors */
+            $depErrors = [];
+            (new StepPreflightValidator())->validateStepDependencies($doc, $stepId, $workflowId, $inputs, $depErrors);
+            if ($depErrors !== []) {
+                $this->emitValidationErrors($ctx, $depErrors, $workflowId, ['Supply the value via --input or remove --no-deps.']);
+
+                return null;
+            }
         }
 
         return $inputs;
     }
 
     /**
-     * @param  array<string, mixed>  $inputs
-     */
-    private function checkDependencies(
-        ArazzoDocument $doc,
-        string $stepId,
-        string $workflowId,
-        array $inputs,
-        OutputInterface $output,
-    ): bool {
-        /** @var list<Error> $depErrors */
-        $depErrors = [];
-        (new StepPreflightValidator())->validateStepDependencies($doc, $stepId, $workflowId, $inputs, $depErrors);
-
-        if ($depErrors === []) {
-            return true;
-        }
-
-        foreach ($depErrors as $error) {
-            $output->writeln('<error>'.$error->message.'</error>');
-        }
-        $output->writeln('<comment>Supply the value via --input or remove --no-deps.</comment>');
-
-        return false;
-    }
-
-    /**
      * @return array<string, mixed>|null
      */
-    private function parseInputs(?string $rawInput, OutputInterface $output): ?array
+    private function parseInputs(?string $rawInput, RunExecutionContext $ctx, string $workflowId): ?array
     {
         if (!is_string($rawInput) || $rawInput === '') {
             return [];
         }
 
-        $json = $this->readInputJson($rawInput, $output);
-        if ($json === null) {
+        $jsonContent = $this->readInputJson($rawInput, $ctx, $workflowId);
+        if ($jsonContent === null) {
             return null;
         }
 
         /** @var array<string, mixed>|null $decoded */
-        $decoded = json_decode($json, true);
+        $decoded = json_decode($jsonContent, true);
 
         if (!is_array($decoded)) {
-            $output->writeln('<error>--input must be a JSON object or @file containing one</error>');
+            $this->emitter->emitErrors($ctx, $workflowId, [[
+                'code' => 'cli.invalid_input',
+                'message' => '--input must be a JSON object or @file containing one',
+                'path' => '',
+            ]]);
 
             return null;
         }
@@ -154,26 +136,41 @@ final class RunPreflight
         return $decoded;
     }
 
-    private function readInputJson(string $rawInput, OutputInterface $output): ?string
+    private function readInputJson(string $rawInput, RunExecutionContext $ctx, string $workflowId): ?string
     {
         if (!str_starts_with($rawInput, '@')) {
             return $rawInput;
         }
 
         $path = substr($rawInput, 1);
-        if ($path === '' || !is_file($path) || !is_readable($path)) {
-            $output->writeln('<error>Input file not found or not readable: '.$path.'</error>');
-
-            return null;
-        }
-
-        $contents = file_get_contents($path);
+        $contents = ($path !== '' && is_file($path) && is_readable($path)) ? file_get_contents($path) : false;
         if ($contents === false) {
-            $output->writeln('<error>Input file not found or not readable: '.$path.'</error>');
+            $this->emitter->emitErrors($ctx, $workflowId, [[
+                'code' => 'cli.input_file_unreadable',
+                'message' => 'Input file not found or not readable: '.$path,
+                'path' => '',
+            ]]);
 
             return null;
         }
 
         return $contents;
+    }
+
+    /**
+     * @param  list<Error>  $errors
+     * @param  list<string>  $notices
+     */
+    private function emitValidationErrors(
+        RunExecutionContext $ctx,
+        array $errors,
+        string $workflowId,
+        array $notices = [],
+    ): void {
+        $mapped = array_map(
+            static fn (Error $error): array => ['code' => $error->code, 'message' => $error->message, 'path' => $error->path],
+            $errors,
+        );
+        $this->emitter->emitErrors($ctx, $workflowId, $mapped, 'failed', $notices);
     }
 }
