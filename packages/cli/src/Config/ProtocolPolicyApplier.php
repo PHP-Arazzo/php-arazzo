@@ -6,11 +6,9 @@ namespace Alama\Arazzo\Cli\Config;
 
 use Alama\Arazzo\ArazzoFactory;
 use Alama\Arazzo\Cli\Exceptions\CliConfigException;
-use Alama\Arazzo\Contracts\Support\Exceptions\ArazzoException;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
-use InvalidArgumentException;
 
 /**
  * Applies a resolved {@see CliConfig} onto {@see ArazzoFactory}, including
@@ -23,36 +21,9 @@ final readonly class ProtocolPolicyApplier
 {
     private const string ASYNC_API_POLICY_CLASS = 'Alama\Arazzo\Protocol\AsyncApi\Policy\AsyncApiPolicy';
 
-    /** @var array<string, string> */
-    private const array OPTIONAL_POLICY_CLASSES = [
-        'soap' => 'Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy',
-        'rpc' => 'Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy',
-        'mqtt' => 'Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy',
-    ];
-
-    /** @var array<string, list<string>> */
-    private const array OVERRIDE_METHOD_MAP = [
-        'network.blockPrivateNetworks' => ['withBlockPrivateNetworks'],
-        'network.blockLinkLocal' => ['withBlockLinkLocal'],
-        'network.blockUnresolvable' => ['withBlockUnresolvable'],
-        'network.allowedSchemes' => ['withAllowedSchemes'],
-        'network.allowedHosts' => ['withAllowedHosts'],
-        'network.deniedHosts' => ['withDeniedHosts'],
-        'network.maxBytes' => ['withMaxBytes', 'withMaxResponseBytes', 'withMaxPayloadBytes'],
-        'network.connectTimeoutSeconds' => ['withConnectTimeout', 'withConnectTimeoutSeconds'],
-        'network.connectTimeout' => ['withConnectTimeout', 'withConnectTimeoutSeconds'],
-        'network.timeoutSeconds' => ['withTimeoutSeconds', 'withTimeout'],
-        'transfer.maxResponseBytes' => ['withMaxResponseBytes', 'withMaxBytes'],
-        'transfer.maxBytes' => ['withMaxResponseBytes', 'withMaxBytes'],
-        'transfer.connectTimeout' => ['withConnectTimeout', 'withConnectTimeoutSeconds'],
-        'transfer.connectTimeoutSeconds' => ['withConnectTimeout', 'withConnectTimeoutSeconds'],
-        'transfer.timeout' => ['withTimeoutSeconds', 'withTotalTimeout', 'withTimeout'],
-        'transfer.timeoutSeconds' => ['withTimeoutSeconds', 'withTotalTimeout', 'withTimeout'],
-        'transfer.allowUnsafeClient' => ['withAllowUnsafeClient'],
-        'transfer.defaultQos' => ['withDefaultQos'],
-        'transfer.keepAliveSeconds' => ['withKeepAliveSeconds'],
-        'transfer.verifyPeer' => ['withVerifyPeer'],
-    ];
+    public function __construct(
+        private PolicyObjectBinder $objectBinder = new PolicyObjectBinder(),
+    ) {}
 
     /**
      * Eagerly validates installed optional protocol policies (`soap`, `rpc`,
@@ -60,7 +31,7 @@ final readonly class ProtocolPolicyApplier
      */
     public function validateOptionalPolicies(CliConfig $config): void
     {
-        foreach (self::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
+        foreach (ProtocolFieldCatalog::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
             $overrides = $config->protocol->forProtocol($protocol);
             if ($overrides === [] || !class_exists($className)) {
                 continue;
@@ -80,7 +51,7 @@ final readonly class ProtocolPolicyApplier
             $factory = $factory->withProtocolPolicy($config->runtime->asyncApi);
         }
 
-        foreach (self::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
+        foreach (ProtocolFieldCatalog::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
             $overrides = $config->protocol->forProtocol($protocol);
             if ($overrides === [] || !class_exists($className)) {
                 continue;
@@ -147,9 +118,6 @@ final readonly class ProtocolPolicyApplier
     }
 
     /**
-     * Orders coupled `connectTimeout` and `timeout` / `timeoutSeconds` overrides
-     * so valid pairs never fail an intermediate `timeout >= connectTimeout` check.
-     *
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
@@ -217,20 +185,14 @@ final readonly class ProtocolPolicyApplier
 
     private function applyOverrideMethod(string $protocol, object $policy, string $key, mixed $value): object
     {
-        $candidates = self::OVERRIDE_METHOD_MAP[$key] ?? [];
-        foreach ($candidates as $method) {
-            if (!method_exists($policy, $method)) {
-                continue;
-            }
+        $spec = ProtocolFieldCatalog::fieldSpec($protocol, $key);
+        if ($spec === null) {
+            throw CliConfigException::unknownPolicyPath($protocol.'.'.$key);
+        }
 
-            try {
-                $updated = $policy->{$method}($value);
-            } catch (InvalidArgumentException|ArazzoException $e) {
-                throw CliConfigException::invalidValue($protocol.'.'.$key, $e->getMessage());
-            }
-
-            if (is_object($updated)) {
-                return $updated;
+        foreach ($spec['methods'] as $method) {
+            if ($this->objectBinder->supportsWither($policy, $method)) {
+                return $this->objectBinder->apply($policy, $method, $value, $protocol.'.'.$key, $spec);
             }
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Cli\Config;
 
 use Alama\Arazzo\Cli\Exceptions\CliConfigException;
+use Alama\Arazzo\Contracts\Validation\Severity;
 
 /**
  * Strict scalar and list parser for declarative config and `--policy` overrides.
@@ -13,6 +14,40 @@ use Alama\Arazzo\Cli\Exceptions\CliConfigException;
  */
 final readonly class PolicyValueParser
 {
+    /**
+     * @param  array{nullable?: bool, min?: int, max?: int, positive?: bool}  $options
+     */
+    public function parseTyped(string $type, mixed $value, string $path, array $options = []): mixed
+    {
+        $nullable = $options['nullable'] ?? false;
+        if ($nullable && $this->isNullLiteral($value)) {
+            return null;
+        }
+
+        $min = $options['min'] ?? PHP_INT_MIN;
+        $max = $options['max'] ?? null;
+        $positive = $options['positive'] ?? false;
+
+        return match ($type) {
+            'bool' => $this->parseBool($value, $path),
+            'int' => $this->parseInt($value, $path, $min, $max),
+            'float' => $this->parseFloat($value, $path, $positive),
+            'list' => $this->parseStringList($value, $path),
+            default => $this->parseString($value, $path),
+        };
+    }
+
+    public function parseSeverity(mixed $value, string $path): Severity
+    {
+        $raw = strtolower(trim($this->parseString($value, $path)));
+
+        return match ($raw) {
+            'warn', 'warning' => Severity::Warning,
+            'err', 'error' => Severity::Error,
+            default => throw CliConfigException::invalidValue($path, "expected 'warn', 'warning', 'err', or 'error'"),
+        };
+    }
+
     public function parseBool(mixed $value, string $path): bool
     {
         if (is_bool($value)) {
@@ -36,12 +71,16 @@ final readonly class PolicyValueParser
         throw CliConfigException::invalidValue($path, 'expected a boolean (true|false)');
     }
 
-    public function parseInt(mixed $value, string $path, int $min = PHP_INT_MIN): int
+    public function parseInt(mixed $value, string $path, int $min = PHP_INT_MIN, ?int $max = null): int
     {
         $parsed = $this->extractInt($value, $path);
 
         if ($parsed < $min) {
             throw CliConfigException::invalidValue($path, sprintf('must be >= %d', $min));
+        }
+
+        if ($max !== null && $parsed > $max) {
+            throw CliConfigException::invalidValue($path, sprintf('must be <= %d', $max));
         }
 
         return $parsed;
@@ -60,11 +99,16 @@ final readonly class PolicyValueParser
 
     public function parseNullableFloat(mixed $value, string $path, bool $positive = false): ?float
     {
-        if ($value === null || (is_string($value) && strtolower(trim($value)) === 'null')) {
+        if ($this->isNullLiteral($value)) {
             return null;
         }
 
         return $this->parseFloat($value, $path, $positive);
+    }
+
+    private function isNullLiteral(mixed $value): bool
+    {
+        return $value === null || (is_string($value) && strtolower(trim($value)) === 'null');
     }
 
     /**

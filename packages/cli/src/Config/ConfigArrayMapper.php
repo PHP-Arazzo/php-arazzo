@@ -119,7 +119,7 @@ final readonly class ConfigArrayMapper
 
     private function applySectionEntries(CliConfig $config, string $path, mixed $value): CliConfig
     {
-        if (is_array($value) && !$this->isListValuePath($path)) {
+        if (is_array($value) && !$this->pathBinder->isListPath($path)) {
             if ($value === []) {
                 return $config;
             }
@@ -128,31 +128,5 @@ final readonly class ConfigArrayMapper
         }
 
         return $this->pathBinder->apply($config, $path, $value);
-    }
-
-    private function isListValuePath(string $path): bool
-    {
-        return in_array($path, [
-            'validation.disabled',
-            'validator.disabled',
-            'validation.enabled',
-            'validator.enabled',
-            'fetch.allowedBaseDirs',
-            'fetch.allowedSchemes',
-            'fetch.allowedHosts',
-            'fetch.deniedHosts',
-            'http.network.allowedSchemes',
-            'http.network.allowedHosts',
-            'http.network.deniedHosts',
-            'soap.network.allowedSchemes',
-            'soap.network.allowedHosts',
-            'soap.network.deniedHosts',
-            'rpc.network.allowedSchemes',
-            'rpc.network.allowedHosts',
-            'rpc.network.deniedHosts',
-            'mqtt.network.allowedSchemes',
-            'mqtt.network.allowedHosts',
-            'mqtt.network.deniedHosts',
-        ], true);
     }
 }
