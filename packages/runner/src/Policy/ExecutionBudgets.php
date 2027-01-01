@@ -22,6 +22,12 @@ final readonly class ExecutionBudgets
         public int $maxWorkflowDepth = self::DEFAULT_MAX_WORKFLOW_DEPTH,
         public ?float $executionTimeout = self::DEFAULT_EXECUTION_TIMEOUT,
     ) {
+        if ($this->maxSteps < 1) {
+            throw ExecutionError::invalidBudgetLimit('ExecutionBudgets maxSteps', 1, $this->maxSteps);
+        }
+        if ($this->maxWorkflowDepth < 1) {
+            throw ExecutionError::invalidBudgetLimit('ExecutionBudgets maxWorkflowDepth', 1, $this->maxWorkflowDepth);
+        }
         if ($this->executionTimeout !== null && $this->executionTimeout <= 0.0) {
             throw ExecutionError::invalidExecutionTimeout($this->executionTimeout);
         }

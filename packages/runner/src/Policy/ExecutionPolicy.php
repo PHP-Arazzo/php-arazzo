@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Runner\Policy;
 
 use Alama\Arazzo\Contracts\Policy\SourcePolicy;
+use Alama\Arazzo\Runner\Exceptions\ExecutionError;
 use Alama\Arazzo\Runtime\Policy\RetryPolicy;
 
 /**
@@ -35,7 +36,11 @@ final readonly class ExecutionPolicy
         public int $stateTtlSeconds = self::DEFAULT_STATE_TTL_SECONDS,
         public array $sourcePolicies = [],
         public bool $noDeps = self::DEFAULT_NO_DEPS,
-    ) {}
+    ) {
+        if ($this->stateTtlSeconds < 1) {
+            throw ExecutionError::invalidBudgetLimit('ExecutionPolicy stateTtlSeconds', 1, $this->stateTtlSeconds);
+        }
+    }
 
     public static function default(): self
     {

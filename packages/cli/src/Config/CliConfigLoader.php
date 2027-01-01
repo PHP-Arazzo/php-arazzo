@@ -35,6 +35,16 @@ final readonly class CliConfigLoader
     ) {}
 
     /**
+     * Config filenames checked during auto-discovery (protected against report overwrite).
+     *
+     * @return list<string>
+     */
+    public static function discoveryFilenames(): array
+    {
+        return array_column(self::DISCOVERY_ORDER, 'file');
+    }
+
+    /**
      * @param  ?Closure(string): void  $onWarning
      */
     public function resolveFromInput(InputInterface $input, ?Closure $onWarning = null): CliConfig
@@ -71,7 +81,10 @@ final readonly class CliConfigLoader
         $phpDisabled = $noPhpConfig || $profile === CliProfile::Ci || $this->isPhpConfigEnvDisabled();
 
         if ($explicitPath !== null) {
-            return $this->loadExplicitFile($explicitPath, $profile, $phpDisabled);
+            $loaded = $this->loadExplicitFile($explicitPath, $profile, $phpDisabled);
+            $this->protocolApplier->validateOptionalPolicies($loaded);
+
+            return $loaded;
         }
 
         $dir = rtrim($workingDir ?? (getcwd() ?: '.'), '/\\');
@@ -81,7 +94,10 @@ final readonly class CliConfigLoader
             return CliConfig::forProfile($profile);
         }
 
-        return $this->reader->read($discovered, $profile, $phpDisabled);
+        $loaded = $this->reader->read($discovered, $profile, $phpDisabled);
+        $this->protocolApplier->validateOptionalPolicies($loaded);
+
+        return $loaded;
     }
 
     private function discoverConfig(string $dir, bool $phpDisabled, ?Closure $onWarning): ?string

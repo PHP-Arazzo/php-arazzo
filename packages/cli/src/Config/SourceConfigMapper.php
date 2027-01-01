@@ -54,7 +54,7 @@ final readonly class SourceConfigMapper
                 'server' => $policy->withServer($value === null ? null : $this->parser->parseString($value, $path)),
                 'serverVariables' => $policy->withServerVariables($this->parseStringMap($value, $path)),
                 'headers' => $policy->withHeaders($this->parseStringMap($value, $path)),
-                'timeout', 'timeoutSeconds' => $policy->withTimeoutSeconds($this->parser->parseNullableFloat($value, $path, true)),
+                'timeoutSeconds' => $policy->withTimeoutSeconds($this->parser->parseNullableFloat($value, $path, true)),
                 'strictValidation' => $policy->withStrictValidation($value === null ? null : $this->parser->parseBool($value, $path)),
                 'credentials' => $this->applyCredentials($policy, $value, $path),
                 'extensions' => $this->applyExtensions($policy, $value, $path),

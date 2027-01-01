@@ -96,7 +96,7 @@ final readonly class ConfigArrayMapper
      */
     private function applySectionMap(CliConfig $config, string $prefix, array $sectionData): CliConfig
     {
-        if ($prefix === 'http.transfer') {
+        if (in_array($prefix, ['http.transfer', 'soap.transfer', 'rpc.transfer'], true)) {
             $pairs = [];
             foreach ($sectionData as $key => $value) {
                 $pairs[] = [$prefix.'.'.(string) $key, $value];

@@ -9,6 +9,7 @@ use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
+use ReflectionClass;
 
 /**
  * Applies a resolved {@see CliConfig} onto {@see ArazzoFactory}, including
@@ -31,7 +32,7 @@ final readonly class ProtocolPolicyApplier
      */
     public function validateOptionalPolicies(CliConfig $config): void
     {
-        foreach (ProtocolFieldCatalog::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
+        foreach (OptionalProtocolPathRule::PROTOCOL_CLASSES as $protocol => $className) {
             $overrides = $config->protocol->forProtocol($protocol);
             if ($overrides === [] || !class_exists($className)) {
                 continue;
@@ -51,7 +52,7 @@ final readonly class ProtocolPolicyApplier
             $factory = $factory->withProtocolPolicy($config->runtime->asyncApi);
         }
 
-        foreach (ProtocolFieldCatalog::OPTIONAL_POLICY_CLASSES as $protocol => $className) {
+        foreach (OptionalProtocolPathRule::PROTOCOL_CLASSES as $protocol => $className) {
             $overrides = $config->protocol->forProtocol($protocol);
             if ($overrides === [] || !class_exists($className)) {
                 continue;
@@ -123,11 +124,11 @@ final readonly class ProtocolPolicyApplier
      */
     private function orderOverrides(object $policy, array $overrides): array
     {
-        $timeoutKeys = ['network.timeoutSeconds', 'transfer.timeout', 'transfer.timeoutSeconds'];
-        $connectKeys = ['network.connectTimeout', 'network.connectTimeoutSeconds', 'transfer.connectTimeout', 'transfer.connectTimeoutSeconds'];
+        $timeoutKeys = ['transfer.timeoutSeconds'];
+        $connectKeys = ['transfer.connectTimeout'];
 
-        $timeoutVal = $this->firstPresentValue($overrides, $timeoutKeys);
-        $connectVal = $this->firstPresentValue($overrides, $connectKeys);
+        $timeoutVal = $overrides['transfer.timeoutSeconds'] ?? null;
+        $connectVal = $overrides['transfer.connectTimeout'] ?? null;
 
         if ($connectVal === null || (!is_int($timeoutVal) && !is_float($timeoutVal))) {
             return $overrides;
@@ -143,21 +144,6 @@ final readonly class ProtocolPolicyApplier
             $timeoutFirst ? $timeoutKeys : $connectKeys,
             $timeoutFirst ? $connectKeys : $timeoutKeys,
         );
-    }
-
-    /**
-     * @param  array<string, mixed>  $overrides
-     * @param  list<string>  $keys
-     */
-    private function firstPresentValue(array $overrides, array $keys): mixed
-    {
-        foreach ($keys as $key) {
-            if (array_key_exists($key, $overrides)) {
-                return $overrides[$key];
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -185,17 +171,27 @@ final readonly class ProtocolPolicyApplier
 
     private function applyOverrideMethod(string $protocol, object $policy, string $key, mixed $value): object
     {
-        $spec = ProtocolFieldCatalog::fieldSpec($protocol, $key);
-        if ($spec === null) {
-            throw CliConfigException::unknownPolicyPath($protocol.'.'.$key);
-        }
+        if (str_contains($key, '.')) {
+            [$sub, $leaf] = explode('.', $key, 2);
+            $ref = new ReflectionClass($policy);
+            $subWither = 'with'.ucfirst($sub);
+            if ($ref->hasProperty($sub) && $ref->getProperty($sub)->isPublic() && method_exists($policy, $subWither)) {
+                $subObj = $ref->getProperty($sub)->getValue($policy);
+                if (is_object($subObj) && $this->objectBinder->supportsWither($subObj, 'with'.ucfirst($leaf))) {
+                    $updatedSub = $this->objectBinder->apply($subObj, 'with'.ucfirst($leaf), $value, $protocol.'.'.$key);
+                    $updatedRoot = $policy->{$subWither}($updatedSub);
 
-        foreach ($spec['methods'] as $method) {
-            if ($this->objectBinder->supportsWither($policy, $method)) {
-                return $this->objectBinder->apply($policy, $method, $value, $protocol.'.'.$key, $spec);
+                    return is_object($updatedRoot) ? $updatedRoot : $policy;
+                }
             }
         }
 
-        return $policy;
+        $leaf = str_contains($key, '.') ? explode('.', $key, 2)[1] : $key;
+        $method = 'with'.ucfirst($leaf);
+        if ($this->objectBinder->supportsWither($policy, $method)) {
+            return $this->objectBinder->apply($policy, $method, $value, $protocol.'.'.$key);
+        }
+
+        throw CliConfigException::unknownPolicyPath($protocol.'.'.$key);
     }
 }

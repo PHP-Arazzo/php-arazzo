@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Document\Parser;
 
+use Alama\Arazzo\Document\Parser\Exceptions\InvalidDecodePolicyException;
+
 final readonly class DecodePolicy
 {
     public const int DEFAULT_MAX_BYTES = 5_242_880; // 5 MiB
@@ -17,7 +19,14 @@ final readonly class DecodePolicy
         public int $maxDepth = self::DEFAULT_MAX_DEPTH,
         public int $maxNodes = self::DEFAULT_MAX_NODES,
         public YamlPolicy $yaml = new YamlPolicy(),
-    ) {}
+    ) {
+        if ($this->maxDepth < 1) {
+            throw InvalidDecodePolicyException::nonPositiveLimit('maxDepth', $this->maxDepth);
+        }
+        if ($this->maxNodes < 1) {
+            throw InvalidDecodePolicyException::nonPositiveLimit('maxNodes', $this->maxNodes);
+        }
+    }
 
     public static function default(): self
     {

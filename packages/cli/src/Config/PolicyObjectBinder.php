@@ -94,6 +94,18 @@ final readonly class PolicyObjectBinder
         return is_object($updated) ? $updated : $policy;
     }
 
+    public function parseFieldValue(object $policy, string $method, mixed $rawValue, string $path): mixed
+    {
+        $param = $this->inspectParameter(new ReflectionMethod($policy, $method));
+        if ($param === null) {
+            throw CliConfigException::unknownPolicyPath($path);
+        }
+
+        $args = $this->parseArguments($param, $rawValue, $path, []);
+
+        return $param['variadic'] ? $args : $args[0];
+    }
+
     /**
      * @param  array{type: string, nullable: bool, list: bool, variadic: bool}  $param
      * @param  array{min?: int, max?: int, positive?: bool}  $bounds

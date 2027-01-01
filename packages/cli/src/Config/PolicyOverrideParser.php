@@ -8,7 +8,7 @@ use Alama\Arazzo\Cli\Exceptions\CliConfigException;
 
 /**
  * Parses CLI `--policy key=value` specs, maps `ARAZZO_POLICY_*` environment
- * variables to canonical dot-paths, and orders coupled HTTP transfer timeout pairs.
+ * variables to canonical dot-paths, and orders coupled transfer timeout pairs.
  *
  * @internal
  */
@@ -71,13 +71,28 @@ final readonly class PolicyOverrideParser
     }
 
     /**
+     * Orders coupled `(connectTimeout, totalTimeout|timeoutSeconds)` pairs per
+     * transfer namespace so valid pairs never trigger intermediate invariant checks.
+     *
      * @param  list<array{0: string, 1: mixed}>  $pairs
      * @return list<array{0: string, 1: mixed}>
      */
-    public function orderHttpTransferPairs(float $currentConnect, array $pairs): array
+    public function orderTransferPairs(float $httpConnect, array $pairs): array
     {
-        $timeoutPair = $this->lastMatchingPair($pairs, ['http.transfer.timeout', 'http.transfer.totalTimeout']);
-        $connectPair = $this->lastMatchingPair($pairs, ['http.transfer.connectTimeout']);
+        $pairs = $this->orderGroup($pairs, 'http.transfer.connectTimeout', 'http.transfer.totalTimeout', $httpConnect);
+        $pairs = $this->orderGroup($pairs, 'soap.transfer.connectTimeout', 'soap.transfer.timeoutSeconds', 10.0);
+
+        return $this->orderGroup($pairs, 'rpc.transfer.connectTimeout', 'rpc.transfer.timeoutSeconds', 10.0);
+    }
+
+    /**
+     * @param  list<array{0: string, 1: mixed}>  $pairs
+     * @return list<array{0: string, 1: mixed}>
+     */
+    private function orderGroup(array $pairs, string $connectKey, string $timeoutKey, float $currentConnect): array
+    {
+        $timeoutPair = $this->lastMatchingPair($pairs, $timeoutKey);
+        $connectPair = $this->lastMatchingPair($pairs, $connectKey);
 
         if ($timeoutPair === null || $connectPair === null || !is_numeric($timeoutPair[1])) {
             return $pairs;
@@ -86,7 +101,7 @@ final readonly class PolicyOverrideParser
         $timeoutFirst = (float) $timeoutPair[1] >= $currentConnect;
         $others = array_values(array_filter(
             $pairs,
-            static fn (array $pair): bool => !in_array($pair[0], ['http.transfer.timeout', 'http.transfer.totalTimeout', 'http.transfer.connectTimeout'], true),
+            static fn (array $pair): bool => $pair[0] !== $timeoutKey && $pair[0] !== $connectKey,
         ));
         $coupled = $timeoutFirst ? [$timeoutPair, $connectPair] : [$connectPair, $timeoutPair];
 
@@ -95,14 +110,13 @@ final readonly class PolicyOverrideParser
 
     /**
      * @param  list<array{0: string, 1: mixed}>  $pairs
-     * @param  list<string>  $targets
      * @return array{0: string, 1: mixed}|null
      */
-    private function lastMatchingPair(array $pairs, array $targets): ?array
+    private function lastMatchingPair(array $pairs, string $target): ?array
     {
         $found = null;
         foreach ($pairs as $pair) {
-            if (in_array($pair[0], $targets, true)) {
+            if ($pair[0] === $target) {
                 $found = $pair;
             }
         }

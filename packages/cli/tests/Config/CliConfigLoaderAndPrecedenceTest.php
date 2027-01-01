@@ -310,16 +310,16 @@ it('applies repeatable --policy dot-path overrides and enforces precedence ladde
             blockPrivateNetworks: true
           rateLimit:
             requestsPerSecond: 5
-            maxConcurrency: 2
+            maxConcurrent: 2
         fetch:
-          allowAbsolute: false
+          allowAbsoluteLocalPaths: false
         YAML);
 
     try {
         chdir($dir);
         putenv('ARAZZO_PROFILE=strict');
         putenv('ARAZZO_POLICY_EXECUTION_MAX_STEPS=300');
-        putenv('ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE=true');
+        putenv('ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE_LOCAL_PATHS=true');
 
         $command = new RunCommand();
         $input = new ArrayInput([
@@ -339,7 +339,7 @@ it('applies repeatable --policy dot-path overrides and enforces precedence ladde
                 'yaml.maxAliases=25',
                 'http.transfer.maxResponseBytes=2097152',
                 'http.transfer.connectTimeout=3.5',
-                'http.transfer.timeout=12.5',
+                'http.transfer.totalTimeout=12.5',
                 'http.redirect.maxRedirects=3',
                 'http.redirect.allowDowngrade=true',
                 'http.rateLimit.scope=run',
@@ -356,7 +356,7 @@ it('applies repeatable --policy dot-path overrides and enforces precedence ladde
         // Precedence checks:
         // - CLI --profile local beat ARAZZO_PROFILE=strict
         // - Config file set maxWorkflowDepth=10 over default 32
-        // - ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE=true beat config file allowAbsolute=false
+        // - ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE_LOCAL_PATHS=true beat config file allowAbsoluteLocalPaths=false
         // - --policy execution.maxSteps=50 beat ARAZZO_POLICY_EXECUTION_MAX_STEPS=300 and config 200
         // - --policy http.network.blockPrivateNetworks=false beat config true
         expect($config->profile)->toBe(CliProfile::Local)
@@ -389,7 +389,7 @@ it('applies repeatable --policy dot-path overrides and enforces precedence ladde
             ->and($config->protocol->forProtocol('rpc')['transfer.timeoutSeconds'])->toBe(45.0);
     } finally {
         chdir($previousCwd);
-        clearConfigEnv(['ARAZZO_PROFILE', 'ARAZZO_POLICY_EXECUTION_MAX_STEPS', 'ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE']);
+        clearConfigEnv(['ARAZZO_PROFILE', 'ARAZZO_POLICY_EXECUTION_MAX_STEPS', 'ARAZZO_POLICY_FETCH_ALLOW_ABSOLUTE_LOCAL_PATHS']);
         removeTempDir($dir);
     }
 });
@@ -426,7 +426,7 @@ it('maps full per-source policies and wires optional SoapPolicy and RpcOutboundS
                   env: v2
                 headers:
                   X-Tenant: acme
-                timeout: 12.5
+                timeoutSeconds: 12.5
                 strictValidation: false
                 credentials:
                   bearerAuth:
@@ -574,7 +574,7 @@ it('exercises all validation, decode, yaml, fetch, http, retry, asyncapi, and so
               allowObjectDeserialization: false
             fetch:
               maxBytes: 2048
-              timeoutSeconds: 3.5
+              timeout: 3.5
               connectTimeout: 1.5
               maxRedirects: 2
               allowedBaseDirs: ["/tmp", "/var/tmp"]
@@ -595,7 +595,7 @@ it('exercises all validation, decode, yaml, fetch, http, retry, asyncapi, and so
               rateLimit:
                 requestsPerSecond: null
                 burst: 3
-                maxConcurrency: 6
+                maxConcurrent: 6
             execution:
               executionTimeout: null
               preflight: false
@@ -615,7 +615,7 @@ it('exercises all validation, decode, yaml, fetch, http, retry, asyncapi, and so
                 'validation.severity.rule.d=error',
                 'validation.disabled=rule.e',
                 'sources.api.headers.X-Test=abc',
-                'sources.api.timeout=9.5',
+                'sources.api.timeoutSeconds=9.5',
                 'sources.api.strictValidation=true',
                 'sources.api.server=null',
             ],
@@ -727,7 +727,7 @@ it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles c
             'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
             '--policy' => [
                 'http.transfer.connectTimeout=35',
-                'http.transfer.timeout=60',
+                'http.transfer.totalTimeout=60',
                 'soap.transfer.connectTimeout=35',
                 'soap.transfer.timeoutSeconds=60',
             ],
@@ -740,7 +740,7 @@ it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles c
         $lowTimeoutInput = new ArrayInput([
             'file' => __DIR__.'/../fixtures/loader/minimal.yaml',
             '--policy' => [
-                'http.transfer.timeout=5',
+                'http.transfer.totalTimeout=5',
                 'http.transfer.connectTimeout=2',
                 'soap.transfer.timeoutSeconds=5',
                 'soap.transfer.connectTimeout=2',
