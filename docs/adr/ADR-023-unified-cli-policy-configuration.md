@@ -16,7 +16,7 @@ Accepted
 
 ## Context
 
-`php-arazzo` enforces explicit immutable `*Policy` value objects across its packages ([ADR-010](./ADR-010-monorepo-observability-and-policy-standards.md)): `ValidatorPolicy`, `DecodePolicy`, `YamlPolicy`, `FetchPolicy`, `ExecutionPolicy`, `RetryPolicy`, `SourcePolicy`, `HttpPolicy`, `SoapPolicy`, `RpcOutboundSafetyPolicy`, `AsyncApiPolicy`, and `MqttPolicy`. `ValidateConfigLoader` currently configures only `ValidatorPolicy`, leaving `arazzo run` unable to configure policies cleanly without custom PHP scripts or an explosion of flat CLI flags.
+`php-arazzo` enforces explicit immutable `*Policy` value objects across its packages ([ADR-010](./ADR-010-monorepo-observability-and-policy-standards.md)): `ValidatorPolicy`, `DecodePolicy`, `YamlPolicy`, `FetchPolicy`, `ExecutionPolicy`, `RetryPolicy`, `SourcePolicy`, `HttpPolicy`, `SoapPolicy`, `RpcPolicy`, `AsyncApiPolicy`, and `MqttPolicy`. `ValidateConfigLoader` currently configures only `ValidatorPolicy`, leaving `arazzo run` unable to configure policies cleanly without custom PHP scripts or an explosion of flat CLI flags.
 
 ## Decision
 

@@ -32,7 +32,7 @@ The protocol claims steps bound to a Protobuf source:
 ```php
 use Alama\Arazzo\Contracts\Spec\Enum\OperationProtocol;
 use Alama\Arazzo\Protocol\Rpc\Plugins\Protocol\RpcProtocolExtension;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 
 $protocol = OperationProtocol::Rpc->value; // 'rpc'
 
@@ -40,7 +40,7 @@ $protocol = OperationProtocol::Rpc->value; // 'rpc'
 // extension registers the RPC executor and Protobuf source normalizer
 // through protocol plugin auto-discovery.
 $extension = (new RpcProtocolExtension())
-    ->withSafetyPolicy(RpcOutboundSafetyPolicy::default());
+    ->withSafetyPolicy(RpcPolicy::default());
 ```
 
 The public executor and response transfer (`supports()`, `preflight()`, `execute()`, `status()`, `headers()`, `view()`, `meta()`) are internal components constructed through the protocol plugin rather than instantiated directly.
@@ -63,7 +63,7 @@ The response transfer exposes `status()`, `headers()`, `rawBody()`, `hasView()`,
 
 ### 4. Safety policies
 
-`RpcOutboundSafetyPolicy::default()` and `RpcNetworkPolicy::default()` guard outbound RPC targets; `RpcTransferPolicy::default()` controls transfer behaviour.
+`RpcPolicy::default()` and `RpcNetworkPolicy::default()` guard outbound RPC targets; `RpcTransferPolicy::default()` controls transfer behaviour.
 
 ---
 

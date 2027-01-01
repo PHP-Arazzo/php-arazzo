@@ -13,25 +13,6 @@ namespace Alama\Arazzo\Protocol\Mqtt\Policy;
 final readonly class MqttPolicy
 {
     /** @var list<string> */
-    public const array DEFAULT_ALLOWED_SCHEMES = MqttNetworkPolicy::DEFAULT_ALLOWED_SCHEMES;
-
-    public const bool DEFAULT_BLOCK_LINK_LOCAL = MqttNetworkPolicy::DEFAULT_BLOCK_LINK_LOCAL;
-
-    public const bool DEFAULT_BLOCK_PRIVATE_NETWORKS = MqttNetworkPolicy::DEFAULT_BLOCK_PRIVATE_NETWORKS;
-
-    public const bool DEFAULT_BLOCK_UNRESOLVABLE = MqttNetworkPolicy::DEFAULT_BLOCK_UNRESOLVABLE;
-
-    public const int DEFAULT_MAX_BYTES = MqttTransferPolicy::DEFAULT_MAX_BYTES;
-
-    public const float DEFAULT_CONNECT_TIMEOUT = MqttTransferPolicy::DEFAULT_CONNECT_TIMEOUT;
-
-    public const int DEFAULT_QOS = MqttTransferPolicy::DEFAULT_QOS;
-
-    public const int DEFAULT_KEEP_ALIVE_SECONDS = MqttTransferPolicy::DEFAULT_KEEP_ALIVE_SECONDS;
-
-    public const bool DEFAULT_VERIFY_PEER = MqttTransferPolicy::DEFAULT_VERIFY_PEER;
-
-    /** @var list<string> */
     public array $allowedSchemes;
 
     /** @var list<string> */

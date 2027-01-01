@@ -2,17 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Alama\Arazzo\Protocol\Soap\Execution;
-
-use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
+namespace Alama\Arazzo\Contracts\Security;
 
 /**
- * Pure IPv4/IPv6 CIDR and host-pattern matcher supporting
- * {@see SoapPolicy}.
+ * Pure IPv4/IPv6 CIDR and host-pattern matcher for outbound SSRF policy checks.
  *
- * @internal stays out of the advertised contract; not part of the public API surface
+ * @internal not part of the public API surface
  */
-final readonly class SoapNetworkMatcher
+final readonly class IpNetworkMatcher
 {
     /** @var list<string> */
     private const array LINK_LOCAL_CIDRS = [
@@ -35,20 +32,20 @@ final readonly class SoapNetworkMatcher
 
     /** @var list<string> */
     private const array TAIL_IPV4_PREFIXES = [
-        "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff", // ::ffff:0:0/96 (IPv4-mapped)
-        "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00", // 64:ff9b::/96 (NAT64 well-known)
-        "\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\x00\x00", // ::ffff:0:0:0/96 (IPv4-translated)
+        "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff", // ::ffff:0:0/96
+        "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00", // 64:ff9b::/96
+        "\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\x00\x00", // ::ffff:0:0:0/96
     ];
 
     public static function normalizeHost(string $host): string
     {
-        $trimmed = strtolower(trim($host));
+        $trimmed = rtrim(strtolower(trim($host)), '.');
         if (str_starts_with($trimmed, '[') && str_ends_with($trimmed, ']')) {
             $trimmed = substr($trimmed, 1, -1);
         }
 
         if (str_contains($trimmed, ':')) {
-            return explode('%', $trimmed, 2)[0];
+            $trimmed = explode('%', $trimmed, 2)[0];
         }
 
         return rtrim($trimmed, '.');
@@ -56,10 +53,7 @@ final readonly class SoapNetworkMatcher
 
     public static function isIpLiteral(string $host): bool
     {
-        $normalized = self::normalizeHost($host);
-        $packed = @inet_pton($normalized);
-
-        return $packed !== false && (strlen($packed) === 16 || @inet_ntop($packed) === $normalized);
+        return filter_var(self::normalizeHost($host), FILTER_VALIDATE_IP) !== false;
     }
 
     public static function isLocalhost(string $host): bool
@@ -72,9 +66,9 @@ final readonly class SoapNetworkMatcher
     public static function isNonCanonicalIpv4(string $host): bool
     {
         $normalized = self::normalizeHost($host);
-        $packed = @inet_pton($normalized);
 
-        return ($packed === false || @inet_ntop($packed) !== $normalized)
+        return $normalized !== ''
+            && filter_var($normalized, FILTER_VALIDATE_IP) === false
             && preg_match('/^(?:[0-9]+|0x[0-9a-f]+)(?:\.(?:[0-9]+|0x[0-9a-f]+)){0,3}$/', $normalized) === 1;
     }
 

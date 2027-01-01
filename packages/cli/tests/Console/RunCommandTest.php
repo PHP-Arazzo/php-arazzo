@@ -17,7 +17,7 @@ use Alama\Arazzo\Protocol\Http\HttpProtocol;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Runner;
 use Alama\Arazzo\Runner\RunnerInterface;
@@ -1342,7 +1342,7 @@ it('executes AsyncAPI, SOAP, and RPC workflows through the CLI via discovered pr
         $rpcTester = new CommandTester(new RunCommand(
             arazzo: Arazzo::make()
                 ->withTransport(TransportContext::fromPsrClient($rpcClient, $factory))
-                ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+                ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
                 ->withSources(Sources::make()->withFetcher('https', $protoFetcher)),
         ));
         $rpcTester->execute(['file' => $rpcDoc]);

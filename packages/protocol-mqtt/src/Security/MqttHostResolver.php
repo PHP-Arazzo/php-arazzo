@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Mqtt\Security;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy;
 
 /**
@@ -24,8 +25,8 @@ class MqttHostResolver
      */
     public function resolveIps(string $host): array
     {
-        $normalized = MqttIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || MqttIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isIpLiteral($normalized)) {
             return [];
         }
 
@@ -126,7 +127,7 @@ class MqttHostResolver
             return [];
         }
 
-        $target = MqttIpNetworkMatcher::normalizeHost($host);
+        $target = IpNetworkMatcher::normalizeHost($host);
         if ($target === '') {
             return [];
         }
@@ -170,7 +171,7 @@ class MqttHostResolver
         }
 
         foreach ($tokens as $alias) {
-            if (MqttIpNetworkMatcher::normalizeHost($alias) === $target) {
+            if (IpNetworkMatcher::normalizeHost($alias) === $target) {
                 return $ip;
             }
         }
@@ -181,9 +182,9 @@ class MqttHostResolver
     private static function normalizeHostsIp(string $rawIp): ?string
     {
         $withoutZone = explode('%', $rawIp, 2)[0];
-        $normalized = MqttIpNetworkMatcher::normalizeHost($withoutZone);
+        $normalized = IpNetworkMatcher::normalizeHost($withoutZone);
 
-        return MqttIpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
+        return IpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
     }
 
     /**

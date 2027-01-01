@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Mqtt\Security;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Mqtt\Exceptions\MqttPolicyViolationException;
 use Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy;
 
@@ -22,10 +23,10 @@ final readonly class MqttOutboundSafetyGuard
     public function assertTargetAllowed(string $targetUrl, MqttPolicy $policy): PinnedBrokerEndpoint
     {
         [$scheme, $rawHost, $port] = self::parseAndValidateTarget($targetUrl, $policy);
-        $normalizedHost = MqttIpNetworkMatcher::normalizeHost($rawHost);
+        $normalizedHost = IpNetworkMatcher::normalizeHost($rawHost);
         $isTls = $scheme === 'mqtts';
 
-        if (MqttIpNetworkMatcher::isIpLiteral($rawHost)) {
+        if (IpNetworkMatcher::isIpLiteral($rawHost)) {
             return new PinnedBrokerEndpoint($isTls, $normalizedHost, $normalizedHost, $port, $policy->verifyPeer);
         }
 

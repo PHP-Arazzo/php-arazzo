@@ -4,58 +4,58 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Tests\Protocol\Rpc\Execution;
 
-use Alama\Arazzo\Protocol\Rpc\Execution\RpcIpNetworkMatcher;
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 
 it('detects IPv4-embedded IPv6, NAT64, 6to4, and IPv4-mapped addresses', function (): void {
     // IPv4-compatible IPv6 (::/96)
-    expect(RpcIpNetworkMatcher::isLinkLocal('::169.254.169.254'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::169.254.169.254'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::127.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::10.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('::93.184.216.34'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::93.184.216.34'))->toBeFalse();
+    expect(IpNetworkMatcher::isLinkLocal('::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::169.254.169.254'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::93.184.216.34'))->toBeFalse();
 
     // NAT64 well-known prefix (64:ff9b::/96)
-    expect(RpcIpNetworkMatcher::isLinkLocal('64:ff9b::169.254.169.254'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('64:ff9b::a9fe:a9fe'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('64:ff9b::10.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('64:ff9b::127.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('64:ff9b::93.184.216.34'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('64:ff9b::93.184.216.34'))->toBeFalse();
+    expect(IpNetworkMatcher::isLinkLocal('64:ff9b::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b::a9fe:a9fe'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b::93.184.216.34'))->toBeFalse();
 
     // NAT64 local-use prefix (64:ff9b:1::/48)
-    expect(RpcIpNetworkMatcher::isLinkLocal('64:ff9b:1::169.254.169.254'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('64:ff9b:1::10.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('64:ff9b:1::93.184.216.34'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('64:ff9b:1::93.184.216.34'))->toBeFalse();
+    expect(IpNetworkMatcher::isLinkLocal('64:ff9b:1::169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b:1::10.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('64:ff9b:1::93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('64:ff9b:1::93.184.216.34'))->toBeFalse();
 
     // IPv4-translated prefix (::ffff:0:0:0/96)
-    expect(RpcIpNetworkMatcher::isLinkLocal('::ffff:0:169.254.169.254'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::ffff:0:127.0.0.1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('::ffff:0:93.184.216.34'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::ffff:0:93.184.216.34'))->toBeFalse();
+    expect(IpNetworkMatcher::isLinkLocal('::ffff:0:169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:0:127.0.0.1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::ffff:0:93.184.216.34'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:0:93.184.216.34'))->toBeFalse();
 
     // 6to4 prefix (2002::/16)
-    expect(RpcIpNetworkMatcher::isLinkLocal('2002:a9fe:a9fe::1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('2002:7f00:0001::1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('2002:0a00:0001::1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('2002:5db8:d822::1'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('2002:5db8:d822::1'))->toBeFalse();
+    expect(IpNetworkMatcher::isLinkLocal('2002:a9fe:a9fe::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:7f00:0001::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:0a00:0001::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('2002:5db8:d822::1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('2002:5db8:d822::1'))->toBeFalse();
 
     // IPv4-mapped prefix (::ffff:0:0/96)
-    expect(RpcIpNetworkMatcher::isLinkLocal('::ffff:169.254.169.254'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::ffff:127.0.0.1'))->toBeTrue();
+    expect(IpNetworkMatcher::isLinkLocal('::ffff:169.254.169.254'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::ffff:127.0.0.1'))->toBeTrue();
 });
 
 it('handles IPv6 unspecified, loopback, brackets, and zone identifiers', function (): void {
-    expect(RpcIpNetworkMatcher::isLinkLocal('::'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('::1'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('::1'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('[::]'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isPrivateNetwork('[::1]'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('[fe80::1%25eth0]'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLinkLocal('fe80::1%eth0'))->toBeTrue();
+    expect(IpNetworkMatcher::isLinkLocal('::'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::'))->toBeFalse()
+        ->and(IpNetworkMatcher::isPrivateNetwork('::1'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('::1'))->toBeFalse()
+        ->and(IpNetworkMatcher::isLinkLocal('[::]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isPrivateNetwork('[::1]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('[fe80::1%25eth0]'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLinkLocal('fe80::1%eth0'))->toBeTrue();
 });
 
 it('identifies non-canonical IPv4 literals without false positives on canonical IPs or hostnames', function (): void {
@@ -82,9 +82,9 @@ it('identifies non-canonical IPv4 literals without false positives on canonical 
     ];
 
     foreach ($nonCanonical as $host) {
-        expect(RpcIpNetworkMatcher::isNonCanonicalIpv4($host))
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
             ->toBeTrue("Expected '{$host}' to be flagged as non-canonical IPv4")
-            ->and(RpcIpNetworkMatcher::isIpLiteral($host))
+            ->and(IpNetworkMatcher::isIpLiteral($host))
             ->toBeFalse("Expected '{$host}' NOT to be treated as a canonical IP literal");
     }
 
@@ -103,16 +103,16 @@ it('identifies non-canonical IPv4 literals without false positives on canonical 
     ];
 
     foreach ($validOrNonIpv4 as $host) {
-        expect(RpcIpNetworkMatcher::isNonCanonicalIpv4($host))
+        expect(IpNetworkMatcher::isNonCanonicalIpv4($host))
             ->toBeFalse("Expected '{$host}' NOT to be flagged as non-canonical IPv4");
     }
 });
 
 it('detects localhost and localhost subdomains case-insensitively with trailing dots', function (): void {
-    expect(RpcIpNetworkMatcher::isLocalhost('localhost'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLocalhost('LOCALHOST.'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLocalhost('sub.localhost'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLocalhost('a.b.localhost.'))->toBeTrue()
-        ->and(RpcIpNetworkMatcher::isLocalhost('notlocalhost'))->toBeFalse()
-        ->and(RpcIpNetworkMatcher::isLocalhost('localhost.example.com'))->toBeFalse();
+    expect(IpNetworkMatcher::isLocalhost('localhost'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('LOCALHOST.'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('sub.localhost'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('a.b.localhost.'))->toBeTrue()
+        ->and(IpNetworkMatcher::isLocalhost('notlocalhost'))->toBeFalse()
+        ->and(IpNetworkMatcher::isLocalhost('localhost.example.com'))->toBeFalse();
 });

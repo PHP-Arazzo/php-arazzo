@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Rpc\Execution;
 
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 
 /**
  * Concrete DNS and OS host resolver used by {@see RpcOutboundSafetyGuard} to
- * verify resolved IP addresses against {@see RpcOutboundSafetyPolicy}.
+ * verify resolved IP addresses against {@see RpcPolicy}.
  *
  * Intentionally non-final so test suites can substitute deterministic resolvers
  * without introducing a speculative single-implementation interface.
@@ -24,8 +25,8 @@ class RpcHostResolver
      */
     public function resolveIps(string $host): array
     {
-        $normalized = RpcIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || RpcIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isIpLiteral($normalized)) {
             return [];
         }
 
@@ -126,7 +127,7 @@ class RpcHostResolver
             return [];
         }
 
-        $target = RpcIpNetworkMatcher::normalizeHost($host);
+        $target = IpNetworkMatcher::normalizeHost($host);
         if ($target === '') {
             return [];
         }
@@ -170,7 +171,7 @@ class RpcHostResolver
         }
 
         foreach ($tokens as $alias) {
-            if (RpcIpNetworkMatcher::normalizeHost($alias) === $target) {
+            if (IpNetworkMatcher::normalizeHost($alias) === $target) {
                 return $ip;
             }
         }
@@ -181,9 +182,9 @@ class RpcHostResolver
     private static function normalizeHostsIp(string $rawIp): ?string
     {
         $withoutZone = explode('%', $rawIp, 2)[0];
-        $normalized = RpcIpNetworkMatcher::normalizeHost($withoutZone);
+        $normalized = IpNetworkMatcher::normalizeHost($withoutZone);
 
-        return RpcIpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
+        return IpNetworkMatcher::isIpLiteral($normalized) ? $normalized : null;
     }
 
     /**

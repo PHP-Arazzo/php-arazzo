@@ -39,7 +39,7 @@ use Alama\Arazzo\Protocol\Rpc\Execution\RpcHostResolver;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOperationExecutor;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcOutboundSafetyGuard;
 use Alama\Arazzo\Protocol\Rpc\Execution\RpcRequestBuilder;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\ProtobufOperationResolver;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Rpc\Transfer\RpcResponseTransfer;
@@ -173,7 +173,7 @@ function rpcExecutor(ProtobufOperationResolver $resolver, ClientInterface $clien
         httpClient: $client,
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    ))->withSafetyPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true));
+    ))->withSafetyPolicy(RpcPolicy::default()->withAllowUnsafeClient(true));
 }
 
 function rpcExecutorStep(array $parameters = []): Step
@@ -386,7 +386,7 @@ it('throws ExecutionException when RPC resolution fails or rpcProtocol is missin
         httpClient: new RpcExecutorFakeClient(new Response(200)),
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
-    ))->withSafetyPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true));
+    ))->withSafetyPolicy(RpcPolicy::default()->withAllowUnsafeClient(true));
 
     expect(fn () => $nullProtoExecutor->execute(rpcExecutorStep(), rpcExecutorContext(), rpcExecutorDocument(), 'exec-1'))
         ->toThrow(ExecutionException::class, 'does not declare an rpcProtocol');
@@ -461,9 +461,9 @@ it('blocks hostnames resolving via DNS or OS hosts to private or link-local IPs 
         ->and($client->lastRequest)->toBeNull();
 });
 
-it('allows localhost and private endpoints when explicitly opted in via RpcOutboundSafetyPolicy', function (): void {
+it('allows localhost and private endpoints when explicitly opted in via RpcPolicy', function (): void {
     $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0', 'Content-Type' => 'application/grpc'], rpcExecutorBody(42)));
-    $localPolicy = RpcOutboundSafetyPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true);
+    $localPolicy = RpcPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true);
 
     $executor = rpcExecutor(
         new RpcExecutorFakeResolver(rpcExecutorResolvedOperation(url: 'http://localhost:9090/CalculatorService/Add')),
@@ -528,7 +528,7 @@ test('it_wires_outputs_payload_and_source_policy_credentials', function (): void
         responseMapper: new RpcResponseTransferMapper(new RpcMessageCodec()),
         failureMapper: new RpcFailureMapper(),
     ))->withSafetyGuard(new RpcOutboundSafetyGuard(
-        RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+        RpcPolicy::default()->withAllowUnsafeClient(true),
         $publicResolver,
     ));
 
@@ -619,7 +619,7 @@ it('applies basic, oauth2, and apiKey SourcePolicy credentials without clobberin
         $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
         $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
             ->withSafetyGuard(new RpcOutboundSafetyGuard(
-                RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+                RpcPolicy::default()->withAllowUnsafeClient(true),
                 $publicResolver,
             ));
 
@@ -637,7 +637,7 @@ it('applies basic, oauth2, and apiKey SourcePolicy credentials without clobberin
     $client = new RpcExecutorFakeClient(new Response(200, ['Grpc-Status' => '0'], rpcExecutorBody(1)));
     $executor = rpcExecutor(new RpcExecutorFakeResolver(rpcExecutorResolvedOperation()), $client)
         ->withSafetyGuard(new RpcOutboundSafetyGuard(
-            RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true),
+            RpcPolicy::default()->withAllowUnsafeClient(true),
             $publicResolver,
         ));
 

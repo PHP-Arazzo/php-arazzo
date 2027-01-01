@@ -17,7 +17,7 @@ use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Runner\Data\ExecuteStepJob;
@@ -253,7 +253,7 @@ it('orchestrates a parent HTTP workflow invoking a child SOAP+RPC sub-workflow w
             ->withTransport(TransportContext::fromPsrClient($client, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withHttpClient($client, $factory)->withFetcher('https', $protoFetcher)->withDocument($restSource));
 
         $doc = $arazzo->document()->loadFromYaml(<<<YAML
@@ -552,7 +552,7 @@ it('suspends a SOAP+AsyncAPI+RPC AsyncRunner execution to disk and completes it 
                 TransportContext::fromPsrClient($client2, new HttpFactory())
                     ->withCorrelations(new ExecutionStoreCorrelationBridge($store2)),
             )
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withFetcher('https', $protoFetcher));
 
         $doc2 = $arazzo2->document()->loadFromYaml($docYaml);

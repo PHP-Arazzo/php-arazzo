@@ -7,7 +7,7 @@ namespace Alama\Arazzo\Protocol\Rpc\Execution;
 use Alama\Arazzo\Engine\Execution\GuzzleCurlPinningInspector;
 use Alama\Arazzo\Engine\Execution\PinnedHttpTransport;
 use Alama\Arazzo\Protocol\Rpc\Exceptions\RpcPolicyViolationException;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -55,7 +55,7 @@ final readonly class RpcSafeDispatcher
      */
     private function sendRequest(
         RequestInterface $request,
-        RpcOutboundSafetyPolicy $policy,
+        RpcPolicy $policy,
         ?float $timeoutSeconds,
         array $resolvedIps,
     ): ResponseInterface {
@@ -75,7 +75,7 @@ final readonly class RpcSafeDispatcher
      */
     private function sendGuzzleRequest(
         RequestInterface $request,
-        RpcOutboundSafetyPolicy $policy,
+        RpcPolicy $policy,
         ?float $timeoutSeconds,
         array $resolvedIps,
     ): ResponseInterface {
@@ -107,7 +107,7 @@ final readonly class RpcSafeDispatcher
     private function validateResponse(
         RequestInterface $request,
         ResponseInterface $response,
-        RpcOutboundSafetyPolicy $policy,
+        RpcPolicy $policy,
     ): ResponseInterface {
         $url = (string) $request->getUri();
         $statusCode = $response->getStatusCode();
@@ -130,7 +130,7 @@ final readonly class RpcSafeDispatcher
         return $response->withBody($this->streamFactory->createStream($buffer));
     }
 
-    private static function requiresIpPinning(RpcOutboundSafetyPolicy $policy): bool
+    private static function requiresIpPinning(RpcPolicy $policy): bool
     {
         return !$policy->allowUnsafeClient
             && ($policy->blockLinkLocal || $policy->blockPrivateNetworks);

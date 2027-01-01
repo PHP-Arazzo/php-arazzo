@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Http\Policy;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Http\Exceptions\InvalidHttpPolicyException;
-use Alama\Arazzo\Protocol\Http\Execution\IpNetworkMatcher;
 
 /**
  * Immutable SSRF target-filtering value object governing allowed URI schemes,

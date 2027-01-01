@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Soap\Policy;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Exceptions\InvalidSoapPolicyException;
-use Alama\Arazzo\Protocol\Soap\Execution\SoapNetworkMatcher;
 
 /**
  * Immutable outbound SOAP network SSRF policy governing allowed URI schemes,
@@ -69,24 +69,24 @@ final readonly class SoapNetworkPolicy
 
     public function allowsHost(string $host): bool
     {
-        $normalized = SoapNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || SoapNetworkMatcher::isNonCanonicalIpv4($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && SoapNetworkMatcher::isLocalhost($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isLocalhost($normalized)) {
             return false;
         }
 
-        if (SoapNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->allowedHosts !== [] && !SoapNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
+        if ($this->allowedHosts !== [] && !IpNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
             return false;
         }
 
-        if (SoapNetworkMatcher::isIpLiteral($normalized)) {
+        if (IpNetworkMatcher::isIpLiteral($normalized)) {
             return $this->allowsIp($normalized);
         }
 
@@ -95,20 +95,20 @@ final readonly class SoapNetworkPolicy
 
     public function allowsIp(string $ip): bool
     {
-        $normalized = SoapNetworkMatcher::normalizeHost($ip);
-        if (!SoapNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($ip);
+        if (!IpNetworkMatcher::isIpLiteral($normalized)) {
             return false;
         }
 
-        if (SoapNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->blockLinkLocal && SoapNetworkMatcher::isLinkLocal($normalized)) {
+        if ($this->blockLinkLocal && IpNetworkMatcher::isLinkLocal($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && SoapNetworkMatcher::isPrivateNetwork($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isPrivateNetwork($normalized)) {
             return false;
         }
 
@@ -206,7 +206,7 @@ final readonly class SoapNetworkPolicy
     {
         $normalized = [];
         foreach ($items as $item) {
-            $clean = $asHost ? SoapNetworkMatcher::normalizeHost($item) : strtolower(trim($item));
+            $clean = $asHost ? IpNetworkMatcher::normalizeHost($item) : strtolower(trim($item));
             if ($clean !== '' && !in_array($clean, $normalized, true)) {
                 $normalized[] = $clean;
             }

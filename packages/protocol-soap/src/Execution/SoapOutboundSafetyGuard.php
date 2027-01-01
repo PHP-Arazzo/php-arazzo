@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Soap\Execution;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Soap\Exceptions\SoapPolicyViolationException;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Psr\Http\Message\UriInterface;
@@ -38,7 +39,7 @@ final readonly class SoapOutboundSafetyGuard
             throw SoapPolicyViolationException::deniedHost($url, $host, 'host is not permitted');
         }
 
-        if (SoapNetworkMatcher::isIpLiteral($host)) {
+        if (IpNetworkMatcher::isIpLiteral($host)) {
             return [];
         }
 

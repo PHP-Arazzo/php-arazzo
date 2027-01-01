@@ -11,7 +11,7 @@ use Alama\Arazzo\Contracts\Spec\SourceDocument;
 use Alama\Arazzo\Protocol\Http\Policy\HttpPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\OutboundSafetyPolicy;
 use Alama\Arazzo\Protocol\Http\Policy\TransferPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Rpc\Protocol\RpcMessageCodec;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
@@ -345,7 +345,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withTransport(TransportContext::fromPsrClient($client1, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withHttpClient($client1, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app1 = new Application($arazzo1);
@@ -372,7 +372,7 @@ it('runs a 4-protocol workflow end-to-end through ApplicationTester including @f
             ->withTransport(TransportContext::fromPsrClient($client2, $factory))
             ->withProtocolPolicy($unsafeHttpPolicy)
             ->withProtocolPolicy(SoapPolicy::default()->withBlockPrivateNetworks(false)->withAllowUnsafeClient(true))
-            ->withProtocolPolicy(RpcOutboundSafetyPolicy::default()->withAllowUnsafeClient(true))
+            ->withProtocolPolicy(RpcPolicy::default()->withAllowUnsafeClient(true))
             ->withSources(Sources::make()->withPolicy(FetchPolicy::default()->withAllowAbsoluteLocalPaths(true))->withHttpClient($client2, $factory)->withFetcher('https', $protoFetcher)->withDocument($openApiSeed));
 
         $app2 = new Application($arazzo2);

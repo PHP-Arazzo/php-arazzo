@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Alama\Arazzo\Protocol\Mqtt\Policy;
 
+use Alama\Arazzo\Contracts\Security\IpNetworkMatcher;
 use Alama\Arazzo\Protocol\Mqtt\Exceptions\InvalidMqttPolicyException;
-use Alama\Arazzo\Protocol\Mqtt\Security\MqttIpNetworkMatcher;
 
 /**
  * Immutable outbound MQTT network SSRF policy governing allowed URI schemes,
@@ -69,24 +69,24 @@ final readonly class MqttNetworkPolicy
 
     public function allowsHost(string $host): bool
     {
-        $normalized = MqttIpNetworkMatcher::normalizeHost($host);
-        if ($normalized === '' || MqttIpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($host);
+        if ($normalized === '' || IpNetworkMatcher::isNonCanonicalIpv4($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && MqttIpNetworkMatcher::isLocalhost($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isLocalhost($normalized)) {
             return false;
         }
 
-        if (MqttIpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->allowedHosts !== [] && !MqttIpNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
+        if ($this->allowedHosts !== [] && !IpNetworkMatcher::matchesAnyPattern($normalized, $this->allowedHosts)) {
             return false;
         }
 
-        if (MqttIpNetworkMatcher::isIpLiteral($normalized)) {
+        if (IpNetworkMatcher::isIpLiteral($normalized)) {
             return $this->allowsIp($normalized);
         }
 
@@ -95,20 +95,20 @@ final readonly class MqttNetworkPolicy
 
     public function allowsIp(string $ip): bool
     {
-        $normalized = MqttIpNetworkMatcher::normalizeHost($ip);
-        if (!MqttIpNetworkMatcher::isIpLiteral($normalized)) {
+        $normalized = IpNetworkMatcher::normalizeHost($ip);
+        if (!IpNetworkMatcher::isIpLiteral($normalized)) {
             return false;
         }
 
-        if (MqttIpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
+        if (IpNetworkMatcher::matchesAnyPattern($normalized, $this->deniedHosts)) {
             return false;
         }
 
-        if ($this->blockLinkLocal && MqttIpNetworkMatcher::isLinkLocal($normalized)) {
+        if ($this->blockLinkLocal && IpNetworkMatcher::isLinkLocal($normalized)) {
             return false;
         }
 
-        if ($this->blockPrivateNetworks && MqttIpNetworkMatcher::isPrivateNetwork($normalized)) {
+        if ($this->blockPrivateNetworks && IpNetworkMatcher::isPrivateNetwork($normalized)) {
             return false;
         }
 
@@ -233,7 +233,7 @@ final readonly class MqttNetworkPolicy
     {
         $normalized = [];
         foreach ($hosts as $host) {
-            $clean = MqttIpNetworkMatcher::normalizeHost($host);
+            $clean = IpNetworkMatcher::normalizeHost($host);
             if ($clean !== '' && !in_array($clean, $normalized, true)) {
                 $normalized[] = $clean;
             }

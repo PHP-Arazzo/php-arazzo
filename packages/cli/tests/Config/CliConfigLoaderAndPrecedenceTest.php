@@ -17,7 +17,7 @@ use Alama\Arazzo\Contracts\Validation\Severity;
 use Alama\Arazzo\Protocol\Http\Enum\RateLimitScope;
 use Alama\Arazzo\Protocol\Http\Policy\NetworkPolicy;
 use Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy;
-use Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy;
+use Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy;
 use Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy;
 use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use GuzzleHttp\Psr7\HttpFactory;
@@ -413,7 +413,7 @@ it('rejects unknown --policy keys, invalid types, and invalid --profile with exi
     'nonexistent explicit config' => [['--config' => '/nonexistent/arazzo.yaml'], 'not found'],
 ]);
 
-it('maps full per-source policies and wires optional SoapPolicy and RpcOutboundSafetyPolicy onto ArazzoFactory', function (): void {
+it('maps full per-source policies and wires optional SoapPolicy and RpcPolicy onto ArazzoFactory', function (): void {
     $dir = makeTempConfigDir('arazzo_sources_');
     $loader = new CliConfigLoader();
 
@@ -463,7 +463,7 @@ it('maps full per-source policies and wires optional SoapPolicy and RpcOutboundS
         $execPolicy = $applier->buildExecutionPolicy($config);
         expect($execPolicy->sourcePolicy('billing'))->toEqual($source);
 
-        // Verify SoapPolicy & RpcOutboundSafetyPolicy wiring dynamically without hard coupling
+        // Verify SoapPolicy & RpcPolicy wiring dynamically without hard coupling
         $soapClient = new class() implements ClientInterface
         {
             public function sendRequest(RequestInterface $request): ResponseInterface

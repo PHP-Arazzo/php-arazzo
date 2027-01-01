@@ -22,7 +22,7 @@ final readonly class OptionalProtocolPathRule implements PolicyPathRule
     /** @var array<string, string> */
     public const array PROTOCOL_CLASSES = [
         'soap' => 'Alama\Arazzo\Protocol\Soap\Policy\SoapPolicy',
-        'rpc' => 'Alama\Arazzo\Protocol\Rpc\Policy\RpcOutboundSafetyPolicy',
+        'rpc' => 'Alama\Arazzo\Protocol\Rpc\Policy\RpcPolicy',
         'mqtt' => 'Alama\Arazzo\Protocol\Mqtt\Policy\MqttPolicy',
     ];
 

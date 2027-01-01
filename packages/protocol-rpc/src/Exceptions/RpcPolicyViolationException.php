@@ -74,7 +74,7 @@ final class RpcPolicyViolationException extends ExecutionException
     public static function nonGuzzleClientRefused(string $url): self
     {
         return new self(
-            "Outbound RPC request to '{$url}' was refused because the injected non-Guzzle PSR-18 client cannot enforce timeout, connect_timeout, allow_redirects=false, stream=true, or IP pinning. Supply a GuzzleHttp\\ClientInterface or explicitly opt in via RpcOutboundSafetyPolicy::withAllowUnsafeClient(true).",
+            "Outbound RPC request to '{$url}' was refused because the injected non-Guzzle PSR-18 client cannot enforce timeout, connect_timeout, allow_redirects=false, stream=true, or IP pinning. Supply a GuzzleHttp\\ClientInterface or explicitly opt in via RpcPolicy::withAllowUnsafeClient(true).",
             '/',
             self::CODE_NON_GUZZLE_CLIENT,
         );
@@ -83,7 +83,7 @@ final class RpcPolicyViolationException extends ExecutionException
     public static function unpinnedDispatchRefused(string $url): self
     {
         return new self(
-            "Outbound RPC request to '{$url}' was refused because the configured HTTP handler cannot enforce CURLOPT_RESOLVE IP pinning while private or link-local network blocking is active. Use a cURL-backed Guzzle handler or explicitly opt in via RpcOutboundSafetyPolicy::withAllowUnsafeClient(true).",
+            "Outbound RPC request to '{$url}' was refused because the configured HTTP handler cannot enforce CURLOPT_RESOLVE IP pinning while private or link-local network blocking is active. Use a cURL-backed Guzzle handler or explicitly opt in via RpcPolicy::withAllowUnsafeClient(true).",
             '/',
             self::CODE_UNPINNED_DISPATCH,
         );

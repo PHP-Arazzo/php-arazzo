@@ -14,25 +14,8 @@ namespace Alama\Arazzo\Protocol\Rpc\Policy;
  * alongside response byte caps, connect/total timeouts, and fail-closed client
  * pinning enforcement.
  */
-final readonly class RpcOutboundSafetyPolicy
+final readonly class RpcPolicy
 {
-    /** @var list<string> */
-    public const array DEFAULT_ALLOWED_SCHEMES = RpcNetworkPolicy::DEFAULT_ALLOWED_SCHEMES;
-
-    public const bool DEFAULT_BLOCK_LINK_LOCAL = RpcNetworkPolicy::DEFAULT_BLOCK_LINK_LOCAL;
-
-    public const bool DEFAULT_BLOCK_PRIVATE = RpcNetworkPolicy::DEFAULT_BLOCK_PRIVATE;
-
-    public const bool DEFAULT_BLOCK_UNRESOLVABLE = RpcNetworkPolicy::DEFAULT_BLOCK_UNRESOLVABLE;
-
-    public const int DEFAULT_MAX_RESPONSE_BYTES = RpcTransferPolicy::DEFAULT_MAX_RESPONSE_BYTES;
-
-    public const float DEFAULT_CONNECT_TIMEOUT = RpcTransferPolicy::DEFAULT_CONNECT_TIMEOUT;
-
-    public const float DEFAULT_TIMEOUT_SECONDS = RpcTransferPolicy::DEFAULT_TIMEOUT_SECONDS;
-
-    public const bool DEFAULT_ALLOW_UNSAFE_CLIENT = RpcTransferPolicy::DEFAULT_ALLOW_UNSAFE_CLIENT;
-
     /** @var list<string> */
     public array $allowedSchemes;
 
