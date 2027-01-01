@@ -46,14 +46,9 @@ final readonly class MqttNetworkPolicy
         public bool $blockLinkLocal = self::DEFAULT_BLOCK_LINK_LOCAL,
         public bool $blockPrivateNetworks = self::DEFAULT_BLOCK_PRIVATE_NETWORKS,
     ) {
-        $normalizedSchemes = self::normalizeValues($allowedSchemes);
-        if ($normalizedSchemes === []) {
-            throw InvalidMqttPolicyException::emptyAllowedSchemes();
-        }
-
-        $this->allowedSchemes = $normalizedSchemes;
-        $this->allowedHosts = self::normalizeValues($allowedHosts, asHost: true);
-        $this->deniedHosts = self::normalizeValues($deniedHosts, asHost: true);
+        $this->allowedSchemes = self::normalizeSchemes($allowedSchemes);
+        $this->allowedHosts = self::normalizeHostList($allowedHosts, 'allowedHosts');
+        $this->deniedHosts = self::normalizeHostList($deniedHosts, 'deniedHosts');
         $this->blockUnresolvable = self::defaultBlockUnresolvable();
     }
 
@@ -204,17 +199,48 @@ final readonly class MqttNetworkPolicy
     }
 
     /**
-     * @param  list<string>  $items
+     * @param  list<string>  $schemes
      * @return list<string>
      */
-    private static function normalizeValues(array $items, bool $asHost = false): array
+    private static function normalizeSchemes(array $schemes): array
     {
         $normalized = [];
-        foreach ($items as $item) {
-            $clean = $asHost ? MqttIpNetworkMatcher::normalizeHost($item) : strtolower(trim($item));
+        foreach ($schemes as $scheme) {
+            $clean = strtolower(trim($scheme));
+            if ($clean === '') {
+                continue;
+            }
+            if (!in_array($clean, self::DEFAULT_ALLOWED_SCHEMES, true)) {
+                throw InvalidMqttPolicyException::unsupportedScheme($clean);
+            }
+            if (!in_array($clean, $normalized, true)) {
+                $normalized[] = $clean;
+            }
+        }
+
+        if ($normalized === []) {
+            throw InvalidMqttPolicyException::emptyAllowedSchemes();
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  list<string>  $hosts
+     * @return list<string>
+     */
+    private static function normalizeHostList(array $hosts, string $field): array
+    {
+        $normalized = [];
+        foreach ($hosts as $host) {
+            $clean = MqttIpNetworkMatcher::normalizeHost($host);
             if ($clean !== '' && !in_array($clean, $normalized, true)) {
                 $normalized[] = $clean;
             }
+        }
+
+        if ($hosts !== [] && $normalized === []) {
+            throw InvalidMqttPolicyException::emptyNormalizedHostList($field);
         }
 
         return $normalized;

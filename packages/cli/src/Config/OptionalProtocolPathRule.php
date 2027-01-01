@@ -34,7 +34,7 @@ final readonly class OptionalProtocolPathRule implements PolicyPathRule
         'network.allowedSchemes' => ['type' => 'list'],
         'network.allowedHosts' => ['type' => 'list'],
         'network.deniedHosts' => ['type' => 'list'],
-        'transfer.maxBytes' => ['type' => 'int', 'min' => 1],
+        'transfer.maxBytes' => ['type' => 'int', 'min' => 1, 'max' => 268_435_455],
         'transfer.connectTimeout' => ['type' => 'float', 'positive' => true],
         'transfer.defaultQos' => ['type' => 'int', 'min' => 0, 'max' => 1],
         'transfer.keepAliveSeconds' => ['type' => 'int', 'min' => 0, 'max' => 65535],

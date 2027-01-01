@@ -721,7 +721,10 @@ it('supports MQTT transfer knobs, scopes protocol fields strictly, and handles c
             ->and(fn () => $binder->apply($base, 'soap.transfer.verifyPeer', false))->toThrow(CliConfigException::class, 'Unknown policy path')
             ->and(fn () => $binder->apply($base, 'rpc.transfer.defaultQos', 1))->toThrow(CliConfigException::class, 'Unknown policy path')
             ->and(fn () => $binder->apply($base, 'mqtt.transfer.defaultQos', 2))->toThrow(CliConfigException::class, '0 or 1')
-            ->and(fn () => $binder->apply($base, 'mqtt.transfer.keepAliveSeconds', 70000))->toThrow(CliConfigException::class, '65535');
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.keepAliveSeconds', 70000))->toThrow(CliConfigException::class, '65535')
+            ->and(fn () => $binder->apply($base, 'mqtt.transfer.maxBytes', 268_435_456))->toThrow(CliConfigException::class, '268435455')
+            ->and(fn () => $binder->apply($base, 'mqtt.network.allowedSchemes', ['ws']))->toThrow(CliConfigException::class, 'ws')
+            ->and(fn () => $binder->apply($base, 'mqtt.network.allowedHosts', ['.']))->toThrow(CliConfigException::class, 'allowedHosts');
 
         // 3. Coupled connectTimeout + timeout pairs work in either order for both HTTP and SOAP
         $highConnectInput = new ArrayInput([

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alama\Arazzo\Protocol\Mqtt\Policy;
 
 use Alama\Arazzo\Protocol\Mqtt\Exceptions\InvalidMqttPolicyException;
+use Alama\Arazzo\Protocol\Mqtt\Wire\MqttWireString;
 
 /**
  * Immutable wire-transfer bounds governing MQTT maximum packet/payload size,
@@ -31,6 +32,14 @@ final readonly class MqttTransferPolicy
     ) {
         if ($this->maxBytes < 1) {
             throw InvalidMqttPolicyException::nonPositiveLimit('maxBytes', $this->maxBytes);
+        }
+
+        if ($this->maxBytes > MqttWireString::MAX_REMAINING_LENGTH) {
+            throw InvalidMqttPolicyException::limitTooLarge('maxBytes', $this->maxBytes, MqttWireString::MAX_REMAINING_LENGTH);
+        }
+
+        if (!is_finite($this->connectTimeout)) {
+            throw InvalidMqttPolicyException::nonFiniteLimit('connectTimeout', $this->connectTimeout);
         }
 
         if ($this->connectTimeout <= 0.0) {

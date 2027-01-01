@@ -17,9 +17,29 @@ final class InvalidMqttPolicyException extends InvalidArgumentException
         return new self('MqttPolicy requires at least one allowed URI scheme.');
     }
 
+    public static function unsupportedScheme(string $scheme): self
+    {
+        return new self("MqttPolicy scheme '{$scheme}' is not supported; allowed values are 'mqtt' and 'mqtts'.");
+    }
+
+    public static function emptyNormalizedHostList(string $field): self
+    {
+        return new self("MqttPolicy field '{$field}' must contain at least one valid host entry when specified.");
+    }
+
     public static function nonPositiveLimit(string $field, int|float $value): self
     {
         return new self("MqttPolicy field '{$field}' must be positive, got {$value}.");
+    }
+
+    public static function nonFiniteLimit(string $field, float $value): self
+    {
+        return new self("MqttPolicy field '{$field}' must be finite, got {$value}.");
+    }
+
+    public static function limitTooLarge(string $field, int $value, int $max): self
+    {
+        return new self("MqttPolicy field '{$field}' must not exceed {$max}, got {$value}.");
     }
 
     public static function invalidQos(int $qos): self

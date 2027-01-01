@@ -11,7 +11,11 @@ test('protocol-mqtt domain exception factories construct typed exceptions', func
     $cause = new RuntimeException('json error');
 
     expect(InvalidMqttPolicyException::emptyAllowedSchemes())->toBeInstanceOf(InvalidArgumentException::class)
+        ->and(InvalidMqttPolicyException::unsupportedScheme('ws')->getMessage())->toContain('ws')
+        ->and(InvalidMqttPolicyException::emptyNormalizedHostList('allowedHosts')->getMessage())->toContain('allowedHosts')
         ->and(InvalidMqttPolicyException::nonPositiveLimit('maxBytes', 0)->getMessage())->toContain('maxBytes')
+        ->and(InvalidMqttPolicyException::nonFiniteLimit('connectTimeout', INF)->getMessage())->toContain('finite')
+        ->and(InvalidMqttPolicyException::limitTooLarge('maxBytes', 268_435_456, 268_435_455)->getMessage())->toContain('268435455')
         ->and(InvalidMqttPolicyException::invalidQos(2)->getMessage())->toContain('0 or 1')
         ->and(InvalidMqttPolicyException::invalidKeepAlive(70000)->getMessage())->toContain('65535');
 
